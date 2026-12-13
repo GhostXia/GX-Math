@@ -8,13 +8,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Zify
 import Mathlib.Data.Nat.Squarefree
+import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Basic.Real.Basic
+import Mathlib.Data.Nat.Sqrt
 
-/-! Pell descent for triples of consecutive powerful numbers.
-The initial Pell recurrence and forcedPell are shared with GX-Math entry 001.
-All statements about a least triple are conditional on its existence. -/
+/-! Pell descent for powerful triples. The proofs build on GX-Math entry 001. -/
 
 namespace PellDescent
-
 private theorem pellInduction (D A B : ℕ) (P : ℕ → ℕ → Prop)
     (hd : 1 < D) (hb : 0 < B) (unit : A^2 = D*B^2+1)
     (small : ∀ x : Fin A, ∀ y : Fin B, x.val^2 = D*y.val^2+1 → y.val = 0)
@@ -1399,6 +1399,597 @@ theorem leastGrid {X B D : ℕ} (hx : 1 < X)
   obtain ⟨p,pr,miss,d,o⟩ := fail
   exact ⟨z,k,q,p,hz,f,sz,lt,sign,e,eq,pr,miss,d,o⟩
 
+/-! ## 006. Four-ball contact, energy gaps and descent of integer powers -/
+
+-- Offsets from the candidate contact point (t-1,t,t+1).
+def fourBalls (a b c : ℝ) : Prop :=
+  (a-1)^2+(b-1)^2+(c-1)^2 ≤ 3 ∧ (a-1)^2+(b+1)^2+(c+1)^2 ≤ 3 ∧
+  (a+1)^2+(b-1)^2+(c+1)^2 ≤ 3 ∧ (a+1)^2+(b+1)^2+(c-1)^2 ≤ 3
+
+theorem ballContact (a b c : ℝ) : fourBalls a b c ↔ a = 0 ∧ b = 0 ∧ c = 0 := by
+  constructor
+  · rintro ⟨h,i,j,k⟩
+    have e : a^2+b^2+c^2 ≤ 0 := by linarith
+    refine ⟨?_,?_,?_⟩ <;> nlinarith [sq_nonneg a,sq_nonneg b,sq_nonneg c]
+  rintro ⟨rfl,rfl,rfl⟩
+  norm_num [fourBalls]
+
+def energy (x y z : ℕ) : ℤ :=
+  ((x:ℤ)-y+1)^2+((y:ℤ)-z+1)^2+((x:ℤ)-z+2)^2
+
+theorem energyContact (x y z : ℕ) :
+    energy x y z = 0 ↔ y = x+1 ∧ z = y+1 := by
+  unfold energy
+  constructor
+  · intro e
+    have h : (x:ℤ)-y+1 = 0 := by nlinarith [sq_nonneg ((y:ℤ)-z+1),sq_nonneg ((x:ℤ)-z+2)]
+    have i : (y:ℤ)-z+1 = 0 := by nlinarith [sq_nonneg ((x:ℤ)-y+1),sq_nonneg ((x:ℤ)-z+2)]
+    omega
+  rintro ⟨rfl,rfl⟩
+  push_cast
+  ring
+
+theorem energyBalls (x y z : ℕ) : energy x y z = 0 ↔
+    fourBalls ((x:ℝ)-(y-1)) 0 ((z:ℝ)-(y+1)) := by
+  rw [energyContact,ballContact]
+  constructor
+  · rintro ⟨rfl,rfl⟩
+    push_cast
+    exact ⟨by ring,rfl,by ring⟩
+  rintro ⟨a,_,b⟩
+  have h : (y:ℝ) = x+1 := by linarith
+  have i : (z:ℝ) = y+1 := by linarith
+  exact ⟨by exact_mod_cast h,by exact_mod_cast i⟩
+
+theorem energyGap (x y z : ℕ) : energy x y z = 0 ∨ 2 ≤ energy x y z := by
+  let a : ℤ := (x:ℤ)-y+1
+  let b : ℤ := (y:ℤ)-z+1
+  have e : energy x y z = 2*(a^2+a*b+b^2) := by unfold energy a b; ring
+  have pos : 0 ≤ energy x y z := by unfold energy; positivity
+  omega
+
+def admissible (x y z : ℕ) := 0 < x ∧ 0 < y ∧ 0 < z ∧ Powerful x ∧ Powerful y ∧ Powerful z
+
+def MinEnergy (d : ℤ) : Prop :=
+  (∃ x y z, admissible x y z ∧ energy x y z = d) ∧
+  ∀ x y z, admissible x y z → d ≤ energy x y z
+
+private lemma powerIsPowerful (a n : ℕ) (hn : 2 ≤ n) : Powerful (a^n) := by
+  intro p hp
+  obtain ⟨pr,d,_⟩ := Nat.mem_primeFactors.mp hp
+  exact (pow_dvd_pow_of_dvd (pr.dvd_of_dvd_pow d) 2).trans (pow_dvd_pow a hn)
+
+theorem deltaTwo : MinEnergy 2 ↔ ¬ ∃ X, 1 < X ∧ Triple X := by
+  constructor
+  · rintro ⟨_,lb⟩ ⟨X,hx,h,i,j⟩
+    have le := lb (X-1) X (X+1) ⟨by omega,by omega,by omega,h,i,j⟩
+    rw [(energyContact _ _ _).mpr ⟨by omega,rfl⟩] at le
+    omega
+  intro no
+  refine ⟨⟨8,9,9,⟨by decide,by decide,by decide,
+    powerIsPowerful 2 3 (by decide),powerIsPowerful 3 2 le_rfl,powerIsPowerful 3 2 le_rfl⟩,by decide⟩,?_⟩
+  rintro x y z ⟨hx,_,_,h,i,j⟩
+  rcases energyGap x y z with e|e
+  · obtain ⟨rfl,rfl⟩ := (energyContact _ _ _).mp e
+    exact (no ⟨x+1,by omega,by simpa using h,i,j⟩).elim
+  exact e
+
+theorem deltaCases : MinEnergy 0 ∨ MinEnergy 2 := by
+  by_cases e : ∃ X, 1 < X ∧ Triple X
+  · obtain ⟨X,hx,h,i,j⟩ := e
+    left
+    refine ⟨⟨X-1,X,X+1,⟨by omega,by omega,by omega,h,i,j⟩,
+      (energyContact _ _ _).mpr ⟨by omega,rfl⟩⟩,?_⟩
+    intro x y z _
+    rcases energyGap x y z with a|a <;> omega
+  exact Or.inr (deltaTwo.mpr e)
+
+-- The second factor in (1+a)^m - 1 is m modulo a.
+private lemma powerFactor (a m : ℕ) :
+    ∃ t : ℕ, (a+1)^m = a*t+1 ∧ t ≡ m [MOD a] := by
+  induction m with
+  | zero => exact ⟨0,by simp,Nat.ModEq.refl _⟩
+  | succ m ih =>
+    obtain ⟨t,e,h⟩ := ih
+    refine ⟨a*t+(t+1),by rw [pow_succ,e]; ring,?_⟩
+    exact (Nat.add_modEq_right_iff.mpr (dvd_mul_right a t)).trans (h.add_right 1)
+
+theorem powerDescent {z m : ℕ} (hz : 1 < z) (hm : 1 < m) (mid : Powerful z)
+    (big : Triple (z^m)) :
+    z < z^m ∧ (Triple z ↔ ∀ p : ℕ, Nat.Prime p → p ∣ m →
+      p ∣ z^2-1 → p^2 ∣ z^2-1) := by
+  have lt : z < z^m := by simpa using Nat.pow_lt_pow_right hz hm
+  have pos : 0 < z^2-1 := by
+    have : 1 < z^2 := by nlinarith
+    omega
+  have four : 4 ∣ z := by
+    have even : 2 ∣ z^m := (by decide : 2 ∣ 4).trans
+      (show 4 ∣ z^m by
+        have r := (middle (n := z^m-1) big.1 (by rw [Nat.sub_add_cancel (by omega)]; exact big.2.1)
+          (by rw [show z^m-1+2 = z^m+1 by omega]; exact big.2.2)).2
+        rwa [Nat.sub_add_cancel (by omega)] at r)
+    exact mid 2 (Nat.mem_primeFactors.mpr ⟨Nat.prime_two,Nat.prime_two.dvd_of_dvd_pow even,by omega⟩)
+  refine ⟨lt,?_⟩
+  constructor
+  · exact fun h p pr _ d => endPower hz h p (Nat.mem_primeFactors.mpr ⟨pr,d,pos.ne'⟩)
+  intro ok
+  have e : (z^m)^2 = (z^2-1+1)^m := by
+    rw [Nat.sub_add_cancel (by omega),← pow_mul,← pow_mul,mul_comm m 2]
+  obtain ⟨t,et,con⟩ := powerFactor (z^2-1) m
+  rw [et] at e
+  have upper := endPower (hz.trans lt) big
+  rw [e,Nat.add_sub_cancel] at upper
+  have tp : 0 < t := by
+    by_contra! h
+    rw [show t = 0 by omega,mul_zero] at e
+    nlinarith [show 1 < z^m by omega]
+  have ends := pullPower (k := m) pos tp upper
+    (fun p _ d u => (con.dvd_iff d).mp u) ok
+  have f : z^2 = (z-1)*(z+1)+1 := by nlinarith [Nat.sub_add_cancel (show 1 ≤ z by omega)]
+  apply (productTriple hz four).mp
+  rw [show (z-1)*z*(z+1) = z*(z^2-1) by rw [f,Nat.add_sub_cancel]; ring]
+  exact (gridProduct (by omega) pos mid).mpr
+    (fun p pr _ d => ends p (Nat.mem_primeFactors.mpr ⟨pr,d,pos.ne'⟩))
+
+private lemma squareExponentRepair {y p : ℕ} (hy : 1 < y) (hp : Nat.Prime p)
+    (d : p ∣ (y^p)^2-1) : p^2 ∣ (y^p)^2-1 := by
+  let a := y^2-1
+  have e : (y^p)^2 = (a+1)^p := by
+    unfold a
+    rw [Nat.sub_add_cancel (show 1 ≤ y^2 by nlinarith),← pow_mul,← pow_mul,mul_comm p 2]
+  obtain ⟨r,h⟩ := exists_add_pow_prime_eq hp a 1
+  simp only [one_pow,Nat.cast_id,mul_one] at h
+  have f : (y^p)^2-1 = a^p+p*a*r := by omega
+  rw [f] at d ⊢
+  have pa := hp.dvd_of_dvd_pow ((Nat.dvd_add_left
+    (dvd_mul_of_dvd_left (dvd_mul_right p a) r)).mp d)
+  exact dvd_add ((pow_dvd_pow_of_dvd pa 2).trans (pow_dvd_pow a hp.two_le))
+    (dvd_mul_of_dvd_left (by rw [sq]; exact Nat.mul_dvd_mul (dvd_refl _) pa) r)
+
+theorem repeatedExponent {y p : ℕ} (hy : 1 < y) (hp : Nat.Prime p)
+    (big : Triple ((y^p)^p)) : y^p < (y^p)^p ∧ Triple (y^p) := by
+  obtain ⟨lt,iff⟩ := powerDescent (Nat.one_lt_pow hp.ne_zero hy) hp.one_lt
+    (powerIsPowerful y p hp.two_le) big
+  refine ⟨lt,iff.mpr ?_⟩
+  intro q hq d a
+  have eq := (Nat.prime_dvd_prime_iff_eq hq hp).mp d
+  subst q
+  exact squareExponentRepair hy hp a
+
+theorem leastExponent {X y n : ℕ} (hy : 1 < y) (e : X = y^n) (big : Triple X)
+    (least : ∀ z, 1 < z → z < X → ¬ Triple z) : Squarefree n := by
+  apply Nat.squarefree_iff_prime_squarefree.mpr
+  rintro p hp ⟨j,ej⟩
+  have pos : 0 < j := by
+    by_contra! h
+    rw [ej,show j = 0 by omega,mul_zero,pow_zero] at e
+    subst X
+    have bad := big.2.2 2 (Nat.mem_primeFactors.mpr ⟨Nat.prime_two,by decide,by decide⟩)
+    contradiction
+  rw [ej,mul_comm (p*p),← mul_assoc,pow_mul,pow_mul] at e
+  subst X
+  have h := Nat.one_lt_pow pos.ne' hy
+  obtain ⟨lt,g⟩ := repeatedExponent h hp big
+  exact least _ (Nat.one_lt_pow hp.ne_zero h) lt g
+
+private lemma secondOrder (a m : ℕ) :
+    2*(a+1)^m ≡ 2+2*m*a+m*(m-1)*a^2 [MOD a^3] := by
+  induction m with
+  | zero => simp; exact Nat.ModEq.refl _
+  | succ m ih =>
+    rw [pow_succ (a+1) m,← mul_assoc]
+    apply (ih.mul_right (a+1)).trans
+    rw [Nat.succ_sub_one]
+    have e : (2+2*m*a+m*(m-1)*a^2)*(a+1) =
+        m*(m-1)*a^3+(2+2*(m+1)*a+(m+1)*m*a^2) := by
+      cases m with
+      | zero => simp; ring
+      | succ j => rw [Nat.succ_sub_one]; ring
+    rw [e]
+    exact Nat.add_modEq_right_iff.mpr (dvd_mul_left _ _)
+
+private lemma exactTwo {z p : ℕ} (hz : 1 < z) (hp : Nat.Prime p)
+    (odd : p ≠ 2) (d : p ∣ z^2-1) (once : ¬ p^2 ∣ z^2-1) :
+    ¬ p^3 ∣ (z^p)^2-1 := by
+  let a := z^2-1
+  have e : (z^p)^2 = (a+1)^p := by
+    unfold a
+    rw [Nat.sub_add_cancel (show 1 ≤ z^2 by nlinarith),← pow_mul,← pow_mul,mul_comm p 2]
+  intro bad
+  rw [e] at bad
+  have pos : 1 ≤ (a+1)^p := Nat.one_le_pow _ _ (by omega)
+  have c : (a+1)^p ≡ 1 [MOD p^3] := by
+    obtain ⟨t,ht⟩ := bad
+    rw [show (a+1)^p = p^3*t+1 by omega]
+    exact Nat.add_modEq_right_iff.mpr (dvd_mul_right _ _)
+  have h := ((secondOrder a p).of_dvd (pow_dvd_pow_of_dvd d 3)).symm.trans (c.mul_left 2)
+  rw [mul_one,add_assoc] at h
+  have div := Nat.add_modEq_left_iff.mp h
+  have last : p^3 ∣ p*(p-1)*a^2 := by
+    rw [show p^3 = p*p^2 by ring]
+    exact Nat.mul_dvd_mul (dvd_mul_right _ _) (pow_dvd_pow_of_dvd d 2)
+  have mid := (Nat.dvd_add_left last).mp div
+  rw [show p^3 = p*p^2 by ring,show 2*p*a = p*(2*a) by ring] at mid
+  have n2 : ¬ p ∣ 2 := fun u => odd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp u)
+  exact once (((hp.coprime_iff_not_dvd.mpr n2).pow_left 2).dvd_of_dvd_mul_left
+    (Nat.dvd_of_mul_dvd_mul_left hp.pos mid))
+
+private lemma failedPowerPrime {z p X : ℕ} (hz : 1 < z) (mid : Powerful z)
+    (hp : Nat.Prime p) (e : X = z^p) (big : Triple X)
+    (failed : ¬ Triple z) :
+    p ≠ 2 ∧ p ∣ z^2-1 ∧ ¬ p^2 ∣ z^2-1 ∧ p ∣ X^2-1 ∧ ¬ p^3 ∣ X^2-1 := by
+  subst X
+  obtain ⟨_,iff⟩ := powerDescent hz hp.one_lt mid big
+  have fail := mt iff.mpr failed
+  push Not at fail
+  obtain ⟨q,hq,d,v,once⟩ := fail
+  have eq := (Nat.prime_dvd_prime_iff_eq hq hp).mp d
+  subst q
+  have ev : 2 ∣ z := by
+    have f := (middle (n := z^p-1) big.1 (by rw [Nat.sub_add_cancel (by omega)]; exact big.2.1)
+      (by rw [show z^p-1+2 = z^p+1 by omega]; exact big.2.2)).2
+    rw [Nat.sub_add_cancel (by omega)] at f
+    exact Nat.prime_two.dvd_of_dvd_pow ((by decide : 2 ∣ 4).trans f)
+  have h1 : z^2-1+1 = z^2 := Nat.sub_add_cancel (by nlinarith)
+  have odd : p ≠ 2 := by
+    rintro rfl
+    have h2 : 2 ∣ z^2 := dvd_pow ev (by decide)
+    omega
+  refine ⟨odd,v,once,?_,exactTwo hz hp odd v once⟩
+  obtain ⟨t,ht,_⟩ := powerFactor (z^2-1) p
+  rw [h1,← pow_mul,mul_comm,pow_mul] at ht
+  rw [ht,Nat.add_sub_cancel]
+  exact dvd_mul_of_dvd_left v _
+
+theorem leastPowerPrime {z p X : ℕ} (hz : 1 < z) (mid : Powerful z)
+    (hp : Nat.Prime p) (e : X = z^p) (big : Triple X)
+    (least : ∀ w, 1 < w → w < X → ¬ Triple w) :
+    p ≠ 2 ∧ p ∣ z^2-1 ∧ ¬ p^2 ∣ z^2-1 ∧ p ∣ X^2-1 ∧ ¬ p^3 ∣ X^2-1 := by
+  have lt : z < X := by rw [e]; simpa using Nat.pow_lt_pow_right hz hp.one_lt
+  exact failedPowerPrime hz mid hp e big (least z hz lt)
+
+-- Decide descent from the upper endpoints alone once the root is powerful.
+theorem primeRootTest {X z p : ℕ} (hz : 1 < z) (hp : Nat.Prime p)
+    (e : X = z^p) (big : Triple X) :
+    Triple z ↔ Powerful z ∧ (p ∣ X^2-1 → p^3 ∣ X^2-1) := by
+  constructor
+  · intro h
+    refine ⟨h.2.1,?_⟩
+    subst X
+    intro d
+    have pos : 0 < z^2-1 := by
+      have : 1 < z^2 := by nlinarith
+      omega
+    have f : (z^p)^2 = (z^2-1+1)^p := by
+      rw [Nat.sub_add_cancel (by omega),← pow_mul,← pow_mul,mul_comm 2 p]
+    obtain ⟨r,hr⟩ := exists_add_pow_prime_eq hp (z^2-1) 1
+    simp only [one_pow,Nat.cast_id,mul_one] at hr
+    have g : (z^p)^2-1 = (z^2-1)^p+p*(z^2-1)*r := by omega
+    rw [g] at d ⊢
+    have pa := hp.dvd_of_dvd_pow ((Nat.dvd_add_left
+      (dvd_mul_of_dvd_left (dvd_mul_right p (z^2-1)) r)).mp d)
+    have sq := endPower hz h p (Nat.mem_primeFactors.mpr ⟨hp,pa,pos.ne'⟩)
+    apply dvd_add
+    · exact (pow_dvd_pow p (show 3 ≤ 2*p by have := hp.two_le; omega)).trans
+        (by rw [pow_mul]; exact pow_dvd_pow_of_dvd sq p)
+    rw [show p^3 = p*p^2 by ring]
+    exact dvd_mul_of_dvd_left (Nat.mul_dvd_mul (dvd_refl _) sq) _
+  rintro ⟨mid,ok⟩
+  by_contra fail
+  obtain ⟨_,_,_,d,nd⟩ := failedPowerPrime hz mid hp e big fail
+  exact nd (ok d)
+
+-- A genuine energy gap on an infinite family, with no least-center hypothesis.
+theorem axisEnergyGap {x X w z m p : ℕ} (h : admissible x X w)
+    (hz : 1 < z) (hm : 0 < m) (e : X = z^m)
+    (hp : Nat.Prime p) (dv : p ∣ z^2-1) (once : ¬ p^2 ∣ z^2-1)
+    (miss : ¬ p ∣ m) : 2 ≤ energy x X w := by
+  rcases energyGap x X w with zero|ok
+  · obtain ⟨a,c⟩ := (energyContact x X w).mp zero
+    obtain ⟨_,_,_,l,b,r⟩ := h
+    have big : Triple X := ⟨by rwa [show X-1 = x by omega],b,by rwa [← c]⟩
+    rw [e] at big
+    have ends := endPower (Nat.one_lt_pow (show m ≠ 0 by omega) hz) big
+    obtain ⟨t,ht,eq⟩ := powerFactor (z^2-1) m
+    rw [Nat.sub_add_cancel (show 1 ≤ z^2 by nlinarith),← pow_mul,mul_comm,pow_mul] at ht
+    rw [ht,Nat.add_sub_cancel] at ends
+    have nt : ¬ p ∣ t := fun d => miss ((eq.dvd_iff dv).mp d)
+    have pos : 0 < (z^2-1)*t := by
+      have : 1 < z^m := Nat.one_lt_pow (by omega) hz
+      nlinarith
+    have sq := ends p (Nat.mem_primeFactors.mpr ⟨hp,dvd_mul_of_dvd_left dv _,pos.ne'⟩)
+    exact (once (((hp.coprime_iff_not_dvd.mpr nt).pow_left 2).dvd_of_dvd_mul_right sq)).elim
+  exact ok
+
+-- Propagate missing endpoint squares through 2, 2^3, 2^7 and 2^21.
+theorem binaryEnergyGap {x n w : ℕ} (h : admissible x (2^n) w)
+    (miss : ¬ 209430786243 ∣ n) : 2 ≤ energy x (2^n) w := by
+  rcases energyGap x (2^n) w with e|ok
+  · have pos : 0 < n := by
+      have a := (energyContact _ _ _).mp e
+      have b := h.1
+      by_contra! f
+      rw [show n = 0 by omega,pow_zero] at a
+      omega
+    have step : ∀ j p : ℕ, 0 < j → j ∣ n → Nat.Prime p →
+        p ∣ (2^j)^2-1 → ¬ p^2 ∣ (2^j)^2-1 → j*p ∣ n := by
+      intro j p hj d hp v once
+      obtain ⟨m,em⟩ := d
+      have hm : 0 < m := by
+        by_contra! f
+        rw [show m = 0 by omega,mul_zero] at em
+        omega
+      have ep : 2^n = (2^j)^m := by rw [em,pow_mul]
+      have pm : p ∣ m := by
+        by_contra bad
+        have bound := axisEnergyGap h (Nat.one_lt_pow hj.ne' (by decide : 1 < 2)) hm ep hp v once bad
+        omega
+      rw [em]
+      exact Nat.mul_dvd_mul_left _ pm
+    have a := step 1 3 (by decide) (one_dvd _) Nat.prime_three (by decide) (by decide)
+    have b := step 3 7 (by decide) a (by decide) (by decide) (by decide)
+    have c := step 7 127 (by decide) (dvd_trans (by decide : 7 ∣ 3*7) b)
+      (by decide) (by decide) (by decide)
+    have d := step 7 43 (by decide) (dvd_trans (by decide : 7 ∣ 3*7) b)
+      (by decide) (by decide) (by decide)
+    have prime (p k : ℕ) (lo : 2 ≤ p) (up : p < k^2)
+        (check : ∀ i : Fin k, 2 ≤ i.val → ¬ i.val ∣ p) : Nat.Prime p := by
+      rw [Nat.prime_def_le_sqrt]
+      refine ⟨lo,?_⟩
+      intro i h le
+      have lt : i < k := by
+        by_contra! b
+        have := Nat.pow_le_pow_left b 2
+        have u := Nat.le_sqrt.mp le
+        rw [← sq] at u
+        exact (not_lt_of_ge (this.trans u)) up
+      exact check ⟨i,lt⟩ h
+    have f := step 21 337 (by decide) b (prime 337 19 (by decide) (by decide) (by decide)) (by norm_num) (by norm_num)
+    have g := step 21 5419 (by decide) b (prime 5419 74 (by decide) (by decide) (by decide)) (by norm_num) (by norm_num)
+    have c1 := (by decide : Nat.Coprime 21 127).mul_dvd_of_dvd_of_dvd b ((dvd_mul_left 127 7).trans c)
+    have c2 := (by decide : Nat.Coprime 2667 43).mul_dvd_of_dvd_of_dvd c1 ((dvd_mul_left 43 7).trans d)
+    have c3 := (by decide : Nat.Coprime 114681 337).mul_dvd_of_dvd_of_dvd c2 ((dvd_mul_left 337 21).trans f)
+    exact (miss ((by decide : Nat.Coprime 38647497 5419).mul_dvd_of_dvd_of_dvd c3
+      ((dvd_mul_left 5419 21).trans g))).elim
+  exact ok
+
+-- On this infinite subdomain the minimum is attained and equals two.
+theorem binaryDeltaTwo :
+    (∃ x n w : ℕ, admissible x (2^n) w ∧ ¬ 209430786243 ∣ n ∧ energy x (2^n) w = 2) ∧
+    (∀ x n w : ℕ, admissible x (2^n) w → ¬ 209430786243 ∣ n → 2 ≤ energy x (2^n) w) := by
+  exact ⟨⟨8,3,9,⟨by decide,by decide,by decide,powerIsPowerful 2 3 (by decide),
+    powerIsPowerful 2 3 (by decide),powerIsPowerful 3 2 le_rfl⟩,by decide,by decide⟩,
+    fun _ _ _ h d => binaryEnergyGap h d⟩
+
+theorem separatePellPrime {D A B k X Y z p : ℕ}
+    (unit : A^2 = D*B^2+1) (hk : pellPower D A B k = (X,Y))
+    (ha : 1 < A) (hb : 0 < B) (four : 4 ∣ X) (big : Triple X)
+    (least : ∀ w, 1 < w → w < X → ¬ Triple w)
+    (hz : 1 < z) (mid : Powerful z) (hp : Nat.Prime p) (e : X = z^p) :
+    ¬ p ∣ k := by
+  obtain ⟨_,_,_,pv,cube⟩ := leastPowerPrime hz mid hp e big least
+  rintro ⟨j,ej⟩
+  rw [mul_comm] at ej
+  have step := (minimalObstruction unit hk ha hb four big least p j hp ej).1
+  have pos : 0 < j := by
+    obtain ⟨r,hr⟩ := (axisParity unit hk four).1
+    by_contra! h
+    rw [show j = 0 by omega,zero_mul] at ej
+    omega
+  have hu := normPower unit j
+  have hl := (positivePower (D := D) ha hb pos).1
+  rw [conicProduct hl hu] at step
+  have norm := normPower unit k
+  rw [hk] at norm
+  change X^2 = D*Y^2+1 at norm
+  rw [norm,Nat.add_sub_cancel] at pv cube
+  rw [ej,powerCompose] at hk
+  rcases hp.dvd_mul.mp step with a|a
+  · have x : 0 < X := by rw [e]; exact pow_pos (by omega) _
+    have px := a.trans (middleIndex hu (axisParity hu hk four).1 hk x big.2.1).1
+    have pp : p ∣ X^2 := dvd_pow px (by decide)
+    rw [norm] at pp
+    exact hp.not_dvd_one ((Nat.dvd_add_right pv).mp pp)
+  obtain ⟨t,et,div⟩ := endpointFactor hu hk
+  have pt := (div p hp a).mpr (dvd_refl p)
+  apply cube
+  rw [et,mul_pow,← mul_assoc,show p^3 = p*p^2 by ring]
+  exact Nat.mul_dvd_mul a (pow_dvd_pow_of_dvd pt 2)
+
+-- A composite ordinary exponent and the Pell index cannot share a prime.
+theorem independentIndices {D A B k X Y y n : ℕ}
+    (unit : A^2 = D*B^2+1) (hk : pellPower D A B k = (X,Y))
+    (ha : 1 < A) (hb : 0 < B) (four : 4 ∣ X) (big : Triple X)
+    (least : ∀ w, 1 < w → w < X → ¬ Triple w)
+    (hy : 1 < y) (hn : 1 < n) (composite : ¬ Nat.Prime n) (e : X = y^n) :
+    Squarefree n ∧ Odd n ∧ Nat.Coprime n k := by
+  have root : ∀ p : ℕ, Nat.Prime p → p ∣ n → p ≠ 2 ∧ ¬ p ∣ k := by
+    rintro p hp ⟨j,ej⟩
+    have hj : 2 ≤ j := by
+      by_contra! h
+      rcases (show j = 0 ∨ j = 1 by omega) with a|a
+      · rw [a,mul_zero] at ej; omega
+      rw [a,mul_one] at ej
+      exact composite (ej.symm ▸ hp)
+    rw [ej,mul_comm p j,pow_mul] at e
+    have hz := Nat.one_lt_pow (show j ≠ 0 by omega) hy
+    have mid := powerIsPowerful y j hj
+    exact ⟨(leastPowerPrime hz mid hp e big least).1,
+      separatePellPrime unit hk ha hb four big least hz mid hp e⟩
+  refine ⟨leastExponent hy e big least, Nat.odd_iff.mpr ?_, Nat.coprime_of_dvd ?_⟩
+  · have h : ¬ 2 ∣ n := fun d => (root 2 Nat.prime_two d).1 rfl
+    omega
+  exact fun p hp d => (root p hp d).2
+
+-- In particular for index one, the lost prime divides the fundamental
+-- second coordinate exactly once, and cannot divide the squarefree coefficient.
+theorem fundamentalPrime {X d Y z p : ℕ} (unit : X^2 = d*Y^2+1)
+    (sf : Squarefree d) (big : Triple X) (least : ∀ w, 1 < w → w < X → ¬ Triple w)
+    (hz : 1 < z) (mid : Powerful z) (hp : Nat.Prime p) (e : X = z^p) :
+    ¬ p ∣ d ∧ p ∣ Y ∧ ¬ p^2 ∣ Y := by
+  obtain ⟨_,_,_,pv,cube⟩ := leastPowerPrime hz mid hp e big least
+  have hx : 1 < X := by rw [e]; exact Nat.one_lt_pow hp.ne_zero hz
+  have pos : 0 < X^2-1 := by
+    have : 1 < X^2 := by nlinarith
+    omega
+  have sq := endPower hx big p (Nat.mem_primeFactors.mpr ⟨hp,pv,pos.ne'⟩)
+  rw [unit,Nat.add_sub_cancel] at sq cube
+  have py : p ∣ Y := by
+    by_contra n
+    have bad := (((hp.coprime_iff_not_dvd.mpr n).pow_left 2).pow_right 2).dvd_of_dvd_mul_right sq
+    rw [pow_two] at bad
+    exact Nat.squarefree_iff_prime_squarefree.mp sf p hp bad
+  refine ⟨fun pd => cube ?_,py,fun p2 => cube ?_⟩
+  · rw [show p^3 = p*p^2 by ring]
+    exact Nat.mul_dvd_mul pd (pow_dvd_pow_of_dvd py 2)
+  exact dvd_mul_of_dvd_right ((pow_dvd_pow p (by decide : 3 ≤ 2*2)).trans
+    (by rw [pow_mul]; exact pow_dvd_pow_of_dvd p2 2)) _
+
+private def fits (m d : ℕ) : Bool :=
+  d^3 ∣ m && (m / d^3).sqrt ^ 2 == m / d^3
+
+private lemma fits_of_eq {m u d : ℕ} (hd : 0 < d) (he : m = u^2*d^3) :
+    fits m d = true := by
+  have eq : m / d^3 = u^2 := by rw [he, Nat.mul_div_cancel _ (Nat.pow_pos hd)]
+  have dv : d^3 ∣ m := he ▸ dvd_mul_left _ _
+  simp [fits, dv, eq]
+
+private def smallPrimes : List ℕ := [3,5,7,11,13,17,19,23,29,31]
+private def blocked (n : ℕ) : Bool :=
+  smallPrimes.any fun p =>
+    ((n+1)%p == 0 && (n+1)%(p*p) != 0) || ((n+2)%p == 0 && (n+2)%(p*p) != 0)
+
+private theorem unblocked {n : ℕ} (i : Powerful (n+1)) (j : Powerful (n+2)) :
+    blocked n = false := by
+  have aux : ∀ m, 0 < m → Powerful m → ∀ p ∈ smallPrimes, m%p = 0 → m%(p*p) = 0 := by
+    intro m hm hp p hmem hd
+    have prime := (show ∀ q ∈ smallPrimes, Nat.Prime q by decide) p hmem
+    rw [← sq, ← Nat.dvd_iff_mod_eq_zero]
+    exact hp p (Nat.mem_primeFactors.mpr ⟨prime,Nat.dvd_of_mod_eq_zero hd,hm.ne'⟩)
+  simp [blocked, List.any_eq_false]
+  intro p hp
+  exact ⟨aux _ (by omega) i p hp, aux _ (by omega) j p hp⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 6000000 in
+private theorem finiteCheck :
+    ∀ j : Fin 116, let d := 4*j.val+3
+      ∀ k : Fin (Nat.sqrt (100000000 / d^3) + 1),
+        let m := k.val^2*d^3
+        m%4 = 3 → blocked m = false → (∀ r : Fin 116, fits (m+2) (4*r.val+1) = false) ∨
+          (∀ r : Fin 464, fits (m+1) (r.val+1) = false) := by decide +kernel
+
+private theorem boundedForm {m : ℕ} (hm : 0 < m) (h : Powerful m)
+    (limit : m ≤ 100000001) :
+    ∃ d u : ℕ, 0 < d ∧ d ≤ 464 ∧ m = u^2*d^3 := by
+  obtain ⟨d,u,hd,hu,he⟩ := squareCube hm h
+  have hle : d^3 ≤ m := by rw [he]; exact Nat.le_mul_of_pos_left _ (Nat.pow_pos hu)
+  have bd : d ≤ 464 := by
+    by_contra! hbig
+    have := Nat.pow_le_pow_left (show 465 ≤ d by omega) 3
+    omega
+  exact ⟨d,u,hd,bd,he⟩
+
+theorem centerBound {n : ℕ} (h : Powerful n) (i : Powerful (n+1)) (j : Powerful (n+2)) :
+    100000000 ≤ n+1 := by
+  obtain ⟨hn,h4⟩ := middle h i j
+  by_contra! hl
+  obtain ⟨d,u,hd,bd,he⟩ := boundedForm hn h (by omega)
+  have hodd := residue (m:=n) (r:=u*d) (k:=d) (by rw [he]; ring) (by omega)
+  have hm : 4*(d/4)+3 = d := by omega
+  have hu : u < Nat.sqrt (100000000 / d^3)+1 := by
+    apply Nat.lt_succ_of_le
+    rw [Nat.le_sqrt', Nat.le_div_iff_mul_le (Nat.pow_pos hd)]
+    omega
+  have cert := finiteCheck ⟨d/4,by omega⟩
+  dsimp only at cert
+  rw [hm] at cert
+  have bad := cert ⟨u,hu⟩
+  dsimp only at bad
+  rw [← he] at bad
+  have aux : ∀ m, 0 < m → Powerful m → m ≤ 100000001 →
+      (∀ r : Fin 464, fits m (r.val+1) = false) → False := by
+    intro m hm hp hl' impossible
+    obtain ⟨e,v,he',be,eq⟩ := boundedForm hm hp hl'
+    have ht := impossible ⟨e-1,by omega⟩
+    change fits m (e-1+1) = false at ht
+    rw [Nat.sub_add_cancel he', fits_of_eq he' eq] at ht
+    contradiction
+  rcases bad (by omega) (unblocked i j) with ht|ht
+  · obtain ⟨e,v,he',be,eq⟩ := boundedForm (show 0 < n+2 by omega) j (by omega)
+    have ho := residue (m:=n+2) (r:=v*e) (k:=e) (by rw [eq]; ring) (by omega)
+    have hf := ht ⟨e/4,by omega⟩
+    change fits (n+2) (4*(e/4)+1) = false at hf
+    rw [show 4*(e/4)+1=e by omega, fits_of_eq he' eq] at hf
+    contradiction
+  · exact aux _ (by omega) i (by omega) ht
+
+private lemma outerAxis {n : ℕ} (h : Powerful n) (i : Powerful (n+1)) (j : Powerful (n+2)) :
+    ∃ D Y : ℕ, 1 < D ∧ Squarefree Y ∧ (n+1)^2 = D*Y^2+1 ∧
+      Y = rad n * rad (n+2) ∧ D%8 = 7 := by
+  obtain ⟨_, hd⟩ := middle h i j
+  have hc : n.Coprime (n+2) :=
+    Nat.coprime_self_add_right.mpr (Nat.coprime_two_right.mpr (Nat.odd_iff.mpr (by omega)))
+  have hr : (rad n).Coprime (rad (n+2)) :=
+    hc.of_dvd ((dvd_pow_self _ (by decide : 2 ≠ 0)).trans (rad_sq_dvd h))
+      ((dvd_pow_self _ (by decide : 2 ≠ 0)).trans (rad_sq_dvd j))
+  obtain ⟨D, he⟩ := mul_dvd_mul (rad_sq_dvd h) (rad_sq_dvd j)
+  rw [← mul_pow] at he
+  have hm : n*(n+2)%8 = 7 := by
+    rw [Nat.mul_mod]
+    rcases (show n%8 = 3 ∧ (n+2)%8 = 5 ∨ n%8 = 7 ∧ (n+2)%8 = 1 by omega) with
+      ⟨a,b⟩ | ⟨a,b⟩ <;> rw [a,b]
+  have hD := (residue he (by omega)).symm.trans hm
+  refine ⟨D, _, by omega, (Nat.squarefree_mul hr).mpr
+    ⟨Nat.squarefree_prod_primeFactors _, Nat.squarefree_prod_primeFactors _⟩, ?_, rfl, hD⟩
+  rw [mul_comm D, ← he]
+  ring
+
+theorem zeroReduction (zero : MinEnergy 0) :
+    ∃ X d Y a b m : ℕ, 100000000 ≤ X ∧ Triple X ∧
+      (∀ w, 1 < w → w < X → ¬ Triple w) ∧
+      fourBalls (((X-1:ℕ):ℝ)-((X:ℝ)-1)) 0 (((X+1:ℕ):ℝ)-((X:ℝ)+1)) ∧
+      Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧
+      a^2 = d*b^2+1 ∧ 0 < b ∧ (∀ x y : ℕ, 0 < y → x^2 = d*y^2+1 → b ≤ y) ∧
+      Odd m ∧ Squarefree m ∧ pellPower d a b m = (X,Y) ∧
+      (∀ y n : ℕ, 1 < y → X = y^n → Squarefree n ∧
+        (1 < n → ¬ Nat.Prime n → Odd n ∧ Nat.Coprime n m)) ∧
+      (∀ z p : ℕ, 1 < z → Powerful z → Nat.Prime p → X = z^p →
+        ¬ p ∣ d ∧ p ∣ Y ∧ ¬ p^2 ∣ Y) := by
+  classical
+  have existsX : ∃ X : ℕ, 1 < X ∧ Triple X := by
+    obtain ⟨x,y,z,⟨hx,_,_,h,i,j⟩,e⟩ := zero.1
+    obtain ⟨rfl,rfl⟩ := (energyContact _ _ _).mp e
+    exact ⟨x+1,by omega,by simpa using h,i,j⟩
+  obtain ⟨n,eq⟩ := Nat.exists_eq_succ_of_ne_zero
+    (show Nat.find existsX ≠ 0 from by have := (Nat.find_spec existsX).1; omega)
+  have spec := Nat.find_spec existsX
+  rw [eq] at spec
+  have least : ∀ z, 1 < z → z < n+1 → ¬ Triple z := by
+    intro z hz lt h
+    have := Nat.find_min' existsX ⟨hz,h⟩
+    omega
+  have h : Powerful n := by simpa using spec.2.1
+  have i := spec.2.2.1
+  have j := spec.2.2.2
+  obtain ⟨D,Y,_,sy,unit,_,hr⟩ := outerAxis h i j
+  have hb : 0 < Y := Nat.pos_of_ne_zero sy.ne_zero
+  have hk : pellPower D (n+1) Y 1 = (n+1,Y) := by simp [pellPower]
+  have four := (middle h i j).2
+  obtain ⟨d,s,a,b,r,_,hs,res,_,pa,pb,hu,minB,_,power,ho,hkfree,_⟩ :=
+    normalizeAxis hr hb unit hk four spec.2 least
+  have norm := normPower hu (r*1)
+  rw [power] at norm
+  refine ⟨n+1,d,s*Y,a,b,r*1,centerBound h i j,spec.2,least,?_,hs,res,norm,hu,pb,minB,
+    ho,hkfree,power,?_,?_⟩
+  · apply (energyBalls _ _ _).mp
+    exact (energyContact _ _ _).mpr ⟨by omega,rfl⟩
+  · intro y l hy e
+    exact ⟨leastExponent hy e spec.2 least,fun hl notPrime =>
+      (independentIndices hu power pa pb four spec.2 least hy hl notPrime e).2⟩
+  intro z p hz mid hp e
+  exact fundamentalPrime norm hs spec.2 least hz mid hp e
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -1424,3 +2015,19 @@ end PellDescent
 #print axioms PellDescent.leastTilt
 #print axioms PellDescent.fundamentalFold
 #print axioms PellDescent.leastGrid
+#print axioms PellDescent.ballContact
+#print axioms PellDescent.energyBalls
+#print axioms PellDescent.energyGap
+#print axioms PellDescent.deltaCases
+#print axioms PellDescent.powerDescent
+#print axioms PellDescent.repeatedExponent
+#print axioms PellDescent.leastExponent
+#print axioms PellDescent.leastPowerPrime
+#print axioms PellDescent.separatePellPrime
+#print axioms PellDescent.independentIndices
+#print axioms PellDescent.fundamentalPrime
+#print axioms PellDescent.zeroReduction
+#print axioms PellDescent.primeRootTest
+#print axioms PellDescent.axisEnergyGap
+#print axioms PellDescent.binaryEnergyGap
+#print axioms PellDescent.binaryDeltaTwo
