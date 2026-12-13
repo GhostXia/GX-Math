@@ -1,44 +1,60 @@
-# Pell 递推步数整除定理
+# Index divisibility in Pell recurrences
 
-## 定理与证明
+English · [简体中文](README.zh-CN.md)
 
-设 D > 1 为整数，(A,B) 是 A² − DB² = 1 的正整数解，且 B 最小。对任意非负整数解 x² − Dy² = 1，存在整数 k ≥ 0，使得
+Which steps of a Pell recurrence can produce a solution whose second coordinate is divisible by every prime dividing $D$? This repository gives a Lean 4 proof of an index constraint and applies it to pairs of powerful numbers.
 
-    x + y√D = (A + B√D)^k,     gcd(D,y) ∣ kB.
+## Theorem and proof
 
-这里 k 是从 (1,0) 出发的递推步数。存在性由 Pell 下降法得到，附带的 Lean 证明也验证了这一步。
+Let $D > 1$ be an integer, and let $(A,B)$ be the positive integer solution of $A^2-DB^2=1$ with the smallest $B$. For every nonnegative integer solution of $x^2-Dy^2=1$, there is an integer $k \ge 0$ such that
 
-当 k = 0 时结论显然。当 k ≥ 1 时，展开右边，√D 的系数中只有一次项不一定含因子 D，故
+$$
+x+y\sqrt D=(A+B\sqrt D)^k,\qquad \gcd(D,y)\mid kB.
+$$
 
-    y ≡ kB A^(k−1)  (mod D).
+The index $k$ counts steps from $(1,0)$. The [Lean proof](PellIndex.lean) uses descent to show that every solution occurs in the recurrence.
 
-因为 A² ≡ 1 (mod D)，可以消去 A 的幂。因此实际上 gcd(D,y) = gcd(D,kB)。Lean 中的 `forcedPell` 通过递推保持同余式 Ay ≡ kBx (mod D)，形式化了上面定理所需的整除方向。
+For $k=0$, the divisibility claim is immediate. For $k\ge 1$, expand the power. Every contribution to the coefficient of $\sqrt D$ except the linear term contains a factor of $D$, so
 
-## 强幂数应用
+$$
+y \equiv kB A^{k-1} \pmod D.
+$$
 
-记 rad(r) 为 r 的不同素因子之积。设正整数 m、n 满足 m = rad(m)² a 和 n = rad(n)² b，取 D = ab > 1，基本解如上。若非负整数 X、t 满足 X² = mnt² + 1，则取 x = X，y = rad(m)rad(n)t 即得到 Pell 解。
+Since $A^2\equiv 1\pmod D$, the factor $A^{k-1}$ is invertible modulo $D$. This gives the stronger equality $\gcd(D,y)=\gcd(D,kB)$. The Lean theorem `forcedPell` proves the stated divisibility by tracking the congruence $Ay\equiv kBx\pmod D$ through the recurrence.
 
-对任意素数 p，若 p ∣ ab，则 p 整除 m 或 n，从而 p ∣ y。由定理得 p ∣ kB。于是 **若 p ∣ ab 且 p ∤ B，则 p ∣ k**。这就是 `pairIndex`。
+## Application to powerful numbers
 
-## 与已有结果的关系
+Write $\operatorname{rad}(r)$ for the product of the distinct prime divisors of $r$. A positive integer is powerful if the square of every prime dividing it also divides it. For two such integers $m,n$, write
 
-**强幂数应用中的步数限制至少可追溯到 1976 年。** David T. Walker 在 [Consecutive Integer Pairs of Powerful Numbers and Related Diophantine Equations，第 112–113 页](https://fq.math.ca/Scanned/14-2/walker.pdf#page=2) 中，把 D 的每个素因子都整除解的第二坐标这一条件称为性质 Q。上面的 y = rad(m)rad(n)t 自动满足这一条件。
+$$
+m=\operatorname{rad}(m)^2 a,\qquad n=\operatorname{rad}(n)^2 b.
+$$
 
-Walker 在第 2 节假设 D 无平方因子。公式 (3) 给出了上面的二项式展开。对正 Pell 方程，定理 2.2 和 2.5 合起来说明，满足性质 Q 的正解恰好出现在下列整数的正倍数步上。
+Take $D=ab>1$ and a fundamental solution as above. If nonnegative integers $X,t$ satisfy $X^2=mnt^2+1$, then $x=X$ and $y=\operatorname{rad}(m)\operatorname{rad}(n)t$ give a Pell solution.
 
-    ∏ { p 素数 | p ∣ D 且 p ∤ B }
+Every prime $p$ dividing $ab$ divides $m$ or $n$, hence also $y$. The theorem gives $p\mid kB$. Thus `pairIndex` shows that **every prime dividing $ab$ but not $B$ must divide the index $k$**.
 
-这里使用正 Pell 方程的基本解。Walker 的乘积只列奇素数，因为当 D 无平方因子且为偶数时，模 4 即知 B 必为偶数。
+## Prior work
 
-`pairIndex` 允许 D = ab 含平方因子，也允许任意满足方程的 t。Walker 公式 (3) 中的展开对这样的 D 仍成立，所以相同的步数限制直接成立。
+David T. Walker studied this constraint in 1976 in [*Consecutive Integer Pairs of Powerful Numbers and Related Diophantine Equations*, pp. 112–113](https://fq.math.ca/Scanned/14-2/walker.pdf#page=2). He called a solution one with *property Q* if every prime dividing $D$ divides its second coordinate. The construction above ensures property Q.
 
-具体可取 D = 8、基本解 (3,1)。第 1 步的第二坐标是 1，第 2 步为 (17,6)。此时 2 也必须计入乘积。取 m = 32、n = 1、t = 3、X = 17 就得到这个例子。
+Walker assumes squarefree $D$ in Section 2. His equation (3) gives the binomial expansion used above. For the positive Pell equation, Theorems 2.2 and 2.5 together show that the positive solutions with property Q occur precisely at positive multiples of
 
-上述素数判据可由经典 Lucas 序列理论推出。令 U₀ = 0，U₁ = 1，Uₖ₊₂ = 2A Uₖ₊₁ − Uₖ，则 y = B Uₖ，判别式为 4DB²。若 p ∣ D，则 p 的首次出现指标为 p，故对正整数 k，p ∣ Uₖ 当且仅当 p ∣ k。参见 Carlo Sanna (2016), [The p-adic valuation of Lucas sequences, Lemma 2.1 (iv)–(v)](https://www.fq.math.ca/Papers1/54-2/Sanna02242016.pdf#page=3)。本文记录这一应用及 Lean 实现，不主张首创。
+$$
+\prod_{\substack{p\text{ prime} \\ p\mid D,\ p\nmid B}}p.
+$$
 
-## 复核 Lean 证明
+Walker lists only odd primes. When $D$ is even and squarefree, reducing the Pell equation modulo 4 forces $B$ to be even.
 
-仓库固定了 Lean 4.36.0 和 [Mathlib fc4f59e](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842)。安装 elan 后，在仓库根目录运行
+The theorem `pairIndex` allows square factors in $D=ab$ and any $t$ satisfying the equation. Walker's expansion still applies. For example, take $D=8$ with fundamental solution $(3,1)$. The second coordinate is odd at step 1, and step 2 gives $(17,6)$. Here the product must include 2. This example comes from $m=32$, $n=1$, $t=3$, and $X=17$.
+
+The prime criterion also follows from Lucas sequence theory. Set $U_0=0$, $U_1=1$, and $U_{k+2}=2A U_{k+1}-U_k$. Then $y=BU_k$ and the discriminant is $4DB^2$. For a prime $p\mid D$, the first positive index at which $p\mid U_k$ is $p$, and $p\mid U_k$ exactly when $p\mid k$. See Carlo Sanna (2016), [*The p-adic valuation of Lucas sequences*, Lemma 2.1 (iv)–(v)](https://www.fq.math.ca/Papers1/54-2/Sanna02242016.pdf#page=3).
+
+This repository documents the application and its Lean formalization without claiming priority.
+
+## Verify the proof
+
+The project pins Lean 4.36.0 and [Mathlib fc4f59e](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842). With elan installed, run these commands from the repository root.
 
 ```sh
 lake update
@@ -46,4 +62,4 @@ lake exe cache get
 lake env lean PellIndex.lean
 ```
 
-[证明文件](PellIndex.lean) 末尾列出两条定理的公理依赖。最初的[公开 Gist](https://gist.github.com/GhostXia/97277d5d288f91a55d5d0c810c161462) 保留了查到 Walker 论文前的版本。
+The final lines of [PellIndex.lean](PellIndex.lean) print the axioms used by both theorems. The [original Gist](https://gist.github.com/GhostXia/97277d5d288f91a55d5d0c810c161462) preserves the earlier version written before we located Walker's paper.
