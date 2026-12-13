@@ -693,6 +693,321 @@ theorem normalizeAxis {D A B k X Y : ℕ}
     crossIndex hu ha hb hr hk four hX least,co,splitPrimes sf hu h hx four hX co,
     minimalObstruction hu h ha hb four hX least⟩
 
+/-! ## 004. Local obstructions and bounded-height lifting for powerful triples -/
+
+def DropTest (z t : ℕ) : Prop :=
+  (∀ p : ℕ, Nat.Prime p → p ∣ t+1 → p ∣ z → p^2 ∣ z) ∧
+  (∀ p : ℕ, Nat.Prime p → p ∣ 2*t-1 → p ∣ z-1 → p^2 ∣ z-1) ∧
+  (∀ p : ℕ, Nat.Prime p → p ∣ 2*t-1 → p ∣ z+1 → p^2 ∣ z+1)
+
+-- The two endpoints exchange places. The parameter t controls which
+-- primes can hide a missing square downstairs.
+theorem reflectedDescent {X z t : ℕ} (hz : 4 ≤ z) (ht : 0 < t)
+    (eq : X+z = t*z*(z^2-1)) (big : Triple X) :
+    z < X ∧ (Triple z ↔ DropTest z t) := by
+  unfold DropTest
+  obtain ⟨n,rfl⟩ := Nat.exists_eq_add_of_le hz
+  obtain ⟨r,rfl⟩ := Nat.exists_eq_add_of_le ht
+  unfold Triple at *
+  simp only [show 4+n-1 = 3+n by omega, show 2*(1+r)-1 = 1+2*r by omega] at *
+  let z := 4+n
+  let t := 1+r
+  have e : X+z+t*z = t*z*z^2 := by
+    rw [eq]
+    change t*z*(z^2-1)+t*z = _
+    nlinarith [congrArg (fun k => t*z*k) (Nat.sub_add_cancel (show 1 ≤ z^2 by unfold z; nlinarith))]
+  let a := t*(n+6)
+  let b := t*(n+2)
+  let u := 1+2*r
+  let q := t*(n^2+8*n+14)+r
+  have lm : X+1 = (3+n)*((3+n)*a+u) := by
+    unfold z t at e
+    unfold a u t
+    nlinarith only [e]
+  have lp : X = (4+n+1)*((4+n+1)*b+u)+1 := by
+    unfold z t at e
+    unfold b u t
+    nlinarith only [e]
+  have mid : X = (4+n)*q := by
+    unfold z t at e
+    unfold q t
+    nlinarith only [e]
+  have mq : q+(1+r+1) = t*(4+n)^2 := by unfold q t; ring
+  have qp : 1 < q := by unfold q t; nlinarith
+  have lt : 4+n < X := by rw [mid]; nlinarith
+  refine ⟨lt,?_⟩
+  constructor
+  · rintro ⟨l,c,h⟩
+    exact ⟨fun p hp _ d => c p (Nat.mem_primeFactors.mpr ⟨hp,d,by omega⟩),
+      fun p hp _ d => l p (Nat.mem_primeFactors.mpr ⟨hp,d,by omega⟩),
+      fun p hp _ d => h p (Nat.mem_primeFactors.mpr ⟨hp,d,by omega⟩)⟩
+  rintro ⟨g,h,i⟩
+  obtain ⟨L,C,R⟩ := big
+  rw [lm] at R
+  rw [lp,Nat.add_sub_cancel] at L
+  rw [mid] at C
+  have up : 0 < u := by unfold u; omega
+  refine ⟨pullPower (by omega) (by omega) R ?_ h, pullPower (by omega) (by omega) C ?_ g,
+    pullPower (by omega) (by omega) L ?_ i⟩
+  · exact fun p _ d f => (Nat.dvd_add_right (dvd_mul_of_dvd_left d a)).mp f
+  · intro p _ d f
+    apply (Nat.dvd_add_right f).mp
+    rw [mq]
+    exact dvd_mul_of_dvd_right (dvd_pow d (by decide)) _
+  · exact fun p _ d f => (Nat.dvd_add_right (dvd_mul_of_dvd_left d b)).mp f
+
+-- Reduce the root to an even representative of ±u, then descend on the divisor.
+private lemma noThreeDivisor (n : ℕ) (hn : n%4 = 3) (u : ℕ) : ¬ n ∣ u^2+1 := by
+  induction n using Nat.strong_induction_on generalizing u with
+  | ind n ih =>
+    intro d
+    let r := u%n
+    have hr : r < n := Nat.mod_lt _ (by omega)
+    have dr : n ∣ r^2+1 :=
+      (((Nat.mod_modEq u n).pow 2 |>.add_right 1).dvd_iff (dvd_refl n)).mpr d
+    obtain ⟨s,hs,even,ds⟩ : ∃ s : ℕ, s < n ∧ 2 ∣ s ∧ n ∣ s^2+1 := by
+      by_cases h : 2 ∣ r
+      · exact ⟨r,hr,h,dr⟩
+      refine ⟨n-r,by omega,by omega,?_⟩
+      have e : (n-r)^2+1 = n*n+(r^2+1)-n*(2*r) := by
+        have : (n-r)^2+1+n*(2*r) = n*n+(r^2+1) := by
+          nlinarith [congrArg (fun x : ℕ => x^2) (Nat.sub_add_cancel hr.le),
+            congrArg (fun x : ℕ => x*r) (Nat.sub_add_cancel hr.le)]
+        omega
+      rw [e]
+      exact Nat.dvd_sub (dvd_add (dvd_mul_right _ _) dr) (dvd_mul_right _ _)
+    obtain ⟨q,hq⟩ := ds
+    have lt : q < n := by
+      by_contra! h
+      by_cases hs0 : s = 0
+      · subst s; have := Nat.mul_le_mul_left n h; nlinarith [show 3 ≤ n by omega]
+      nlinarith [show 0 < s by omega,Nat.mul_le_mul_left n h, Nat.pow_le_pow_left (show s+1 ≤ n by omega) 2]
+    have mod : q%4 = 3 := by
+      obtain ⟨a,ha⟩ := even
+      have eq : s^2+1 = 4*a^2+1 := by rw [ha]; ring
+      have hm := congrArg (fun x : ℕ => x%4) hq
+      rw [eq,Nat.mul_mod n q,hn] at hm
+      omega
+    exact ih q lt mod s ⟨n,by rw [hq,mul_comm]⟩
+
+-- A square input has no reflected root divisible by four.
+theorem squareBarrier {u z t : ℕ} (hz : 4 ≤ z) (four : 4 ∣ z) :
+    u^2+z ≠ t*z*(z^2-1) := by
+  intro e
+  have d : z-1 ∣ u^2+1 := by
+    have h : z^2-1 = (z-1)*(z+1) := by
+      have : z^2 = (z-1)*(z+1)+1 := by
+        nlinarith [Nat.sub_add_cancel (show 1 ≤ z by omega)]
+      omega
+    have f : z-1 ∣ u^2+z := by
+      rw [e,h]; exact dvd_mul_of_dvd_right (dvd_mul_right _ _) _
+    rw [show u^2+1 = u^2+z-(z-1) by omega]
+    exact Nat.dvd_sub f (dvd_refl _)
+  exact noThreeDivisor (z-1) (by omega) u d
+
+def PassesAt (x p : ℕ) : Prop :=
+  (p ∣ x-1 → p^2 ∣ x-1) ∧ (p ∣ x → p^2 ∣ x) ∧ (p ∣ x+1 → p^2 ∣ x+1)
+
+private lemma passMultiple {p x : ℕ} (hp : Nat.Prime p) (hx : 1 ≤ x) (d : p^2 ∣ x) :
+    PassesAt x p := by
+  have w : p ∣ x := (dvd_pow_self _ (by decide : 2 ≠ 0)).trans d
+  refine ⟨fun a => ?_,fun _ => d,fun a => (hp.not_dvd_one ((Nat.dvd_add_right w).mp a)).elim⟩
+  exact (hp.not_dvd_one (by simpa [show x-(x-1) = 1 by omega] using Nat.dvd_sub w a)).elim
+
+
+private lemma factorsDrop {z : ℕ} (hz : 4 ≤ z) :
+    z ∣ z*(z^2-1) ∧ z-1 ∣ z*(z^2-1) ∧ z+1 ∣ z*(z^2-1) := by
+  have e : z^2 = (z-1)*(z+1)+1 := by nlinarith [Nat.sub_add_cancel (show 1 ≤ z by omega)]
+  rw [e,Nat.add_sub_cancel]
+  exact ⟨dvd_mul_right _ _,dvd_mul_of_dvd_right (dvd_mul_right _ _) _,
+    dvd_mul_of_dvd_right (dvd_mul_left _ _) _⟩
+
+theorem modularShadow {X : ℕ} (four : 4 ∣ X) (M H : ℕ) (hm : 0 < M) :
+    ∃ z t : ℕ, H < z ∧ 4 ≤ z ∧ 4 ∣ z ∧ 0 < t ∧
+      X+z ≡ t*z*(z^2-1) [MOD M] ∧ DropTest z t := by
+  let z := M*(4*(X+H+1))-X
+  have e : X+z = M*(4*(X+H+1)) := by
+    unfold z
+    have := Nat.le_mul_of_pos_left (4*(X+H+1)) hm
+    omega
+  have l := Nat.le_mul_of_pos_left (4*(X+H+1)) hm
+  have hz : 4 ≤ z := by omega
+  have f : 4 ∣ z := (Nat.dvd_add_right four).mp (by
+    rw [e]; exact dvd_mul_of_dvd_right (dvd_mul_right _ _) _)
+  let t := M*(z*(z^2-1))
+  have ht : 0 < t := Nat.mul_pos hm (Nat.mul_pos (by omega) (by
+    have : 2 ≤ z^2 := by nlinarith
+    omega))
+  refine ⟨z,t,by omega,hz,f,ht,?_,?_⟩
+  · have d : M ∣ t*z*(z^2-1) := dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (dvd_mul_right _ _) _) _
+    exact (Nat.modEq_zero_iff_dvd.mpr ⟨_,e⟩).trans (Nat.modEq_zero_iff_dvd.mpr d).symm
+  obtain ⟨a,b,c⟩ := factorsDrop hz
+  have no {p : ℕ} (hp : Nat.Prime p) (d : p ∣ 2*t-1) (u : p ∣ z*(z^2-1)) : False := by
+    have v : p ∣ 2*t := dvd_mul_of_dvd_right (dvd_mul_of_dvd_right u M) _
+    exact hp.not_dvd_one (by simpa [show 2*t-(2*t-1) = 1 by omega] using Nat.dvd_sub v d)
+  exact ⟨fun _ hp d u => (hp.not_dvd_one ((Nat.dvd_add_right
+      (dvd_mul_of_dvd_right (u.trans a) M)).mp d)).elim,
+    fun _ hp d u => (no hp d (u.trans b)).elim,fun _ hp d u => (no hp d (u.trans c)).elim⟩
+-- All prime tests up to B can hold while no reflected root is divisible by four.
+theorem finiteBlindSpot (B : ℕ) :
+    ∃ X : ℕ, B < X ∧ 4 ∣ X ∧ (∀ p : ℕ, Nat.Prime p → p ≤ B → PassesAt X p) ∧
+      (∀ M H : ℕ, 0 < M → ∃ z t : ℕ, H < z ∧ 4 ≤ z ∧ 4 ∣ z ∧ 0 < t ∧
+        X+z ≡ t*z*(z^2-1) [MOD M] ∧ DropTest z t) ∧
+      ∀ z t : ℕ, 4 ≤ z → 4 ∣ z → X+z ≠ t*z*(z^2-1) := by
+  let u := 2*((B+1)*B.factorial)
+  have hu : B < u := by
+    have := Nat.le_mul_of_pos_right (B+1) (Nat.factorial_pos B)
+    unfold u; omega
+  have hx : B < u^2 := by nlinarith
+  have four : 4 ∣ u^2 := pow_dvd_pow_of_dvd (dvd_mul_right 2 _) 2
+  refine ⟨u^2,hx,four,?_,modularShadow four,fun _ _ hz f => squareBarrier hz f⟩
+  intro p hp le
+  exact passMultiple hp (by omega) (pow_dvd_pow_of_dvd
+    (dvd_mul_of_dvd_right (dvd_mul_of_dvd_right (Nat.dvd_factorial hp.pos le) _) _) 2)
+
+-- A single finite modulus controls all roots up to H, without bounding t.
+theorem boundedLift {X z t M : ℕ} (hz : 4 ≤ z) (ht : 0 < t)
+    (size : (z*(z^2-1))^2 ∣ M)
+    (e : X+z ≡ t*z*(z^2-1) [MOD M]) (test : DropTest z t) :
+    ∃ q : ℕ, 0 < q ∧ X+z = q*z*(z^2-1) ∧ DropTest z q := by
+  let F := z*(z^2-1)
+  have pos : 0 < F := Nat.mul_pos (by omega) (by
+    have : 2 ≤ z^2 := by nlinarith
+    omega)
+  rw [mul_assoc t, mul_comm t] at e
+  have ee : X+z ≡ F*t [MOD F*F] := e.of_dvd (by rw [← sq]; exact size)
+  obtain ⟨q,hq⟩ := (ee.dvd_iff (dvd_mul_right F F)).mpr (dvd_mul_right F t)
+  have qp : 0 < q := by by_contra! h; rw [show q = 0 by omega,mul_zero] at hq; omega
+  rw [hq] at ee
+  have eq := Nat.ModEq.mul_left_cancel' pos.ne' ee
+  have eq2 : 2*q-1 ≡ 2*t-1 [MOD F] :=
+    Nat.ModEq.sub (by omega) (by omega) (eq.mul_left 2) (Nat.ModEq.refl _)
+  obtain ⟨a,b,c⟩ := factorsDrop hz
+  refine ⟨q,qp,by rw [hq,mul_assoc q,mul_comm q],?_,?_,?_⟩
+  · exact fun p hp d u => test.1 p hp (((eq.add_right 1).dvd_iff (u.trans a)).mp d) u
+  · exact fun p hp d u => test.2.1 p hp ((eq2.dvd_iff (u.trans b)).mp d) u
+  · exact fun p hp d u => test.2.2 p hp ((eq2.dvd_iff (u.trans c)).mp d) u
+
+theorem heightBridge {X H : ℕ} (big : Triple X) :
+    (∃ z t : ℕ, 4 ≤ z ∧ z ≤ H ∧ 0 < t ∧ X+z = t*z*(z^2-1) ∧ z < X ∧ Triple z) ↔
+    (∃ z t : ℕ, 4 ≤ z ∧ z ≤ H ∧ 0 < t ∧
+      X+z ≡ t*z*(z^2-1) [MOD (H+1).factorial^2] ∧ DropTest z t) := by
+  constructor
+  · rintro ⟨z,t,hz,le,ht,e,_,h⟩
+    exact ⟨z,t,hz,le,ht,by rw [e],(reflectedDescent hz ht e big).2.mp h⟩
+  rintro ⟨z,t,hz,le,ht,e,test⟩
+  have sz : (z*(z^2-1))^2 ∣ (H+1).factorial^2 := by
+    have f : z^2 = (z-1)*(z+1)+1 := by nlinarith [Nat.sub_add_cancel (show 1 ≤ z by omega)]
+    apply pow_dvd_pow_of_dvd
+    apply dvd_trans _ (Nat.factorial_dvd_factorial (show z+1 ≤ H+1 by omega))
+    refine ⟨(z-2).factorial,?_⟩
+    have fac (a : ℕ) (ha : 1 ≤ a) : a.factorial = a*(a-1).factorial := by
+      simpa [Nat.sub_add_cancel ha] using Nat.factorial_succ (a-1)
+    rw [f,Nat.add_sub_cancel,Nat.factorial_succ,fac z (by omega),fac (z-1) (by omega),
+      show z-1-1 = z-2 by omega]
+    ring
+  obtain ⟨q,hq,eq,good⟩ := boundedLift hz ht sz e test
+  obtain ⟨lt,iff⟩ := reflectedDescent hz hq eq big
+  exact ⟨z,q,hz,le,hq,eq,lt,iff.mpr good⟩
+
+-- Keep the endpoints in order. A square target already has a powerful center.
+theorem squareTarget {X z t u : ℕ} (h : Triple X) (hz : 4 ≤ z) (hu : z = u^2)
+    (ht : 0 < t) (eq : X = z+t*(z^2-1)) :
+    z < X ∧ (Triple z ↔
+      (∀ p : ℕ, Nat.Prime p → p ∣ 2*t+1 → p ∣ z-1 → p^2 ∣ z-1) ∧
+      (∀ p : ℕ, Nat.Prime p → p ∣ 2*t-1 → p ∣ z+1 → p^2 ∣ z+1)) := by
+  have f : z^2 = (z-1)*(z+1)+1 := by nlinarith [Nat.sub_add_cancel (show 1 ≤ z by omega)]
+  rw [f,Nat.add_sub_cancel] at eq
+  have pos : 0 < t*((z-1)*(z+1)) := Nat.mul_pos ht (Nat.mul_pos (by omega) (by omega))
+  have l : X-1 = (z-1)*(t*(z+1)+1) := by
+    have e : X = (z-1)*(t*(z+1)+1)+1 := by
+      rw [eq]; nlinarith only [Nat.sub_add_cancel (show 1 ≤ z by omega)]
+    omega
+  have r : X+1 = (z+1)*(t*(z-1)+1) := by rw [eq]; ring
+  refine ⟨by omega,?_⟩
+  constructor
+  · rintro ⟨a,_,b⟩
+    exact ⟨fun p hp _ d => a p (Nat.mem_primeFactors.mpr ⟨hp,d,by omega⟩),
+      fun p hp _ d => b p (Nat.mem_primeFactors.mpr ⟨hp,d,by omega⟩)⟩
+  rintro ⟨a,b⟩
+  obtain ⟨L,_,R⟩ := h
+  rw [l] at L
+  rw [r] at R
+  refine ⟨pullPower (by omega) (by omega) L ?_ a,?_,pullPower (by omega) (by omega) R ?_ b⟩
+  · intro p _ d v
+    have e : t*(z+1)+1 = t*(z-1)+(2*t+1) := by
+      rw [show z+1 = z-1+2 by omega]; ring
+    rw [e] at v
+    exact (Nat.dvd_add_right (dvd_mul_of_dvd_right d t)).mp v
+  · intro p hp
+    obtain ⟨pr,d,_⟩ := Nat.mem_primeFactors.mp hp
+    rw [hu] at d ⊢
+    exact pow_dvd_pow_of_dvd (pr.dvd_of_dvd_pow d) 2
+  · intro p _ d v
+    have e : t*(z+1) = (t*(z-1)+1)+(2*t-1) := by
+      rw [show z+1 = z-1+2 by omega,mul_add]; omega
+    apply (Nat.dvd_add_right v).mp
+    rw [← e]
+    exact dvd_mul_of_dvd_right d _
+
+-- Square inputs admit a different test with the endpoints kept in order.
+theorem squareBypass {X z u : ℕ} (hz : 4 ≤ z) (hu : z = u^2)
+    (eq : X = z*(2*z^2-1)^2) :
+    X = (u*(2*z^2-1))^2 ∧ (Triple X → z < X ∧ (Triple z ↔ (3 ∣ z-1 → 9 ∣ z-1))) := by
+  refine ⟨by rw [eq,mul_pow,← hu],?_⟩
+  intro h
+  have e : X = z+4*z^3*(z^2-1) := by
+    have k : 1 ≤ z^2 := by nlinarith
+    have a := Nat.sub_add_cancel k
+    have b := Nat.sub_add_cancel (show 1 ≤ 2*z^2 by omega)
+    rw [eq]
+    calc
+      _ = z*((2*z^2-1)+1)^2 - z*(2*(2*z^2-1)+1) := by
+        have f : z*((2*z^2-1)+1)^2 = z*(2*z^2-1)^2+z*(2*(2*z^2-1)+1) := by ring
+        omega
+      _ = _ := by
+        rw [b]
+        have f : z*(2*z^2)^2 = z+4*z^3*(z^2-1)+z*(2*(2*z^2-1)+1) := by
+          nlinarith only [congrArg (fun w => 4*z^3*w) a,congrArg (fun w => 2*z*w) b]
+        omega
+  have hp : 0 < 4*z^3 := Nat.mul_pos (by decide) (pow_pos (by omega) _)
+  obtain ⟨lt,iff⟩ := squareTarget h hz hu hp e
+  refine ⟨lt,?_⟩
+  constructor
+  · exact fun good d => good.1 3 (Nat.mem_primeFactors.mpr ⟨Nat.prime_three,d,by omega⟩)
+  intro ok
+  apply iff.mpr
+  constructor
+  · intro p pr d a
+    have w : p ∣ 9 := by
+      have id : 2*(4*z^3)+1 = 8*(z-1)*(z^2+z+1)+9 := by
+        have f := Nat.sub_add_cancel (show 1 ≤ z by omega)
+        nlinarith only [congrArg (fun i => 8*i*(z^2+z+1)) f]
+      rw [id] at d
+      exact (Nat.dvd_add_right (dvd_mul_of_dvd_left (dvd_mul_of_dvd_right a _) _)).mp d
+    have pe := (Nat.prime_dvd_prime_iff_eq pr Nat.prime_three).mp
+      (pr.dvd_of_dvd_pow (show p ∣ 3^2 from w))
+    subst p
+    exact ok a
+  intro p pr d a
+  have w : p ∣ 9 := by
+    have id : 2*(4*z^3)-1+9 = 8*(z+1)*(z^2-z+1) := by
+      have f := Nat.sub_add_cancel (show z ≤ z^2 by nlinarith)
+      have g : 2*(4*z^3)+8 = 8*(z+1)*(z^2-z+1) := by
+        nlinarith only [congrArg (fun i => 8*(z+1)*i) f]
+      omega
+    apply (Nat.dvd_add_right d).mp
+    rw [id]
+    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right a _) _
+  have pe := (Nat.prime_dvd_prime_iff_eq pr Nat.prime_three).mp
+    (pr.dvd_of_dvd_pow (show p ∣ 3^2 from w))
+  subst p
+  rw [hu] at a
+  have m : u^2%3 = 0 ∨ u^2%3 = 1 := by
+    rw [Nat.pow_mod]
+    rcases (show u%3 = 0 ∨ u%3 = 1 ∨ u%3 = 2 by omega) with v|v|v <;> simp [v]
+  omega
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -703,3 +1018,10 @@ end PellDescent
 #print axioms PellDescent.crossCube
 #print axioms PellDescent.crossFamily
 #print axioms PellDescent.normalizeAxis
+#print axioms PellDescent.reflectedDescent
+#print axioms PellDescent.squareBarrier
+#print axioms PellDescent.finiteBlindSpot
+#print axioms PellDescent.boundedLift
+#print axioms PellDescent.heightBridge
+#print axioms PellDescent.squareTarget
+#print axioms PellDescent.squareBypass

@@ -71,4 +71,4 @@ lake exe cache get
 lake env lean PellDescent.lean
 ```
 
-The eight axiom reports use only `propext`, `Classical.choice` and `Quot.sound`.
+The axiom reports use only `propext`, `Classical.choice` and `Quot.sound`. The same file also verifies [entry 004 on local obstructions and bounded-height lifting](004.md).

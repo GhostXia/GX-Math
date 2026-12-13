@@ -71,4 +71,4 @@ lake exe cache get
 lake env lean PellDescent.lean
 ```
 
-八项公理检查均只依赖 `propext`、`Classical.choice` 和 `Quot.sound`。
+公理检查均只依赖 `propext`、`Classical.choice` 和 `Quot.sound`。同一文件也验证了[第 004 项的局部障碍与有界高度桥梁定理](004.zh-CN.md)。
