@@ -3,7 +3,7 @@ import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import Mathlib.Data.Nat.GCD.BigOperators
-
+import Mathlib.Algebra.GCDMonoid.Nat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Zify
@@ -1008,6 +1008,397 @@ theorem squareBypass {X z u : ℕ} (hz : 4 ≤ z) (hu : z = u^2)
     rcases (show u%3 = 0 ∨ u%3 = 1 ∨ u%3 = 2 by omega) with v|v|v <;> simp [v]
   omega
 
+/-! ## 005. Bounded lattice projections and obstructions for powerful triples -/
+
+private theorem pellOrbit (D A B M : ℕ) (S : List (ℕ × ℕ))
+    (hd : 1 < D) (hb : 0 < B) (unit : A^2 = D*B^2+1)
+    (small : ∀ x : Fin A, ∀ y : Fin B, x.val^2 = D*y.val^2+1 → y.val = 0)
+    (base : (1 % M,0 % M) ∈ S)
+    (step : ∀ p ∈ S, ((A*p.1+D*B*p.2) % M,(B*p.1+A*p.2) % M) ∈ S)
+    (x y : ℕ) (he : x^2 = D*y^2+1) : (x % M,y % M) ∈ S := by
+  apply pellInduction D A B (fun u v => (u % M, v % M) ∈ S) hd hb unit small base _ x y he
+  intro u v huv
+  have hh := step _ huv
+  change ((A*(u%M)+D*B*(v%M))%M,(B*(u%M)+A*(v%M))%M) ∈ S at hh
+  simpa only [Nat.add_mod, Nat.mul_mod, Nat.mod_mod] using hh
+
+def rad (n : ℕ) := n.primeFactors.prod id
+lemma rad_sq_dvd {n : ℕ} (h : Powerful n) : rad n ^ 2 ∣ n := by
+  unfold rad
+  rw [← Finset.prod_pow]
+  suffices ∀ s : Finset ℕ, s ⊆ n.primeFactors → (∏ p ∈ s, id p ^ 2) ∣ n from
+    this _ (Finset.Subset.refl _)
+  intro s
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    intro hs
+    rw [Finset.prod_insert ha]
+    have hx := hs (Finset.mem_insert_self a s)
+    have ht : s ⊆ n.primeFactors := fun _ hp => hs (Finset.mem_insert_of_mem hp)
+    refine Nat.Coprime.mul_dvd_of_dvd_of_dvd ?_ (h a hx) (ih ht)
+    refine Nat.coprime_prod_right_iff.mpr fun p hp => Nat.Coprime.pow 2 2 ?_
+    exact (Nat.coprime_primes (Nat.prime_of_mem_primeFactors hx)
+      (Nat.prime_of_mem_primeFactors (ht hp))).mpr (fun e => ha (e ▸ hp))
+
+theorem squareCube {n : ℕ} (hn : 0 < n) (h : Powerful n) :
+    ∃ d u : ℕ, 0 < d ∧ 0 < u ∧ n = u^2*d^3 := by
+  obtain ⟨a, ha⟩ := rad_sq_dvd h
+  obtain ⟨b,d,hb,hs⟩ := exists_sq_mul_squarefree a
+  have hd : d ∣ n := by rw [ha, ← hb]; exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _
+  have hr : d ∣ rad n := by
+    have hm := Nat.primeFactors_mono hd hn.ne'
+    have hh := Finset.prod_dvd_prod_of_subset _ _ id hm
+    simpa [rad, id, Nat.prod_primeFactors_of_squarefree hs] using hh
+  obtain ⟨t,ht⟩ := hr
+  have eq : n = (t*b)^2*d^3 := by rw [ha, ht, ← hb]; ring
+  exact ⟨d,t*b,Nat.pos_of_ne_zero hs.ne_zero, Nat.pos_of_ne_zero (by
+    intro h0; rw [h0] at eq; simp at eq; omega),eq⟩
+
+private lemma cancelSquare {a b x : ℕ} (ha : 0 < a) (e : a^2*b = x^2) :
+    ∃ r : ℕ, b = r^2 := by
+  obtain ⟨r,hr⟩ := (Nat.pow_dvd_pow_iff (by decide : 2 ≠ 0)).mp
+    (show a^2 ∣ x^2 from ⟨b,e.symm⟩)
+  rw [hr,mul_pow] at e
+  exact ⟨r,Nat.eq_of_mul_eq_mul_left (pow_pos ha 2) e⟩
+-- A shared cube coefficient would make the product a square.
+def DifferentClass (x y : ℕ) : Prop := ¬ ∃ r : ℕ, x*y = r^2
+
+-- A smaller point over a fundamental solution has to change square class.
+theorem fundamentalGap {d Y X z s q : ℕ} (hd : d%8 = 7)
+    (unit : X^2 = d*Y^2+1)
+    (first : ∀ x y : ℕ, 0 < y → x^2 = d*y^2+1 → Y ≤ y)
+    (hz : 1 < z) (lt : z < X) (four : 4 ∣ z) (eq : z^2 = d*s^2*q+1) :
+    q%8 = 1 ∧ (¬ ∃ r : ℕ, q = r^2) ∧ 17 ≤ q := by
+  have ns : ¬ ∃ r : ℕ, q = r^2 := by
+    rintro ⟨r,rfl⟩
+    have e : z^2 = d*(s*r)^2+1 := by rw [eq]; ring
+    have pos : 0 < s*r := by
+      by_contra! h
+      rw [show s*r = 0 by omega] at e
+      nlinarith
+    have le := first _ _ pos e
+    have h := Nat.mul_le_mul_left d (Nat.pow_le_pow_left le 2)
+    have := Nat.pow_lt_pow_left lt (by decide : 2 ≠ 0)
+    omega
+  have eight : 8 ∣ z^2 := dvd_trans (by decide : 8 ∣ 4^2) (pow_dvd_pow_of_dvd four 2)
+  have m : (d*s^2*q)%8 = 7 := by omega
+  have r := residue (m := d*s^2*q) (r := s) (k := d*q) (by ring) (by omega)
+  rw [Nat.mul_mod d q,hd] at r
+  have one : q%8 = 1 := by omega
+  refine ⟨one,ns,?_⟩
+  by_contra! h
+  rcases (show q = 1 ∨ q = 9 by omega) with a|a
+  · exact ns ⟨1,by omega⟩
+  · exact ns ⟨3,by omega⟩
+
+-- A prime missing its square must occur once in the quotient and miss the grid.
+private lemma gridProduct {A k : ℕ} (ha : 0 < A) (hk : 0 < k) (good : Powerful A) :
+    Powerful (A*k) ↔ ∀ p : ℕ, Nat.Prime p → ¬ p ∣ A → p ∣ k → p^2 ∣ k := by
+  constructor
+  · intro h p pr miss dv
+    exact ((pr.coprime_iff_not_dvd.mpr miss).pow_left 2).dvd_of_dvd_mul_left
+      (h p (Nat.mem_primeFactors.mpr ⟨pr,dvd_mul_of_dvd_right dv A,(Nat.mul_pos ha hk).ne'⟩))
+  intro h p hp
+  obtain ⟨pr,d,_⟩ := Nat.mem_primeFactors.mp hp
+  by_cases a : p ∣ A
+  · exact dvd_mul_of_dvd_left (good p (Nat.mem_primeFactors.mpr ⟨pr,a,ha.ne'⟩)) _
+  exact dvd_mul_of_dvd_right (h p pr a ((pr.dvd_mul.mp d).resolve_left a)) _
+
+theorem gridTest {z D B q k : ℕ} (hz : 1 < z) (four : 4 ∣ z)
+    (hd : Powerful D) (hb : Powerful B)
+    (ends : z^2 = D*q+1) (mid : z = B*k) :
+    Triple z ↔ ∀ p : ℕ, Nat.Prime p → ¬ p ∣ B*D → p ∣ k*q → p^2 ∣ k*q := by
+  have ep : 0 < D*q := by nlinarith
+  have mp : 0 < B*k := by omega
+  have e : (z-1)*(z+1) = D*q := by nlinarith [Nat.sub_add_cancel (show 1 ≤ z by omega)]
+  have a : 0 < B := Nat.pos_of_mul_pos_right mp
+  have b : 0 < D := Nat.pos_of_mul_pos_right ep
+  have g : Powerful (B*D) := (gridProduct a b hb).mpr
+    (fun p pr _ d => hd p (Nat.mem_primeFactors.mpr ⟨pr,d,b.ne'⟩))
+  have f : (z-1)*z*(z+1) = B*D*(k*q) := by
+    rw [show (z-1)*z*(z+1) = z*((z-1)*(z+1)) by ring,e,mid]; ring
+  have r := productTriple hz four
+  rw [f] at r
+  exact r.symm.trans (gridProduct (Nat.mul_pos a b)
+    (Nat.mul_pos (Nat.pos_of_mul_pos_left mp) (Nat.pos_of_mul_pos_left ep)) g)
+private lemma gridSquare {d N : ℕ} (sf : Squarefree d) (hp : 0 < N)
+    (h : Powerful N) (dv : d ∣ N) : d^2 ∣ N := by
+  have hm := Nat.primeFactors_mono dv hp.ne'
+  have hh := Finset.prod_dvd_prod_of_subset _ _ id hm
+  have dr : d ∣ rad N := by simpa [rad,id,Nat.prod_primeFactors_of_squarefree sf] using hh
+  exact (pow_dvd_pow_of_dvd dr 2).trans (rad_sq_dvd h)
+
+lemma endPower {z : ℕ} (hz : 1 < z) (big : Triple z) : Powerful (z^2-1) := by
+  have e : z^2 = (z-1)*(z+1)+1 := by nlinarith [Nat.sub_add_cancel (show 1 ≤ z by omega)]
+  rw [e,Nat.add_sub_cancel]
+  exact (gridProduct (by omega) (by omega) big.1).mpr
+    (fun p hp _ d => big.2.2 p (Nat.mem_primeFactors.mpr ⟨hp,d,by omega⟩))
+
+-- The entire first period, even allowing independent signs at primes of d.
+theorem firstCellGap {d z : ℕ} (sf : Squarefree d) (hd : d%8 = 7)
+    (hz : 1 < z) (four : 4 ∣ z) (big : Triple z) (dv : d ∣ z^2-1) :
+    d^2 ∣ z^2-1 ∧ 23*d^2+1 ≤ z^2 ∧ 4*d < z := by
+  have pos : 0 < z^2-1 := by
+    have : 1 < z^2 := by nlinarith
+    omega
+  have sq := gridSquare sf pos (endPower hz big) dv
+  refine ⟨sq,?_⟩
+  obtain ⟨q,eq⟩ := sq
+  have e : z^2 = q*d^2+1 := by rw [mul_comm]; omega
+  have eight : 8 ∣ z^2 := dvd_trans (by decide : 8 ∣ 4^2) (pow_dvd_pow_of_dvd four 2)
+  have m : q%8 = 7 := by
+    have := residue eq (by omega)
+    omega
+  have lower : 23 ≤ q := by
+    by_contra! h
+    rcases (show q = 7 ∨ q = 15 by omega) with a|a
+    · subst q
+      have r := pellOrbit 7 8 3 8 [(1,0),(0,3),(7,0),(0,5)]
+        (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) z d e
+      simp [hd] at r
+    subst q
+    have p3 : 3 ∣ z^2-1 := eq.symm ▸ dvd_mul_of_dvd_right (by decide : 3 ∣ 15) (d^2)
+    have p9 := endPower hz big 3 (Nat.mem_primeFactors.mpr ⟨Nat.prime_three,p3,pos.ne'⟩)
+    rw [eq] at p9
+    have p : 3 ∣ d := Nat.prime_three.dvd_of_dvd_pow (show 3 ∣ d^2 by omega)
+    have r := pellOrbit 15 4 1 9 [(1,0),(4,1),(4,8)]
+      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) z d e
+    simp only [List.mem_cons,List.not_mem_nil,Prod.mk.injEq] at r
+    have rem : 3 ∣ d%9 := ((Nat.mod_modEq d 9).dvd_iff (by decide : 3 ∣ 9)).mpr p
+    have r0 : d%9 = 0 := by
+      rcases r with a|a|a|a
+      · exact a.2
+      · rw [a.2] at rem; contradiction
+      · rw [a.2] at rem; contradiction
+      · contradiction
+    exact Nat.squarefree_iff_prime_squarefree.mp sf 3 Nat.prime_three (Nat.dvd_of_mod_eq_zero r0)
+  have bound : 23*d^2+1 ≤ z^2 := by rw [e]; exact Nat.add_le_add_right (Nat.mul_le_mul_right _ lower) _
+  refine ⟨bound,?_⟩
+  by_contra! h
+  nlinarith [Nat.pow_le_pow_left h 2]
+
+-- Take the least absolute residue modulo B*D, with B dividing X and D dividing X²−1.
+theorem gridRoot {X B D : ℕ} (hb : 4 ∣ B) (bx : B ∣ X)
+    (hd : 1 < D) (dx : D ∣ X^2-1) (hx : 1 < X) (fit : B*D ≤ X) (bp : 0 < B) :
+    ∃ z k q : ℕ, 1 < z ∧ 4 ∣ z ∧ 2*z ≤ B*D ∧ z < X ∧ z = B*k ∧
+      z^2 = D*q+1 ∧ (X ≡ z [MOD B*D] ∨ B*D ∣ X+z) := by
+  let M := B*D
+  let r := X%M
+  have mp : 0 < M := Nat.mul_pos bp (by omega)
+  have lt : r < M := Nat.mod_lt X mp
+  have eq : X ≡ r [MOD M] := (Nat.mod_modEq _ _).symm
+  have bm : B ∣ M := dvd_mul_right _ _
+  have dm : D ∣ M := dvd_mul_left _ _
+  have br := (eq.dvd_iff bm).mp bx
+  have x1 : X^2 ≡ 1 [MOD D] := by
+    obtain ⟨w,hw⟩ := dx
+    have : X^2 = D*w+1 := by
+      have : 1 ≤ X^2 := by nlinarith
+      omega
+    rw [this]
+    exact Nat.add_modEq_right_iff.mpr (dvd_mul_right _ _)
+  have r1 := ((eq.of_dvd dm).pow 2).symm.trans x1
+  have rp : 0 < r := by
+    by_contra! h
+    rw [show r = 0 by omega,zero_pow (by decide : 2 ≠ 0)] at r1
+    have d := (r1.dvd_iff (dvd_refl D)).mp (dvd_zero _)
+    have := Nat.le_of_dvd (by decide) d
+    omega
+  obtain ⟨z,zp,bz,small,ze,sign⟩ : ∃ z : ℕ, 0 < z ∧ B ∣ z ∧ 2*z ≤ M ∧
+      z^2 ≡ 1 [MOD D] ∧ (X ≡ z [MOD M] ∨ M ∣ X+z) := by
+    by_cases a : 2*r ≤ M
+    · exact ⟨r,rp,br,a,r1,Or.inl eq⟩
+    have e : (M-r)^2+r*(2*M) = M*M+r^2 := by
+      nlinarith [congrArg (fun i : ℕ => i^2) (Nat.sub_add_cancel lt.le),
+        congrArg (fun i : ℕ => i*M) (Nat.sub_add_cancel lt.le)]
+    have w : (M-r)^2 ≡ r^2 [MOD D] := by
+      calc
+        _ ≡ (M-r)^2+r*(2*M) [MOD D] := (Nat.add_modEq_left_iff.mpr
+          (dvd_mul_of_dvd_right (dvd_mul_of_dvd_right dm _) _)).symm
+        _ = _ := e
+        _ ≡ r^2 [MOD D] := Nat.add_modEq_right_iff.mpr (dvd_mul_of_dvd_left dm _)
+    refine ⟨M-r,by omega,Nat.dvd_sub bm br,by omega,w.trans r1,Or.inr ?_⟩
+    exact ((eq.add_right (M-r)).dvd_iff (dvd_refl M)).mpr (by rw [Nat.add_sub_of_le lt.le])
+  have f := hb.trans bz
+  have hz : 1 < z := by omega
+  have dv : D ∣ z^2-1 := by
+    have e := Nat.ModEq.sub (show 1 ≤ z^2 by nlinarith) (le_refl 1) ze (Nat.ModEq.refl 1)
+    rw [Nat.sub_self] at e
+    exact Nat.modEq_zero_iff_dvd.mp e
+  obtain ⟨q,hq⟩ := dv
+  obtain ⟨k,hk⟩ := bz
+  have : 1 ≤ z^2 := by nlinarith
+  exact ⟨z,k,q,hz,f,small,by unfold M at small; omega,hk,by omega,sign⟩
+
+-- Every center yields a smaller candidate, even when the original point is fundamental.
+theorem tiltedRoot {X : ℕ} (hx : 1 < X) (four : 4 ∣ X) (big : Triple X) :
+    ∃ z a s : ℕ, 1 < z ∧ 8 ∣ z ∧ 3*z+4 ≤ X ∧ z+1 = s^2 ∧
+      X = a*(z+1)+1 ∧ a%4 = 3 ∧ a ∣ s ∧
+      DifferentClass (X^2-1) (z^2-1) ∧
+      (Triple z ↔ Powerful (z-1) ∧ Powerful z) := by
+  obtain ⟨a,u,ha,hu,h⟩ := squareCube (by omega) big.1
+  let s := u*a
+  have e : X-1 = s^2*a := by unfold s; rw [h]; ring
+  have odd : a%4 = 3 := by
+    have := residue e (by omega)
+    omega
+  have a3 : 3 ≤ a := by omega
+  have s3 : 3 ≤ s := a3.trans (Nat.le_mul_of_pos_left _ hu)
+  have s2 : 9 ≤ s^2 := by nlinarith
+  have sm : s^2%8 = 1 := by
+    have h1 : s^2%2 = 1 := by
+      by_contra! h0
+      have : 2 ∣ s^2*a := dvd_mul_of_dvd_left (by omega : 2 ∣ s^2) _
+      omega
+    simpa using (residue (m := s^2) (r := s) (k := 1) (by simp) h1)
+  let z := s^2-1
+  have ez : z+1 = s^2 := by unfold z; omega
+  have hz : 1 < z := by omega
+  have ex : X = a*(z+1)+1 := by rw [ez,mul_comm]; omega
+  have small : 3*z+4 ≤ X := by nlinarith
+  have da : a ∣ s := dvd_mul_left _ _
+  refine ⟨z,a,s,hz,by omega,small,ez,ex,odd,da,?_,?_⟩
+  · have ca : Nat.Coprime a 2 := Nat.coprime_two_right.mpr (Nat.odd_iff.mpr (by omega))
+    have cl : Nat.Coprime a (X+1) := by
+      rw [ex, Nat.add_assoc, Nat.coprime_mul_left_add_right]
+      exact ca
+    have cr : Nat.Coprime a (z-1) := by
+      apply Nat.coprime_of_dvd
+      intro p pr d v
+      have dz : p ∣ z+1 := by rw [ez]; exact dvd_pow (d.trans da) (by decide)
+      have d2 : p ∣ 2 := by simpa [show z+1-(z-1) = 2 by omega] using Nat.dvd_sub dz v
+      exact pr.not_dvd_one (ca.gcd_eq_one ▸ Nat.dvd_gcd d d2)
+    have f (n : ℕ) (hn : 1 < n) : n^2-1 = (n-1)*(n+1) := by
+      have : n^2 = (n-1)*(n+1)+1 := by nlinarith [Nat.sub_add_cancel (show 1 ≤ n by omega)]
+      omega
+    rintro ⟨r,hr⟩
+    have id : (z+1)^2*(a*((X+1)*(z-1))) = r^2 := by
+      rw [← hr,f X hx,f z hz,show X-1 = a*(z+1) by omega]
+      ring
+    obtain ⟨b,hb⟩ := cancelSquare (by omega) id
+    have g : IsUnit (gcd a ((X+1)*(z-1))) :=
+      Nat.isUnit_iff.mpr (cl.mul_right cr).gcd_eq_one
+    obtain ⟨k,hk⟩ := exists_eq_pow_of_mul_eq_pow g hb
+    rw [hk,Nat.pow_mod] at odd
+    rcases (show k%4 = 0 ∨ k%4 = 1 ∨ k%4 = 2 ∨ k%4 = 3 by omega) with v|v|v|v <;>
+      simp [v] at odd
+  · refine ⟨fun h => ⟨h.1,h.2.1⟩,fun h => ⟨h.1,h.2,?_⟩⟩
+    rw [ez]
+    intro p hp
+    obtain ⟨pr,d,_⟩ := Nat.mem_primeFactors.mp hp
+    exact pow_dvd_pow_of_dvd (pr.dvd_of_dvd_pow d) 2
+
+private lemma shiftedDefect {p a v b N : ℕ} (hp : Nat.Prime p) (pv : p ∣ v)
+    (once : ¬ p^2 ∣ v) (pa : ¬ p ∣ a) (pos : 0 < N) (pow : Powerful N)
+    (eq : N = a*v+b) : ¬ p^2 ∣ b := by
+  intro db
+  have d : p ∣ N := by
+    rw [eq]
+    exact dvd_add (dvd_mul_of_dvd_right pv _) ((dvd_pow_self _ (by decide : 2 ≠ 0)).trans db)
+  have sq := pow p (Nat.mem_primeFactors.mpr ⟨hp,d,pos.ne'⟩)
+  rw [eq] at sq
+  exact once (((hp.coprime_iff_not_dvd.mpr pa).pow_left 2).dvd_of_dvd_mul_left
+    ((Nat.dvd_add_left db).mp sq))
+
+theorem leastTilt {X : ℕ} (hx : 1 < X) (four : 4 ∣ X) (big : Triple X)
+    (least : ∀ z, 1 < z → z < X → ¬ Triple z) :
+    ∃ z a s p : ℕ, 1 < z ∧ 8 ∣ z ∧ 3*z+4 ≤ X ∧ z+1 = s^2 ∧
+      X = a*(z+1)+1 ∧ a%4 = 3 ∧ a ∣ s ∧ DifferentClass (X^2-1) (z^2-1) ∧
+      Nat.Prime p ∧ 2 < p ∧ ¬ p ∣ X-1 ∧ ¬ p^2 ∣ a+1 ∧
+      ((p ∣ z ∧ ¬ p^2 ∣ z ∧ ¬ p^2 ∣ a+2) ∨
+       (p ∣ z-1 ∧ ¬ p^2 ∣ z-1 ∧ ¬ p^2 ∣ 2*a+1)) := by
+  obtain ⟨z,a,s,hz,div,bd,ez,ex,odd,da,cl,iff⟩ := tiltedRoot hx four big
+  have fail : ¬ (Powerful (z-1) ∧ Powerful z) :=
+    fun h => least _ hz (by omega) (iff.mpr h)
+  have defect (v : ℕ) (h : ¬ Powerful v) : ∃ p : ℕ, Nat.Prime p ∧ p ∣ v ∧ ¬ p^2 ∣ v := by
+    unfold Powerful at h
+    push Not at h
+    obtain ⟨p,mem,once⟩ := h
+    exact ⟨p,(Nat.mem_primeFactors.mp mem).1,(Nat.mem_primeFactors.mp mem).2.1,once⟩
+  have away (p : ℕ) (hp : Nat.Prime p) (h : ¬ p ∣ z+1) : ¬ p ∣ a ∧ ¬ p ∣ X-1 := by
+    have n : ¬ p ∣ a := fun e => h (by rw [ez]; exact dvd_pow (e.trans da) (by decide))
+    rw [show X-1 = a*(z+1) by omega]
+    exact ⟨n,fun e => (hp.dvd_mul.mp e).elim n h⟩
+  by_cases good : Powerful (z-1)
+  · obtain ⟨p,hp,d,o⟩ := defect z (fun h => fail ⟨good,h⟩)
+    obtain ⟨n,m⟩ := away p hp (fun h => hp.not_dvd_one ((Nat.dvd_add_right d).mp h))
+    have gt : 2 < p := by
+      have := hp.two_le
+      by_contra! h
+      apply o
+      rw [show p = 2 by omega]; omega
+    exact ⟨z,a,s,p,hz,div,bd,ez,ex,odd,da,cl,hp,gt,m,
+      shiftedDefect hp d o n (by omega) big.2.1 (by rw [ex]; ring),
+      Or.inl ⟨d,o,shiftedDefect hp d o n (by omega) big.2.2 (by rw [ex]; ring)⟩⟩
+  obtain ⟨p,hp,d,o⟩ := defect _ good
+  have gt : 2 < p := by
+    have := hp.two_le
+    by_contra! h
+    rw [show p = 2 by omega] at d; omega
+  obtain ⟨n,m⟩ := away p hp (fun h => by
+    have d2 : p ∣ 2 := by simpa [show z+1-(z-1) = 2 by omega] using Nat.dvd_sub h d
+    exact (not_le_of_gt gt) (Nat.le_of_dvd (by decide) d2))
+  have f : X = a*(z-1)+(2*a+1) := by rw [ex,show z+1 = z-1+2 by omega]; ring
+  have g := shiftedDefect (b := 2*(a+1)) hp d o n (by omega) big.2.2 (by rw [f]; ring)
+  exact ⟨z,a,s,p,hz,div,bd,ez,ex,odd,da,cl,hp,gt,m,
+    fun e => g (dvd_mul_of_dvd_right e _),
+    Or.inr ⟨d,o,shiftedDefect hp d o n (by omega) big.2.1 f⟩⟩
+
+-- The nearest representative retains a prime of d exactly once.
+theorem fundamentalFold {X d Y : ℕ} (hx : 1 < X) (four : 4 ∣ X) (big : Triple X)
+    (sf : Squarefree d) (hd : d%8 = 7) (unit : X^2 = d*Y^2+1)
+    (first : ∀ x y : ℕ, 0 < y → x^2 = d*y^2+1 → Y ≤ y) :
+    ∃ z q p : ℕ, 1 < z ∧ 4 ∣ z ∧ z ≤ 2*d ∧ z < X ∧
+      (X ≡ z [MOD 4*d] ∨ 4*d ∣ X+z) ∧ z^2 = d*q+1 ∧
+      q%8 = 1 ∧ 17 ≤ q ∧ (¬ ∃ r : ℕ, q = r^2) ∧
+      Nat.Prime p ∧ p ∣ d ∧ ¬ p ∣ q ∧ ¬ p^2 ∣ z^2-1 ∧ ¬ Triple z := by
+  have dv : d ∣ X^2-1 := by rw [unit,Nat.add_sub_cancel]; exact dvd_mul_right _ _
+  have fit := (firstCellGap sf hd hx four big dv).2.2
+  obtain ⟨z,k,q,hz,f,sz,lt,_,e,sign⟩ :=
+    gridRoot (by decide : 4 ∣ 4) four (by omega : 1 < d) dv hx fit.le (by decide)
+  have eq : z^2 = d*1^2*q+1 := by simpa using e
+  obtain ⟨m,ns,low⟩ := fundamentalGap hd unit first hz lt f eq
+  have miss : ¬ d ∣ q := by
+    rintro ⟨r,er⟩
+    have rr : z^2 = d^2*r+1 := by rw [e,er]; ring
+    have eight : 8 ∣ z^2 := dvd_trans (by decide : 8 ∣ 4^2) (pow_dvd_pow_of_dvd f 2)
+    have r7 := residue (m := z^2-1) (r := d) (k := r) (by omega) (by omega)
+    have rlo : 7 ≤ r := by omega
+    nlinarith [Nat.mul_le_mul_left (d^2) rlo,Nat.pow_le_pow_left (show z ≤ 2*d by omega) 2]
+  have ex : ∃ p : ℕ, Nat.Prime p ∧ p ∣ d ∧ ¬ p ∣ q := by
+    by_contra! h
+    have sub : d.primeFactors ⊆ q.primeFactors := by
+      intro p hp
+      obtain ⟨pr,dv',_⟩ := Nat.mem_primeFactors.mp hp
+      exact Nat.mem_primeFactors.mpr ⟨pr,h p pr dv',by omega⟩
+    have w := Finset.prod_dvd_prod_of_subset _ _ id sub
+    simp only [id,Nat.prod_primeFactors_of_squarefree sf] at w
+    exact miss (w.trans (Nat.prod_primeFactors_dvd q))
+  obtain ⟨p,hp,pd,pq⟩ := ex
+  have bad : ¬ p^2 ∣ z^2-1 := by
+    rw [e,Nat.add_sub_cancel]
+    intro h
+    have sq := ((hp.coprime_iff_not_dvd.mpr pq).pow_left 2).dvd_of_dvd_mul_right h
+    rw [pow_two] at sq
+    exact Nat.squarefree_iff_prime_squarefree.mp sf p hp sq
+  exact ⟨z,q,p,hz,f,by omega,lt,sign,e,m,low,ns,hp,pd,pq,bad,
+    fun h => (not_lt_of_ge (show z ≤ 4*d by omega)) (firstCellGap sf hd hz f h
+      (by rw [e,Nat.add_sub_cancel]; exact dvd_mul_right _ _)).2.2⟩
+
+theorem leastGrid {X B D : ℕ} (hx : 1 < X)
+    (least : ∀ z, 1 < z → z < X → ¬ Triple z)
+    (hb : 4 ∣ B) (bx : B ∣ X) (hd : 1 < D) (dx : D ∣ X^2-1)
+    (fit : B*D ≤ X) (bp : 0 < B) (hB : Powerful B) (hD : Powerful D) :
+    ∃ z k q p : ℕ, 1 < z ∧ 4 ∣ z ∧ 2*z ≤ B*D ∧ z < X ∧
+      (X ≡ z [MOD B*D] ∨ B*D ∣ X+z) ∧ z = B*k ∧ z^2 = D*q+1 ∧
+      Nat.Prime p ∧ ¬ p ∣ B*D ∧ p ∣ k*q ∧ ¬ p^2 ∣ k*q := by
+  obtain ⟨z,k,q,hz,f,sz,lt,e,eq,sign⟩ := gridRoot hb bx hd dx hx fit bp
+  have fail := mt (gridTest hz f hD hB eq e).mpr (least z hz lt)
+  push Not at fail
+  obtain ⟨p,pr,miss,d,o⟩ := fail
+  exact ⟨z,k,q,p,hz,f,sz,lt,sign,e,eq,pr,miss,d,o⟩
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -1025,3 +1416,11 @@ end PellDescent
 #print axioms PellDescent.heightBridge
 #print axioms PellDescent.squareTarget
 #print axioms PellDescent.squareBypass
+#print axioms PellDescent.fundamentalGap
+#print axioms PellDescent.gridTest
+#print axioms PellDescent.firstCellGap
+#print axioms PellDescent.gridRoot
+#print axioms PellDescent.tiltedRoot
+#print axioms PellDescent.leastTilt
+#print axioms PellDescent.fundamentalFold
+#print axioms PellDescent.leastGrid

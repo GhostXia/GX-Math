@@ -10,3 +10,4 @@ English · [简体中文](README.zh-CN.md)
 | 002 | [Pell descent for three consecutive powerful numbers](pell-descent/README.md) | Number theory · Powerful numbers | [Lean 4](pell-descent/PellDescent.lean) |
 | 003 | [Descent of a fundamental solution across Pell curves](pell-descent/README.md#theorem-3-descent-of-a-fundamental-solution-across-pell-curves) | Number theory · Powerful numbers | [Lean 4 · crossCube](pell-descent/PellDescent.lean#L540-L571) |
 | 004 | [Local obstructions and a bounded-height lifting theorem for powerful triples](pell-descent/004.md) | Number theory · Powerful numbers | [Lean 4 · heightBridge](pell-descent/PellDescent.lean#L891-L911) |
+| 005 | [Bounded lattice projections for powerful triples](pell-descent/005.md) | Number theory · Powerful numbers | [Lean 4 · tiltedRoot](pell-descent/PellDescent.lean#L1235-L1290) |
