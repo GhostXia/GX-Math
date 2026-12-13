@@ -7,3 +7,4 @@
 | 编号 | 定理 | 主题 | 证明 |
 |---|---|---|---|
 | 001 | [Pell 递推步数整除定理](pell-index-divisibility/README.zh-CN.md) | 数论 · 强幂数 | [Lean 4](pell-index-divisibility/PellIndex.lean) |
+| 002 | [三连强幂数的 Pell 下降定理](pell-descent/README.zh-CN.md) | 数论 · 强幂数 | [Lean 4](pell-descent/PellDescent.lean) |
