@@ -12,3 +12,4 @@ English · [简体中文](README.zh-CN.md)
 | 004 | [Local obstructions and a bounded-height lifting theorem for powerful triples](pell-descent/004.md) | Number theory · Powerful numbers | [Lean 4 · heightBridge](pell-descent/PellDescent.lean#L891-L911) |
 | 005 | [Bounded lattice projections for powerful triples](pell-descent/005.md) | Number theory · Powerful numbers | [Lean 4 · tiltedRoot](pell-descent/PellDescent.lean#L1235-L1290) |
 | 006 | [Four-ball contact and energy descent for powerful triples](pell-descent/006.md) | Number theory · Powerful numbers | [Lean 4 · binaryDeltaTwo](pell-descent/PellDescent.lean#L1757-L1764) |
+| 007 | [Discriminant divisibility of the second Pell coordinate](pell-descent/007.md) | Number theory · Powerful numbers | [Lean 4 · squarefreeDiscDividesY](pell-descent/PellDescent.lean#L1997-L2061) |

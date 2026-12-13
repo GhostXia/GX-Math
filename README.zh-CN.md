@@ -12,3 +12,4 @@
 | 004 | [三连强幂下降中的局部障碍与有界高度桥梁定理](pell-descent/004.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · heightBridge](pell-descent/PellDescent.lean#L891-L911) |
 | 005 | [三连强幂数的有界格点投影](pell-descent/005.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · tiltedRoot](pell-descent/PellDescent.lean#L1235-L1290) |
 | 006 | [四球接触与三连强幂数的能量下降](pell-descent/006.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · binaryDeltaTwo](pell-descent/PellDescent.lean#L1757-L1764) |
+| 007 | [判别式整除 Pell 第二坐标](pell-descent/007.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · squarefreeDiscDividesY](pell-descent/PellDescent.lean#L1997-L2061) |

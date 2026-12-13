@@ -1990,6 +1990,225 @@ theorem zeroReduction (zero : MinEnergy 0) :
   intro z p hz mid hp e
   exact fundamentalPrime norm hs spec.2 least hz mid hp e
 
+-- The squarefree discriminant always divides Y.  This restriction survives in
+-- the hard branch (Pell index one, no ordinary power): if p | d but p ∤ Y, then
+-- p^2 divides d, contradicting squarefreeness, because the powerful endpoints
+-- X-1 and X+1 are coprime and each carries p with exponent at least two.
+theorem squarefreeDiscDividesY {X d Y : ℕ}
+    (unit : X^2 = d*Y^2+1) (sf : Squarefree d)
+    (four : 4 ∣ X)
+    (hleft : Powerful (X-1)) (hright : Powerful (X+1)) : d ∣ Y := by
+  classical
+  by_cases hd0 : d = 0
+  · subst d
+    simp at unit
+    omega
+  by_cases hY0 : Y = 0
+  · subst Y
+    simp at unit
+    omega
+  have h4 : 4 ≤ X := by
+    rcases four with ⟨k,hk⟩
+    have hk0 : 0 < k := by
+      rcases Nat.eq_zero_or_pos k with rfl | hpos
+      · have hX0 : X = 0 := by simpa using hk
+        have hsq0 : X^2 = 0 := by rw [hX0]; simp
+        omega
+      · exact hpos
+    omega
+  have hx2m1 : X^2 - 1 = d*Y^2 := by
+    rw [unit]
+    omega
+  have hfac : X^2 - 1 = (X-1)*(X+1) := by
+    have xp : 1 ≤ X := by omega
+    have h1 : X^2 = (X-1)*(X+1)+1 := by nlinarith [Nat.sub_add_cancel xp]
+    omega
+  have hprod : (X-1)*(X+1) = d*Y^2 := by rw [← hfac, hx2m1]
+  have hsubset : d.primeFactors ⊆ Y.primeFactors := by
+    intro p hp
+    obtain ⟨hpr,hpd,_⟩ := Nat.mem_primeFactors.mp hp
+    have hpdprod : p ∣ (X-1)*(X+1) := by
+      rw [hprod]
+      exact dvd_mul_of_dvd_left hpd (Y^2)
+    rcases hpr.dvd_mul.mp hpdprod with hpl | hpright
+    · have hp2 : p^2 ∣ X-1 := hleft p (Nat.mem_primeFactors.mpr ⟨hpr,hpl,by omega⟩)
+      by_contra hnYmem
+      have hnYdvd : ¬ p ∣ Y := by
+        intro pd
+        exact hnYmem (Nat.mem_primeFactors.mpr ⟨hpr,pd,by omega⟩)
+      have hp2prod : p^2 ∣ d*Y^2 := by
+        rw [← hprod]
+        exact dvd_mul_of_dvd_left hp2 _
+      have bad := (((hpr.coprime_iff_not_dvd.mpr hnYdvd).pow_left 2).pow_right 2).dvd_of_dvd_mul_right hp2prod
+      rw [pow_two] at bad
+      exact (Nat.squarefree_iff_prime_squarefree.mp sf p hpr) bad
+    · have hp2 : p^2 ∣ X+1 := hright p (Nat.mem_primeFactors.mpr ⟨hpr,hpright,by omega⟩)
+      by_contra hnYmem
+      have hnYdvd : ¬ p ∣ Y := by
+        intro pd
+        exact hnYmem (Nat.mem_primeFactors.mpr ⟨hpr,pd,by omega⟩)
+      have hp2prod : p^2 ∣ d*Y^2 := by
+        rw [← hprod]
+        exact dvd_mul_of_dvd_right hp2 _
+      have bad := (((hpr.coprime_iff_not_dvd.mpr hnYdvd).pow_left 2).pow_right 2).dvd_of_dvd_mul_right hp2prod
+      rw [pow_two] at bad
+      exact (Nat.squarefree_iff_prime_squarefree.mp sf p hpr) bad
+  have w := Finset.prod_dvd_prod_of_subset _ _ id hsubset
+  simp only [id,Nat.prod_primeFactors_of_squarefree sf] at w
+  exact w.trans (Nat.prod_primeFactors_dvd Y)
+
+-- Packaging the discriminant divisibility into the zero-energy reduction.
+-- Any zero-energy state forces the squarefree discriminant to divide the second
+-- Pell coordinate, and when the Pell index is one the coordinate is the
+-- fundamental solution itself, so d divides b there as well.
+theorem zeroEnergyDiscDividesY (zero : MinEnergy 0) :
+    ∃ X d Y a b m : ℕ, 100000000 ≤ X ∧ Triple X ∧
+      Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y ∧
+      a^2 = d*b^2+1 ∧ 0 < b ∧ Odd m ∧ pellPower d a b m = (X,Y) ∧
+      (m = 1 → d ∣ b) := by
+  obtain ⟨X,d,Y,a,b,m,hX,hT,_,_,hsf,hres,unit,hu,hb,_,ho,_,power,_,_⟩ :=
+    zeroReduction zero
+  have hx1 : X - 1 + 1 = X := by omega
+  have hx2 : X - 1 + 2 = X + 1 := by omega
+  have h4 : 4 ∣ X := by
+    have mm := (middle (n := X-1) hT.1 (by rw [hx1]; exact hT.2.1)
+      (by rw [hx2]; exact hT.2.2)).2
+    rw [hx1] at mm
+    exact mm
+  have hdvd : d ∣ Y := squarefreeDiscDividesY unit hsf h4 hT.1 hT.2.2
+  refine ⟨X,d,Y,a,b,m,hX,hT,hsf,hres,unit,hdvd,hu,hb,ho,power,?_⟩
+  rintro rfl
+  have hp : pellPower d a b 1 = (a,b) := by simp [pellPower]
+  have hY : Y = b := (Prod.mk.inj (hp.symm.trans power)).2.symm
+  rw [← hY]
+  exact hdvd
+
+-- The discriminant divisibility turns into a concrete size bound: the second
+-- Pell coordinate is at least the discriminant, hence at least seven.  In the
+-- hard branch (Pell index one) this bounds the fundamental solution away from
+-- all degenerate small cases.
+theorem zeroEnergyFundamentalLowerBound (zero : MinEnergy 0) :
+    ∃ X d Y a b m : ℕ, 100000000 ≤ X ∧ Triple X ∧
+      Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ 7 ≤ Y ∧
+      a^2 = d*b^2+1 ∧ 0 < b ∧ pellPower d a b m = (X,Y) ∧
+      (m = 1 → 7 ≤ b ∧ d ∣ b) := by
+  obtain ⟨X,d,Y,a,b,m,hX,hT,hsf,hres,unit,hdvd,hu,hb,_,power,hard⟩ :=
+    zeroEnergyDiscDividesY zero
+  have hd7 : 7 ≤ d := by omega
+  have hY0 : 0 < Y := by
+    by_contra hz
+    have hY' : Y = 0 := by omega
+    subst Y
+    have hsq : X ^ 2 = 1 := by simpa using unit
+    have hX1 : X = 1 := (Nat.pow_eq_one.mp hsq).resolve_right (by decide)
+    omega
+  have hY7 : 7 ≤ Y := le_trans hd7 (Nat.le_of_dvd hY0 hdvd)
+  refine ⟨X,d,Y,a,b,m,hX,hT,hsf,hres,unit,hY7,hu,hb,power,?_⟩
+  intro hm
+  exact ⟨le_trans hd7 (Nat.le_of_dvd hb (hard hm)), hard hm⟩
+
+-- The divisibility d ∣ Y upgrades the endpoint restrictions from squares to
+-- cubes: writing Y = d*t gives X^2 - 1 = d^3*t^2, and since d is odd the two
+-- endpoints X-1 and X+1 cannot both carry any prime factor of d.  So every prime
+-- factor of the discriminant divides one endpoint to at least the third power.
+theorem discCubeSplits {X d Y : ℕ} (unit : X^2 = d*Y^2+1) (hdvd : d ∣ Y)
+    (hdodd : d%8 = 7) (four : 4 ∣ X) :
+    ∀ p ∈ d.primeFactors, p^3 ∣ X-1 ∨ p^3 ∣ X+1 := by
+  intro p hp
+  obtain ⟨hpr,hpd,_⟩ := Nat.mem_primeFactors.mp hp
+  obtain ⟨t,ht⟩ := hdvd
+  have xp : 1 ≤ X := by
+    rcases four with ⟨k,hk⟩
+    rcases Nat.eq_zero_or_pos k with rfl | hpos
+    · have hX0 : X = 0 := by simpa using hk
+      have hsq0 : X^2 = 0 := by rw [hX0]; simp
+      omega
+    · omega
+  have hfac : (X-1)*(X+1) = d^3*t^2 := by
+    have h1 : X^2 = (X-1)*(X+1)+1 := by nlinarith [Nat.sub_add_cancel xp]
+    have h2 : X^2 = d^3*t^2+1 := by rw [unit, ht]; ring
+    omega
+  have h3 : p^3 ∣ (X-1)*(X+1) := by
+    rw [hfac]
+    exact (pow_dvd_pow_of_dvd hpd 3).mul_right (t^2)
+  have hodd : p ≠ 2 := by
+    intro h2
+    subst h2
+    have : 2 ∣ d := hpd
+    omega
+  have hnotboth : ¬ (p ∣ X-1 ∧ p ∣ X+1) := by
+    rintro ⟨hl,hr⟩
+    have hsub : (X+1)-(X-1) = 2 := by omega
+    have hp2 : p ∣ 2 := by rw [← hsub]; exact Nat.dvd_sub hr hl
+    have hle : p ≤ 2 := Nat.le_of_dvd (by decide) hp2
+    have hgt : 1 < p := hpr.one_lt
+    omega
+  by_cases hpl : p ∣ X-1
+  · left
+    have hnpr : ¬ p ∣ X+1 := fun h => hnotboth ⟨hpl, h⟩
+    have hcop : Nat.Coprime (p^3) (X+1) := (hpr.coprime_iff_not_dvd.mpr hnpr).pow_left 3
+    have h3' : p^3 ∣ (X+1)*(X-1) := by rw [mul_comm]; exact h3
+    exact hcop.dvd_of_dvd_mul_left h3'
+  · right
+    have hcop : Nat.Coprime (p^3) (X-1) := (hpr.coprime_iff_not_dvd.mpr hpl).pow_left 3
+    have h3' : p^3 ∣ (X-1)*(X+1) := h3
+    exact hcop.dvd_of_dvd_mul_left h3'
+
+-- Packaging the cube splitting into the zero-energy reduction, including the
+-- hard branch where the Pell index is one.
+theorem zeroEnergyCubeSplits (zero : MinEnergy 0) :
+    ∃ X d Y a b m : ℕ, 100000000 ≤ X ∧ Triple X ∧
+      Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y ∧
+      (∀ p ∈ d.primeFactors, p^3 ∣ X-1 ∨ p^3 ∣ X+1) ∧
+      a^2 = d*b^2+1 ∧ 0 < b ∧ Odd m ∧ pellPower d a b m = (X,Y) ∧
+      (m = 1 → d ∣ b ∧ 7 ≤ b) := by
+  obtain ⟨X,d,Y,a,b,m,hX,hT,hsf,hres,unit,hdvd,hu,hb,ho,power,hard⟩ :=
+    zeroEnergyDiscDividesY zero
+  have hx1 : X - 1 + 1 = X := by omega
+  have hx2 : X - 1 + 2 = X + 1 := by omega
+  have h4 : 4 ∣ X := by
+    have mm := (middle (n := X-1) hT.1 (by rw [hx1]; exact hT.2.1)
+      (by rw [hx2]; exact hT.2.2)).2
+    rw [hx1] at mm
+    exact mm
+  have hcube := discCubeSplits unit hdvd hres h4
+  refine ⟨X,d,Y,a,b,m,hX,hT,hsf,hres,unit,hdvd,hcube,hu,hb,ho,power,?_⟩
+  intro hm
+  have hb7 : 7 ≤ b := le_trans (by omega : 7 ≤ d) (Nat.le_of_dvd hb (hard hm))
+  exact ⟨hard hm, hb7⟩
+
+-- When the Pell index is one and d divides the fundamental second coordinate,
+-- the fundamental point (a,b) also solves the Pell equation for d^3, with
+-- second coordinate b/d.  This is a strong structural restriction on the hard
+-- branch: the two Pell curves d and d^3 share their fundamental point.
+theorem fundamentalRecoversCube {d a b : ℕ} (sf : Squarefree d) (hb : 0 < b)
+    (unit : a^2 = d*b^2+1) (dvd : d ∣ b) :
+    ∃ t : ℕ, b = d*t ∧ a^2 = d^3*t^2+1 := by
+  obtain ⟨t, ht⟩ := dvd
+  refine ⟨t, ht, ?_⟩
+  rw [ht] at unit
+  rw [unit]
+  ring
+
+-- The restriction survives at the zero-energy minimum: in the m=1 branch the
+-- discriminant divides the fundamental coordinate, hence the fundamental point
+-- also solves the cubic Pell equation.
+theorem zeroEnergyCubeFundamental (zero : MinEnergy 0) :
+    ∃ X d Y a b m : ℕ, 100000000 ≤ X ∧ Triple X ∧
+      Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y ∧
+      a^2 = d*b^2+1 ∧ 0 < b ∧ pellPower d a b m = (X,Y) ∧
+      (m = 1 → ∃ t : ℕ, b = d*t ∧ a^2 = d^3*t^2+1) := by
+  obtain ⟨X,d,Y,a,b,m,hX,hT,hsf,hres,unit,hdvd,hu,hb,_,power,_⟩ :=
+    zeroEnergyDiscDividesY zero
+  refine ⟨X,d,Y,a,b,m,hX,hT,hsf,hres,unit,hdvd,hu,hb,power,?_⟩
+  intro hm
+  have hbY : Y = b := by
+    have hp : pellPower d a b 1 = (a,b) := by simp [pellPower]
+    rw [hm] at power
+    exact (Prod.mk.inj (hp.symm.trans power)).2.symm
+  have dvd_b : d ∣ b := by rw [← hbY]; exact hdvd
+  exact fundamentalRecoversCube hsf hb hu dvd_b
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -2031,3 +2250,10 @@ end PellDescent
 #print axioms PellDescent.axisEnergyGap
 #print axioms PellDescent.binaryEnergyGap
 #print axioms PellDescent.binaryDeltaTwo
+#print axioms PellDescent.squarefreeDiscDividesY
+#print axioms PellDescent.discCubeSplits
+#print axioms PellDescent.zeroEnergyDiscDividesY
+#print axioms PellDescent.zeroEnergyFundamentalLowerBound
+#print axioms PellDescent.zeroEnergyCubeSplits
+#print axioms PellDescent.fundamentalRecoversCube
+#print axioms PellDescent.zeroEnergyCubeFundamental
