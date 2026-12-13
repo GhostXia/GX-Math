@@ -8,3 +8,4 @@ English · [简体中文](README.zh-CN.md)
 |---|---|---|---|
 | 001 | [Index divisibility in Pell recurrences](pell-index-divisibility/README.md) | Number theory · Powerful numbers | [Lean 4](pell-index-divisibility/PellIndex.lean) |
 | 002 | [Pell descent for three consecutive powerful numbers](pell-descent/README.md) | Number theory · Powerful numbers | [Lean 4](pell-descent/PellDescent.lean) |
+| 003 | [Descent of a fundamental solution across Pell curves](pell-descent/README.md#theorem-3-descent-of-a-fundamental-solution-across-pell-curves) | Number theory · Powerful numbers | [Lean 4 · crossCube](pell-descent/PellDescent.lean#L540-L571) |

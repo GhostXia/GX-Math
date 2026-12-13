@@ -40,7 +40,7 @@ Write $D=ds^2$ with $d$ squarefree. The map $(X,Y)\mapsto(X,sY)$ keeps the cente
 
 For a least center with $D\equiv7\pmod8$, `normalizeAxis` proves that $m$ is odd and squarefree, $\gcd(m,b)=1$, and each prime dividing $d$ divides exactly one of $m,b$. The case $m=1$ remains possible under these tests.
 
-### A cubic example
+## Theorem 3. Descent of a fundamental solution across Pell curves
 
 Let $4\mid z$, $z>1$, $d=z^2-1$ (here $d$ need not be squarefree), and $s>1$ divide $4z^2-1$. Set
 
@@ -50,7 +50,13 @@ $$
 
 The point $(X,Y)$ is fundamental for $D=ds^2$. On the curve for $d$, the point $(X,sY)$ is the cube of $(z,1)$. Indeed, the first three second coordinates are $1,2z,4z^2-1$, and only the third is divisible by $s$.
 
-If $X$ is a center, `crossCube` proves that $z$ is a center exactly when $9\mid F(z)$. For $z=900t+288$, $t\ge0$, and $s=5$, this descent always applies **if** $X$ is a center (`crossFamily`). This family supplies parameters, without asserting that any triple exists or that this $D$ equals the coefficient obtained from the radicals of the endpoints.
+**If $X$ is a center**, the smaller integer $z<X$ satisfies the following criterion by [`crossCube`](PellDescent.lean#L540-L571).
+
+$$
+z\text{ is a center}\quad\Longleftrightarrow\quad 9\mid z(z^2-1).
+$$
+
+For $z=900t+288$, $t\ge0$, and $s=5$, this descent always applies **if** $X$ is a center ([`crossFamily`](PellDescent.lean#L572-L595)). This family supplies parameters, without asserting that any triple exists or that this $D$ equals the coefficient obtained from the radicals of the endpoints.
 
 ## Background and verification
 
