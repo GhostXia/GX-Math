@@ -2298,6 +2298,121 @@ theorem noTriple_iff_noPairSucc :
         exact absurd (hp 2 mem) (by decide)
       exact hnot h1
 
+/-! ## 009. The contact normal form without minimality -/
+
+-- `squareCube` with the squarefreeness of the cube part exposed.  The proof is
+-- the proof of `squareCube`; only the statement is strengthened.
+theorem squareCubeSquarefree {n : ℕ} (hn : 0 < n) (h : Powerful n) :
+    ∃ d u : ℕ, Squarefree d ∧ 0 < d ∧ 0 < u ∧ n = u^2*d^3 := by
+  obtain ⟨a, ha⟩ := rad_sq_dvd h
+  obtain ⟨b,d,hb,hs⟩ := exists_sq_mul_squarefree a
+  have hd : d ∣ n := by rw [ha, ← hb]; exact dvd_mul_of_dvd_right (dvd_mul_left _ _) _
+  have hr : d ∣ rad n := by
+    have hm := Nat.primeFactors_mono hd hn.ne'
+    have hh := Finset.prod_dvd_prod_of_subset _ _ id hm
+    simpa [rad, id, Nat.prod_primeFactors_of_squarefree hs] using hh
+  obtain ⟨t,ht⟩ := hr
+  have eq : n = (t*b)^2*d^3 := by rw [ha, ht, ← hb]; ring
+  exact ⟨d,t*b,hs,Nat.pos_of_ne_zero hs.ne_zero, Nat.pos_of_ne_zero (by
+    intro h0; rw [h0] at eq; simp at eq; omega),eq⟩
+
+-- A contact triple splits its two endpoints into coprime cube parts, the two
+-- parts differ by two, and their residues modulo eight are forced: either the
+-- lower cube part is 3 mod 8 and the upper one 5 mod 8, or they are 7 and 1.
+theorem contactCubeParts {X : ℕ} (hX : 1 < X) (big : Triple X) :
+    ∃ a b s t : ℕ, X-1 = s^2*a^3 ∧ X+1 = t^2*b^3 ∧ Squarefree a ∧ Squarefree b ∧
+      Nat.Coprime a b ∧ b^3*t^2 = a^3*s^2+2 ∧
+      ((a%8 = 3 ∧ b%8 = 5) ∨ (a%8 = 7 ∧ b%8 = 1)) := by
+  have h1 : 1 ≤ X := by omega
+  obtain ⟨_,h4⟩ := middle (n := X-1) big.1
+    (by rw [Nat.sub_add_cancel h1]; exact big.2.1)
+    (by rw [show X-1+2 = X+1 by omega]; exact big.2.2)
+  rw [Nat.sub_add_cancel h1] at h4
+  have heven : X % 2 = 0 := by omega
+  obtain ⟨a,s,ha,_,_,hleft⟩ := squareCubeSquarefree (by omega : 0 < X-1) big.1
+  obtain ⟨b,t,hb,_,_,hright⟩ := squareCubeSquarefree (by omega : 0 < X+1) big.2.2
+  have hcop : Nat.Coprime (X-1) (X+1) := by
+    rw [show X+1 = (X-1)+2 by omega]
+    exact Nat.coprime_self_add_right.mpr
+      (Nat.coprime_two_right.mpr (Nat.odd_iff.mpr (by omega)))
+  have hadvd : a ∣ X-1 := ⟨s^2*a^2, by rw [hleft]; ring⟩
+  have hbdvd : b ∣ X+1 := ⟨t^2*b^2, by rw [hright]; ring⟩
+  have hab : Nat.Coprime a b := hcop.of_dvd hadvd hbdvd
+  have hres1 : (X-1)%8 = a%8 :=
+    residue (m := X-1) (r := s*a) (k := a) (by rw [hleft]; ring) (by omega)
+  have hres2 : (X+1)%8 = b%8 :=
+    residue (m := X+1) (r := t*b) (k := b) (by rw [hright]; ring) (by omega)
+  have hdich : (a%8 = 3 ∧ b%8 = 5) ∨ (a%8 = 7 ∧ b%8 = 1) := by
+    rcases h4 with ⟨k,hk⟩
+    rcases (show X%8 = 0 ∨ X%8 = 4 by omega) with hX8 | hX8
+    · right
+      exact ⟨by omega, by omega⟩
+    · left
+      exact ⟨by omega, by omega⟩
+  refine ⟨a,b,s,t,hleft,hright,ha,hb,hab,?_,hdich⟩
+  have hfac : X+1 = (X-1)+2 := by omega
+  rw [hleft, hright] at hfac
+  linear_combination hfac
+
+-- The Pell normal form of a contact triple, with no minimality hypothesis:
+-- a squarefree discriminant congruent to 7 mod 8, dividing the second coordinate.
+theorem contactNormalForm {X : ℕ} (hX : 1 < X) (big : Triple X) :
+    ∃ d Y : ℕ, Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y := by
+  obtain ⟨a,b,s,t,hleft,hright,ha,hb,hab,_,hdich⟩ := contactCubeParts hX big
+  refine ⟨a*b, a*b*s*t, (Nat.squarefree_mul hab).mpr ⟨ha,hb⟩, ?_, ?_, ?_⟩
+  · rw [Nat.mul_mod]
+    rcases hdich with ⟨h1,h2⟩ | ⟨h1,h2⟩ <;> rw [h1,h2]
+  · have hX2 : X^2 = (X-1)*(X+1)+1 := by
+      nlinarith [Nat.sub_add_cancel (by omega : 1 ≤ X)]
+    rw [hX2, hleft, hright]
+    ring
+  · exact ⟨s*t, by ring⟩
+
+-- The cube splitting of the discriminant also needs no minimality.
+theorem contactCubeSplits {X : ℕ} (hX : 1 < X) (big : Triple X) :
+    ∃ d Y : ℕ, Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y ∧
+      ∀ p ∈ d.primeFactors, p^3 ∣ X-1 ∨ p^3 ∣ X+1 := by
+  obtain ⟨d,Y,hsf,hres,unit,hdvd⟩ := contactNormalForm hX big
+  have h1 : 1 ≤ X := by omega
+  obtain ⟨_,h4⟩ := middle (n := X-1) big.1
+    (by rw [Nat.sub_add_cancel h1]; exact big.2.1)
+    (by rw [show X-1+2 = X+1 by omega]; exact big.2.2)
+  rw [Nat.sub_add_cancel h1] at h4
+  exact ⟨d,Y,hsf,hres,unit,hdvd, discCubeSplits unit hdvd hres h4⟩
+
+-- The lower endpoint of a contact triple is never a square.
+theorem contactLeftNotSquare {X : ℕ} (hX : 1 < X) (big : Triple X) (r : ℕ)
+    (hr : X-1 = r^2) : False := by
+  have h1 : 1 ≤ X := by omega
+  obtain ⟨_,h4⟩ := middle (n := X-1) big.1
+    (by rw [Nat.sub_add_cancel h1]; exact big.2.1)
+    (by rw [show X-1+2 = X+1 by omega]; exact big.2.2)
+  rw [Nat.sub_add_cancel h1] at h4
+  have hodd : (X-1)%2 = 1 := by omega
+  have hodd' : r^2%2 = 1 := by rw [← hr]; exact hodd
+  have hsq : (X-1)%8 = 1 := by
+    rw [hr]
+    have h := residue (m := r^2) (r := r) (k := 1) (by ring) hodd'
+    omega
+  rcases h4 with ⟨k,hk⟩
+  omega
+
+-- The sharp form of the remaining task: no triple exists exactly when no triple
+-- admits the normal form.
+theorem noTriple_iff_noContactNormalForm :
+    (¬ ∃ X, 1 < X ∧ Triple X) ↔
+    (∀ X d Y : ℕ, 1 < X → Triple X → Squarefree d → d%8 = 7 → X^2 = d*Y^2+1 → d ∣ Y → False) := by
+  constructor
+  · rintro h X d Y hX big _ _ _ _
+    exact h ⟨X, hX, big⟩
+  · rintro h ⟨X, hX, big⟩
+    obtain ⟨d,Y,hsf,hres,unit,hdvd⟩ := contactNormalForm hX big
+    exact h X d Y hX big hsf hres unit hdvd
+
+theorem deltaTwo_of_noContactNormalForm
+    (h : ∀ X d Y : ℕ, 1 < X → Triple X → Squarefree d → d%8 = 7 → X^2 = d*Y^2+1 → d ∣ Y → False) :
+    MinEnergy 2 := deltaTwo.mpr (noTriple_iff_noContactNormalForm.mpr h)
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -2351,3 +2466,10 @@ end PellDescent
 #print axioms PellDescent.energyTwo_of_gap2
 #print axioms PellDescent.triple_iff_pair
 #print axioms PellDescent.noTriple_iff_noPairSucc
+#print axioms PellDescent.squareCubeSquarefree
+#print axioms PellDescent.contactCubeParts
+#print axioms PellDescent.contactNormalForm
+#print axioms PellDescent.contactCubeSplits
+#print axioms PellDescent.contactLeftNotSquare
+#print axioms PellDescent.noTriple_iff_noContactNormalForm
+#print axioms PellDescent.deltaTwo_of_noContactNormalForm
