@@ -14,11 +14,24 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 |---|---|---|---|---|
 | [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–059 (+ 8 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`059`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–H) | Active |
 
+## Key Milestones
+
+| Date | Entries / Track | Milestone | Core Proofs |
+|---|---|---|---|
+| 2026-12-15 | `059` | **First unconditional $b = 5$ endpoint closure ($(5, 1)$)**: proved $125 t^2 \neq a^3 + 2$ ($X^2 - 10 \neq 5 a^3$) for all integers $a, t$ via elementary pure-integer $\mathbb{Z}[\sqrt{10}]$ class-number-2 descent (zero ideal multiplication) | [059](erdos-364/notes/059.md) · [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean#L1179) |
+| 2026-12-14 | `044`, `046`, `052`, `056`–`057` | **Odd Chebyshev square & cube-kernel barriers**: proved $W_n(y)$ is never a square for all odd $3 \le n \le 33$ ($\lvert y \rvert \ge 2$), composite odd-index square reduction, and $W_7$ prime law $p \equiv \pm 1 \pmod{28}$ with cube-kernel bound $v \ge 113$ | [044](erdos-364/notes/044.md) · [056](erdos-364/notes/056.md) · [057](erdos-364/notes/057.md) |
+| 2026-12-14 | `040`, `043` | **Unconditional $b = 1$ endpoint closures ($(1, 1)$ & $(1, 7)$)**: solved Mordell's equation $t^2 - 2 = a^3$ ($\iff a = -1, t = \pm 1$) via pure-integer $\mathbb{Z}[\alpha]$ unit descent, and proved $t^2 - 2 \neq 49 a^3$ for all integers $a, t$ | [040](erdos-364/notes/040.md) · [043](erdos-364/notes/043.md) |
+| 2026-12-14 | `024`, `031`, `038`–`039`, `045` | **Complete degree-3 & degree-5 Chebyshev cube exclusions**: proved via pure-integer $\mathbb{Z}[\theta]$ Cholesky unit descent & Skolem's $3$-adic method that neither $W_3(y)$ nor the $5$-branch cofactor of $T_5(y)$ (both $5 \nmid y$ and $5 \mid y$) is ever a cube | [038](erdos-364/notes/038.md) · [039](erdos-364/notes/039.md) · [045](erdos-364/notes/045.md) |
+| 2026-12-14 | `030`, `041`, `048` | **Unbounded kernel-certified sieves**: eliminated **93** genus-obstructed pairs ($d = ab \le 1000$) and **338** local-obstruction kernel pairs ($1 \le b, s \le 30$) with no height bound; forced-residue lock $b \equiv 1, 5 \pmod 8$ cuts the remaining $\le 30$ candidates to 29 | [030](erdos-364/notes/030.md) · [041](erdos-364/notes/041.md) · [048](erdos-364/notes/048.md) |
+| 2026-12-14 | `if/` (Core + A–H) | **Conditional proof interface suite (8 modules)**: strictly isolated pure Lean 4 bridge from `openai/math` hypotheses to explicit P364 cutoffs, decidability, uniform $k \ge 3$ Chebyshev bounds, odd-prime $F_p$ Vojta bounds, $(ab)^2 < C$ critical savings, Erdős 1976 power-gap, and sieve closure | [`erdos-364/if/`](erdos-364/if/README.md) |
+| 2026-12-14 | `012`–`013`, `022`–`023` | **Endpoint-equation packaging & $10^{13}$ $b = 1$ certification**: reduced Erdős #364 to $b^3 t^2 = a^3 s^2 + 2$ (`CubePairSolution`) and kernel-certified no $b = 1$ triple up to $X \le 10^{13}$ | [013](erdos-364/notes/013.md) · [022](erdos-364/notes/022.md) · [023](erdos-364/notes/023.md) |
+| 2026-12-13 | `001`–`007` | **Pell descent & normal-form foundation**: formalized Pell index divisibility, two-step & cross-curve Pell descent, bounded-height lifting, and discriminant divisibility in Lean 4 + Mathlib | [001](erdos-364/lean/pell-index-divisibility/README.md) · [002–003](erdos-364/lean/pell-descent/README.md) · [004](erdos-364/notes/004.md) |
+
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
-| 2026-12-14 | `erdos-364` | 059 | [Unconditional Complete Solution of the $(b, s) = (5, 1)$ Endpoint Branch ($125 t^2 \neq a^3 + 2$) via Pure-Integer $\mathbb{Z}[\sqrt{10}]$ Class-Number-2 Descent](erdos-364/notes/059.md) | [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean) |
+| 2026-12-15 | `erdos-364` | 059 | [Unconditional Complete Solution of the $(b, s) = (5, 1)$ Endpoint Branch ($125 t^2 \neq a^3 + 2$) via Pure-Integer $\mathbb{Z}[\sqrt{10}]$ Class-Number-2 Descent](erdos-364/notes/059.md) | [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean) |
 | 2026-12-14 | `erdos-364` | 058 | [Alternate Conditional Route: $\mathbb{Z}[\sqrt{10}]$ Descent for $125t^2 = a^3 + 2$ with Unconditional Mod-9 Obstruction](erdos-364/notes/058.md) | [B5S1Alternate.lean](erdos-364/lean/pure/B5S1Alternate.lean) |
 | 2026-12-14 | `erdos-364` | 057 | [Runge-Type Square Squeezes for Odd Chebyshev Quotients: $W_{23}, W_{25}, W_{27}, W_{29}, W_{31}, W_{33}$ Are Never Squares for $\lvert y \rvert \ge 2$](erdos-364/notes/057.md) | [ChebyshevOddSquareGeneral2.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral2.lean) |
 | 2026-12-14 | `erdos-364` | 056 | [Composite Odd-Index Reduction for Odd Chebyshev Square Values: Decomposition, gcd Control, and Mod-8/16 Descent](erdos-364/notes/056.md) | [ChebyshevCompositeSquareReduction.lean](erdos-364/lean/pure/ChebyshevCompositeSquareReduction.lean) |

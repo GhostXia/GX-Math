@@ -14,11 +14,24 @@
 |---|---|---|---|---|
 | [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–059（+ 8 项 `if/`） | 无条件：Mathlib（`001`–`015`）+ 纯 Lean 4.36.0（`016`–`059`）；条件接口：[`if/`](erdos-364/if/README.zh-CN.md)（Core + A–H） | 进行中 |
 
+## 阶段性核心成果
+
+| 日期 | 条目 / 轨道 | 阶段性成果 | 核心证明 |
+|---|---|---|---|
+| 2026-12-15 | `059` | **首个无条件 $b = 5$ 端点分支清空（$(5, 1)$）**：用零理想乘法的纯整数 $\mathbb{Z}[\sqrt{10}]$ 类数 2 下降，无条件证得对任意整数 $a, t$ 均有 $125 t^2 \neq a^3 + 2$（等价于 $X^2 - 10 \neq 5 a^3$） | [059](erdos-364/notes/059.zh-CN.md) · [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean#L1179) |
+| 2026-12-14 | `044`、`046`、`052`、`056`–`057` | **奇次 Chebyshev 平方与立方核屏障**：证得全部奇数 $3 \le n \le 33$ 在 $\lvert y \rvert \ge 2$ 时 $W_n(y)$ 永不为平方数、合数奇指标平方降维，以及 $W_7$ 素因子律 $p \equiv \pm 1 \pmod{28}$ 与立方核下界 $v \ge 113$ | [044](erdos-364/notes/044.zh-CN.md) · [056](erdos-364/notes/056.zh-CN.md) · [057](erdos-364/notes/057.zh-CN.md) |
+| 2026-12-14 | `040`、`043` | **无条件清空两条 $b = 1$ 端点分支（$(1, 1)$ 与 $(1, 7)$）**：用纯整数 $\mathbb{Z}[\alpha]$ 单位群下降完整求解 Mordell 方程 $t^2 - 2 = a^3$（$\iff a = -1, t = \pm 1$），并证得对全体整数 $t^2 - 2 \neq 49 a^3$ | [040](erdos-364/notes/040.zh-CN.md) · [043](erdos-364/notes/043.zh-CN.md) |
+| 2026-12-14 | `024`、`031`、`038`–`039`、`045` | **三次与五次 Chebyshev 立方分支全解**：用纯整数 $\mathbb{Z}[\theta]$ Cholesky 单位下降与 Skolem $3$-进法，无条件证得 $W_3(y)$ 与 $T_5(y)$ 的 5-分支余因子（含 $5 \nmid y$ 与 $5 \mid y$）永不为立方数 | [038](erdos-364/notes/038.zh-CN.md) · [039](erdos-364/notes/039.zh-CN.md) · [045](erdos-364/notes/045.zh-CN.md) |
+| 2026-12-14 | `030`、`041`、`048` | **无高度上界的内核认证筛法**：无条件排除 **93** 组属障碍对（$d = ab \le 1000$）与 **338** 组局部障碍核对（$1 \le b, s \le 30$）；强制剩余类锁定 $b \equiv 1, 5 \pmod 8$ 将 $\le 30$ 剩余候选压至 29 组 | [030](erdos-364/notes/030.zh-CN.md) · [041](erdos-364/notes/041.zh-CN.md) · [048](erdos-364/notes/048.zh-CN.md) |
+| 2026-12-14 | `if/`（Core + A–H） | **条件证明接口套件（8 个模块）**：与无条件主线严格隔离，将 `openai/math` 假设桥接至 P364 显式门槛、可判定性、$k \ge 3$ 一致 Chebyshev 界、奇素数 $F_p$ 高度界、$(ab)^2 < C$ 临界节省、Erdős 1976 强间距与筛法闭环模板 | [`erdos-364/if/`](erdos-364/if/README.zh-CN.md) |
+| 2026-12-14 | `012`–`013`、`022`–`023` | **单一方程归约与 $10^{13}$ 内核认证**：将 Erdős 第 364 题打包为单一端点方程 $b^3 t^2 = a^3 s^2 + 2$（`CubePairSolution`），并在纯 Lean 4 内核中认证 $b = 1$ 分支在 $X \le 10^{13}$ 下无解 | [013](erdos-364/notes/013.zh-CN.md) · [022](erdos-364/notes/022.zh-CN.md) · [023](erdos-364/notes/023.zh-CN.md) |
+| 2026-12-13 | `001`–`007` | **Pell 下降与正规形底座**：在 Lean 4 + Mathlib 中形式化 Pell 步数整除、两步与跨曲线 Pell 下降、有界高度提升与判别式整除定理 | [001](erdos-364/lean/pell-index-divisibility/README.zh-CN.md) · [002–003](erdos-364/lean/pell-descent/README.zh-CN.md) · [004](erdos-364/notes/004.zh-CN.md) |
+
 ## 最新进展时间线（近 10 条）
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
 |---|---|---|---|---|
-| 2026-12-14 | `erdos-364` | 059 | [基于纯整数 $\mathbb{Z}[\sqrt{10}]$ 类数 2 下降的 $(b, s) = (5, 1)$ 端点分支（$125 t^2 \neq a^3 + 2$）无条件完整求解](erdos-364/notes/059.zh-CN.md) | [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean) |
+| 2026-12-15 | `erdos-364` | 059 | [基于纯整数 $\mathbb{Z}[\sqrt{10}]$ 类数 2 下降的 $(b, s) = (5, 1)$ 端点分支（$125 t^2 \neq a^3 + 2$）无条件完整求解](erdos-364/notes/059.zh-CN.md) | [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean) |
 | 2026-12-14 | `erdos-364` | 058 | [备用条件路线：$125 t^2 = a^3 + 2$ 的 $\mathbb{Z}[\sqrt{10}]$ 下降与无条件模 9 障碍](erdos-364/notes/058.zh-CN.md) | [B5S1Alternate.lean](erdos-364/lean/pure/B5S1Alternate.lean) |
 | 2026-12-14 | `erdos-364` | 057 | [奇次 Chebyshev 商的 Runge 型平方夹逼：$W_{23}, W_{25}, W_{27}, W_{29}, W_{31}, W_{33}$ 在 $\lvert y \rvert \ge 2$ 时永不为平方数](erdos-364/notes/057.zh-CN.md) | [ChebyshevOddSquareGeneral2.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral2.lean) |
 | 2026-12-14 | `erdos-364` | 056 | [奇次 Chebyshev 商平方值的合数指标降维：分解、gcd 控制与模 8/16 下降](erdos-364/notes/056.zh-CN.md) | [ChebyshevCompositeSquareReduction.lean](erdos-364/lean/pure/ChebyshevCompositeSquareReduction.lean) |
