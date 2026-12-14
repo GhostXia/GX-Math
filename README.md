@@ -10,7 +10,7 @@ Every entry below is a Lean 4 theorem, type-checked against the pinned Mathlib r
 
 ### Related work
 
-A kernel-certified verification of the conjecture below $10^{14}$ is given in [arXiv:2609.25011](https://arxiv.org/abs/2609.25011): Lean 4 theorems with no `sorry` and no trusted external computation, obtained by enumerating odd powerful numbers and eliminating the surviving distance-2 pairs with explicit non-powerfulness witnesses. The two approaches meet in [entry 012](pell-descent/012.md), which formalizes the interface in both directions: a center is a distance-2 pair of powerful numbers whose middle term is powerful, one prime dividing the middle term exactly once kills it, and the normal form of [entry 009](pell-descent/009.md) bounds the discriminant of a center by the center itself.
+A kernel-certified verification of the conjecture below $10^{14}$ is given in [arXiv:2609.25011](https://arxiv.org/abs/2609.25011): Lean 4 theorems with no `sorry` and no trusted external computation, obtained by enumerating odd powerful numbers and eliminating the surviving distance-2 pairs with explicit non-powerfulness witnesses. The two approaches meet in [entry 012](pell-descent/012.md), which formalizes the interface in both directions: a center is a distance-2 pair of powerful numbers whose middle term is powerful, one prime dividing the middle term exactly once kills it, and the normal form of [entry 009](pell-descent/009.md) bounds the discriminant of a center by the center itself. [Entry 013](pell-descent/013.md) goes one step further and packages the problem as a single equation, $b^3t^2=a^3s^2+2$ with a coprime squarefree pair in two residue classes, stating the exact hypothesis a deeper theorem would have to supply: every such solution has a middle term that is not powerful.
 
 ## Index
 
@@ -28,3 +28,4 @@ A kernel-certified verification of the conjecture below $10^{14}$ is given in [a
 | 010 | [The contact triple lies on the Pell orbit](pell-descent/010.md) | Number theory · Powerful numbers | [Lean 4 · contactOrbit](pell-descent/PellDescent.lean#L2423-L2466) |
 | 011 | [The spectrum of the energy functional](pell-descent/011.md) | Number theory · Powerful numbers | [Lean 4 · energySpectrum](pell-descent/PellDescent.lean#L2540-L2565) |
 | 012 | [Interfacing with a certified finite search](pell-descent/012.md) | Number theory · Powerful numbers | [Lean 4 · contactSearchSpace](pell-descent/PellDescent.lean#L2683-L2693) |
+| 013 | [Reduction to the endpoint equation](pell-descent/013.md) | Number theory · Powerful numbers | [Lean 4 · triple_iff_cubePairMiddle](pell-descent/PellDescent.lean#L2738-L2775) |

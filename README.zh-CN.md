@@ -10,7 +10,7 @@
 
 ### 相关工作
 
-[arXiv:2609.25011](https://arxiv.org/abs/2609.25011) 给出了把该猜想验证到 $10^{14}$ 以下的内核可核验工作：Lean 4 定理，零 `sorry`、不依赖可信的外部计算，做法是枚举奇强幂数，并用显式的非强幂见证排除幸存的相距 2 对。两种路径在 [012 项](pell-descent/012.zh-CN.md) 汇合，该项把两个方向的接口都形式化：中心就是「中间项也强幂」的相距 2 强幂数对；一个恰好一次整除中间项的素数即可排除它；而 [009 项](pell-descent/009.zh-CN.md) 的正规形用中心本身控制其判别式。
+[arXiv:2609.25011](https://arxiv.org/abs/2609.25011) 给出了把该猜想验证到 $10^{14}$ 以下的内核可核验工作：Lean 4 定理，零 `sorry`、不依赖可信的外部计算，做法是枚举奇强幂数，并用显式的非强幂见证排除幸存的相距 2 对。两种路径在 [012 项](pell-descent/012.zh-CN.md) 汇合，该项把两个方向的接口都形式化：中心就是「中间项也强幂」的相距 2 强幂数对；一个恰好一次整除中间项的素数即可排除它；而 [009 项](pell-descent/009.zh-CN.md) 的正规形用中心本身控制其判别式。[013 项](pell-descent/013.zh-CN.md) 再进一步，把整个问题打包成单个方程 $b^3t^2=a^3s^2+2$（$a,b$ 互素无平方因子、落在两个剩余类中），并写明深层定理需要提供的确切前提：这类解的中间项都不是强幂数。
 
 ## 目录
 
@@ -28,3 +28,4 @@
 | 010 | [接触三元组位于 Pell 轨道上](pell-descent/010.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · contactOrbit](pell-descent/PellDescent.lean#L2423-L2466) |
 | 011 | [能量泛函的谱](pell-descent/011.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · energySpectrum](pell-descent/PellDescent.lean#L2540-L2565) |
 | 012 | [与可核验有限搜索的接口](pell-descent/012.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · contactSearchSpace](pell-descent/PellDescent.lean#L2683-L2693) |
+| 013 | [归约到端点方程](pell-descent/013.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · triple_iff_cubePairMiddle](pell-descent/PellDescent.lean#L2738-L2775) |

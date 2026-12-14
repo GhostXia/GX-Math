@@ -2702,6 +2702,109 @@ theorem contactSearchSpace_le {X : ℕ} (hX : 1 < X) (big : Triple X) {B : ℕ} 
   have hXB : X^2 ≤ B^2 := Nat.pow_le_pow_left hB 2
   exact ⟨d,Y,a,b,m,hsf,hres,unit,hdvd,by omega,ha,hb,hbodd,hu,minB,hm,hodd,h4a,hdm⟩
 
+/-! ## 013. Reduction to the endpoint equation -/
+
+/-- A positive solution of the endpoint equation `b^3 t^2 = a^3 s^2 + 2` in the
+    residue class forced by a contact triple. -/
+def CubePairSolution (a b s t : ℕ) : Prop :=
+  0 < a ∧ 0 < s ∧ 0 < b ∧ 0 < t ∧
+  Squarefree a ∧ Squarefree b ∧ Nat.Coprime a b ∧
+  ((a%8 = 3 ∧ b%8 = 5) ∨ (a%8 = 7 ∧ b%8 = 1)) ∧
+  b^3*t^2 = a^3*s^2+2
+
+theorem powerful_mul {a b : ℕ} (ha0 : 0 < a) (hb0 : 0 < b) (ha : Powerful a) (hb : Powerful b) :
+    Powerful (a*b) := by
+  intro p hp
+  obtain ⟨pr,d,_⟩ := Nat.mem_primeFactors.mp hp
+  rcases pr.dvd_mul.mp d with h | h
+  · exact dvd_mul_of_dvd_left (ha p (Nat.mem_primeFactors.mpr ⟨pr,h,ha0.ne'⟩)) b
+  · exact dvd_mul_of_dvd_right (hb p (Nat.mem_primeFactors.mpr ⟨pr,h,hb0.ne'⟩)) a
+
+theorem powerful_cube_mul_sq {a s : ℕ} (ha0 : 0 < a) (hs0 : 0 < s) : Powerful (a^3*s^2) :=
+  powerful_mul (pow_pos ha0 3) (pow_pos hs0 2)
+    (powerIsPowerful a 3 (by decide)) (powerIsPowerful s 2 le_rfl)
+
+theorem notPowerful_of_witness {n p : ℕ} (hp : p.Prime) (hd : p ∣ n) (hn : ¬ p^2 ∣ n) :
+    ¬ Powerful n := by
+  intro h
+  have hne : n ≠ 0 := by
+    intro h0
+    rw [h0] at hn
+    exact hn (dvd_zero (p^2))
+  exact hn (h p (Nat.mem_primeFactors.mpr ⟨hp,hd,hne⟩))
+
+-- The reduction: a triple exists exactly when the endpoint equation has a
+-- solution in the forced class whose middle term is powerful.
+theorem triple_iff_cubePairMiddle :
+    (∃ X, 1 < X ∧ Triple X) ↔
+    (∃ a b s t : ℕ, CubePairSolution a b s t ∧ Powerful (a^3*s^2+1)) := by
+  constructor
+  · rintro ⟨X,hX,big⟩
+    obtain ⟨a,b,s,t,hleft,hright,ha,hb,hab,heq,hdich⟩ := contactCubeParts hX big
+    have hs0 : 0 < s := by
+      by_contra h
+      have hs' : s = 0 := by omega
+      have hpos : 0 < s^2*a^3 := by rw [← hleft]; omega
+      rw [hs'] at hpos
+      simp at hpos
+    have ht0 : 0 < t := by
+      by_contra h
+      have ht' : t = 0 := by omega
+      have hpos : 0 < t^2*b^3 := by rw [← hright]; omega
+      rw [ht'] at hpos
+      simp at hpos
+    have ha0 : 0 < a := by rcases hdich with ⟨h1,_⟩ | ⟨h1,_⟩ <;> omega
+    have hb0 : 0 < b := by rcases hdich with ⟨_,h2⟩ | ⟨_,h2⟩ <;> omega
+    refine ⟨a,b,s,t,⟨ha0,hs0,hb0,ht0,ha,hb,hab,hdich,heq⟩,?_⟩
+    have hXeq : a^3*s^2+1 = X := by
+      have : X = (X-1)+1 := by omega
+      rw [this, hleft]
+      ring
+    rw [hXeq]
+    exact big.2.1
+  · rintro ⟨a,b,s,t,⟨ha0,hs0,hb0,ht0,ha,hb,hab,hdich,heq⟩,hmid⟩
+    refine ⟨a^3*s^2+1, ?_, ?_⟩
+    · have hpos : 0 < a^3*s^2 := Nat.mul_pos (pow_pos ha0 3) (pow_pos hs0 2)
+      omega
+    · refine ⟨?_, hmid, ?_⟩
+      · have e : a^3*s^2+1-1 = a^3*s^2 := by omega
+        rw [e]
+        exact powerful_cube_mul_sq ha0 hs0
+      · have e : a^3*s^2+1+1 = b^3*t^2 := by omega
+        rw [e]
+        exact powerful_cube_mul_sq hb0 ht0
+
+theorem noTriple_of_noCubePairMiddle
+    (h : ∀ a b s t : ℕ, CubePairSolution a b s t → ¬ Powerful (a^3*s^2+1)) :
+    ¬ ∃ X, 1 < X ∧ Triple X := by
+  rintro ⟨X,hX,big⟩
+  obtain ⟨a,b,s,t,hsol,hmid⟩ := triple_iff_cubePairMiddle.mp ⟨X,hX,big⟩
+  exact h a b s t hsol hmid
+
+theorem deltaTwo_of_noCubePairMiddle
+    (h : ∀ a b s t : ℕ, CubePairSolution a b s t → ¬ Powerful (a^3*s^2+1)) :
+    MinEnergy 2 := deltaTwo.mpr (noTriple_of_noCubePairMiddle h)
+
+-- The known solution of the endpoint equation, and the fact that its middle term
+-- is not powerful: 130576328 = 2^3 * 29 * 197 * 2857.
+theorem knownCubePairSolution : CubePairSolution 7 1 617 11427 := by
+  refine ⟨by decide,by decide,by decide,by decide,?_,?_,?_,?_,?_⟩
+  · refine Nat.squarefree_iff_prime_squarefree.mpr ?_
+    intro p hp hpp
+    have hd : p ∣ 7 := dvd_trans (dvd_mul_right p p) hpp
+    rcases (Nat.dvd_prime (by decide : Nat.Prime 7)).mp hd with h1 | h7
+    · have := hp.one_lt
+      omega
+    · rw [h7] at hpp
+      exact absurd hpp (by decide)
+  · exact squarefree_one
+  · exact Nat.coprime_one_right 7
+  · exact Or.inr ⟨by decide,by decide⟩
+  · norm_num
+
+theorem notPowerful_knownMiddle : ¬ Powerful (7^3*617^2+1) :=
+  notPowerful_of_witness (p := 29) (by decide) (by decide) (by decide)
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -2785,3 +2888,11 @@ end PellDescent
 #print axioms PellDescent.contactDiscCube
 #print axioms PellDescent.contactSearchSpace
 #print axioms PellDescent.contactSearchSpace_le
+#print axioms PellDescent.powerful_mul
+#print axioms PellDescent.powerful_cube_mul_sq
+#print axioms PellDescent.notPowerful_of_witness
+#print axioms PellDescent.triple_iff_cubePairMiddle
+#print axioms PellDescent.noTriple_of_noCubePairMiddle
+#print axioms PellDescent.deltaTwo_of_noCubePairMiddle
+#print axioms PellDescent.knownCubePairSolution
+#print axioms PellDescent.notPowerful_knownMiddle
