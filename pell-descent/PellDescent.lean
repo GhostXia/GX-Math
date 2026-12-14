@@ -2495,6 +2495,103 @@ theorem contactRightSquare {X : ℕ} (hX : 1 < X) (big : Triple X) (r : ℕ)
   rcases h4 with ⟨k,hk⟩
   omega
 
+/-! ## 011. The spectrum of the energy functional -/
+
+/-- The norm form `a^2+ab+b^2` of the Eisenstein integers. -/
+def loeschian (a b : ℤ) : ℤ := a^2+a*b+b^2
+
+-- The energy of a triple is twice the Eisenstein norm of its two offsets.
+theorem energyLoeschian (x y z : ℕ) :
+    energy x y z = 2*loeschian ((x:ℤ)-y+1) ((y:ℤ)-z+1) := by
+  unfold energy loeschian
+  ring
+
+theorem loeschian_nonneg (a b : ℤ) : 0 ≤ loeschian a b := by
+  unfold loeschian
+  have e : 2*(a^2+a*b+b^2) = (a+b)^2+a^2+b^2 := by ring
+  have h1 : 0 ≤ (a+b)^2 := sq_nonneg _
+  have h2 : 0 ≤ a^2 := sq_nonneg _
+  have h3 : 0 ≤ b^2 := sq_nonneg _
+  linarith
+
+-- The ground state of the norm form is non-degenerate.
+theorem loeschian_zero (a b : ℤ) : loeschian a b = 0 ↔ a = 0 ∧ b = 0 := by
+  unfold loeschian
+  constructor
+  · intro h
+    have e : 2*(a^2+a*b+b^2) = (a+b)^2+a^2+b^2 := by ring
+    have h1 : 0 ≤ (a+b)^2 := sq_nonneg _
+    have h2 : 0 ≤ a^2 := sq_nonneg _
+    have h3 : 0 ≤ b^2 := sq_nonneg _
+    have ha : a^2 = 0 := by linarith
+    have hb : b^2 = 0 := by linarith
+    have ha' : a*a = 0 := by rw [← sq]; exact ha
+    have hb' : b*b = 0 := by rw [← sq]; exact hb
+    exact ⟨mul_self_eq_zero.mp ha', mul_self_eq_zero.mp hb'⟩
+  · rintro ⟨rfl,rfl⟩
+    ring
+
+theorem energyEven (x y z : ℕ) : Even (energy x y z) := by
+  rw [energyLoeschian]
+  exact ⟨loeschian ((x:ℤ)-y+1) ((y:ℤ)-z+1), by ring⟩
+
+-- The full spectrum: a value is an energy of some triple exactly when it is
+-- twice a value of the Eisenstein norm form.
+theorem energySpectrum (n : ℤ) :
+    (∃ x y z : ℕ, energy x y z = n) ↔ ∃ a b : ℤ, n = 2*loeschian a b := by
+  constructor
+  · rintro ⟨x,y,z,rfl⟩
+    exact ⟨(x:ℤ)-y+1, (y:ℤ)-z+1, energyLoeschian x y z⟩
+  · rintro ⟨a,b,rfl⟩
+    obtain ⟨x,y,z,hx,hy⟩ : ∃ x y z : ℕ, (x:ℤ)-y+1 = a ∧ (y:ℤ)-z+1 = b := by
+      let m : ℤ := max 0 (max (1-a) (b-1))
+      let y : ℕ := m.toNat
+      have hym : (y:ℤ) = m := Int.toNat_of_nonneg (le_max_left 0 _)
+      have hya : 1 - a ≤ (y:ℤ) := by
+        rw [hym]
+        exact le_trans (le_max_left (1-a) (b-1)) (le_max_right 0 (max (1-a) (b-1)))
+      have hyb : b - 1 ≤ (y:ℤ) := by
+        rw [hym]
+        exact le_trans (le_max_right (1-a) (b-1)) (le_max_right 0 (max (1-a) (b-1)))
+      let x : ℕ := (a + (y:ℤ) - 1).toNat
+      have hx0 : 0 ≤ a + (y:ℤ) - 1 := by linarith
+      have hxx : (x:ℤ) = a + (y:ℤ) - 1 := Int.toNat_of_nonneg hx0
+      let z : ℕ := ((y:ℤ) + 1 - b).toNat
+      have hz0 : 0 ≤ (y:ℤ) + 1 - b := by linarith
+      have hzz : (z:ℤ) = (y:ℤ) + 1 - b := Int.toNat_of_nonneg hz0
+      exact ⟨x,y,z,by linarith,by linarith⟩
+    refine ⟨x,y,z,?_⟩
+    rw [energyLoeschian, hx, hy]
+
+-- The first excited state is occupied by the admissible spectrum.
+theorem admissibleEnergyTwo : ∃ x y z, admissible x y z ∧ energy x y z = 2 :=
+  ⟨8,9,9,⟨by decide,by decide,by decide,powerIsPowerful 2 3 (by decide),
+    powerIsPowerful 3 2 le_rfl,powerIsPowerful 3 2 le_rfl⟩,by decide⟩
+
+-- The ground state is occupied exactly when a triple of consecutive powerful
+-- numbers exists.
+theorem admissibleZero_iff_triple :
+    (∃ x y z, admissible x y z ∧ energy x y z = 0) ↔ ∃ X, 1 < X ∧ Triple X := by
+  constructor
+  · rintro ⟨x,y,z,⟨hx,_,_,h,i,j⟩,e⟩
+    obtain ⟨rfl,rfl⟩ := (energyContact _ _ _).mp e
+    exact ⟨x+1,by omega,by simpa using h,i,j⟩
+  · rintro ⟨X,hX,hT⟩
+    obtain ⟨h0,h1,h2⟩ := hT
+    refine ⟨X-1,X,X+1,⟨by omega,by omega,by omega,h0,h1,h2⟩,?_⟩
+    rw [energyContact]
+    exact ⟨by omega,by omega⟩
+
+theorem minEnergyTwo_iff_noAdmissibleZero :
+    MinEnergy 2 ↔ ¬ ∃ x y z, admissible x y z ∧ energy x y z = 0 := by
+  rw [deltaTwo, admissibleZero_iff_triple]
+
+-- The admissible spectrum contains the first excited state and has no level
+-- strictly between the ground state and it.
+theorem admissibleSpectrum : (∃ x y z, admissible x y z ∧ energy x y z = 2) ∧
+    (∀ x y z, admissible x y z → energy x y z = 0 ∨ 2 ≤ energy x y z) :=
+  ⟨admissibleEnergyTwo, fun x y z _ => energyGap x y z⟩
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -2558,3 +2655,12 @@ end PellDescent
 #print axioms PellDescent.contactOrbit
 #print axioms PellDescent.contactCubePell
 #print axioms PellDescent.contactRightSquare
+#print axioms PellDescent.energyLoeschian
+#print axioms PellDescent.loeschian_nonneg
+#print axioms PellDescent.loeschian_zero
+#print axioms PellDescent.energyEven
+#print axioms PellDescent.energySpectrum
+#print axioms PellDescent.admissibleEnergyTwo
+#print axioms PellDescent.admissibleZero_iff_triple
+#print axioms PellDescent.minEnergyTwo_iff_noAdmissibleZero
+#print axioms PellDescent.admissibleSpectrum

@@ -16,3 +16,4 @@ English · [简体中文](README.zh-CN.md)
 | 008 | [The extremal set of the energy functional](pell-descent/008.md) | Number theory · Powerful numbers | [Lean 4 · energyTwo](pell-descent/PellDescent.lean#L2244-L2255) |
 | 009 | [The contact normal form without minimality](pell-descent/009.md) | Number theory · Powerful numbers | [Lean 4 · contactNormalForm](pell-descent/PellDescent.lean#L2359-L2370) |
 | 010 | [The contact triple lies on the Pell orbit](pell-descent/010.md) | Number theory · Powerful numbers | [Lean 4 · contactOrbit](pell-descent/PellDescent.lean#L2423-L2466) |
+| 011 | [The spectrum of the energy functional](pell-descent/011.md) | Number theory · Powerful numbers | [Lean 4 · energySpectrum](pell-descent/PellDescent.lean#L2540-L2565) |

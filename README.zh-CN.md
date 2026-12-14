@@ -16,3 +16,4 @@
 | 008 | [能量泛函的极值集](pell-descent/008.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · energyTwo](pell-descent/PellDescent.lean#L2244-L2255) |
 | 009 | [无需最小性的接触正规形](pell-descent/009.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · contactNormalForm](pell-descent/PellDescent.lean#L2359-L2370) |
 | 010 | [接触三元组位于 Pell 轨道上](pell-descent/010.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · contactOrbit](pell-descent/PellDescent.lean#L2423-L2466) |
+| 011 | [能量泛函的谱](pell-descent/011.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · energySpectrum](pell-descent/PellDescent.lean#L2540-L2565) |
