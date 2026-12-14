@@ -33,3 +33,4 @@ A second line of work is public: the ProofMesh task [`L-erdos-p364`](https://pro
 | 013 | [Reduction to the endpoint equation](pell-descent/013.md) | Number theory · Powerful numbers | [Lean 4 · triple_iff_cubePairMiddle](pell-descent/PellDescent.lean#L2738-L2775) |
 | 014 | [The defect operator: positivity is the conjecture](pell-descent/014.md) | Number theory · Powerful numbers | [Lean 4 · defectOperator_pos_iff](pell-descent/PellDescent.lean#L2834-L2888) |
 | 015 | [The negative Pell descent leaf reduces to one coprimality statement](pell-descent/015.md) | Number theory · Powerful numbers | [Lean 4 · negPellDescent_iff_fundamental_coprime](pell-descent/PellDescent.lean#L3001-L3004) |
+| 016 | [Odd Chebyshev-Pell factorizations, middle-term congruences, and genus obstructions](pell-descent/016.md) | Number theory · Powerful numbers | [Lean 4 · pell_odd_endpoint_squares](pell-descent/ChebyshevGenus.lean) |

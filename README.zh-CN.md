@@ -33,3 +33,4 @@
 | 013 | [归约到端点方程](pell-descent/013.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · triple_iff_cubePairMiddle](pell-descent/PellDescent.lean#L2738-L2775) |
 | 014 | [缺陷算子：正定性就是猜想本身](pell-descent/014.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · defectOperator_pos_iff](pell-descent/PellDescent.lean#L2834-L2888) |
 | 015 | [负 Pell 下降叶归结为一条互素性陈述](pell-descent/015.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · negPellDescent_iff_fundamental_coprime](pell-descent/PellDescent.lean#L3001-L3004) |
+| 016 | [奇次 Chebyshev-Pell 端点平方分解、中项同余与属论障碍](pell-descent/016.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · pell_odd_endpoint_squares](pell-descent/ChebyshevGenus.lean) |
