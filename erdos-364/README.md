@@ -8,17 +8,17 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–052** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–058** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`052`)
+- `notes/` — bilingual notes (`004`–`058`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`052`
-- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`052`)
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`058`
+- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`058`)
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -85,3 +85,9 @@ A third line, recorded here without independent checking: the repository [`xingm
 | 050 | [General split-prime descent template, and why the whole $b=1$, $7 \mid s$ family cannot be empty](notes/050.md) | Number theory · Powerful numbers | [Lean 4 · seven_family_counterexample](lean/pure/B1SevenDividedFamily.lean#L1298) |
 | 051 | [A reusable cubic-ring, norm and Cholesky-certificate template for the pure-integer cubic Thue engine (exploratory)](notes/051.md) | Number theory · Powerful numbers | [Lean 4 · WeightedSos3.nonneg](lean/pure/CubicThueEngine.lean#L266) |
 | 052 | [Runge-type square squeezes for higher odd Chebyshev quotients: $W_{15}, W_{17}, W_{19}, W_{21}$ are never squares for $\lvert y \rvert \ge 2$](notes/052.md) | Number theory · Powerful numbers | [Lean 4 · chebW21_not_square](lean/pure/ChebyshevOddSquareGeneral.lean#L438) |
+| 053 | [Partial Structural Reduction for the $(b, s) = (1, 17)$ Branch: Self-Contained Descent, Cubic-Ring Norm Identities, and the Two Remaining Thue Equations](notes/053.md) | Number theory · Powerful numbers | [Lean 4 · b1_s17_no_solution_iff_openS17](lean/pure/B1S17Complete.lean#L2021) |
+| 054 | [The $(b, s) = (1, 23)$ Branch $t^2 - 2 = 529 a^3$: Self-Contained Descent, Cubic-Field Norm Reformulation, and the Remaining Thue Gap](notes/054.md) | Number theory · Powerful numbers | [Lean 4 · b1_s23_no_solution_iff_openNorm23](lean/pure/B1S23Complete.lean#L2087) |
+| 055 | [The $(b, s) = (5, 1)$ Endpoint Branch $125 t^2 = a^3 + 2$: Mordell Transform, Congruences, Explicit $\mathbb{Z}[\sqrt[3]{2}]$ Descent, and the Square-Extraction Gap](notes/055.md) | Number theory · Powerful numbers | [Lean 4 · b5_s1_no_solution_of_squareExtraction](lean/pure/B5S1Complete.lean#L495) |
+| 056 | [Composite Odd-Index Reduction for Odd Chebyshev Square Values: Decomposition, gcd Control, and Mod-8/16 Descent](notes/056.md) | Number theory · Powerful numbers | [Lean 4 · chebW_composite_square_structure](lean/pure/ChebyshevCompositeSquareReduction.lean#L513) |
+| 057 | [Runge-Type Square Squeezes for Odd Chebyshev Quotients: $W_{23}, W_{25}, W_{27}, W_{29}, W_{31}, W_{33}$ Are Never Squares for $\lvert y \rvert \ge 2$](notes/057.md) | Number theory · Powerful numbers | [Lean 4 · chebW33_not_square](lean/pure/ChebyshevOddSquareGeneral2.lean#L1401) |
+| 058 | [Alternate Conditional Route: $\mathbb{Z}[\sqrt{10}]$ Descent for $125t^2 = a^3 + 2$ with Unconditional Mod-9 Obstruction](notes/058.md) | Number theory · Powerful numbers | [Lean 4 · b5_s1_no_solution_of_cubeDescent](lean/pure/B5S1Alternate.lean#L406) |

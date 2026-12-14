@@ -3,7 +3,7 @@
 English · [简体中文](README.zh-CN.md) · [Erdős 364 Index](../README.md)
 
 > [!IMPORTANT]
-> **Conditional Status.** Unlike the 100% unconditional entries `001`–`052` in `../lean/`, every conditional theorem in this `if/` directory is **explicitly conditional** on external hypotheses matching `openai/math` (`OAI.NumberTheory.ABC.Effective.Main`, `OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc`, and `OAI.NumberTheory.Vojta.height_bound_on_open` / `strong_bombieri_lang`, December 2026, unreviewed). This directory does **not** claim an unconditional proof of Erdős Problem #364, and does **not** claim that OpenAI's symbolic cutoff `oaiThreshold 1 3` (a 4-story exponential tower) is practically enumerable.
+> **Conditional Status.** Unlike the 100% unconditional entries `001`–`058` in `../lean/`, every conditional theorem in this `if/` directory is **explicitly conditional** on external hypotheses matching `openai/math` (`OAI.NumberTheory.ABC.Effective.Main`, `OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc`, and `OAI.NumberTheory.Vojta.height_bound_on_open` / `strong_bombieri_lang`, December 2026, unreviewed). This directory does **not** claim an unconditional proof of Erdős Problem #364, and does **not** claim that OpenAI's symbolic cutoff `oaiThreshold 1 3` (a 4-story exponential tower) is practically enumerable.
 
 ## Completed Modules (Zero-Dependency Pure Lean 4.36.0)
 
