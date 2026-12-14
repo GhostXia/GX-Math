@@ -34,3 +34,4 @@
 | 014 | [缺陷算子：正定性就是猜想本身](pell-descent/014.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · defectOperator_pos_iff](pell-descent/PellDescent.lean#L2834-L2888) |
 | 015 | [负 Pell 下降叶归结为一条互素性陈述](pell-descent/015.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · negPellDescent_iff_fundamental_coprime](pell-descent/PellDescent.lean#L3001-L3004) |
 | 016 | [奇次 Chebyshev-Pell 端点平方分解、中项同余与属论障碍](pell-descent/016.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · pell_odd_endpoint_squares](pell-descent/ChebyshevGenus.lean) |
+| 017 | [中项通用模 8 非平方律与端点辅助因子同余定理](pell-descent/017.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW_mod_eight_not_square](pell-descent/ChebyshevTier1.lean) |
