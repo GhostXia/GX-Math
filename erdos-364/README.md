@@ -8,17 +8,17 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–058** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–059** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`058`)
+- `notes/` — bilingual notes (`004`–`059`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`058`
-- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`058`)
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`059`
+- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`059`)
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -91,3 +91,4 @@ A third line, recorded here without independent checking: the repository [`xingm
 | 056 | [Composite Odd-Index Reduction for Odd Chebyshev Square Values: Decomposition, gcd Control, and Mod-8/16 Descent](notes/056.md) | Number theory · Powerful numbers | [Lean 4 · chebW_composite_square_structure](lean/pure/ChebyshevCompositeSquareReduction.lean#L513) |
 | 057 | [Runge-Type Square Squeezes for Odd Chebyshev Quotients: $W_{23}, W_{25}, W_{27}, W_{29}, W_{31}, W_{33}$ Are Never Squares for $\lvert y \rvert \ge 2$](notes/057.md) | Number theory · Powerful numbers | [Lean 4 · chebW33_not_square](lean/pure/ChebyshevOddSquareGeneral2.lean#L1401) |
 | 058 | [Alternate Conditional Route: $\mathbb{Z}[\sqrt{10}]$ Descent for $125t^2 = a^3 + 2$ with Unconditional Mod-9 Obstruction](notes/058.md) | Number theory · Powerful numbers | [Lean 4 · b5_s1_no_solution_of_cubeDescent](lean/pure/B5S1Alternate.lean#L406) |
+| 059 | [Unconditional Complete Solution of the $(b, s) = (5, 1)$ Endpoint Branch ($125 t^2 \neq a^3 + 2$) via Pure-Integer $\mathbb{Z}[\sqrt{10}]$ Class-Number-2 Descent](notes/059.md) | Number theory · Powerful numbers | [Lean 4 · b5_s1_no_solution](lean/pure/B5S1Unconditional.lean#L1179) |

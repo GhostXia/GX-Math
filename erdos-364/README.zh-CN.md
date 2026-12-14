@@ -8,17 +8,17 @@
 
 下表每一条都是 Lean 4 定理，零 `sorry`，公理足迹仅包含标准公理（`propext`、`Classical.choice`、`Quot.sound`）：
 - **001–015 项** 位于固定版本 Mathlib 的 Lake 工程中：[`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.zh-CN.md) 与 [`lean/pell-descent/`](lean/pell-descent/README.zh-CN.md)。
-- **016–058 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
+- **016–059 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
 
 这些条目是朝向猜想的部分结果——归约、正规形、障碍与认证界——而不是对猜想本身的证明。每篇笔记记录候选原创成果，学术优先权尚未核实。
 
 ## 目录结构
 
-- `notes/` — 双语研究笔记（`004`–`058`）
+- `notes/` — 双语研究笔记（`004`–`059`）
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
-- `lean/pure/` — 第 `016`–`058` 项的零依赖纯 Lean 4.36.0 模块
-- `if/` — 条件证明接口目录，假设外部有效 `abc` 成立（[`if/README.zh-CN.md`](if/README.zh-CN.md)；与无条件的 `001`–`058` 项严格隔离）
+- `lean/pure/` — 第 `016`–`059` 项的零依赖纯 Lean 4.36.0 模块
+- `if/` — 条件证明接口目录，假设外部有效 `abc` 成立（[`if/README.zh-CN.md`](if/README.zh-CN.md)；与无条件的 `001`–`059` 项严格隔离）
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
@@ -91,3 +91,4 @@
 | 056 | [奇次 Chebyshev 商平方值的合数指标降维：分解、gcd 控制与模 8/16 下降](notes/056.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW_composite_square_structure](lean/pure/ChebyshevCompositeSquareReduction.lean#L513) |
 | 057 | [奇次 Chebyshev 商的 Runge 型平方夹逼：$W_{23}, W_{25}, W_{27}, W_{29}, W_{31}, W_{33}$ 在 $\lvert y \rvert \ge 2$ 时永不为平方数](notes/057.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW33_not_square](lean/pure/ChebyshevOddSquareGeneral2.lean#L1401) |
 | 058 | [备用条件路线：$125 t^2 = a^3 + 2$ 的 $\mathbb{Z}[\sqrt{10}]$ 下降与无条件模 9 障碍](notes/058.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b5_s1_no_solution_of_cubeDescent](lean/pure/B5S1Alternate.lean#L406) |
+| 059 | [基于纯整数 $\mathbb{Z}[\sqrt{10}]$ 类数 2 下降的 $(b, s) = (5, 1)$ 端点分支（$125 t^2 \neq a^3 + 2$）无条件完整求解](notes/059.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b5_s1_no_solution](lean/pure/B5S1Unconditional.lean#L1179) |

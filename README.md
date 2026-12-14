@@ -12,12 +12,13 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–058 (+ 8 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`058`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–H) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–059 (+ 8 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`059`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–H) | Active |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 059 | [Unconditional Complete Solution of the $(b, s) = (5, 1)$ Endpoint Branch ($125 t^2 \neq a^3 + 2$) via Pure-Integer $\mathbb{Z}[\sqrt{10}]$ Class-Number-2 Descent](erdos-364/notes/059.md) | [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean) |
 | 2026-12-14 | `erdos-364` | 058 | [Alternate Conditional Route: $\mathbb{Z}[\sqrt{10}]$ Descent for $125t^2 = a^3 + 2$ with Unconditional Mod-9 Obstruction](erdos-364/notes/058.md) | [B5S1Alternate.lean](erdos-364/lean/pure/B5S1Alternate.lean) |
 | 2026-12-14 | `erdos-364` | 057 | [Runge-Type Square Squeezes for Odd Chebyshev Quotients: $W_{23}, W_{25}, W_{27}, W_{29}, W_{31}, W_{33}$ Are Never Squares for $\lvert y \rvert \ge 2$](erdos-364/notes/057.md) | [ChebyshevOddSquareGeneral2.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral2.lean) |
 | 2026-12-14 | `erdos-364` | 056 | [Composite Odd-Index Reduction for Odd Chebyshev Square Values: Decomposition, gcd Control, and Mod-8/16 Descent](erdos-364/notes/056.md) | [ChebyshevCompositeSquareReduction.lean](erdos-364/lean/pure/ChebyshevCompositeSquareReduction.lean) |
@@ -27,12 +28,11 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | 2026-12-14 | `erdos-364` | 052 | [Runge-Type Square Squeezes for Higher Odd Chebyshev Quotients: $W_{15}, W_{17}, W_{19}, W_{21}$ Are Never Squares for $\lvert y \rvert \ge 2$](erdos-364/notes/052.md) | [ChebyshevOddSquareGeneral.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral.lean) |
 | 2026-12-14 | `erdos-364` | 051 | [A Reusable Cubic-Ring / Norm / Cholesky-Certificate Template for the Pure-Integer Thue Engine](erdos-364/notes/051.md) | [CubicThueEngine.lean](erdos-364/lean/pure/CubicThueEngine.lean) |
 | 2026-12-14 | `erdos-364` | 050 | [General Split-Prime Descent Template, and Why the Whole `b = 1, 7 ∣ s` Family Cannot Be Empty](erdos-364/notes/050.md) | [B1SevenDividedFamily.lean](erdos-364/lean/pure/B1SevenDividedFamily.lean) |
-| 2026-12-14 | `erdos-364` | 049 | [Partial Descent for the $(b, s) = (7, 11)$ and $(7, 25)$ Branches over $\mathbb{Z}[\sqrt{14}]$: Fixed-Prime Factorisations, Eight Local Cubic Obstructions, and Four Remaining Thue Equations](erdos-364/notes/049.md) | [B7Sqrt14Descent.lean](erdos-364/lean/pure/B7Sqrt14Descent.lean) |
 
 
 ## Conditional Proof Interfaces (`erdos-364/if/`)
 
-Strictly separated from the 100% unconditional entries `001`–`058`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **8 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, Truncated Vojta / Strong Bombieri–Lang, Minimal Four-Term Exception, and Effective Zilber–Pink; unreviewed):
+Strictly separated from the 100% unconditional entries `001`–`059`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **8 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, Truncated Vojta / Strong Bombieri–Lang, Minimal Four-Term Exception, and Effective Zilber–Pink; unreviewed):
 
 | Track | Scope | Status | Module |
 |---|---|---|---|
