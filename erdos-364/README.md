@@ -8,16 +8,16 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–037** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–038** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`037`)
+- `notes/` — bilingual notes (`004`–`038`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`037`
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`038`
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -69,3 +69,4 @@ A third line, recorded here without independent checking: the repository [`xingm
 | 035 | [Euclidean domain $\mathbb{Z}[\phi]$ & exact cubic Thue reduction for $W_5(y) = v^3$](notes/035.md) | Number theory · Powerful numbers | [Lean 4 · W5_cube_implies_thue](lean/pure/ZPhiW5CubicReduction.lean) |
 | 036 | [Divisor-lattice & prime-power tower descent for powerful Chebyshev middle terms](notes/036.md) | Number theory · Powerful numbers | [Lean 4 · powerful_chebT_prime_power_tower](lean/pure/ChebyshevPrimeTreeDescent.lean) |
 | 037 | [Unified endpoint + middle-term coupled divisor-lattice theorem for powerful triples](notes/037.md) | Number theory · Powerful numbers | [Lean 4 · powerful_triple_divisor_projection](lean/pure/ChebyshevCoupledLattice.lean) |
+| 038 | [Complete solution of the $W_5$ cubic Thue equation via pure-integer $\mathbb{Z}[\theta]$ unit descent & Skolem's $3$-adic method](notes/038.md) | Number theory · Powerful numbers | [Lean 4 · thue_W5_all_solutions](lean/pure/W5CubicThueComplete.lean) |
