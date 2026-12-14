@@ -26,6 +26,8 @@ A kernel-certified verification of the conjecture below $10^{14}$ is given in [a
 
 A second line of work is public: the ProofMesh task [`L-erdos-p364`](https://proofmesh.goldbach.tech/workbench/L-erdos-p364) decomposes the same problem, and one of its branches studies the negative Pell equation. [Entry 015](notes/015.md) records that lead with its sources, formalizes its reduction to a single coprimality statement about the fundamental solution, reports an independent recomputation, and shows why the statement does not transfer to the positive Pell branch used here.
 
+A third line, recorded here without independent checking: the repository [`xingmengqaq/erdos-powerful-numbers`](https://github.com/xingmengqaq/erdos-powerful-numbers) states a Lean 4 proof of Erdős's 1976 power-gap conjecture (`erdos_364.variants.strong` in Formal Conjectures): there is an absolute $c > 0$ such that any three positive powerful integers $x < y < z$ satisfy $z - x > x^c$. Taking $z - x = 2$ gives $x^c < 2$, so if that proof holds, consecutive powerful triples are finite unconditionally, without assuming $abc$. The proof depends on upstream joint-radical and effective $abc$-type bounds from `openai/math` (about 750 modules), which we have not built or audited. It gives no usable value of $c$, so it does not decide whether a triple exists and does not replace the structural reductions below.
+
 ## Index
 
 | # | Theorem | Topic | Proof |

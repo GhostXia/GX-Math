@@ -26,6 +26,8 @@
 
 另一条公开线索是 ProofMesh 任务 [`L-erdos-p364`](https://proofmesh.goldbach.tech/workbench/L-erdos-p364)，它对同一问题做了分解，其中一条分支研究负 Pell 方程。[015 项](notes/015.zh-CN.md) 带出处记录该线索，把它归约为关于基本解的一条互素性陈述并形式化，报告一次独立复算，同时说明该陈述为何无法搬到本文使用的正 Pell 分支。
 
+第三条线索（仅记录，未独立核验）：仓库 [`xingmengqaq/erdos-powerful-numbers`](https://github.com/xingmengqaq/erdos-powerful-numbers) 声称在 Lean 4 中证明了 Erdős 1976 年的间距猜想（Formal Conjectures 中的 `erdos_364.variants.strong`）：存在绝对常数 $c > 0$，使任意三个正强幂数 $x < y < z$ 满足 $z - x > x^c$。取 $z - x = 2$ 得 $x^c < 2$，因此若该证明成立，三连强幂数无条件地只有有限多组（无需假设 $abc$）。该证明依赖 `openai/math` 中的联合根基界与有效 $abc$ 型界（约 750 个模块），我们未构建也未审计；它给不出可用的 $c$ 值，故既不判定三连是否存在，也不替代下表的结构性归约。
+
 ## 目录
 
 | 编号 | 定理 | 主题 | 证明 |
