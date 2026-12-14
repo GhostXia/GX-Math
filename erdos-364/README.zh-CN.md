@@ -8,16 +8,16 @@
 
 下表每一条都是 Lean 4 定理，零 `sorry`，公理足迹仅包含标准公理（`propext`、`Classical.choice`、`Quot.sound`）：
 - **001–015 项** 位于固定版本 Mathlib 的 Lake 工程中：[`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.zh-CN.md) 与 [`lean/pell-descent/`](lean/pell-descent/README.zh-CN.md)。
-- **016–036 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
+- **016–037 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
 
 这些条目是朝向猜想的部分结果——归约、正规形、障碍与认证界——而不是对猜想本身的证明。每篇笔记记录候选原创成果，学术优先权尚未核实。
 
 ## 目录结构
 
-- `notes/` — 双语研究笔记（`004`–`036`）
+- `notes/` — 双语研究笔记（`004`–`037`）
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
-- `lean/pure/` — 第 `016`–`036` 项的零依赖纯 Lean 4.36.0 模块
+- `lean/pure/` — 第 `016`–`037` 项的零依赖纯 Lean 4.36.0 模块
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
@@ -68,3 +68,4 @@
 | 034 | [任意奇素数 Chebyshev 强幂互素拆分与合数指标递归下降定理](notes/034.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · powerful_chebT_composite_step_down](lean/pure/ChebyshevOddPrimeSplitting.lean) |
 | 035 | [黄金比例环 $\mathbb{Z}[\phi]$ 欧几里得整环与 $W_5(y) = v^3$ 的精确三次 Thue 归约](notes/035.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · W5_cube_implies_thue](lean/pure/ZPhiW5CubicReduction.lean) |
 | 036 | [强幂 Chebyshev 中项的整除格投影与素数幂塔全层下降定理](notes/036.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · powerful_chebT_prime_power_tower](lean/pure/ChebyshevPrimeTreeDescent.lean) |
+| 037 | [端点与中项联立的 Chebyshev 三连强幂整除格定理](notes/037.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · powerful_triple_divisor_projection](lean/pure/ChebyshevCoupledLattice.lean) |

@@ -12,12 +12,13 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–036 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`036`) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–037 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`037`) | Active |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 037 | [Unified endpoint + middle-term coupled divisor-lattice theorem for powerful triples](erdos-364/notes/037.md) | [ChebyshevCoupledLattice.lean](erdos-364/lean/pure/ChebyshevCoupledLattice.lean) |
 | 2026-12-14 | `erdos-364` | 036 | [Divisor-lattice & prime-power tower descent for powerful Chebyshev middle terms](erdos-364/notes/036.md) | [ChebyshevPrimeTreeDescent.lean](erdos-364/lean/pure/ChebyshevPrimeTreeDescent.lean) |
 | 2026-12-14 | `erdos-364` | 035 | [Euclidean domain $\mathbb{Z}[\phi]$ & exact cubic Thue reduction for $W_5(y) = v^3$](erdos-364/notes/035.md) | [ZPhiW5CubicReduction.lean](erdos-364/lean/pure/ZPhiW5CubicReduction.lean) |
 | 2026-12-14 | `erdos-364` | 034 | [Universal odd-prime Chebyshev powerful splitting & composite index step-down](erdos-364/notes/034.md) | [ChebyshevOddPrimeSplitting.lean](erdos-364/lean/pure/ChebyshevOddPrimeSplitting.lean) |
@@ -27,7 +28,6 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | 2026-12-14 | `erdos-364` | 030 | [Unified computable genus sieve & unbounded kernel-certified elimination of 93 pairs ($d = ab \le 1000$)](erdos-364/notes/030.md) | [UnifiedGenusSieve.lean](erdos-364/lean/pure/UnifiedGenusSieve.lean) |
 | 2026-12-14 | `erdos-364` | 029 | [Complete Euler-Legendre genus obstructions for $b^3 t^2 = a^3 s^2 + 2$ & composite $d = pq$ elimination](erdos-364/notes/029.md) | [CompositeLegendreObstruction.lean](erdos-364/lean/pure/CompositeLegendreObstruction.lean) |
 | 2026-12-14 | `erdos-364` | 028 | [Norm-2 Pell orbit to Chebyshev bridge & unbounded forced index divisibility ($a = 7, 23, 47$)](erdos-364/notes/028.md) | [Norm2ChebyshevBridge.lean](erdos-364/lean/pure/Norm2ChebyshevBridge.lean) |
-| 2026-12-14 | `erdos-364` | 027 | [General odd-index prime propagation & exact 2-adic rigidity on Pell-Chebyshev orbits](erdos-364/notes/027.md) | [ChebyshevPrimePropagation.lean](erdos-364/lean/pure/ChebyshevPrimePropagation.lean) |
 
 ## Repository Conventions
 
