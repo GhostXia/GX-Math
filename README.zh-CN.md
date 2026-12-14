@@ -12,12 +12,14 @@
 
 | 目录 | 问题 | 条目 | 形式化证明 | 状态 |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–038 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`038`） | 进行中 |
+| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–040 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`040`） | 进行中 |
 
 ## 最新进展时间线（近 10 条）
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 040 | [基于 $\mathbb{Z}[\sqrt{2}]$ 唯一分解与纯整数 $\mathbb{Z}[\alpha]$ 单位群下降的 Mordell 方程 $t^2 - 2 = a^3$（$b = 1, s = 1$ 分支）完整求解](erdos-364/notes/040.zh-CN.md) | [MordellB1S1Complete.lean](erdos-364/lean/pure/MordellB1S1Complete.lean) |
+| 2026-12-14 | `erdos-364` | 039 | [基于 $\mathbb{Z}[\phi]$ 唯一分解与 $\mathbb{Z}[\theta]$ 上 Skolem $3$-进法的 $5 \mid y$ 分支 $Q_5(z) = 2000 z^4 - 100 z^2 + 1 = v^3$ 完整求解](erdos-364/notes/039.zh-CN.md) | [Q5CubicThueComplete.lean](erdos-364/lean/pure/Q5CubicThueComplete.lean) |
 | 2026-12-14 | `erdos-364` | 038 | [基于纯整数 $\mathbb{Z}[\theta]$ 单位群下降与 Skolem $3$-进法的 $W_5$ 三次 Thue 方程完整求解](erdos-364/notes/038.zh-CN.md) | [W5CubicThueComplete.lean](erdos-364/lean/pure/W5CubicThueComplete.lean) |
 | 2026-12-14 | `erdos-364` | 037 | [端点与中项联立的 Chebyshev 三连强幂整除格定理](erdos-364/notes/037.zh-CN.md) | [ChebyshevCoupledLattice.lean](erdos-364/lean/pure/ChebyshevCoupledLattice.lean) |
 | 2026-12-14 | `erdos-364` | 036 | [强幂 Chebyshev 中项的整除格投影与素数幂塔全层下降定理](erdos-364/notes/036.zh-CN.md) | [ChebyshevPrimeTreeDescent.lean](erdos-364/lean/pure/ChebyshevPrimeTreeDescent.lean) |
@@ -26,8 +28,6 @@
 | 2026-12-14 | `erdos-364` | 033 | [五次 Chebyshev 商 $W_5(y)$ 结构分解、$5$ 的二次互反律与立方核下界 $v \ge 29$](erdos-364/notes/033.zh-CN.md) | [ChebyshevW5Structure.lean](erdos-364/lean/pure/ChebyshevW5Structure.lean) |
 | 2026-12-14 | `erdos-364` | 032 | [强幂 $W_3(y) = 4y^2 - 3$ 的结构分类、紧致立方核下界（$v \ge 13, 23$）与无穷族方法障碍](erdos-364/notes/032.zh-CN.md) | [ChebyshevW3PowerfulStructure.lean](erdos-364/lean/pure/ChebyshevW3PowerfulStructure.lean) |
 | 2026-12-14 | `erdos-364` | 031 | [$\mathbb{Z}[\sqrt{3}]$ 欧几里得整环与完整立方排除 $4x^2 \neq 3y^3 + 3$](erdos-364/notes/031.zh-CN.md) | [ChebyshevCubicComplete.lean](erdos-364/lean/pure/ChebyshevCubicComplete.lean) |
-| 2026-12-14 | `erdos-364` | 030 | [统一可计算属论筛与 $d = ab \le 1000$ 全部 93 组判别式的无上界内核认证排除](erdos-364/notes/030.zh-CN.md) | [UnifiedGenusSieve.lean](erdos-364/lean/pure/UnifiedGenusSieve.lean) |
-| 2026-12-14 | `erdos-364` | 029 | [端点方程 $b^3 t^2 = a^3 s^2 + 2$ 的完整 Euler-Legendre 属论障碍与合数 $d = pq$ 整族排除](erdos-364/notes/029.zh-CN.md) | [CompositeLegendreObstruction.lean](erdos-364/lean/pure/CompositeLegendreObstruction.lean) |
 
 ## 仓库结构约定
 

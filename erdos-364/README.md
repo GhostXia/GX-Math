@@ -8,16 +8,16 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–038** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–040** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`038`)
+- `notes/` — bilingual notes (`004`–`040`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`038`
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`040`
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -70,3 +70,5 @@ A third line, recorded here without independent checking: the repository [`xingm
 | 036 | [Divisor-lattice & prime-power tower descent for powerful Chebyshev middle terms](notes/036.md) | Number theory · Powerful numbers | [Lean 4 · powerful_chebT_prime_power_tower](lean/pure/ChebyshevPrimeTreeDescent.lean) |
 | 037 | [Unified endpoint + middle-term coupled divisor-lattice theorem for powerful triples](notes/037.md) | Number theory · Powerful numbers | [Lean 4 · powerful_triple_divisor_projection](lean/pure/ChebyshevCoupledLattice.lean) |
 | 038 | [Complete solution of the $W_5$ cubic Thue equation via pure-integer $\mathbb{Z}[\theta]$ unit descent & Skolem's $3$-adic method](notes/038.md) | Number theory · Powerful numbers | [Lean 4 · thue_W5_all_solutions](lean/pure/W5CubicThueComplete.lean) |
+| 039 | [Complete solution of the $5 \mid y$ branch $Q_5(z) = 2000 z^4 - 100 z^2 + 1 = v^3$ via $\mathbb{Z}[\phi]$ UFD & $\mathbb{Z}[\theta]$ Skolem $3$-adic descent](notes/039.md) | Number theory · Powerful numbers | [Lean 4 · Q5_cube_no_nonzero_z](lean/pure/Q5CubicThueComplete.lean) |
+| 040 | [Complete solution of Mordell's equation $t^2 - 2 = a^3$ ($b = 1, s = 1$ branch) via $\mathbb{Z}[\sqrt{2}]$ UFD & pure-integer $\mathbb{Z}[\alpha]$ unit descent](notes/040.md) | Number theory · Powerful numbers | [Lean 4 · mordell_t2_sub_2_eq_a3_iff](lean/pure/MordellB1S1Complete.lean) |
