@@ -2925,6 +2925,101 @@ theorem energyDefect_zero_iff (x y z : ℕ) :
     rw [he, hfx, hfy, hfz]
     simp
 
+/-! ## 015. The negative Pell descent leaf reduces to one coprimality statement -/
+
+/-- The negative Pell equation for `B`: `x^2 + 1 = B * y^2`. -/
+def NegPell (B x y : ℕ) : Prop := x^2 + 1 = B * y^2
+
+/-- A solution of the negative Pell equation is fundamental when its first
+    coordinate is the smallest among all solutions. -/
+def IsFundamentalNeg (B x0 y0 : ℕ) : Prop :=
+  NegPell B x0 y0 ∧ ∀ w v, NegPell B w v → x0 ≤ w
+
+/-- The descent conclusion: every solution whose second coordinate is divisible
+    by `B` admits a strictly smaller solution. -/
+def NegPellDescent (B : ℕ) : Prop :=
+  ∀ x y, NegPell B x y → B ∣ y → ∃ w v, NegPell B w v ∧ w < x
+
+/-- The divisibility premise of the descent leaf is equivalent to `B ∣ y`; no
+    squarefreeness is needed, since `B^2 ∣ y^2` already forces `B ∣ y`. -/
+theorem negPell_cube_iff_dvd (B x y : ℕ) (hB : 0 < B) (h : NegPell B x y) :
+    B^3 ∣ x^2 + 1 ↔ B ∣ y := by
+  have hh : x^2 + 1 = B * y^2 := h
+  constructor
+  · intro hd
+    have hd' : B^3 ∣ B * y^2 := by rwa [hh] at hd
+    have hB2 : B^2 ∣ y^2 := by
+      have : B * B^2 ∣ B * y^2 := by
+        simpa [show B^3 = B * B^2 by ring] using hd'
+      exact (Nat.mul_dvd_mul_iff_left hB).mp this
+    exact (Nat.pow_dvd_pow_iff (by decide : 2 ≠ 0)).mp hB2
+  · intro hd
+    have hB2 : B^2 ∣ y^2 := (Nat.pow_dvd_pow_iff (by decide : 2 ≠ 0)).mpr hd
+    have hB3 : B * B^2 ∣ B * y^2 := (Nat.mul_dvd_mul_iff_left hB).mpr hB2
+    have hd' : B^3 ∣ B * y^2 := by
+      simpa [show B^3 = B * B^2 by ring] using hB3
+    rwa [← hh] at hd'
+
+/-- If the fundamental solution never has `B` dividing its second coordinate,
+    then every solution with `B ∣ y` is non-fundamental, and the fundamental
+    solution itself is the descent witness. -/
+theorem negPellDescent_of_fundamental_coprime (B : ℕ) (hB : 0 < B)
+    (h : ∀ x0 y0, IsFundamentalNeg B x0 y0 → ¬ B ∣ y0) : NegPellDescent B := by
+  classical
+  intro x y hx hy
+  have hex : ∃ w, ∃ v, NegPell B w v := ⟨x, y, hx⟩
+  obtain ⟨y0, hy0⟩ : ∃ v, NegPell B (Nat.find hex) v := Nat.find_spec hex
+  have hfund : IsFundamentalNeg B (Nat.find hex) y0 :=
+    ⟨hy0, fun w v hwv => Nat.find_min' hex ⟨v, hwv⟩⟩
+  have hcop : ¬ B ∣ y0 := h (Nat.find hex) y0 hfund
+  refine ⟨Nat.find hex, y0, hy0, ?_⟩
+  have hle : Nat.find hex ≤ x := Nat.find_min' hex ⟨y, hx⟩
+  refine Nat.lt_of_le_of_ne hle ?_
+  intro heq
+  have e1 : (Nat.find hex)^2 + 1 = B * y0^2 := hy0
+  have e2 : x^2 + 1 = B * y^2 := hx
+  have hsq : B * y0^2 = B * y^2 := by
+    calc B * y0^2 = (Nat.find hex)^2 + 1 := e1.symm
+      _ = x^2 + 1 := by rw [heq]
+      _ = B * y^2 := e2
+  have hy2 : y0^2 = y^2 := Nat.eq_of_mul_eq_mul_left hB hsq
+  have heqy : y0 = y := (Nat.pow_left_inj (by decide : 2 ≠ 0)).mp hy2
+  exact hcop (by rw [heqy]; exact hy)
+
+/-- Conversely, the descent conclusion applied to the fundamental solution
+    forbids `B ∣ y0`. -/
+theorem fundamental_coprime_of_negPellDescent (B : ℕ)
+    (hd : NegPellDescent B) (x0 y0 : ℕ) (hfund : IsFundamentalNeg B x0 y0) :
+    ¬ B ∣ y0 := by
+  intro hdvd
+  obtain ⟨w, v, hwv, hlt⟩ := hd x0 y0 hfund.1 hdvd
+  have hle : x0 ≤ w := hfund.2 w v hwv
+  omega
+
+/-- The descent leaf is equivalent to the coprimality statement for the
+    fundamental solution. -/
+theorem negPellDescent_iff_fundamental_coprime (B : ℕ) (hB : 0 < B) :
+    NegPellDescent B ↔ ∀ x0 y0, IsFundamentalNeg B x0 y0 → ¬ B ∣ y0 :=
+  ⟨fun hd x0 y0 hfund => fundamental_coprime_of_negPellDescent B hd x0 y0 hfund,
+   fun h => negPellDescent_of_fundamental_coprime B hB h⟩
+
+/-- The same statement in the divisibility form used by the descent leaf:
+    `B^3 ∣ x^2 + 1` in place of `B ∣ y`. -/
+theorem negPellDescent_cube_of_fundamental_coprime (B : ℕ) (hB : 0 < B)
+    (h : ∀ x0 y0, IsFundamentalNeg B x0 y0 → ¬ B ∣ y0) :
+    ∀ x y, NegPell B x y → B^3 ∣ x^2 + 1 → ∃ w v, NegPell B w v ∧ w < x := by
+  intro x y hx hd
+  exact negPellDescent_of_fundamental_coprime B hB h x y hx
+    ((negPell_cube_iff_dvd B x y hB hx).mp hd)
+
+/-- `B = 5`: the fundamental solution is `(2,1)`, while `ε^5 = (682,305)` has
+    `5 ∣ 305`, so the descent applies to it. -/
+theorem negPell5_example : NegPell 5 682 305 ∧ 5 ∣ 305 :=
+  ⟨by unfold NegPell; decide, by decide⟩
+
+theorem negPell5_descent : ∃ w v, NegPell 5 w v ∧ w < 682 :=
+  ⟨2, 1, by unfold NegPell; decide, by decide⟩
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -3023,3 +3118,10 @@ end PellDescent
 #print axioms PellDescent.energyDefect_pos_iff
 #print axioms PellDescent.energyDefect_nonneg
 #print axioms PellDescent.energyDefect_zero_iff
+#print axioms PellDescent.negPell_cube_iff_dvd
+#print axioms PellDescent.negPellDescent_of_fundamental_coprime
+#print axioms PellDescent.fundamental_coprime_of_negPellDescent
+#print axioms PellDescent.negPellDescent_iff_fundamental_coprime
+#print axioms PellDescent.negPellDescent_cube_of_fundamental_coprime
+#print axioms PellDescent.negPell5_example
+#print axioms PellDescent.negPell5_descent

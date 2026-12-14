@@ -12,6 +12,8 @@ Every entry below is a Lean 4 theorem, type-checked against the pinned Mathlib r
 
 A kernel-certified verification of the conjecture below $10^{14}$ is given in [arXiv:2609.25011](https://arxiv.org/abs/2609.25011): Lean 4 theorems with no `sorry` and no trusted external computation, obtained by enumerating odd powerful numbers and eliminating the surviving distance-2 pairs with explicit non-powerfulness witnesses. The two approaches meet in [entry 012](pell-descent/012.md), which formalizes the interface in both directions: a center is a distance-2 pair of powerful numbers whose middle term is powerful, one prime dividing the middle term exactly once kills it, and the normal form of [entry 009](pell-descent/009.md) bounds the discriminant of a center by the center itself. [Entry 013](pell-descent/013.md) goes one step further and packages the problem as a single equation, $b^3t^2=a^3s^2+2$ with a coprime squarefree pair in two residue classes, stating the exact hypothesis a deeper theorem would have to supply: every such solution has a middle term that is not powerful.
 
+A second line of work is public: the ProofMesh task [`L-erdos-p364`](https://proofmesh.goldbach.tech/workbench/L-erdos-p364) decomposes the same problem, and one of its branches studies the negative Pell equation. [Entry 015](pell-descent/015.md) records that lead with its sources, formalizes its reduction to a single coprimality statement about the fundamental solution, reports an independent recomputation, and shows why the statement does not transfer to the positive Pell branch used here.
+
 ## Index
 
 | # | Theorem | Topic | Proof |
@@ -30,3 +32,4 @@ A kernel-certified verification of the conjecture below $10^{14}$ is given in [a
 | 012 | [Interfacing with a certified finite search](pell-descent/012.md) | Number theory · Powerful numbers | [Lean 4 · contactSearchSpace](pell-descent/PellDescent.lean#L2683-L2693) |
 | 013 | [Reduction to the endpoint equation](pell-descent/013.md) | Number theory · Powerful numbers | [Lean 4 · triple_iff_cubePairMiddle](pell-descent/PellDescent.lean#L2738-L2775) |
 | 014 | [The defect operator: positivity is the conjecture](pell-descent/014.md) | Number theory · Powerful numbers | [Lean 4 · defectOperator_pos_iff](pell-descent/PellDescent.lean#L2834-L2888) |
+| 015 | [The negative Pell descent leaf reduces to one coprimality statement](pell-descent/015.md) | Number theory · Powerful numbers | [Lean 4 · negPellDescent_iff_fundamental_coprime](pell-descent/PellDescent.lean#L3001-L3004) |
