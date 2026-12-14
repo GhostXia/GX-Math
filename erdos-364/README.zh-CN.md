@@ -8,16 +8,16 @@
 
 下表每一条都是 Lean 4 定理，零 `sorry`，公理足迹仅包含标准公理（`propext`、`Classical.choice`、`Quot.sound`）：
 - **001–015 项** 位于固定版本 Mathlib 的 Lake 工程中：[`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.zh-CN.md) 与 [`lean/pell-descent/`](lean/pell-descent/README.zh-CN.md)。
-- **016–029 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
+- **016–030 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
 
 这些条目是朝向猜想的部分结果——归约、正规形、障碍与认证界——而不是对猜想本身的证明。每篇笔记记录候选原创成果，学术优先权尚未核实。
 
 ## 目录结构
 
-- `notes/` — 双语研究笔记（`004`–`029`）
+- `notes/` — 双语研究笔记（`004`–`030`）
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
-- `lean/pure/` — 第 `016`–`029` 项的零依赖纯 Lean 4.36.0 模块
+- `lean/pure/` — 第 `016`–`030` 项的零依赖纯 Lean 4.36.0 模块
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
@@ -59,3 +59,4 @@
 | 027 | [Pell-Chebyshev 轨道的一般奇指标素数传播律与精确 2-进刚性](notes/027.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebT_powerful_prime_propagation](lean/pure/ChebyshevPrimePropagation.lean) |
 | 028 | [Norm-2 Pell 轨道到 Chebyshev 的精确桥接与 $a = 7, 23, 47$ 无上界指标强制整除](notes/028.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · a7_b1_forced_index_divisibility](lean/pure/Norm2ChebyshevBridge.lean) |
 | 029 | [端点方程 $b^3 t^2 = a^3 s^2 + 2$ 的完整 Euler-Legendre 属论障碍与合数 $d = pq$ 整族排除](notes/029.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · cubePair_pq_composite_elim](lean/pure/CompositeLegendreObstruction.lean) |
+| 030 | [统一可计算属论筛与 $d = ab \le 1000$ 全部 93 组判别式的无上界内核认证排除](notes/030.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · certified_93_genus_eliminations](lean/pure/UnifiedGenusSieve.lean) |

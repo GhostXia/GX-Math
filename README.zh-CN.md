@@ -12,12 +12,13 @@
 
 | 目录 | 问题 | 条目 | 形式化证明 | 状态 |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–029 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`029`） | 进行中 |
+| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–030 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`030`） | 进行中 |
 
 ## 最新进展时间线（近 10 条）
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 030 | [统一可计算属论筛与 $d = ab \le 1000$ 全部 93 组判别式的无上界内核认证排除](erdos-364/notes/030.zh-CN.md) | [UnifiedGenusSieve.lean](erdos-364/lean/pure/UnifiedGenusSieve.lean) |
 | 2026-12-14 | `erdos-364` | 029 | [端点方程 $b^3 t^2 = a^3 s^2 + 2$ 的完整 Euler-Legendre 属论障碍与合数 $d = pq$ 整族排除](erdos-364/notes/029.zh-CN.md) | [CompositeLegendreObstruction.lean](erdos-364/lean/pure/CompositeLegendreObstruction.lean) |
 | 2026-12-14 | `erdos-364` | 028 | [Norm-2 Pell 轨道到 Chebyshev 的精确桥接与 $a = 7, 23, 47$ 无上界指标强制整除](erdos-364/notes/028.zh-CN.md) | [Norm2ChebyshevBridge.lean](erdos-364/lean/pure/Norm2ChebyshevBridge.lean) |
 | 2026-12-14 | `erdos-364` | 027 | [Pell-Chebyshev 轨道的一般奇指标素数传播律与精确 2-进刚性](erdos-364/notes/027.zh-CN.md) | [ChebyshevPrimePropagation.lean](erdos-364/lean/pure/ChebyshevPrimePropagation.lean) |
@@ -27,7 +28,6 @@
 | 2026-12-14 | `erdos-364` | 023 | [从 `CubePairSolution` 到属论障碍与 $b = 1$ 至 $10^{13}$ 内核认证的端到端桥接](erdos-364/notes/023.zh-CN.md) | [CertifiedB1.lean](erdos-364/lean/pure/CertifiedB1.lean#L1063-L1088) |
 | 2026-12-14 | `erdos-364` | 022 | [$b = 1$ 分支至 $X \le 10^{13}$ 的纯 Lean 4 内核认证定理](erdos-364/notes/022.zh-CN.md) | [CertifiedB1.lean](erdos-364/lean/pure/CertifiedB1.lean) |
 | 2026-12-14 | `erdos-364` | 021 | [$t + \sqrt{2} = \alpha^3 \beta^2$ 的完整统一模 8 二分律](erdos-364/notes/021.zh-CN.md) | [ZSqrt2UnifiedMod8.lean](erdos-364/lean/pure/ZSqrt2UnifiedMod8.lean) |
-| 2026-12-14 | `erdos-364` | 020 | [$\mathbb{Z}[\sqrt{2}]$ 与 $t \pm 1$ 耦合、偶虚部模 8 锁定及 $b = 1$ 验证至 $4\times 10^{20}$](erdos-364/notes/020.zh-CN.md) | [ZSqrt2Coupling.lean](erdos-364/lean/pure/ZSqrt2Coupling.lean) |
 
 ## 仓库结构约定
 

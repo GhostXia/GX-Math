@@ -12,12 +12,13 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–029 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`029`) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–030 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`030`) | Active |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 030 | [Unified computable genus sieve & unbounded kernel-certified elimination of 93 pairs ($d = ab \le 1000$)](erdos-364/notes/030.md) | [UnifiedGenusSieve.lean](erdos-364/lean/pure/UnifiedGenusSieve.lean) |
 | 2026-12-14 | `erdos-364` | 029 | [Complete Euler-Legendre genus obstructions for $b^3 t^2 = a^3 s^2 + 2$ & composite $d = pq$ elimination](erdos-364/notes/029.md) | [CompositeLegendreObstruction.lean](erdos-364/lean/pure/CompositeLegendreObstruction.lean) |
 | 2026-12-14 | `erdos-364` | 028 | [Norm-2 Pell orbit to Chebyshev bridge & unbounded forced index divisibility ($a = 7, 23, 47$)](erdos-364/notes/028.md) | [Norm2ChebyshevBridge.lean](erdos-364/lean/pure/Norm2ChebyshevBridge.lean) |
 | 2026-12-14 | `erdos-364` | 027 | [General odd-index prime propagation & exact 2-adic rigidity on Pell-Chebyshev orbits](erdos-364/notes/027.md) | [ChebyshevPrimePropagation.lean](erdos-364/lean/pure/ChebyshevPrimePropagation.lean) |
@@ -27,7 +28,6 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | 2026-12-14 | `erdos-364` | 023 | [End-to-end bridge from `CubePairSolution` to genus obstructions and the $10^{13}$ $b = 1$ certification](erdos-364/notes/023.md) | [CertifiedB1.lean](erdos-364/lean/pure/CertifiedB1.lean#L1063-L1088) |
 | 2026-12-14 | `erdos-364` | 022 | [Pure Lean 4 kernel-certified bound for the $b = 1$ branch up to $X \le 10^{13}$](erdos-364/notes/022.md) | [CertifiedB1.lean](erdos-364/lean/pure/CertifiedB1.lean) |
 | 2026-12-14 | `erdos-364` | 021 | [Complete unified mod-8 dichotomy law for $t + \sqrt{2} = \alpha^3 \beta^2$](erdos-364/notes/021.md) | [ZSqrt2UnifiedMod8.lean](erdos-364/lean/pure/ZSqrt2UnifiedMod8.lean) |
-| 2026-12-14 | `erdos-364` | 020 | [$\mathbb{Z}[\sqrt{2}]$ coupling with $t \pm 1$, even-imaginary mod-8 lock, and $b = 1$ to $4\times 10^{20}$](erdos-364/notes/020.md) | [ZSqrt2Coupling.lean](erdos-364/lean/pure/ZSqrt2Coupling.lean) |
 
 ## Repository Conventions
 
