@@ -1,0 +1,55 @@
+# Erdős Problem 364 — Three Consecutive Powerful Numbers
+
+English · [简体中文](README.zh-CN.md) · [Repository Index](../README.md)
+
+## Goal
+
+This directory contains an ongoing, machine-checked investigation of [Erdős problem 364](https://www.erdosproblems.com/364): **does there exist a triple of consecutive powerful numbers?** A positive integer is *powerful* if every prime dividing it divides it to at least the second power. Erdős, and independently Mollin and Walsh, conjectured that no such triple exists; the conjecture is still open, and the $abc$ conjecture implies that at most finitely many exist.
+
+Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
+- Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
+- Entries **016–023** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+
+The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
+
+## Directory Layout
+
+- `notes/` — bilingual notes (`004`–`023`)
+- `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
+- `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`023`
+- `tools/` — Python exploratory probes and cross-check scripts
+
+### Related work
+
+A kernel-certified verification of the conjecture below $10^{14}$ is given in [arXiv:2609.25011](https://arxiv.org/abs/2609.25011): Lean 4 theorems with no `sorry` and no trusted external computation, obtained by enumerating odd powerful numbers and eliminating the surviving distance-2 pairs with explicit non-powerfulness witnesses. The two approaches meet in [entry 012](notes/012.md), which formalizes the interface in both directions: a center is a distance-2 pair of powerful numbers whose middle term is powerful, one prime dividing the middle term exactly once kills it, and the normal form of [entry 009](notes/009.md) bounds the discriminant of a center by the center itself. [Entry 013](notes/013.md) goes one step further and packages the problem as a single equation, $b^3t^2=a^3s^2+2$ with a coprime squarefree pair in two residue classes, stating the exact hypothesis a deeper theorem would have to supply: every such solution has a middle term that is not powerful.
+
+A second line of work is public: the ProofMesh task [`L-erdos-p364`](https://proofmesh.goldbach.tech/workbench/L-erdos-p364) decomposes the same problem, and one of its branches studies the negative Pell equation. [Entry 015](notes/015.md) records that lead with its sources, formalizes its reduction to a single coprimality statement about the fundamental solution, reports an independent recomputation, and shows why the statement does not transfer to the positive Pell branch used here.
+
+## Index
+
+| # | Theorem | Topic | Proof |
+|---|---|---|---|
+| 001 | [Index divisibility in Pell recurrences](lean/pell-index-divisibility/README.md) | Number theory · Powerful numbers | [Lean 4](lean/pell-index-divisibility/PellIndex.lean) |
+| 002 | [Pell descent for three consecutive powerful numbers](lean/pell-descent/README.md) | Number theory · Powerful numbers | [Lean 4](lean/pell-descent/PellDescent.lean) |
+| 003 | [Descent of a fundamental solution across Pell curves](lean/pell-descent/README.md#theorem-3-descent-of-a-fundamental-solution-across-pell-curves) | Number theory · Powerful numbers | [Lean 4 · crossCube](lean/pell-descent/PellDescent.lean#L540-L571) |
+| 004 | [Local obstructions and a bounded-height lifting theorem for powerful triples](notes/004.md) | Number theory · Powerful numbers | [Lean 4 · heightBridge](lean/pell-descent/PellDescent.lean#L891-L911) |
+| 005 | [Bounded lattice projections for powerful triples](notes/005.md) | Number theory · Powerful numbers | [Lean 4 · tiltedRoot](lean/pell-descent/PellDescent.lean#L1235-L1290) |
+| 006 | [Four-ball contact and energy descent for powerful triples](notes/006.md) | Number theory · Powerful numbers | [Lean 4 · binaryDeltaTwo](lean/pell-descent/PellDescent.lean#L1757-L1764) |
+| 007 | [Discriminant divisibility of the second Pell coordinate](notes/007.md) | Number theory · Powerful numbers | [Lean 4 · squarefreeDiscDividesY](lean/pell-descent/PellDescent.lean#L1997-L2061) |
+| 008 | [The extremal set of the energy functional](notes/008.md) | Number theory · Powerful numbers | [Lean 4 · energyTwo](lean/pell-descent/PellDescent.lean#L2244-L2255) |
+| 009 | [The contact normal form without minimality](notes/009.md) | Number theory · Powerful numbers | [Lean 4 · contactNormalForm](lean/pell-descent/PellDescent.lean#L2359-L2370) |
+| 010 | [The contact triple lies on the Pell orbit](notes/010.md) | Number theory · Powerful numbers | [Lean 4 · contactOrbit](lean/pell-descent/PellDescent.lean#L2423-L2466) |
+| 011 | [The spectrum of the energy functional](notes/011.md) | Number theory · Powerful numbers | [Lean 4 · energySpectrum](lean/pell-descent/PellDescent.lean#L2540-L2565) |
+| 012 | [Interfacing with a certified finite search](notes/012.md) | Number theory · Powerful numbers | [Lean 4 · contactSearchSpace](lean/pell-descent/PellDescent.lean#L2683-L2693) |
+| 013 | [Reduction to the endpoint equation](notes/013.md) | Number theory · Powerful numbers | [Lean 4 · triple_iff_cubePairMiddle](lean/pell-descent/PellDescent.lean#L2738-L2775) |
+| 014 | [The defect operator: positivity is the conjecture](notes/014.md) | Number theory · Powerful numbers | [Lean 4 · defectOperator_pos_iff](lean/pell-descent/PellDescent.lean#L2834-L2888) |
+| 015 | [The negative Pell descent leaf reduces to one coprimality statement](notes/015.md) | Number theory · Powerful numbers | [Lean 4 · negPellDescent_iff_fundamental_coprime](lean/pell-descent/PellDescent.lean#L3001-L3004) |
+| 016 | [Odd Chebyshev-Pell factorizations, middle-term congruences, and genus obstructions](notes/016.md) | Number theory · Powerful numbers | [Lean 4 · pell_odd_endpoint_squares](lean/pure/ChebyshevGenus.lean) |
+| 017 | [Universal middle-term non-square law and endpoint-factor congruences](notes/017.md) | Number theory · Powerful numbers | [Lean 4 · chebW_mod_eight_not_square](lean/pure/ChebyshevTier1.lean) |
+| 018 | [Exact prime-valuation transfer on the middle quotient and mod-3 genus elimination](notes/018.md) | Number theory · Powerful numbers | [Lean 4 · chebW_exact_div](lean/pure/ChebyshevValuation.lean) |
+| 019 | [Quadratic middle-term descent and $\mathbb{Z}[\sqrt{2}]$ parity lock for $b = 1$](notes/019.md) | Number theory · Powerful numbers | [Lean 4 · squareUpper_middle_dichotomy](lean/pure/SquareUpperSplit.lean) |
+| 020 | [$\mathbb{Z}[\sqrt{2}]$ coupling with $t \pm 1$, even-imaginary mod-8 lock, and $b = 1$ to $4\times 10^{20}$](notes/020.md) | Number theory · Powerful numbers | [Lean 4 · zsqrt2_t_mod8_of_even_im](lean/pure/ZSqrt2Coupling.lean) |
+| 021 | [Complete unified mod-8 dichotomy law for $t + \sqrt{2} = \alpha^3 \beta^2$](notes/021.md) | Number theory · Powerful numbers | [Lean 4 · zsqrt2_unified_dichotomy](lean/pure/ZSqrt2UnifiedMod8.lean) |
+| 022 | [Pure Lean 4 kernel-certified bound for the $b = 1$ branch up to $X \le 10^{13}$](notes/022.md) | Number theory · Powerful numbers | [Lean 4 · no_b1_triple_up_to_1e13](lean/pure/CertifiedB1.lean) |
+| 023 | [End-to-end bridge from `CubePairSolution` to genus obstructions and the $10^{13}$ $b = 1$ certification](notes/023.md) | Number theory · Powerful numbers | [Lean 4 · cubePair_b1_no_middle_up_to_1e13](lean/pure/CertifiedB1.lean#L1063-L1088) |
