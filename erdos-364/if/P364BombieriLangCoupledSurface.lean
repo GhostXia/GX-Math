@@ -1210,4 +1210,902 @@ theorem p364_coupled_base_triple_abc_bound {C y : Nat}
 #print axioms p364_coupled_F5_no_infinite_family
 #print axioms p364_coupled_base_triple_abc_bound
 
+/-! ### 6. Direction F: General Odd-Prime Chebyshev Coupled Surface -/
+
+def chebT : Nat → Int → Int
+  | 0, _ => 1
+  | 1, a => a
+  | n + 2, a => 2 * a * chebT (n + 1) a - chebT n a
+
+
+def chebW : Nat → Int → Int
+  | 0, _ => 1
+  | 1, a => 4 * a * a - 3
+  | k + 2, a => (4 * a * a - 2) * chebW (k + 1) a - chebW k a
+
+
+def chebS : Nat → Int → Int
+  | 0, _ => 1
+  | 1, a => 2 * a + 1
+  | k + 2, a => 2 * a * chebS (k + 1) a - chebS k a
+
+
+def chebR : Nat → Int → Int
+  | 0, _ => 1
+  | 1, a => 2 * a - 1
+  | k + 2, a => 2 * a * chebR (k + 1) a - chebR k a
+
+
+private theorem neg_one_pow_sq (k : Nat) : (-1 : Int) ^ k * (-1 : Int) ^ k = 1 := by
+  induction k with
+  | zero => decide
+  | succ n ih =>
+    rw [Int.pow_succ]
+    have : (-1 : Int) ^ n * -1 * ((-1 : Int) ^ n * -1) = (-1 : Int) ^ n * (-1 : Int) ^ n := by grind
+    rw [this, ih]
+
+/-! ### 3. Chebyshev Composition, Middle Quotient, and Endpoint Square Factorizations -/
+
+theorem chebT_step_two (a : Int) (n : Nat) :
+    chebT (n + 4) a = (4 * a * a - 2) * chebT (n + 2) a - chebT n a := by
+  have h1 : chebT (n + 4) a = 2 * a * chebT (n + 3) a - chebT (n + 2) a := rfl
+  have h2 : chebT (n + 3) a = 2 * a * chebT (n + 2) a - chebT (n + 1) a := rfl
+  have h3 : chebT (n + 2) a = 2 * a * chebT (n + 1) a - chebT n a := rfl
+  grind
+
+theorem chebT_odd_eq_mul_W (a : Int) :
+    ∀ k : Nat, chebT (2 * k + 1) a = a * chebW k a
+  | 0 => by simp [chebT, chebW]
+  | 1 => by
+    show chebT 3 a = a * chebW 1 a
+    simp only [chebT, chebW]; grind
+  | k + 2 => by
+    have ih1 := chebT_odd_eq_mul_W a (k + 1)
+    have ih0 := chebT_odd_eq_mul_W a k
+    have hstep := chebT_step_two a (2 * k + 1)
+    have heq4 : 2 * (k + 2) + 1 = (2 * k + 1) + 4 := by omega
+    have heq2 : 2 * (k + 1) + 1 = (2 * k + 1) + 2 := by omega
+    rw [heq4, hstep, ← heq2, ih1, ih0]
+    simp only [chebW]; grind
+
+theorem chebW_mod_sq (a : Int) :
+    ∀ k : Nat, (a * a) ∣ (chebW k a - (-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int))
+  | 0 => ⟨0, by simp [chebW]⟩
+  | 1 => ⟨4, by simp only [chebW, Int.pow_one]; grind⟩
+  | k + 2 => by
+    rcases chebW_mod_sq a (k + 1) with ⟨q1, hq1⟩
+    rcases chebW_mod_sq a k with ⟨q0, hq0⟩
+    have hw1 : chebW (k + 1) a = a * a * q1 + (-1 : Int) ^ (k + 1) * ((2 * (k + 1) + 1 : Nat) : Int) := by omega
+    have hw0 : chebW k a = a * a * q0 + (-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int) := by omega
+    have hs1 : (-1 : Int) ^ (k + 1) = -((-1 : Int) ^ k) := by rw [Int.pow_succ]; omega
+    have hs2 : (-1 : Int) ^ (k + 2) = (-1 : Int) ^ k := by rw [Int.pow_succ, hs1]; omega
+    refine ⟨4 * chebW (k + 1) a - 2 * q1 - q0, ?_⟩
+    simp only [chebW]
+    rw [hs2]
+    have hsub : (4 * a * a - 2) * chebW (k + 1) a - chebW k a =
+                4 * a * a * chebW (k + 1) a - 2 * chebW (k + 1) a - chebW k a := by grind
+    rw [hsub]
+    have hlin : 2 * chebW (k + 1) a + chebW k a =
+                a * a * (2 * q1 + q0) - (-1 : Int) ^ k * ((2 * (k + 2) + 1 : Nat) : Int) := by
+      rw [hw1, hw0, hs1]; grind
+    grind
+
+/-- Cassini invariant for `S_k(y)`: `S_{k+1}^2 - 2 y S_{k+1} S_k + S_k^2 = 2 (y + 1)`. -/
+theorem chebS_cassini (y : Int) :
+    ∀ k : Nat, chebS (k + 1) y ^ 2 - 2 * y * chebS (k + 1) y * chebS k y + chebS k y ^ 2 = 2 * (y + 1)
+  | 0 => by simp [chebS, Int.pow_succ, Int.pow_zero]; grind
+  | k + 1 => by
+    have ih := chebS_cassini y k
+    have hrec : chebS (k + 2) y = 2 * y * chebS (k + 1) y - chebS k y := rfl
+    rw [hrec]
+    simp only [Int.pow_succ, Int.pow_zero] at ih ⊢
+    grind
+
+/-- Cassini invariant for `R_k(y)`: `R_{k+1}^2 - 2 y R_{k+1} R_k + R_k^2 = -2 (y - 1)`. -/
+theorem chebR_cassini (y : Int) :
+    ∀ k : Nat, chebR (k + 1) y ^ 2 - 2 * y * chebR (k + 1) y * chebR k y + chebR k y ^ 2 = -2 * (y - 1)
+  | 0 => by simp [chebR, Int.pow_succ, Int.pow_zero]; grind
+  | k + 1 => by
+    have ih := chebR_cassini y k
+    have hrec : chebR (k + 2) y = 2 * y * chebR (k + 1) y - chebR k y := rfl
+    rw [hrec]
+    simp only [Int.pow_succ, Int.pow_zero] at ih ⊢
+    grind
+
+private theorem poly_sub_one (y s1 s0 : Int)
+    (hcas : s1 * s1 - 2 * y * s1 * s0 + s0 * s0 = 2 * (y + 1)) :
+    (4 * y * y - 2) * ((y - 1) * (s1 * s1) + 1) - ((y - 1) * (s0 * s0) + 1) - 1 =
+    (y - 1) * ((2 * y * s1 - s0) * (2 * y * s1 - s0)) := by
+  have h : (4 * y * y - 2) * ((y - 1) * (s1 * s1) + 1) - ((y - 1) * (s0 * s0) + 1) - 1 -
+           (y - 1) * ((2 * y * s1 - s0) * (2 * y * s1 - s0)) =
+           2 * (y - 1) * (2 * (y + 1) - (s1 * s1 - 2 * y * s1 * s0 + s0 * s0)) := by grind
+  rw [hcas] at h; omega
+
+private theorem poly_add_one (y r1 r0 : Int)
+    (hcas : r1 * r1 - 2 * y * r1 * r0 + r0 * r0 = -2 * (y - 1)) :
+    (4 * y * y - 2) * ((y + 1) * (r1 * r1) - 1) - ((y + 1) * (r0 * r0) - 1) + 1 =
+    (y + 1) * ((2 * y * r1 - r0) * (2 * y * r1 - r0)) := by
+  have h : (4 * y * y - 2) * ((y + 1) * (r1 * r1) - 1) - ((y + 1) * (r0 * r0) - 1) + 1 -
+           (y + 1) * ((2 * y * r1 - r0) * (2 * y * r1 - r0)) =
+           2 * (y + 1) * (-2 * (y - 1) - (r1 * r1 - 2 * y * r1 * r0 + r0 * r0)) := by grind
+  rw [hcas] at h; omega
+
+/-- Lower endpoint square factorization: `T_{2k+1}(y) - 1 = (y - 1) * S_k(y)^2`. -/
+theorem chebT_odd_sub_one_eq_mul_sq (y : Int) :
+    ∀ k : Nat, chebT (2 * k + 1) y - 1 = (y - 1) * chebS k y ^ 2
+  | 0 => by simp [chebT, chebS]
+  | 1 => by
+    show chebT 3 y - 1 = (y - 1) * chebS 1 y ^ 2
+    simp only [chebT, chebS, Int.pow_succ, Int.pow_zero]; grind
+  | k + 2 => by
+    have ih1 := chebT_odd_sub_one_eq_mul_sq y (k + 1)
+    have ih0 := chebT_odd_sub_one_eq_mul_sq y k
+    have hcas := chebS_cassini y k
+    have hstep := chebT_step_two y (2 * k + 1)
+    have heq4 : 2 * (k + 2) + 1 = (2 * k + 1) + 4 := by omega
+    have heq2 : 2 * (k + 1) + 1 = (2 * k + 1) + 2 := by omega
+    have hrec : chebS (k + 2) y = 2 * y * chebS (k + 1) y - chebS k y := rfl
+    rw [heq4, hstep, ← heq2, hrec]
+    simp only [Int.pow_succ, Int.pow_zero, Int.one_mul] at ih1 ih0 hcas ⊢
+    have ht1 : chebT (2 * (k + 1) + 1) y = (y - 1) * (chebS (k + 1) y * chebS (k + 1) y) + 1 := by omega
+    have ht0 : chebT (2 * k + 1) y = (y - 1) * (chebS k y * chebS k y) + 1 := by omega
+    rw [ht1, ht0]
+    exact poly_sub_one y (chebS (k + 1) y) (chebS k y) hcas
+
+/-- Upper endpoint square factorization: `T_{2k+1}(y) + 1 = (y + 1) * R_k(y)^2`. -/
+theorem chebT_odd_add_one_eq_mul_sq (y : Int) :
+    ∀ k : Nat, chebT (2 * k + 1) y + 1 = (y + 1) * chebR k y ^ 2
+  | 0 => by simp [chebT, chebR]
+  | 1 => by
+    show chebT 3 y + 1 = (y + 1) * chebR 1 y ^ 2
+    simp only [chebT, chebR, Int.pow_succ, Int.pow_zero]; grind
+  | k + 2 => by
+    have ih1 := chebT_odd_add_one_eq_mul_sq y (k + 1)
+    have ih0 := chebT_odd_add_one_eq_mul_sq y k
+    have hcas := chebR_cassini y k
+    have hstep := chebT_step_two y (2 * k + 1)
+    have heq4 : 2 * (k + 2) + 1 = (2 * k + 1) + 4 := by omega
+    have heq2 : 2 * (k + 1) + 1 = (2 * k + 1) + 2 := by omega
+    have hrec : chebR (k + 2) y = 2 * y * chebR (k + 1) y - chebR k y := rfl
+    rw [heq4, hstep, ← heq2, hrec]
+    simp only [Int.pow_succ, Int.pow_zero, Int.one_mul] at ih1 ih0 hcas ⊢
+    have ht1 : chebT (2 * (k + 1) + 1) y = (y + 1) * (chebR (k + 1) y * chebR (k + 1) y) - 1 := by omega
+    have ht0 : chebT (2 * k + 1) y = (y + 1) * (chebR k y * chebR k y) - 1 := by omega
+    rw [ht1, ht0]
+    exact poly_add_one y (chebR (k + 1) y) (chebR k y) hcas
+
+/-! ### 4. Exact Endpoint Congruences & Common-Divisor Laws -/
+
+/-- Exact lower endpoint congruence: `(y - 1) ∣ (S_k(y) - (2k + 1))`. -/
+theorem chebS_mod_sub_one (y : Int) :
+    ∀ k : Nat, (y - 1) ∣ (chebS k y - ((2 * k + 1 : Nat) : Int))
+  | 0 => ⟨0, by simp [chebS]⟩
+  | 1 => ⟨2, by simp [chebS]; grind⟩
+  | k + 2 => by
+    rcases chebS_mod_sub_one y (k + 1) with ⟨q1, hq1⟩
+    rcases chebS_mod_sub_one y k with ⟨q0, hq0⟩
+    refine ⟨2 * chebS (k + 1) y + 2 * q1 - q0, ?_⟩
+    have hrec : chebS (k + 2) y = 2 * y * chebS (k + 1) y - chebS k y := rfl
+    rw [hrec]; grind
+
+/-- Exact upper endpoint congruence: `(y + 1) ∣ (R_k(y) - (-1)^k * (2k + 1))`. -/
+theorem chebR_mod_add_one (y : Int) :
+    ∀ k : Nat, (y + 1) ∣ (chebR k y - (-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int))
+  | 0 => ⟨0, by simp [chebR]⟩
+  | 1 => ⟨2, by simp [chebR]; grind⟩
+  | k + 2 => by
+    rcases chebR_mod_add_one y (k + 1) with ⟨q1, hq1⟩
+    rcases chebR_mod_add_one y k with ⟨q0, hq0⟩
+    have hs1 : (-1 : Int) ^ (k + 1) = -((-1 : Int) ^ k) := by rw [Int.pow_succ]; omega
+    have hs2 : (-1 : Int) ^ (k + 2) = (-1 : Int) ^ k := by rw [Int.pow_succ, hs1]; omega
+    refine ⟨2 * chebR (k + 1) y - 2 * q1 - q0, ?_⟩
+    have hrec : chebR (k + 2) y = 2 * y * chebR (k + 1) y - chebR k y := rfl
+    rw [hrec, hs2]
+    have h1 : chebR (k + 1) y = (y + 1) * q1 - (-1 : Int) ^ k * ((2 * (k + 1) + 1 : Nat) : Int) := by
+      rw [hs1] at hq1; grind
+    have h0 : chebR k y = (y + 1) * q0 + (-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int) := by omega
+    have hsplit : 2 * y * chebR (k + 1) y - chebR k y =
+                  2 * (y + 1) * chebR (k + 1) y - 2 * chebR (k + 1) y - chebR k y := by grind
+    rw [hsplit]
+    have hlin : 2 * chebR (k + 1) y + chebR k y =
+                (y + 1) * (2 * q1 + q0) - (-1 : Int) ^ k * ((2 * (k + 2) + 1 : Nat) : Int) := by
+      rw [h1, h0]; grind
+    grind
+
+theorem common_dvd_sub_one_chebS_dvd_odd {d y : Int} {k : Nat}
+    (h1 : d ∣ (y - 1)) (h2 : d ∣ chebS k y) : d ∣ ((2 * k + 1 : Nat) : Int) := by
+  rcases h1 with ⟨c1, hc1⟩
+  rcases h2 with ⟨c2, hc2⟩
+  rcases chebS_mod_sub_one y k with ⟨q, hq⟩
+  refine ⟨c2 - c1 * q, ?_⟩
+  have : ((2 * k + 1 : Nat) : Int) = chebS k y - (y - 1) * q := by omega
+  rw [this, hc2, hc1]; grind
+
+theorem common_dvd_add_one_chebR_dvd_odd {d y : Int} {k : Nat}
+    (h1 : d ∣ (y + 1)) (h2 : d ∣ chebR k y) : d ∣ ((2 * k + 1 : Nat) : Int) := by
+  rcases h1 with ⟨c1, hc1⟩
+  rcases h2 with ⟨c2, hc2⟩
+  rcases chebR_mod_add_one y k with ⟨q, hq⟩
+  have hval : (-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int) = chebR k y - (y + 1) * q := by omega
+  have hdiv_sgn : d ∣ ((-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int)) := by
+    refine ⟨c2 - c1 * q, ?_⟩
+    rw [hval, hc2, hc1]; grind
+  rcases hdiv_sgn with ⟨m, hm⟩
+  refine ⟨(-1 : Int) ^ k * m, ?_⟩
+  have hsign := neg_one_pow_sq k
+  calc ((2 * k + 1 : Nat) : Int)
+      = ((-1 : Int) ^ k * (-1 : Int) ^ k) * ((2 * k + 1 : Nat) : Int) := by rw [hsign, Int.one_mul]
+    _ = (-1 : Int) ^ k * ((-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int)) := Int.mul_assoc _ _ _
+    _ = (-1 : Int) ^ k * (d * m) := by rw [hm]
+    _ = d * ((-1 : Int) ^ k * m) := Int.mul_left_comm _ _ _
+
+theorem common_dvd_y_chebW_dvd_odd {d y : Int} {k : Nat}
+    (h1 : d ∣ y) (h2 : d ∣ chebW k y) : d ∣ ((2 * k + 1 : Nat) : Int) := by
+  rcases h1 with ⟨c1, hc1⟩
+  rcases h2 with ⟨c2, hc2⟩
+  rcases chebW_mod_sq y k with ⟨q, hq⟩
+  have hval : (-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int) = chebW k y - y * y * q := by omega
+  have hdiv_sgn : d ∣ ((-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int)) := by
+    refine ⟨c2 - c1 * y * q, ?_⟩
+    rw [hval, hc2, hc1]; grind
+  rcases hdiv_sgn with ⟨m, hm⟩
+  refine ⟨(-1 : Int) ^ k * m, ?_⟩
+  have hsign := neg_one_pow_sq k
+  calc ((2 * k + 1 : Nat) : Int)
+      = ((-1 : Int) ^ k * (-1 : Int) ^ k) * ((2 * k + 1 : Nat) : Int) := by rw [hsign, Int.one_mul]
+    _ = (-1 : Int) ^ k * ((-1 : Int) ^ k * ((2 * k + 1 : Nat) : Int)) := Int.mul_assoc _ _ _
+    _ = (-1 : Int) ^ k * (d * m) := by rw [hm]
+    _ = d * ((-1 : Int) ^ k * m) := Int.mul_left_comm _ _ _
+
+/-- Positivity and monotonicity of the lower endpoint polynomial factors `S_k`. -/
+private theorem chebS_pos_and_mono (y : Int) (hy : 2 ≤ y) :
+    ∀ k : Nat, 0 < chebS k y ∧ chebS k y ≤ chebS (k + 1) y
+  | 0 => by
+      unfold chebS
+      constructor
+      · decide
+      · omega
+  | k + 1 => by
+      have ih := chebS_pos_and_mono y hy k
+      have hpos1 : 0 < chebS (k + 1) y := by
+        have := ih.1; have := ih.2; omega
+      have hmul : 2 * chebS (k + 1) y ≤ 2 * y * chebS (k + 1) y := by
+        have h2y : (2 : Int) ≤ 2 * y := by omega
+        have h := Int.mul_le_mul_of_nonneg_right h2y (Int.le_of_lt hpos1)
+        simpa [Int.mul_assoc] using h
+      have hrec : chebS (k + 2) y = 2 * y * chebS (k + 1) y - chebS k y := rfl
+      rw [hrec]
+      constructor <;> omega
+
+/-- Positivity and monotonicity of the upper endpoint polynomial factors `R_k`. -/
+private theorem chebR_pos_and_mono (y : Int) (hy : 2 ≤ y) :
+    ∀ k : Nat, 0 < chebR k y ∧ chebR k y ≤ chebR (k + 1) y
+  | 0 => by
+      unfold chebR
+      constructor
+      · decide
+      · omega
+  | k + 1 => by
+      have ih := chebR_pos_and_mono y hy k
+      have hpos1 : 0 < chebR (k + 1) y := by
+        have := ih.1; have := ih.2; omega
+      have hmul : 2 * chebR (k + 1) y ≤ 2 * y * chebR (k + 1) y := by
+        have h2y : (2 : Int) ≤ 2 * y := by omega
+        have h := Int.mul_le_mul_of_nonneg_right h2y (Int.le_of_lt hpos1)
+        simpa [Int.mul_assoc] using h
+      have hrec : chebR (k + 2) y = 2 * y * chebR (k + 1) y - chebR k y := rfl
+      rw [hrec]
+      constructor <;> omega
+
+/-- Positivity and monotonicity of the odd Chebyshev quotients `W_k`. -/
+private theorem chebW_pos_and_mono (y : Int) (hy : 2 ≤ y) :
+    ∀ k : Nat, 0 < chebW k y ∧ chebW k y ≤ chebW (k + 1) y
+  | 0 => by
+      unfold chebW
+      have hy2 : (4 : Int) ≤ y * y := by
+        have h1 : (2 : Int) ≤ y := by omega
+        have h2 : (0 : Int) ≤ y := by omega
+        have h := Int.mul_le_mul_of_nonneg_right h1 h2
+        have h3 : (2 : Int) * y ≤ y * y := h
+        omega
+      constructor
+      · decide
+      · have h4 : (4 : Int) * y * y = 4 * (y * y) := by grind
+        rw [h4]
+        omega
+  | k + 1 => by
+      have ih := chebW_pos_and_mono y hy k
+      have hpos1 : 0 < chebW (k + 1) y := by
+        have := ih.1; have := ih.2; omega
+      have hcoef : (2 : Int) ≤ 4 * y * y - 2 := by
+        have h1 : (2 : Int) ≤ y := by omega
+        have h2 : (0 : Int) ≤ y := by omega
+        have h := Int.mul_le_mul_of_nonneg_right h1 h2
+        have h3 : (2 : Int) * y ≤ y * y := h
+        have : (4 : Int) * y * y = 4 * (y * y) := by grind
+        omega
+      have hrec : chebW (k + 2) y = (4 * y * y - 2) * chebW (k + 1) y - chebW k y := rfl
+      rw [hrec]
+      constructor
+      · have hmul : 2 * chebW (k + 1) y ≤ (4 * y * y - 2) * chebW (k + 1) y :=
+          Int.mul_le_mul_of_nonneg_right hcoef (Int.le_of_lt hpos1)
+        omega
+      · have hcoef2 : (4 * y * y - 2) ≤ 4 * y * y := by omega
+        have hsub : chebW k y ≤ chebW (k + 1) y := ih.2
+        have h1 : 2 * chebW (k + 1) y ≤ (4 * y * y - 2) * chebW (k + 1) y :=
+          Int.mul_le_mul_of_nonneg_right hcoef (Int.le_of_lt hpos1)
+        omega
+
+
+/-! ### 6b. Nat-valued general Chebyshev quantities and endpoint factorizations -/
+
+/-- `W_k(y)`, the odd Chebyshev quotient, as a natural number. -/
+def chebWk (k y : Nat) : Nat := (chebW k (y : Int)).toNat
+/-- `S_k(y)`, the lower-endpoint square factor, as a natural number. -/
+def chebSk (k y : Nat) : Nat := (chebS k (y : Int)).toNat
+/-- `R_k(y)`, the upper-endpoint square factor, as a natural number. -/
+def chebRk (k y : Nat) : Nat := (chebR k (y : Int)).toNat
+
+/-- `T_p(y)`, the degree-`p` Chebyshev value, as a natural number. -/
+def chebTp (p y : Nat) : Nat := (chebT p (y : Int)).toNat
+/-- `W_p(y) = W_{(p-1)/2}(y)`, the odd Chebyshev quotient for index `p`. -/
+def chebWp (p y : Nat) : Nat := chebWk ((p - 1) / 2) y
+/-- `F_p(y) = y (y - 1) (y + 1) W_p(y)`, the coupled divisor. -/
+def chebFp (p y : Nat) : Nat := y * (y - 1) * (y + 1) * chebWp p y
+
+private theorem chebWk_cast {k y : Nat} (hy : 2 ≤ y) :
+    (chebWk k y : Int) = chebW k (y : Int) := by
+  unfold chebWk
+  exact Int.toNat_of_nonneg (Int.le_of_lt (chebW_pos_and_mono (y : Int) (by omega) k).1)
+
+private theorem chebSk_cast {k y : Nat} (hy : 2 ≤ y) :
+    (chebSk k y : Int) = chebS k (y : Int) := by
+  unfold chebSk
+  exact Int.toNat_of_nonneg (Int.le_of_lt (chebS_pos_and_mono (y : Int) (by omega) k).1)
+
+private theorem chebRk_cast {k y : Nat} (hy : 2 ≤ y) :
+    (chebRk k y : Int) = chebR k (y : Int) := by
+  unfold chebRk
+  exact Int.toNat_of_nonneg (Int.le_of_lt (chebR_pos_and_mono (y : Int) (by omega) k).1)
+
+private theorem chebT_odd_pos_int {k y : Nat} (hy : 2 ≤ y) :
+    0 < chebT (2 * k + 1) (y : Int) := by
+  rw [chebT_odd_eq_mul_W (y : Int) k]
+  exact Int.mul_pos (by omega) ((chebW_pos_and_mono (y : Int) (by omega) k).1)
+
+theorem chebWk_pos {k y : Nat} (hy : 2 ≤ y) : 0 < chebWk k y := by
+  unfold chebWk
+  exact Int.pos_iff_toNat_pos.mp ((chebW_pos_and_mono (y : Int) (by omega) k).1)
+
+theorem chebSk_pos {k y : Nat} (hy : 2 ≤ y) : 0 < chebSk k y := by
+  unfold chebSk
+  exact Int.pos_iff_toNat_pos.mp ((chebS_pos_and_mono (y : Int) (by omega) k).1)
+
+theorem chebRk_pos {k y : Nat} (hy : 2 ≤ y) : 0 < chebRk k y := by
+  unfold chebRk
+  exact Int.pos_iff_toNat_pos.mp ((chebR_pos_and_mono (y : Int) (by omega) k).1)
+
+theorem chebTp_odd_pos {k y : Nat} (hy : 2 ≤ y) : 0 < chebTp (2 * k + 1) y := by
+  unfold chebTp
+  exact Int.pos_iff_toNat_pos.mp (chebT_odd_pos_int hy)
+
+private theorem chebTp_odd_cast {k y : Nat} (hy : 2 ≤ y) :
+    (chebTp (2 * k + 1) y : Int) = chebT (2 * k + 1) (y : Int) := by
+  unfold chebTp
+  exact Int.toNat_of_nonneg (Int.le_of_lt (chebT_odd_pos_int hy))
+
+theorem chebWp_odd (k y : Nat) : chebWp (2 * k + 1) y = chebWk k y := by
+  unfold chebWp
+  rw [show (2 * k + 1 - 1) / 2 = k by omega]
+
+/-- **General odd-index quotient identity**: `T_p(y) = y * W_p(y)` for `p = 2k + 1`. -/
+theorem chebTp_odd_eq_mul_chebWp {k y : Nat} (hy : 2 ≤ y) :
+    chebTp (2 * k + 1) y = y * chebWp (2 * k + 1) y := by
+  apply Int.ofNat_inj.mp
+  have hT := chebTp_odd_cast (k := k) hy
+  have hW : (chebWp (2 * k + 1) y : Int) = chebW k (y : Int) := by
+    rw [chebWp_odd]
+    exact chebWk_cast hy
+  rw [hT, Int.natCast_mul, hW]
+  exact chebT_odd_eq_mul_W (y : Int) k
+
+/-- **General lower endpoint factorization**:
+    `T_{2k+1}(y) - 1 = (y - 1) * S_k(y)^2`. -/
+theorem chebTp_odd_sub_one {k y : Nat} (hy : 2 ≤ y) :
+    chebTp (2 * k + 1) y - 1 = (y - 1) * chebSk k y ^ 2 := by
+  apply Int.ofNat_inj.mp
+  have hTpos : 1 ≤ chebTp (2 * k + 1) y := by
+    have := chebTp_odd_pos (k := k) hy; omega
+  have hScast := chebSk_cast (k := k) hy
+  have hL : ((chebTp (2 * k + 1) y - 1 : Nat) : Int) =
+      chebT (2 * k + 1) (y : Int) - 1 := by
+    rw [Int.natCast_sub (by omega : 1 ≤ chebTp (2 * k + 1) y)]
+    rw [chebTp_odd_cast (k := k) hy]
+    simp only [Int.natCast_one]
+  have hR : (((y - 1) * chebSk k y ^ 2 : Nat) : Int) =
+      ((y : Int) - 1) * (chebS k (y : Int)) ^ 2 := by
+    rw [Int.natCast_mul, Int.natCast_pow, hScast, Int.natCast_sub (by omega : 1 ≤ y)]
+    simp only [Int.natCast_one]
+  rw [hL, hR]
+  exact chebT_odd_sub_one_eq_mul_sq (y : Int) k
+
+/-- **General upper endpoint factorization**:
+    `T_{2k+1}(y) + 1 = (y + 1) * R_k(y)^2`. -/
+theorem chebTp_odd_add_one {k y : Nat} (hy : 2 ≤ y) :
+    chebTp (2 * k + 1) y + 1 = (y + 1) * chebRk k y ^ 2 := by
+  apply Int.ofNat_inj.mp
+  have hRcast := chebRk_cast (k := k) hy
+  have hL : ((chebTp (2 * k + 1) y + 1 : Nat) : Int) =
+      chebT (2 * k + 1) (y : Int) + 1 := by
+    rw [Int.natCast_add, chebTp_odd_cast (k := k) hy]
+    simp only [Int.natCast_one]
+  have hR : (((y + 1) * chebRk k y ^ 2 : Nat) : Int) =
+      ((y : Int) + 1) * (chebR k (y : Int)) ^ 2 := by
+    rw [Int.natCast_mul, Int.natCast_pow, hRcast, Int.natCast_add]
+    simp only [Int.natCast_one]
+  rw [hL, hR]
+  exact chebT_odd_add_one_eq_mul_sq (y : Int) k
+
+
+/-! ### 6c. General odd-prime coupled factor theorem and radical bound -/
+
+private theorem dvd_odd_of_dvd_sub_one_chebSk {q k y : Nat} (hy : 2 ≤ y)
+    (h1 : q ∣ y - 1) (h2 : q ∣ chebSk k y) : q ∣ (2 * k + 1) := by
+  have h1' : (q : Int) ∣ ((y : Int) - 1) := by
+    have h := Int.ofNat_dvd.mpr h1
+    rw [Int.natCast_sub (by omega : 1 ≤ y)] at h
+    simpa only [Int.natCast_one] using h
+  have h2' : (q : Int) ∣ chebS k (y : Int) := by
+    have h := Int.ofNat_dvd.mpr h2
+    rw [chebSk_cast (k := k) hy] at h
+    exact h
+  exact Int.ofNat_dvd.mp (common_dvd_sub_one_chebS_dvd_odd h1' h2')
+
+private theorem dvd_odd_of_dvd_add_one_chebRk {q k y : Nat} (hy : 2 ≤ y)
+    (h1 : q ∣ y + 1) (h2 : q ∣ chebRk k y) : q ∣ (2 * k + 1) := by
+  have h1' : (q : Int) ∣ ((y : Int) + 1) := by
+    have h := Int.ofNat_dvd.mpr h1
+    rw [Int.natCast_add] at h
+    simpa only [Int.natCast_one] using h
+  have h2' : (q : Int) ∣ chebR k (y : Int) := by
+    have h := Int.ofNat_dvd.mpr h2
+    rw [chebRk_cast (k := k) hy] at h
+    exact h
+  exact Int.ofNat_dvd.mp (common_dvd_add_one_chebR_dvd_odd h1' h2')
+
+private theorem dvd_odd_of_dvd_y_chebWk {q k y : Nat} (hy : 2 ≤ y)
+    (h1 : q ∣ y) (h2 : q ∣ chebWk k y) : q ∣ (2 * k + 1) := by
+  have h1' : (q : Int) ∣ (y : Int) := Int.ofNat_dvd.mpr h1
+  have h2' : (q : Int) ∣ chebW k (y : Int) := by
+    have h := Int.ofNat_dvd.mpr h2
+    rw [chebWk_cast (k := k) hy] at h
+    exact h
+  exact Int.ofNat_dvd.mp (common_dvd_y_chebW_dvd_odd h1' h2')
+
+/-- **General odd-prime coupled factor theorem**:
+    for every odd prime `p = 2k + 1`, if `(T_p(y) - 1, T_p(y), T_p(y) + 1)` is a
+    consecutive powerful triple (`y ≥ 2`), then all four factors
+    `y - 1, y, y + 1, W_p(y)` are simultaneously powerful away from `p`. -/
+theorem chebTp_triple_coupled_powerful_away_k {k y : Nat} (_hq : IsPrime (2 * k + 1))
+    (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp (2 * k + 1) y - 1)) :
+    IsPowerfulAwayFrom (2 * k + 1) (y - 1) ∧
+    IsPowerfulAwayFrom (2 * k + 1) y ∧
+    IsPowerfulAwayFrom (2 * k + 1) (y + 1) ∧
+    IsPowerfulAwayFrom (2 * k + 1) (chebWp (2 * k + 1) y) := by
+  rcases ht with ⟨h1, h2, h3⟩
+  have hTpos : 1 ≤ chebTp (2 * k + 1) y := by
+    have := chebTp_odd_pos (k := k) hy; omega
+  have h2' : IsPowerful (chebTp (2 * k + 1) y) := by
+    have : chebTp (2 * k + 1) y - 1 + 1 = chebTp (2 * k + 1) y := by omega
+    rwa [this] at h2
+  have h3' : IsPowerful (chebTp (2 * k + 1) y + 1) := by
+    have : chebTp (2 * k + 1) y - 1 + 2 = chebTp (2 * k + 1) y + 1 := by omega
+    rwa [this] at h3
+  rw [chebTp_odd_sub_one (k := k) hy] at h1
+  rw [chebTp_odd_add_one (k := k) hy] at h3'
+  have h2prod : IsPowerful (y * chebWp (2 * k + 1) y) := by
+    rw [← chebTp_odd_eq_mul_chebWp (k := k) hy]
+    exact h2'
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · -- y - 1
+    apply IsPowerfulAwayFrom.of_powerful_mul_left (by omega) h1
+    intro q hqp hnd hqsub hqS2
+    have hqS : q ∣ chebSk k y := prime_dvd_of_dvd_sq hqp hqS2
+    exact hnd (dvd_odd_of_dvd_sub_one_chebSk hy hqsub hqS)
+  · -- y
+    apply IsPowerfulAwayFrom.of_powerful_mul_left (by omega) h2prod
+    intro q hqp hnd hqy hqWp
+    have hqWk : q ∣ chebWk k y := by
+      rwa [chebWp_odd k y] at hqWp
+    exact hnd (dvd_odd_of_dvd_y_chebWk hy hqy hqWk)
+  · -- y + 1
+    apply IsPowerfulAwayFrom.of_powerful_mul_left (by omega) h3'
+    intro q hqp hnd hqadd hqR2
+    have hqR : q ∣ chebRk k y := prime_dvd_of_dvd_sq hqp hqR2
+    exact hnd (dvd_odd_of_dvd_add_one_chebRk hy hqadd hqR)
+  · -- W_p(y)
+    have hWpos : 0 < chebWp (2 * k + 1) y := by
+      rw [chebWp_odd k y]
+      exact chebWk_pos hy
+    have h2comm : IsPowerful (chebWp (2 * k + 1) y * y) := by
+      rw [Nat.mul_comm]
+      exact h2prod
+    apply IsPowerfulAwayFrom.of_powerful_mul_left hWpos h2comm
+    intro q hqp hnd hqW hqy
+    have hqWk : q ∣ chebWk k y := by
+      rwa [chebWp_odd k y] at hqW
+    exact hnd (dvd_odd_of_dvd_y_chebWk hy hqy hqWk)
+
+private theorem exists_odd_eq_of_prime_ne_two {p : Nat} (hq : IsPrime p) (hp2 : p ≠ 2) :
+    ∃ k : Nat, p = 2 * k + 1 := by
+  have hmodlt : p % 2 < 2 := Nat.mod_lt p (by decide)
+  have hmodne : p % 2 ≠ 0 := by
+    intro h0
+    have h2dvd : 2 ∣ p := Nat.dvd_of_mod_eq_zero h0
+    rcases hq.2 2 h2dvd with h | h
+    · omega
+    · exact hp2 h.symm
+  have hmod : p % 2 = 1 := by omega
+  have hdm := Nat.div_add_mod p 2
+  refine ⟨(p - 1) / 2, ?_⟩
+  omega
+
+/-- **General odd-prime coupled factor theorem** (prime-indexed form). -/
+theorem chebTp_triple_coupled_powerful_away {p : Nat} (hq : IsPrime p) (hp2 : p ≠ 2)
+    {y : Nat} (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp p y - 1)) :
+    IsPowerfulAwayFrom p (y - 1) ∧ IsPowerfulAwayFrom p y ∧
+    IsPowerfulAwayFrom p (y + 1) ∧ IsPowerfulAwayFrom p (chebWp p y) := by
+  rcases exists_odd_eq_of_prime_ne_two hq hp2 with ⟨k, rfl⟩
+  exact chebTp_triple_coupled_powerful_away_k hq hy ht
+
+/-- **General odd-prime coupled radical bound**:
+    `rad(F_p(y))^2 ≤ p * F_p(y)` for every odd prime `p` (`p ≠ 2`) and every degree-`p`
+    Chebyshev powerful triple, in the `p = 2k + 1` indexing. -/
+theorem chebTp_triple_Fp_rad_sq_le_k {k y : Nat} (hq : IsPrime (2 * k + 1))
+    (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp (2 * k + 1) y - 1)) :
+    rad (chebFp (2 * k + 1) y) * rad (chebFp (2 * k + 1) y) ≤
+      (2 * k + 1) * chebFp (2 * k + 1) y := by
+  rcases chebTp_triple_coupled_powerful_away_k hq hy ht with ⟨hm, hy0, hp, hw⟩
+  have hF : IsPowerfulAwayFrom (2 * k + 1) (chebFp (2 * k + 1) y) :=
+    ((hy0.mul hm).mul hp).mul hw
+  exact rad_sq_le_of_powerful_away_prime hq hF
+
+/-- **General odd-prime coupled radical bound** (prime-indexed form). -/
+theorem chebTp_triple_Fp_rad_sq_le {p : Nat} (hq : IsPrime p) (hp2 : p ≠ 2)
+    {y : Nat} (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp p y - 1)) :
+    rad (chebFp p y) * rad (chebFp p y) ≤ p * chebFp p y := by
+  rcases exists_odd_eq_of_prime_ne_two hq hp2 with ⟨k, rfl⟩
+  exact chebTp_triple_Fp_rad_sq_le_k hq hy ht
+
+/-- The squared form `rad(F_p(y))^2 ≤ p * F_p(y)`. -/
+theorem chebTp_triple_Fp_rad_pow_sq_le {p : Nat} (hq : IsPrime p) (hp2 : p ≠ 2)
+    {y : Nat} (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp p y - 1)) :
+    rad (chebFp p y) ^ 2 ≤ p * chebFp p y := by
+  have hsq : rad (chebFp p y) ^ 2 = rad (chebFp p y) * rad (chebFp p y) := by
+    simp [Nat.pow_succ]
+  rw [hsq]
+  exact chebTp_triple_Fp_rad_sq_le hq hp2 hy ht
+
+
+/-! ### 6d. Explicit degree bounds for the general coupled divisor `F_p` -/
+
+private theorem int_four_y_sq_pos {y : Int} (hy : 2 ≤ y) : 0 < 4 * y * y := by
+  have hy0 : 0 < y := by omega
+  have h4 : 0 < 4 * y := Int.mul_pos (by decide) hy0
+  exact Int.mul_pos h4 hy0
+
+private theorem chebW_lt_pow (y : Int) (hy : 2 ≤ y) :
+    ∀ k : Nat, 1 ≤ k → chebW k y < (4 * y * y) ^ k
+  | 0, hk => by omega
+  | 1, _ => by
+      have hpos := int_four_y_sq_pos hy
+      simp only [chebW, Int.pow_one]
+      omega
+  | k + 2, _ => by
+      have ih := chebW_lt_pow y hy (k + 1) (by omega)
+      have hWpos : 0 < chebW (k + 1) y := (chebW_pos_and_mono y hy (k + 1)).1
+      have hW0pos : 0 < chebW k y := (chebW_pos_and_mono y hy k).1
+      have hrec : chebW (k + 2) y = (4 * y * y - 2) * chebW (k + 1) y - chebW k y := rfl
+      have h1 : chebW (k + 2) y < (4 * y * y - 2) * chebW (k + 1) y := by
+        rw [hrec]
+        exact Int.sub_lt_self _ hW0pos
+      have hcoeflt : 4 * y * y - 2 < 4 * y * y := by omega
+      have h2 : (4 * y * y - 2) * chebW (k + 1) y <
+          (4 * y * y) * chebW (k + 1) y :=
+        Int.mul_lt_mul_of_pos_right hcoeflt hWpos
+      have h3 : (4 * y * y) * chebW (k + 1) y <
+          (4 * y * y) * (4 * y * y) ^ (k + 1) :=
+        Int.mul_lt_mul_of_pos_left ih (int_four_y_sq_pos hy)
+      have hpow : (4 * y * y) * (4 * y * y) ^ (k + 1) = (4 * y * y) ^ (k + 2) := by
+        rw [Int.pow_succ]
+        grind
+      rw [hpow] at h3
+      exact Int.lt_trans h1 (Int.lt_trans h2 h3)
+
+private theorem chebWk_lt_pow {k y : Nat} (hy : 2 ≤ y) (hk : 1 ≤ k) :
+    chebWk k y < (4 * y * y) ^ k := by
+  have hint := chebW_lt_pow (y : Int) (by omega) k hk
+  have hWcast := chebWk_cast (k := k) hy
+  have hBcast : (((4 * y * y) ^ k : Nat) : Int) = (4 * (y : Int) * (y : Int)) ^ k := by
+    rw [Int.natCast_pow]
+    congr 1
+  rw [← hWcast, ← hBcast] at hint
+  exact Int.ofNat_lt.mp hint
+
+private theorem chebWk_le_pow {k y : Nat} (hy : 2 ≤ y) :
+    chebWk k y ≤ (4 * y * y) ^ k := by
+  by_cases hk : k = 0
+  · subst hk
+    have h1 : chebWk 0 y = 1 := rfl
+    rw [h1]
+    simp
+  · exact Nat.le_of_lt (chebWk_lt_pow hy (by omega))
+
+/-- **Explicit odd-prime divisor bound**:
+    `F_p(y) < 4^k * y^(2k+3)` for `p = 2k + 1`, i.e. `F_p(y) < 2^(p-1) * y^(p+2)`. -/
+theorem chebFp_odd_lt {k y : Nat} (hy : 2 ≤ y) :
+    chebFp (2 * k + 1) y < 4 ^ k * y ^ (2 * k + 3) := by
+  unfold chebFp
+  rw [chebWp_odd]
+  have hbase := base_triple_prod_lt hy
+  have hpow : (4 * y * y) ^ k = 4 ^ k * y ^ (2 * k) := by
+    rw [Nat.mul_assoc, Nat.mul_pow, Nat.mul_pow, ← Nat.pow_add,
+      show k + k = 2 * k by omega]
+  have hWle : chebWk k y ≤ 4 ^ k * y ^ (2 * k) := by
+    rw [← hpow]
+    exact chebWk_le_pow hy
+  have h1 : y * (y - 1) * (y + 1) * chebWk k y < y ^ 3 * chebWk k y :=
+    Nat.mul_lt_mul_of_pos_right hbase (chebWk_pos hy)
+  have h2 : y ^ 3 * chebWk k y ≤ y ^ 3 * (4 ^ k * y ^ (2 * k)) :=
+    Nat.mul_le_mul_left _ hWle
+  have h3 : y ^ 3 * (4 ^ k * y ^ (2 * k)) = 4 ^ k * y ^ (2 * k + 3) := by
+    rw [← Nat.mul_assoc, Nat.mul_comm (y ^ 3), Nat.mul_assoc, ← Nat.pow_add,
+      show 3 + 2 * k = 2 * k + 3 by omega]
+  calc
+    y * (y - 1) * (y + 1) * chebWk k y < y ^ 3 * chebWk k y := h1
+    _ ≤ y ^ 3 * (4 ^ k * y ^ (2 * k)) := h2
+    _ = 4 ^ k * y ^ (2 * k + 3) := h3
+
+/-- **Prime-indexed explicit divisor bound**:
+    `F_p(y) < 2^(p-1) * y^(p+2)` for every odd prime `p`. -/
+theorem chebFp_lt {p y : Nat} (hq : IsPrime p) (hp2 : p ≠ 2) (hy : 2 ≤ y) :
+    chebFp p y < 2 ^ (p - 1) * y ^ (p + 2) := by
+  rcases exists_odd_eq_of_prime_ne_two hq hp2 with ⟨k, rfl⟩
+  have h := chebFp_odd_lt (k := k) hy
+  have he1 : (2 * k + 1) - 1 = 2 * k := by omega
+  have he2 : (2 * k + 1) + 2 = 2 * k + 3 := by omega
+  rw [he1, he2]
+  have h4 : 4 ^ k = 2 ^ (2 * k) := by rw [Nat.pow_mul]
+  rw [← h4]
+  exact h
+
+/-! ### 6e. Conditional height bounds and infinite-family exclusion for general odd primes -/
+
+/-- **General height bound, slope `(2p + 5)/4`** (in the `p = 2k + 1` indexing):
+    under `OpenAIVojtaCurveBound F_p (4k + 7) 4 C`, every degree-`p` Chebyshev
+    powerful triple with `y ≥ 2` satisfies `y < C * p^2 * 4^(p - 1)`. -/
+theorem p364_coupled_Fp_vojta_height_bound_k {k C y : Nat}
+    (hq : IsPrime (2 * k + 1))
+    (hv : OpenAIVojtaCurveBound (chebFp (2 * k + 1)) (4 * k + 7) 4 C)
+    (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp (2 * k + 1) y - 1)) :
+    y < C * (2 * k + 1) ^ 2 * 4 ^ (2 * k) := by
+  have h1 : y ^ (4 * k + 7) ≤ C * rad (chebFp (2 * k + 1) y) ^ 4 := hv y hy
+  have hCpos : 0 < C := by
+    by_cases hC0 : C = 0
+    · subst hC0
+      simp at h1
+      have : 1 ≤ y ^ (4 * k + 7) := Nat.one_le_pow (4 * k + 7) y (by omega)
+      omega
+    · exact Nat.pos_of_ne_zero hC0
+  have hrad2_le : rad (chebFp (2 * k + 1) y) ^ 2 ≤
+      (2 * k + 1) * chebFp (2 * k + 1) y := by
+    have hsq : rad (chebFp (2 * k + 1) y) ^ 2 =
+        rad (chebFp (2 * k + 1) y) * rad (chebFp (2 * k + 1) y) := by
+      simp [Nat.pow_succ]
+    rw [hsq]
+    exact chebTp_triple_Fp_rad_sq_le_k hq hy ht
+  have hFlt : chebFp (2 * k + 1) y < 4 ^ k * y ^ (2 * k + 3) := chebFp_odd_lt hy
+  have hp_pos : 0 < 2 * k + 1 := by omega
+  have hrad2_lt : rad (chebFp (2 * k + 1) y) ^ 2 <
+      (2 * k + 1) * (4 ^ k * y ^ (2 * k + 3)) := by
+    have hmul : (2 * k + 1) * chebFp (2 * k + 1) y <
+        (2 * k + 1) * (4 ^ k * y ^ (2 * k + 3)) :=
+      Nat.mul_lt_mul_of_pos_left hFlt hp_pos
+    exact Nat.lt_of_le_of_lt hrad2_le hmul
+  have h4sq : (4 ^ k) ^ 2 = 4 ^ (2 * k) := by
+    rw [← Nat.pow_mul]
+    congr 1
+    omega
+  have hysq : (y ^ (2 * k + 3)) ^ 2 = y ^ (4 * k + 6) := by
+    rw [← Nat.pow_mul]
+    congr 1
+    omega
+  have hR : ((2 * k + 1) * (4 ^ k * y ^ (2 * k + 3))) ^ 2 =
+      (2 * k + 1) ^ 2 * 4 ^ (2 * k) * y ^ (4 * k + 6) := by
+    rw [Nat.mul_pow, Nat.mul_pow, h4sq, hysq]
+    grind
+  have hrad4_lt : rad (chebFp (2 * k + 1) y) ^ 4 <
+      (2 * k + 1) ^ 2 * 4 ^ (2 * k) * y ^ (4 * k + 6) := by
+    have hpow := nat_pow_lt_pow_left hrad2_lt 2 (by decide)
+    have hL : (rad (chebFp (2 * k + 1) y) ^ 2) ^ 2 =
+        rad (chebFp (2 * k + 1) y) ^ 4 := by
+      rw [← Nat.pow_mul]
+    rw [hL, hR] at hpow
+    exact hpow
+  have hstrict : y ^ (4 * k + 7) <
+      (C * (2 * k + 1) ^ 2 * 4 ^ (2 * k)) * y ^ (4 * k + 6) := by
+    have hmul : C * rad (chebFp (2 * k + 1) y) ^ 4 <
+        C * ((2 * k + 1) ^ 2 * 4 ^ (2 * k) * y ^ (4 * k + 6)) :=
+      Nat.mul_lt_mul_of_pos_left hrad4_lt hCpos
+    have hR2 : C * ((2 * k + 1) ^ 2 * 4 ^ (2 * k) * y ^ (4 * k + 6)) =
+        (C * (2 * k + 1) ^ 2 * 4 ^ (2 * k)) * y ^ (4 * k + 6) := by grind
+    rw [hR2] at hmul
+    exact Nat.lt_of_le_of_lt h1 hmul
+  have hsplit : y ^ (4 * k + 7) = y * y ^ (4 * k + 6) := by
+    rw [show 4 * k + 7 = 1 + (4 * k + 6) by omega, Nat.pow_add]
+    simp
+  rw [hsplit] at hstrict
+  exact Nat.lt_of_mul_lt_mul_right hstrict
+
+/-- **General height bound, slope `(p + 3)/2`** (in the `p = 2k + 1`, `k ≥ 2` indexing):
+    under `OpenAIVojtaCurveBound F_p (k + 2) 1 C`, every degree-`p` Chebyshev powerful
+    triple with `y ≥ 2` satisfies `y < C^2 * p * 4^k = C^2 * p * 2^(p - 1)`. -/
+theorem p364_coupled_Fp_vojta_height_bound_one_k {k C y : Nat}
+    (hq : IsPrime (2 * k + 1)) (hk : 2 ≤ k)
+    (hv : OpenAIVojtaCurveBound (chebFp (2 * k + 1)) (k + 2) 1 C)
+    (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp (2 * k + 1) y - 1)) :
+    y < C ^ 2 * (2 * k + 1) * 4 ^ k := by
+  have h1 : y ^ (k + 2) ≤ C * rad (chebFp (2 * k + 1) y) := by
+    simpa only [Nat.pow_one] using hv y hy
+  have hCpos : 0 < C := by
+    by_cases hC0 : C = 0
+    · subst hC0
+      simp at h1
+      have : 1 ≤ y ^ (k + 2) := Nat.one_le_pow (k + 2) y (by omega)
+      omega
+    · exact Nat.pos_of_ne_zero hC0
+  have hC2pos : 0 < C ^ 2 := by
+    have : 1 ≤ C ^ 2 := Nat.one_le_pow 2 C hCpos
+    omega
+  have hsq := nat_pow_le_pow_left h1 2
+  have hL : (y ^ (k + 2)) ^ 2 = y ^ (2 * k + 4) := by
+    rw [← Nat.pow_mul]
+    congr 1
+    omega
+  have hR : (C * rad (chebFp (2 * k + 1) y)) ^ 2 =
+      C ^ 2 * rad (chebFp (2 * k + 1) y) ^ 2 := Nat.mul_pow C (rad (chebFp (2 * k + 1) y)) 2
+  rw [hL, hR] at hsq
+  have hrad2_le : rad (chebFp (2 * k + 1) y) ^ 2 ≤
+      (2 * k + 1) * chebFp (2 * k + 1) y := by
+    have hsq2 : rad (chebFp (2 * k + 1) y) ^ 2 =
+        rad (chebFp (2 * k + 1) y) * rad (chebFp (2 * k + 1) y) := by
+      simp [Nat.pow_succ]
+    rw [hsq2]
+    exact chebTp_triple_Fp_rad_sq_le_k hq hy ht
+  have hFlt : chebFp (2 * k + 1) y < 4 ^ k * y ^ (2 * k + 3) := chebFp_odd_lt hy
+  have hp_pos : 0 < 2 * k + 1 := by omega
+  have hrad2_lt : rad (chebFp (2 * k + 1) y) ^ 2 <
+      (2 * k + 1) * (4 ^ k * y ^ (2 * k + 3)) := by
+    have hmul : (2 * k + 1) * chebFp (2 * k + 1) y <
+        (2 * k + 1) * (4 ^ k * y ^ (2 * k + 3)) :=
+      Nat.mul_lt_mul_of_pos_left hFlt hp_pos
+    exact Nat.lt_of_le_of_lt hrad2_le hmul
+  have hstrict : y ^ (2 * k + 4) <
+      (C ^ 2 * (2 * k + 1) * 4 ^ k) * y ^ (2 * k + 3) := by
+    have hmul : C ^ 2 * rad (chebFp (2 * k + 1) y) ^ 2 <
+        C ^ 2 * ((2 * k + 1) * (4 ^ k * y ^ (2 * k + 3))) :=
+      Nat.mul_lt_mul_of_pos_left hrad2_lt hC2pos
+    have hR2 : C ^ 2 * ((2 * k + 1) * (4 ^ k * y ^ (2 * k + 3))) =
+        (C ^ 2 * (2 * k + 1) * 4 ^ k) * y ^ (2 * k + 3) := by grind
+    rw [hR2] at hmul
+    exact Nat.lt_of_le_of_lt hsq hmul
+  have hsplit : y ^ (2 * k + 4) = y * y ^ (2 * k + 3) := by
+    rw [show 2 * k + 4 = 1 + (2 * k + 3) by omega, Nat.pow_add]
+    simp
+  rw [hsplit] at hstrict
+  exact Nat.lt_of_mul_lt_mul_right hstrict
+
+/-- **Prime-indexed height bound, slope `(2p + 5)/4`**: for every odd prime `p`
+    (including `p = 3`, where `(2p + 5)/4 = 11/4` and the bound is `144 C`),
+    `OpenAIVojtaCurveBound F_p (2p + 5) 4 C` implies `y < C * p^2 * 4^(p - 1)`. -/
+theorem p364_coupled_Fp_vojta_height_bound {p C y : Nat} (hq : IsPrime p) (hp2 : p ≠ 2)
+    (hv : OpenAIVojtaCurveBound (chebFp p) (2 * p + 5) 4 C)
+    (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp p y - 1)) :
+    y < C * p ^ 2 * 4 ^ (p - 1) := by
+  rcases exists_odd_eq_of_prime_ne_two hq hp2 with ⟨k, rfl⟩
+  have he : 2 * (2 * k + 1) + 5 = 4 * k + 7 := by omega
+  rw [he] at hv
+  have hk := p364_coupled_Fp_vojta_height_bound_k hq hv hy ht
+  have he2 : (2 * k + 1) - 1 = 2 * k := by omega
+  rwa [he2]
+
+/-- **Prime-indexed height bound, slope `(p + 3)/2`** (`5 ≤ p`): under
+    `OpenAIVojtaCurveBound F_p ((p + 3)/2) 1 C`, `y < C^2 * p * 4^((p - 1)/2)`
+    (`= C^2 * p * 2^(p - 1)`); for `p = 5` this recovers `80 C^2`. -/
+theorem p364_coupled_Fp_vojta_height_bound_of_one {p C y : Nat} (hq : IsPrime p) (hp5 : 5 ≤ p)
+    (hv : OpenAIVojtaCurveBound (chebFp p) ((p + 3) / 2) 1 C)
+    (hy : 2 ≤ y) (ht : IsPowerfulTriple (chebTp p y - 1)) :
+    y < C ^ 2 * p * 4 ^ ((p - 1) / 2) := by
+  have hp2 : p ≠ 2 := by omega
+  rcases exists_odd_eq_of_prime_ne_two hq hp2 with ⟨k, rfl⟩
+  have hk2 : 2 ≤ k := by omega
+  have he : ((2 * k + 1) + 3) / 2 = k + 2 := by omega
+  rw [he] at hv
+  have hk := p364_coupled_Fp_vojta_height_bound_one_k hq hk2 hv hy ht
+  have he2 : (2 * k + 1 - 1) / 2 = k := by omega
+  rwa [he2]
+
+/-- **Infinite-family exclusion, slope `(2p + 5)/4`** (in the `p = 2k + 1` indexing). -/
+theorem p364_coupled_Fp_no_infinite_family_k {k C : Nat} (hq : IsPrime (2 * k + 1))
+    (hv : OpenAIVojtaCurveBound (chebFp (2 * k + 1)) (4 * k + 7) 4 C)
+    (f : Nat → Nat) (hf_inc : ∀ n, f n < f (n + 1))
+    (hf_triple : ∀ n, 2 ≤ f n ∧ IsPowerfulTriple (chebTp (2 * k + 1) (f n) - 1)) : False := by
+  let N := C * (2 * k + 1) ^ 2 * 4 ^ (2 * k)
+  have hge : N ≤ f N := strictMono_ge hf_inc N
+  have hlt : f N < N :=
+    p364_coupled_Fp_vojta_height_bound_k hq hv (hf_triple N).1 (hf_triple N).2
+  omega
+
+/-- **Infinite-family exclusion, slope `(p + 3)/2`** (in the `p = 2k + 1`, `k ≥ 2` indexing). -/
+theorem p364_coupled_Fp_no_infinite_family_one_k {k C : Nat} (hq : IsPrime (2 * k + 1))
+    (hk : 2 ≤ k)
+    (hv : OpenAIVojtaCurveBound (chebFp (2 * k + 1)) (k + 2) 1 C)
+    (f : Nat → Nat) (hf_inc : ∀ n, f n < f (n + 1))
+    (hf_triple : ∀ n, 2 ≤ f n ∧ IsPowerfulTriple (chebTp (2 * k + 1) (f n) - 1)) : False := by
+  let N := C ^ 2 * (2 * k + 1) * 4 ^ k
+  have hge : N ≤ f N := strictMono_ge hf_inc N
+  have hlt : f N < N :=
+    p364_coupled_Fp_vojta_height_bound_one_k hq hk hv (hf_triple N).1 (hf_triple N).2
+  omega
+
+/-- **Infinite-family exclusion, slope `(2p + 5)/4`**: no strictly increasing sequence
+    of `y ≥ 2` with powerful `(T_p(y) - 1, T_p(y), T_p(y) + 1)` exists for any odd prime `p`. -/
+theorem p364_coupled_Fp_no_infinite_family {p C : Nat} (hq : IsPrime p) (hp2 : p ≠ 2)
+    (hv : OpenAIVojtaCurveBound (chebFp p) (2 * p + 5) 4 C)
+    (f : Nat → Nat) (hf_inc : ∀ n, f n < f (n + 1))
+    (hf_triple : ∀ n, 2 ≤ f n ∧ IsPowerfulTriple (chebTp p (f n) - 1)) : False := by
+  rcases exists_odd_eq_of_prime_ne_two hq hp2 with ⟨k, rfl⟩
+  have he : 2 * (2 * k + 1) + 5 = 4 * k + 7 := by omega
+  rw [he] at hv
+  exact p364_coupled_Fp_no_infinite_family_k hq hv f hf_inc hf_triple
+
+/-- **Infinite-family exclusion, slope `(p + 3)/2`** (`5 ≤ p`). -/
+theorem p364_coupled_Fp_no_infinite_family_of_one {p C : Nat} (hq : IsPrime p) (hp5 : 5 ≤ p)
+    (hv : OpenAIVojtaCurveBound (chebFp p) ((p + 3) / 2) 1 C)
+    (f : Nat → Nat) (hf_inc : ∀ n, f n < f (n + 1))
+    (hf_triple : ∀ n, 2 ≤ f n ∧ IsPowerfulTriple (chebTp p (f n) - 1)) : False := by
+  have hp2 : p ≠ 2 := by omega
+  rcases exists_odd_eq_of_prime_ne_two hq hp2 with ⟨k, rfl⟩
+  have hk2 : 2 ≤ k := by omega
+  have he : ((2 * k + 1) + 3) / 2 = k + 2 := by omega
+  rw [he] at hv
+  exact p364_coupled_Fp_no_infinite_family_one_k hq hk2 hv f hf_inc hf_triple
+
+
+/-! ### 6f. Slope windows and axiom audit -/
+
+/-- The slope `(2p + 5)/4` lies strictly below the log-general-type threshold `p`
+    for every `p ≥ 3` (and `2p + 5 > 2p + 4`, i.e. above the radical critical slope). -/
+theorem slope_two_p_add_five_div_four_lt_p {p : Nat} (hp : 3 ≤ p) : 2 * p + 5 < 4 * p := by
+  omega
+
+/-- The slope `(p + 3)/2` lies strictly below the threshold `p` for `p ≥ 5`. -/
+theorem slope_p_add_three_div_two_lt_p {p : Nat} (hp : 5 ≤ p) : p + 3 < 2 * p := by
+  omega
+
+#print axioms chebTp_triple_coupled_powerful_away
+#print axioms chebTp_triple_coupled_powerful_away_k
+#print axioms chebTp_triple_Fp_rad_sq_le
+#print axioms chebTp_triple_Fp_rad_pow_sq_le
+#print axioms chebFp_odd_lt
+#print axioms chebFp_lt
+#print axioms p364_coupled_Fp_vojta_height_bound
+#print axioms p364_coupled_Fp_vojta_height_bound_k
+#print axioms p364_coupled_Fp_vojta_height_bound_of_one
+#print axioms p364_coupled_Fp_vojta_height_bound_one_k
+#print axioms p364_coupled_Fp_no_infinite_family
+#print axioms p364_coupled_Fp_no_infinite_family_of_one
+
+
+
 end P364BombieriLangCoupledSurface

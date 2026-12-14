@@ -8,17 +8,17 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–042** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–045** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`042`)
+- `notes/` — bilingual notes (`004`–`045`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`042`
-- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`042`)
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`045`
+- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`045`)
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -75,3 +75,6 @@ A third line, recorded here without independent checking: the repository [`xingm
 | 040 | [Complete solution of Mordell's equation $t^2 - 2 = a^3$ ($b = 1, s = 1$ branch) via $\mathbb{Z}[\sqrt{2}]$ UFD & pure-integer $\mathbb{Z}[\alpha]$ unit descent](notes/040.md) | Number theory · Powerful numbers | [Lean 4 · mordell_t2_sub_2_eq_a3_iff](lean/pure/MordellB1S1Complete.lean) |
 | 041 | [Local-obstruction sieve for squarefree kernels of the endpoint equation: 338 certified pairs and the vacuous $(b,s)=(1,3),(3,1),(1,5)$ branches](notes/041.md) | Number theory · Powerful numbers | [Lean 4 · small_kernel_batch_338](lean/pure/SmallKernelLocalSieve.lean#L609) |
 | 042 | [Structure of the degree-7 Chebyshev quotient $W_7(y)$: discriminant-7 identity, exact 7-adic valuation, cube-kernel lock and the quadratic-residue precursor](notes/042.md) | Number theory · Powerful numbers | [Lean 4 · W7_discriminant_identity](lean/pure/ChebyshevW7Structure.lean#L101) |
+| 043 | [Complete solution of the $(b, s) = (1, 7)$ endpoint branch $t^2 - 2 = 49 a^3$ via $\mathbb{Z}[\sqrt{2}]$ UFD and local obstructions on six cubic Thue forms](notes/043.md) | Number theory · Powerful numbers | [Lean 4 · b1_s7_no_solution](lean/pure/B1S7Complete.lean#L1501) |
+| 044 | [Prime-factor law $p \equiv \pm 1 \pmod{28}$ for the degree-7 Chebyshev quotient $W_7(y)$ and the cube-kernel bound $v = 1$ or $v \ge 113$](notes/044.md) | Number theory · Powerful numbers | [Lean 4 · W7_prime_factor_mod28](lean/pure/ChebyshevW7PrimeLaw.lean#L1070) |
+| 045 | [Single-file end-to-end synthesis of the degree-5 Chebyshev cube branches: the 5-branch cofactor of $T_5(y)$ is never a cube](notes/045.md) | Number theory · Powerful numbers | [Lean 4 · T5_cofactor_no_cube](lean/pure/W5EndToEnd.lean#L4166) |
