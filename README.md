@@ -13,3 +13,4 @@ English · [简体中文](README.zh-CN.md)
 | 005 | [Bounded lattice projections for powerful triples](pell-descent/005.md) | Number theory · Powerful numbers | [Lean 4 · tiltedRoot](pell-descent/PellDescent.lean#L1235-L1290) |
 | 006 | [Four-ball contact and energy descent for powerful triples](pell-descent/006.md) | Number theory · Powerful numbers | [Lean 4 · binaryDeltaTwo](pell-descent/PellDescent.lean#L1757-L1764) |
 | 007 | [Discriminant divisibility of the second Pell coordinate](pell-descent/007.md) | Number theory · Powerful numbers | [Lean 4 · squarefreeDiscDividesY](pell-descent/PellDescent.lean#L1997-L2061) |
+| 008 | [The extremal set of the energy functional](pell-descent/008.md) | Number theory · Powerful numbers | [Lean 4 · energyTwo](pell-descent/PellDescent.lean#L2244-L2255) |

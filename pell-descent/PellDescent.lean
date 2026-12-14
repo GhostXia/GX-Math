@@ -6,6 +6,7 @@ import Mathlib.Data.Nat.GCD.BigOperators
 import Mathlib.Algebra.GCDMonoid.Nat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Zify
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.Algebra.CharP.Lemmas
@@ -2209,6 +2210,94 @@ theorem zeroEnergyCubeFundamental (zero : MinEnergy 0) :
   have dvd_b : d ∣ b := by rw [← hbY]; exact hdvd
   exact fundamentalRecoversCube hsf hb hu dvd_b
 
+/-! ## 008. The extremal set of the energy functional -/
+
+-- The offsets of energy two are exactly the six units of the Eisenstein norm.
+private lemma eisenstein_one (a b : ℤ) (h : a^2+a*b+b^2 = 1) :
+    (a = 1 ∧ b = 0) ∨ (a = 0 ∧ b = 1) ∨ (a = -1 ∧ b = 1) ∨
+    (a = -1 ∧ b = 0) ∨ (a = 0 ∧ b = -1) ∨ (a = 1 ∧ b = -1) := by
+  have h2 : (2*a+b)^2+3*b^2 = 4 := by linear_combination 4*h
+  have hb3 : 3*b^2 ≤ 4 := by linarith [h2, sq_nonneg (2*a+b)]
+  have hb : b^2 ≤ 1 := by omega
+  have hb1 : b ≤ 1 := by nlinarith [sq_nonneg (b-1)]
+  have hb2 : -1 ≤ b := by nlinarith [sq_nonneg (b+1)]
+  have ha3 : (2*a+b)^2 ≤ 4 := by linarith [h2, sq_nonneg b]
+  have haU : 2*a+b ≤ 2 := by nlinarith [ha3, sq_nonneg (2*a+b-2)]
+  have haL : -2 ≤ 2*a+b := by nlinarith [ha3, sq_nonneg (2*a+b+2)]
+  have ha1 : a ≤ 1 := by omega
+  have ha2 : -1 ≤ a := by omega
+  interval_cases a <;> interval_cases b <;> omega
+
+private lemma energyTwo_mp (x y z : ℕ) (h : energy x y z = 2) :
+    (y = x ∧ z = y+1) ∨ (y = x+1 ∧ z = y) ∨ (y = x ∧ z = y+2) ∨
+    (y = x+2 ∧ z = y) ∨ (y = x+2 ∧ z = y+1) ∨ (y = x+1 ∧ z = y+2) := by
+  have e : energy x y z =
+      2*(((x:ℤ)-y+1)^2+((x:ℤ)-y+1)*((y:ℤ)-z+1)+((y:ℤ)-z+1)^2) := by
+    unfold energy; ring
+  have h1 : ((x:ℤ)-y+1)^2+((x:ℤ)-y+1)*((y:ℤ)-z+1)+((y:ℤ)-z+1)^2 = 1 := by
+    linarith [e, h]
+  rcases eisenstein_one ((x:ℤ)-y+1) ((y:ℤ)-z+1) h1 with
+    ⟨ha,hb⟩ | ⟨ha,hb⟩ | ⟨ha,hb⟩ | ⟨ha,hb⟩ | ⟨ha,hb⟩ | ⟨ha,hb⟩ <;> omega
+
+-- Energy two is the gap ladder next to contact: two entries coincide and the
+-- third differs by one or two, or the three are distinct with gaps one and two.
+theorem energyTwo (x y z : ℕ) :
+    energy x y z = 2 ↔
+      (y = x ∧ z = y+1) ∨ (y = x+1 ∧ z = y) ∨ (y = x ∧ z = y+2) ∨
+      (y = x+2 ∧ z = y) ∨ (y = x+2 ∧ z = y+1) ∨ (y = x+1 ∧ z = y+2) := by
+  constructor
+  · exact energyTwo_mp x y z
+  · rintro (⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩) <;>
+      (unfold energy; push_cast; ring)
+
+-- Every consecutive powerful pair produces two admissible triples of energy two,
+-- and every powerful pair at distance two produces two more. These are the
+-- configurations that any argument excluding zero energy must not exclude.
+theorem energyTwo_of_pair {u : ℕ} (hu : 1 < u) (h0 : Powerful u) (h1 : Powerful (u+1)) :
+    admissible u u (u+1) ∧ energy u u (u+1) = 2 ∧
+    admissible u (u+1) (u+1) ∧ energy u (u+1) (u+1) = 2 := by
+  refine ⟨⟨by omega,by omega,by omega,h0,h0,h1⟩,?_,⟨by omega,by omega,by omega,h0,h1,h1⟩,?_⟩
+  · unfold energy; push_cast; ring
+  · unfold energy; push_cast; ring
+
+theorem energyTwo_of_gap2 {u : ℕ} (hu : 1 < u) (h0 : Powerful u) (h2 : Powerful (u+2)) :
+    admissible u u (u+2) ∧ energy u u (u+2) = 2 ∧
+    admissible u (u+2) (u+2) ∧ energy u (u+2) (u+2) = 2 := by
+  refine ⟨⟨by omega,by omega,by omega,h0,h0,h2⟩,?_,⟨by omega,by omega,by omega,h0,h2,h2⟩,?_⟩
+  · unfold energy; push_cast; ring
+  · unfold energy; push_cast; ring
+
+-- The sharp form: no triple exists exactly when no consecutive powerful pair has
+-- a powerful successor.
+theorem triple_iff_pair (u : ℕ) : Triple (u+1) ↔ Powerful u ∧ Powerful (u+1) ∧ Powerful (u+2) := by
+  unfold Triple
+  simp
+
+theorem noTriple_iff_noPairSucc :
+    (¬ ∃ X, 1 < X ∧ Triple X) ↔
+      ∀ u, 1 < u → Powerful u → Powerful (u+1) → ¬ Powerful (u+2) := by
+  constructor
+  · intro h u hu h0 h1 h2
+    exact h ⟨u+1, by omega, (triple_iff_pair u).mpr ⟨h0,h1,h2⟩⟩
+  · rintro h ⟨X, hX, hT⟩
+    by_cases h2 : 2 < X
+    · obtain ⟨h0,h1,h3⟩ := hT
+      have k := h (X-1) (by omega) h0
+      have e1 : X-1+1 = X := by omega
+      have e2 : X-1+2 = X+1 := by omega
+      rw [e1, e2] at k
+      exact k h1 h3
+    · have eX : X = 2 := by omega
+      subst eX
+      obtain ⟨_,h1,_⟩ := hT
+      have hnot : ¬ Powerful 2 := by
+        intro hp
+        have mem : 2 ∈ (2:ℕ).primeFactors := by
+          rw [Nat.mem_primeFactors]
+          exact ⟨by decide, by decide, by decide⟩
+        exact absurd (hp 2 mem) (by decide)
+      exact hnot h1
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -2257,3 +2346,8 @@ end PellDescent
 #print axioms PellDescent.zeroEnergyCubeSplits
 #print axioms PellDescent.fundamentalRecoversCube
 #print axioms PellDescent.zeroEnergyCubeFundamental
+#print axioms PellDescent.energyTwo
+#print axioms PellDescent.energyTwo_of_pair
+#print axioms PellDescent.energyTwo_of_gap2
+#print axioms PellDescent.triple_iff_pair
+#print axioms PellDescent.noTriple_iff_noPairSucc
