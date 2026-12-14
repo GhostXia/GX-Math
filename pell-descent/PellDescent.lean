@@ -2592,6 +2592,116 @@ theorem admissibleSpectrum : (∃ x y z, admissible x y z ∧ energy x y z = 2) 
     (∀ x y z, admissible x y z → energy x y z = 0 ∨ 2 ≤ energy x y z) :=
   ⟨admissibleEnergyTwo, fun x y z _ => energyGap x y z⟩
 
+/-! ## 012. Interfacing with a certified finite search -/
+
+-- A center is the same thing as a distance-2 pair of powerful numbers whose
+-- middle term is powerful.  This is the shape a certified enumeration of
+-- distance-2 pairs produces.
+theorem triple_iff_gapPairWithMiddle (X : ℕ) :
+    Triple X ↔ Powerful (X-1) ∧ Powerful (X+1) ∧ Powerful X := by
+  constructor
+  · rintro ⟨h0,h1,h2⟩
+    exact ⟨h0,h2,h1⟩
+  · rintro ⟨h0,h2,h1⟩
+    exact ⟨h0,h1,h2⟩
+
+-- A prime dividing one of the three terms exactly once kills the center.  This is
+-- the general form of the explicit non-powerfulness witnesses used by a
+-- certified enumeration.
+theorem notTriple_of_witness {X : ℕ} (hX : 1 < X) {p : ℕ} (hp : p.Prime)
+    (hw : (p ∣ X-1 ∧ ¬ p^2 ∣ X-1) ∨ (p ∣ X ∧ ¬ p^2 ∣ X) ∨ (p ∣ X+1 ∧ ¬ p^2 ∣ X+1)) :
+    ¬ Triple X := by
+  rintro ⟨h0,h1,h2⟩
+  rcases hw with ⟨hd,hn⟩ | ⟨hd,hn⟩ | ⟨hd,hn⟩
+  · exact hn (h0 p (Nat.mem_primeFactors.mpr ⟨hp,hd,by omega⟩))
+  · exact hn (h1 p (Nat.mem_primeFactors.mpr ⟨hp,hd,by omega⟩))
+  · exact hn (h2 p (Nat.mem_primeFactors.mpr ⟨hp,hd,by omega⟩))
+
+-- The smallest distance-2 pair of powerful numbers, with its middle term killed
+-- by the witness 13.
+theorem gapPair_25_27 : Powerful 25 ∧ Powerful 27 :=
+  ⟨powerIsPowerful 5 2 le_rfl, powerIsPowerful 3 3 (by decide)⟩
+
+theorem notTriple_26 : ¬ Triple 26 :=
+  notTriple_of_witness (by decide) (p := 13) (by decide)
+    (Or.inr (Or.inl ⟨by decide,by decide⟩))
+
+-- If every distance-2 pair of powerful numbers has a non-powerful middle term,
+-- then no triple exists.
+theorem noTriple_of_noGapPair
+    (h : ∀ n : ℕ, Powerful n → Powerful (n+2) → ¬ Powerful (n+1)) :
+    ¬ ∃ X, 1 < X ∧ Triple X := by
+  rintro ⟨X,hX,big⟩
+  have e1 : X-1+2 = X+1 := by omega
+  have e2 : X-1+1 = X := by omega
+  exact h (X-1) big.1 (e1 ▸ big.2.2) (e2 ▸ big.2.1)
+
+theorem deltaTwo_of_noGapPair
+    (h : ∀ n : ℕ, Powerful n → Powerful (n+2) → ¬ Powerful (n+1)) :
+    MinEnergy 2 := deltaTwo.mpr (noTriple_of_noGapPair h)
+
+-- The bounded form: a certified check of the distance-2 pairs below `B` rules out
+-- every center up to `B`.
+theorem noTriple_le_of_noGapPair (B : ℕ)
+    (h : ∀ n < B, Powerful n → Powerful (n+2) → ¬ Powerful (n+1)) :
+    ∀ X, 1 < X → X ≤ B → ¬ Triple X := by
+  intro X hX hB big
+  have e1 : X-1+2 = X+1 := by omega
+  have e2 : X-1+1 = X := by omega
+  exact h (X-1) (by omega) big.1 (e1 ▸ big.2.2) (e2 ▸ big.2.1)
+
+-- The discriminant of the normal form is bounded by the center: `d^3 < X^2`.
+theorem discCube_lt_of_normalForm {X d Y : ℕ} (hX : 1 < X) (unit : X^2 = d*Y^2+1)
+    (hdvd : d ∣ Y) : d^3 < X^2 := by
+  have hY0 : 0 < Y := by
+    by_contra hz
+    have hY' : Y = 0 := by omega
+    rw [hY'] at unit
+    have hsq : X^2 = 1 := by simpa using unit
+    have hX1 : X = 1 := (Nat.pow_eq_one.mp hsq).resolve_right (by decide)
+    omega
+  obtain ⟨k,hk⟩ := hdvd
+  have hk0 : 0 < k := by
+    by_contra hk'
+    have hk0' : k = 0 := by omega
+    rw [hk0'] at hk
+    omega
+  have heq : X^2 = d^3*k^2+1 := by rw [unit, hk]; ring
+  rw [heq]
+  have h1 : 1 ≤ k^2 := Nat.one_le_pow 2 k hk0
+  have h2 : d^3*1 ≤ d^3*k^2 := Nat.mul_le_mul_left (d^3) h1
+  omega
+
+theorem contactDiscCube {X : ℕ} (hX : 1 < X) (big : Triple X) :
+    ∃ d Y : ℕ, Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y ∧ d^3 < X^2 := by
+  obtain ⟨d,Y,hsf,hres,unit,hdvd⟩ := contactNormalForm hX big
+  exact ⟨d,Y,hsf,hres,unit,hdvd,discCube_lt_of_normalForm hX unit hdvd⟩
+
+-- The search space of a center: a squarefree discriminant congruent to 7 mod 8,
+-- bounded by the center, whose fundamental solution and odd index reproduce the
+-- center and its second coordinate.
+theorem contactSearchSpace {X : ℕ} (hX : 1 < X) (big : Triple X) :
+    ∃ d Y a b m : ℕ, Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y ∧ d^3 < X^2 ∧
+      1 < a ∧ 0 < b ∧ Odd b ∧ a^2 = d*b^2+1 ∧
+      (∀ x y : ℕ, 0 < y → x^2 = d*y^2+1 → b ≤ y) ∧
+      pellPower d a b m = (X,Y) ∧ Odd m ∧ 4 ∣ a ∧ d ∣ m*b := by
+  obtain ⟨d,Y,a,b,m,hsf,hres,unit,hdvd,ha,hb,hbodd,hu,minB,hm,hodd,h4a,hdm⟩ :=
+    contactOrbit hX big
+  exact ⟨d,Y,a,b,m,hsf,hres,unit,hdvd,discCube_lt_of_normalForm hX unit hdvd,
+    ha,hb,hbodd,hu,minB,hm,hodd,h4a,hdm⟩
+
+-- The same search space below a fixed height `B`: only discriminants with
+-- `d^3 < B^2` have to be enumerated.
+theorem contactSearchSpace_le {X : ℕ} (hX : 1 < X) (big : Triple X) {B : ℕ} (hB : X ≤ B) :
+    ∃ d Y a b m : ℕ, Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y ∧ d^3 < B^2 ∧
+      1 < a ∧ 0 < b ∧ Odd b ∧ a^2 = d*b^2+1 ∧
+      (∀ x y : ℕ, 0 < y → x^2 = d*y^2+1 → b ≤ y) ∧
+      pellPower d a b m = (X,Y) ∧ Odd m ∧ 4 ∣ a ∧ d ∣ m*b := by
+  obtain ⟨d,Y,a,b,m,hsf,hres,unit,hdvd,hbound,ha,hb,hbodd,hu,minB,hm,hodd,h4a,hdm⟩ :=
+    contactSearchSpace hX big
+  have hXB : X^2 ≤ B^2 := Nat.pow_le_pow_left hB 2
+  exact ⟨d,Y,a,b,m,hsf,hres,unit,hdvd,by omega,ha,hb,hbodd,hu,minB,hm,hodd,h4a,hdm⟩
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -2664,3 +2774,14 @@ end PellDescent
 #print axioms PellDescent.admissibleZero_iff_triple
 #print axioms PellDescent.minEnergyTwo_iff_noAdmissibleZero
 #print axioms PellDescent.admissibleSpectrum
+#print axioms PellDescent.triple_iff_gapPairWithMiddle
+#print axioms PellDescent.notTriple_of_witness
+#print axioms PellDescent.gapPair_25_27
+#print axioms PellDescent.notTriple_26
+#print axioms PellDescent.noTriple_of_noGapPair
+#print axioms PellDescent.deltaTwo_of_noGapPair
+#print axioms PellDescent.noTriple_le_of_noGapPair
+#print axioms PellDescent.discCube_lt_of_normalForm
+#print axioms PellDescent.contactDiscCube
+#print axioms PellDescent.contactSearchSpace
+#print axioms PellDescent.contactSearchSpace_le

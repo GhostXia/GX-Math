@@ -8,6 +8,10 @@
 
 下表每一条都是 Lean 4 定理，在固定版本的 Mathlib 下通过类型检查、零 `sorry`，已发布陈述的公理足迹为 `propext`、`Classical.choice`、`Quot.sound`。这些条目是朝向猜想的部分结果——归约、正规形、障碍与等价性——而不是对猜想本身的证明。仓库按条目持续推进；每篇笔记记录候选原创成果，学术优先权尚未核实。
 
+### 相关工作
+
+[arXiv:2609.25011](https://arxiv.org/abs/2609.25011) 给出了把该猜想验证到 $10^{14}$ 以下的内核可核验工作：Lean 4 定理，零 `sorry`、不依赖可信的外部计算，做法是枚举奇强幂数，并用显式的非强幂见证排除幸存的相距 2 对。两种路径在 [012 项](pell-descent/012.zh-CN.md) 汇合，该项把两个方向的接口都形式化：中心就是「中间项也强幂」的相距 2 强幂数对；一个恰好一次整除中间项的素数即可排除它；而 [009 项](pell-descent/009.zh-CN.md) 的正规形用中心本身控制其判别式。
+
 ## 目录
 
 | 编号 | 定理 | 主题 | 证明 |
@@ -23,3 +27,4 @@
 | 009 | [无需最小性的接触正规形](pell-descent/009.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · contactNormalForm](pell-descent/PellDescent.lean#L2359-L2370) |
 | 010 | [接触三元组位于 Pell 轨道上](pell-descent/010.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · contactOrbit](pell-descent/PellDescent.lean#L2423-L2466) |
 | 011 | [能量泛函的谱](pell-descent/011.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · energySpectrum](pell-descent/PellDescent.lean#L2540-L2565) |
+| 012 | [与可核验有限搜索的接口](pell-descent/012.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · contactSearchSpace](pell-descent/PellDescent.lean#L2683-L2693) |
