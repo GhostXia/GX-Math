@@ -36,3 +36,4 @@
 | 016 | [奇次 Chebyshev-Pell 端点平方分解、中项同余与属论障碍](pell-descent/016.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · pell_odd_endpoint_squares](pell-descent/ChebyshevGenus.lean) |
 | 017 | [中项通用模 8 非平方律与端点辅助因子同余定理](pell-descent/017.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW_mod_eight_not_square](pell-descent/ChebyshevTier1.lean) |
 | 018 | [中项精确素数赋值传递与模 3 属论整族排除](pell-descent/018.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW_exact_div](pell-descent/ChebyshevValuation.lean) |
+| 019 | [属论免疫分支 $b = 1$ 的二次高度下降与 $\mathbb{Z}[\sqrt{2}]$ 奇偶锁定](pell-descent/019.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · squareUpper_middle_dichotomy](pell-descent/SquareUpperSplit.lean) |

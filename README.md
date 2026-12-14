@@ -36,3 +36,4 @@ A second line of work is public: the ProofMesh task [`L-erdos-p364`](https://pro
 | 016 | [Odd Chebyshev-Pell factorizations, middle-term congruences, and genus obstructions](pell-descent/016.md) | Number theory · Powerful numbers | [Lean 4 · pell_odd_endpoint_squares](pell-descent/ChebyshevGenus.lean) |
 | 017 | [Universal middle-term non-square law and endpoint-factor congruences](pell-descent/017.md) | Number theory · Powerful numbers | [Lean 4 · chebW_mod_eight_not_square](pell-descent/ChebyshevTier1.lean) |
 | 018 | [Exact prime-valuation transfer on the middle quotient and mod-3 genus elimination](pell-descent/018.md) | Number theory · Powerful numbers | [Lean 4 · chebW_exact_div](pell-descent/ChebyshevValuation.lean) |
+| 019 | [Quadratic middle-term descent and $\mathbb{Z}[\sqrt{2}]$ parity lock for $b = 1$](pell-descent/019.md) | Number theory · Powerful numbers | [Lean 4 · squareUpper_middle_dichotomy](pell-descent/SquareUpperSplit.lean) |
