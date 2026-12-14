@@ -2,6 +2,12 @@
 
 English · [简体中文](README.zh-CN.md)
 
+## Goal
+
+This repository is an ongoing, machine-checked investigation of [Erdős problem 364](https://www.erdosproblems.com/364): **does there exist a triple of consecutive powerful numbers?** A positive integer is *powerful* if every prime dividing it divides it to at least the second power. Erdős, and independently Mollin and Walsh, conjectured that no such triple exists; the conjecture is still open, and the $abc$ conjecture implies that at most finitely many exist.
+
+Every entry below is a Lean 4 theorem, type-checked against the pinned Mathlib revision with no `sorry`; the axiom footprint of the published statements is `propext`, `Classical.choice` and `Quot.sound`. The entries are partial results toward the conjecture — reductions, normal forms, obstructions and equivalences — and not a proof of it. The repository grows entry by entry; each note records candidate original results, and priority is unverified.
+
 ## Index
 
 | # | Theorem | Topic | Proof |
