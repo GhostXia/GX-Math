@@ -12,12 +12,13 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–025 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`025`) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–026 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`026`) | Active |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 026 | [Euclidean domain & unconditional $\mathbb{Z}[\sqrt{2}]$ factorization for $b = 1$](erdos-364/notes/026.md) | [ZSqrt2UFD.lean](erdos-364/lean/pure/ZSqrt2UFD.lean) |
 | 2026-12-14 | `erdos-364` | 025 | [$\mathbb{Z}[\sqrt{2}]$ unit reduction and Norm-2 Pell orbit invariants](erdos-364/notes/025.md) | [ZSqrt2UnitReduction.lean](erdos-364/lean/pure/ZSqrt2UnitReduction.lean) |
 | 2026-12-14 | `erdos-364` | 024 | [Second supplement to quadratic reciprocity, cubic exclusion for $W_3(a_0) = 4a_0^2 - 3$, and Chebyshev composition](erdos-364/notes/024.md) | [ChebyshevCubicExclusion.lean](erdos-364/lean/pure/ChebyshevCubicExclusion.lean) |
 | 2026-12-14 | `erdos-364` | 023 | [End-to-end bridge from `CubePairSolution` to genus obstructions and the $10^{13}$ $b = 1$ certification](erdos-364/notes/023.md) | [CertifiedB1.lean](erdos-364/lean/pure/CertifiedB1.lean#L1063-L1088) |
@@ -27,7 +28,6 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | 2026-12-14 | `erdos-364` | 019 | [Quadratic middle-term descent and $\mathbb{Z}[\sqrt{2}]$ parity lock for $b = 1$](erdos-364/notes/019.md) | [SquareUpperSplit.lean](erdos-364/lean/pure/SquareUpperSplit.lean) |
 | 2026-12-14 | `erdos-364` | 018 | [Exact prime-valuation transfer on the middle quotient and mod-3 genus elimination](erdos-364/notes/018.md) | [ChebyshevValuation.lean](erdos-364/lean/pure/ChebyshevValuation.lean) |
 | 2026-12-14 | `erdos-364` | 017 | [Universal middle-term non-square law and endpoint-factor congruences](erdos-364/notes/017.md) | [ChebyshevTier1.lean](erdos-364/lean/pure/ChebyshevTier1.lean) |
-| 2026-12-14 | `erdos-364` | 016 | [Odd Chebyshev-Pell factorizations, middle-term congruences, and genus obstructions](erdos-364/notes/016.md) | [ChebyshevGenus.lean](erdos-364/lean/pure/ChebyshevGenus.lean) |
 
 ## Repository Conventions
 

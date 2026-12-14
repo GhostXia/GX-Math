@@ -8,16 +8,16 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–025** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–026** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`025`)
+- `notes/` — bilingual notes (`004`–`026`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`025`
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`026`
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -55,3 +55,4 @@ A second line of work is public: the ProofMesh task [`L-erdos-p364`](https://pro
 | 023 | [End-to-end bridge from `CubePairSolution` to genus obstructions and the $10^{13}$ $b = 1$ certification](notes/023.md) | Number theory · Powerful numbers | [Lean 4 · cubePair_b1_no_middle_up_to_1e13](lean/pure/CertifiedB1.lean#L1063-L1088) |
 | 024 | [Second supplement to quadratic reciprocity, cubic exclusion for $W_3(a_0) = 4a_0^2 - 3$, and Chebyshev composition](notes/024.md) | Number theory · Powerful numbers | [Lean 4 · four_sq_ne_cube_add_three](lean/pure/ChebyshevCubicExclusion.lean) |
 | 025 | [$\mathbb{Z}[\sqrt{2}]$ unit reduction and Norm-2 Pell orbit invariants](notes/025.md) | Number theory · Powerful numbers | [Lean 4 · zsqrt2_unit_reduce](lean/pure/ZSqrt2UnitReduction.lean) |
+| 026 | [Euclidean domain & unconditional $\mathbb{Z}[\sqrt{2}]$ factorization for $b = 1$](notes/026.md) | Number theory · Powerful numbers | [Lean 4 · zsqrt2_b1_unconditional_factorization](lean/pure/ZSqrt2UFD.lean) |

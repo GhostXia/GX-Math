@@ -8,16 +8,16 @@
 
 下表每一条都是 Lean 4 定理，零 `sorry`，公理足迹仅包含标准公理（`propext`、`Classical.choice`、`Quot.sound`）：
 - **001–015 项** 位于固定版本 Mathlib 的 Lake 工程中：[`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.zh-CN.md) 与 [`lean/pell-descent/`](lean/pell-descent/README.zh-CN.md)。
-- **016–025 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
+- **016–026 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
 
 这些条目是朝向猜想的部分结果——归约、正规形、障碍与认证界——而不是对猜想本身的证明。每篇笔记记录候选原创成果，学术优先权尚未核实。
 
 ## 目录结构
 
-- `notes/` — 双语研究笔记（`004`–`025`）
+- `notes/` — 双语研究笔记（`004`–`026`）
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
-- `lean/pure/` — 第 `016`–`025` 项的零依赖纯 Lean 4.36.0 模块
+- `lean/pure/` — 第 `016`–`026` 项的零依赖纯 Lean 4.36.0 模块
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
@@ -55,3 +55,4 @@
 | 023 | [从 `CubePairSolution` 到属论障碍与 $b = 1$ 至 $10^{13}$ 内核认证的端到端桥接](notes/023.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · cubePair_b1_no_middle_up_to_1e13](lean/pure/CertifiedB1.lean#L1063-L1088) |
 | 024 | [二次互反律第二补充、偶 $a_0$ 下 $W_3(a_0) = 4a_0^2 - 3$ 的立方排除与 Chebyshev 复合律](notes/024.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · four_sq_ne_cube_add_three](lean/pure/ChebyshevCubicExclusion.lean) |
 | 025 | [$\mathbb{Z}[\sqrt{2}]$ 单位群约化与 Norm-2 Pell 轨道不变量](notes/025.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · zsqrt2_unit_reduce](lean/pure/ZSqrt2UnitReduction.lean) |
+| 026 | [$\mathbb{Z}[\sqrt{2}]$ 欧几里得整环与 $b = 1$ 分支的无条件分解定理](notes/026.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · zsqrt2_b1_unconditional_factorization](lean/pure/ZSqrt2UFD.lean) |
