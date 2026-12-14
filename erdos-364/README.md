@@ -8,16 +8,16 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–027** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–028** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`027`)
+- `notes/` — bilingual notes (`004`–`028`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`027`
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`028`
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -57,3 +57,4 @@ A second line of work is public: the ProofMesh task [`L-erdos-p364`](https://pro
 | 025 | [$\mathbb{Z}[\sqrt{2}]$ unit reduction and Norm-2 Pell orbit invariants](notes/025.md) | Number theory · Powerful numbers | [Lean 4 · zsqrt2_unit_reduce](lean/pure/ZSqrt2UnitReduction.lean) |
 | 026 | [Euclidean domain & unconditional $\mathbb{Z}[\sqrt{2}]$ factorization for $b = 1$](notes/026.md) | Number theory · Powerful numbers | [Lean 4 · zsqrt2_b1_unconditional_factorization](lean/pure/ZSqrt2UFD.lean) |
 | 027 | [General odd-index prime propagation & exact 2-adic rigidity on Pell-Chebyshev orbits](notes/027.md) | Number theory · Powerful numbers | [Lean 4 · chebT_powerful_prime_propagation](lean/pure/ChebyshevPrimePropagation.lean) |
+| 028 | [Norm-2 Pell orbit to Chebyshev bridge & unbounded forced index divisibility ($a = 7, 23, 47$)](notes/028.md) | Number theory · Powerful numbers | [Lean 4 · a7_b1_forced_index_divisibility](lean/pure/Norm2ChebyshevBridge.lean) |

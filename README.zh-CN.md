@@ -12,12 +12,13 @@
 
 | 目录 | 问题 | 条目 | 形式化证明 | 状态 |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–027 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`027`） | 进行中 |
+| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–028 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`028`） | 进行中 |
 
 ## 最新进展时间线（近 10 条）
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 028 | [Norm-2 Pell 轨道到 Chebyshev 的精确桥接与 $a = 7, 23, 47$ 无上界指标强制整除](erdos-364/notes/028.zh-CN.md) | [Norm2ChebyshevBridge.lean](erdos-364/lean/pure/Norm2ChebyshevBridge.lean) |
 | 2026-12-14 | `erdos-364` | 027 | [Pell-Chebyshev 轨道的一般奇指标素数传播律与精确 2-进刚性](erdos-364/notes/027.zh-CN.md) | [ChebyshevPrimePropagation.lean](erdos-364/lean/pure/ChebyshevPrimePropagation.lean) |
 | 2026-12-14 | `erdos-364` | 026 | [$\mathbb{Z}[\sqrt{2}]$ 欧几里得整环与 $b = 1$ 分支的无条件分解定理](erdos-364/notes/026.zh-CN.md) | [ZSqrt2UFD.lean](erdos-364/lean/pure/ZSqrt2UFD.lean) |
 | 2026-12-14 | `erdos-364` | 025 | [$\mathbb{Z}[\sqrt{2}]$ 单位群约化与 Norm-2 Pell 轨道不变量](erdos-364/notes/025.zh-CN.md) | [ZSqrt2UnitReduction.lean](erdos-364/lean/pure/ZSqrt2UnitReduction.lean) |
@@ -27,7 +28,6 @@
 | 2026-12-14 | `erdos-364` | 021 | [$t + \sqrt{2} = \alpha^3 \beta^2$ 的完整统一模 8 二分律](erdos-364/notes/021.zh-CN.md) | [ZSqrt2UnifiedMod8.lean](erdos-364/lean/pure/ZSqrt2UnifiedMod8.lean) |
 | 2026-12-14 | `erdos-364` | 020 | [$\mathbb{Z}[\sqrt{2}]$ 与 $t \pm 1$ 耦合、偶虚部模 8 锁定及 $b = 1$ 验证至 $4\times 10^{20}$](erdos-364/notes/020.zh-CN.md) | [ZSqrt2Coupling.lean](erdos-364/lean/pure/ZSqrt2Coupling.lean) |
 | 2026-12-14 | `erdos-364` | 019 | [属论免疫分支 $b = 1$ 的二次高度下降与 $\mathbb{Z}[\sqrt{2}]$ 奇偶锁定](erdos-364/notes/019.zh-CN.md) | [SquareUpperSplit.lean](erdos-364/lean/pure/SquareUpperSplit.lean) |
-| 2026-12-14 | `erdos-364` | 018 | [中项精确素数赋值传递与模 3 属论整族排除](erdos-364/notes/018.zh-CN.md) | [ChebyshevValuation.lean](erdos-364/lean/pure/ChebyshevValuation.lean) |
 
 ## 仓库结构约定
 
