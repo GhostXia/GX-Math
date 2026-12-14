@@ -12,7 +12,7 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–040 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`040`) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–040 (+ 6 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`040`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–E) | Active |
 
 ## Recent Timeline (Latest 10 Entries)
 
@@ -29,11 +29,25 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | 2026-12-14 | `erdos-364` | 032 | [Structural classification, sharp cube-kernel bounds ($v \ge 13, 23$), and infinite-family obstruction for powerful $W_3(y) = 4y^2 - 3$](erdos-364/notes/032.md) | [ChebyshevW3PowerfulStructure.lean](erdos-364/lean/pure/ChebyshevW3PowerfulStructure.lean) |
 | 2026-12-14 | `erdos-364` | 031 | [Euclidean domain $\mathbb{Z}[\sqrt{3}]$ & complete cubic exclusion $4x^2 \neq 3y^3 + 3$](erdos-364/notes/031.md) | [ChebyshevCubicComplete.lean](erdos-364/lean/pure/ChebyshevCubicComplete.lean) |
 
+## Conditional Proof Interfaces (`erdos-364/if/`)
+
+Strictly separated from the 100% unconditional entries `001`–`040`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **6 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, and Truncated Vojta / Strong Bombieri–Lang; unreviewed):
+
+| Track | Scope | Status | Module |
+|---|---|---|---|
+| Core | Explicit cutoff `(x+1)^2 < N`, finiteness, search-closing bridge, and 3-term AP gap bound | Verified | [ConditionalP364FromEffectiveABC.lean](erdos-364/if/ConditionalP364FromEffectiveABC.lean) |
+| **Direction A** | Decidability, complete solution list `allTriplesBelow N`, and `CubePairSolution` discriminant/coordinate bounds (`oaiThreshold 1 3`) | Verified | [P364DecidabilityFromOAI.lean](erdos-364/if/P364DecidabilityFromOAI.lean) |
+| **Direction B** | Uniform $k \ge 3$ Chebyshev-Pell middle-term bounds (`y^(6k-16) ≤ C^2 * 16^8`) via `sharp_higher_abc` | Verified | [P364ChebyshevIndexBoundFromOAI.lean](erdos-364/if/P364ChebyshevIndexBoundFromOAI.lean) |
+| **Direction C** | Coupled $F_3 / F_5$ log-general-type Vojta/Bombieri–Lang height bounds (`y < 144 C`, `y < 80 C^2`) & infinite-family exclusion | Verified | [P364BombieriLangCoupledSurface.lean](erdos-364/if/P364BombieriLangCoupledSurface.lean) |
+| **Direction D** | `CubePairSolution` extra $1/(ab)$ discriminant savings (`(ab)^2 < C` at critical $\delta = 1/3$, `(ab)^3 X < C` at $\delta = 1/5$) | Verified | [P364EndpointCubePairFromOAI.lean](erdos-364/if/P364EndpointCubePairFromOAI.lean) |
+| **Direction E** | Erdős 1976 strong three-point power-gap (`x < (z - x)^(2e)`) & fixed-gap finiteness for all $g \ge 2$ | Verified | [P364StrongPowerGapFromOAI.lean](erdos-364/if/P364StrongPowerGapFromOAI.lean) |
+
 ## Repository Conventions
 
 Each problem folder follows the same layout:
 
 - `README.md` / `README.zh-CN.md` — problem statement, related work, and full entry index
 - `notes/` — bilingual research notes (`NNN.md` and `NNN.zh-CN.md`)
-- `lean/` — Lean 4 formalizations, separating Lake/Mathlib projects from zero-dependency standalone `pure/` modules
+- `lean/` — unconditional Lean 4 formalizations, separating Lake/Mathlib projects from zero-dependency standalone `pure/` modules
+- `if/` — conditional Lean 4 proof interfaces assuming external unreviewed theorems (strictly isolated from `lean/`)
 - `tools/` — local computational probes and sanity-check scripts (never trusted by Lean kernels)
