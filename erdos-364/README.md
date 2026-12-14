@@ -18,6 +18,7 @@ The entries are partial results toward the conjecture — reductions, normal for
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
 - `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`040`
+- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`040`)
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work

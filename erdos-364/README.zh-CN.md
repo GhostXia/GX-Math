@@ -18,6 +18,7 @@
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
 - `lean/pure/` — 第 `016`–`040` 项的零依赖纯 Lean 4.36.0 模块
+- `if/` — 条件证明接口目录，假设外部有效 `abc` 成立（[`if/README.zh-CN.md`](if/README.zh-CN.md)；与无条件的 `001`–`040` 项严格隔离）
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
