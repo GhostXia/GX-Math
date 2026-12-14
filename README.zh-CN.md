@@ -38,3 +38,4 @@
 | 018 | [中项精确素数赋值传递与模 3 属论整族排除](pell-descent/018.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW_exact_div](pell-descent/ChebyshevValuation.lean) |
 | 019 | [属论免疫分支 $b = 1$ 的二次高度下降与 $\mathbb{Z}[\sqrt{2}]$ 奇偶锁定](pell-descent/019.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · squareUpper_middle_dichotomy](pell-descent/SquareUpperSplit.lean) |
 | 020 | [$\mathbb{Z}[\sqrt{2}]$ 与 $t \pm 1$ 耦合、偶虚部模 8 锁定及 $b = 1$ 验证至 $4\times 10^{20}$](pell-descent/020.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · zsqrt2_t_mod8_of_even_im](pell-descent/ZSqrt2Coupling.lean) |
+| 021 | [$t + \sqrt{2} = \alpha^3 \beta^2$ 的完整统一模 8 二分律](pell-descent/021.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · zsqrt2_unified_dichotomy](pell-descent/ZSqrt2UnifiedMod8.lean) |
