@@ -12,12 +12,14 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–040 (+ 6 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`040`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–E) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–042 (+ 6 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`042`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–E) | Active |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 042 | [Structure of the degree-7 Chebyshev quotient $W_7(y)$: discriminant-7 identity, exact 7-adic valuation, cube-kernel lock and the quadratic-residue precursor](erdos-364/notes/042.md) | [ChebyshevW7Structure.lean](erdos-364/lean/pure/ChebyshevW7Structure.lean) |
+| 2026-12-14 | `erdos-364` | 041 | [Local-obstruction sieve for squarefree kernels of the endpoint equation: 338 certified pairs and the vacuous $(b,s)=(1,3),(3,1),(1,5)$ branches](erdos-364/notes/041.md) | [SmallKernelLocalSieve.lean](erdos-364/lean/pure/SmallKernelLocalSieve.lean) |
 | 2026-12-14 | `erdos-364` | 040 | [Complete solution of Mordell's equation $t^2 - 2 = a^3$ ($b = 1, s = 1$ branch) via $\mathbb{Z}[\sqrt{2}]$ UFD & pure-integer $\mathbb{Z}[\alpha]$ unit descent](erdos-364/notes/040.md) | [MordellB1S1Complete.lean](erdos-364/lean/pure/MordellB1S1Complete.lean) |
 | 2026-12-14 | `erdos-364` | 039 | [Complete solution of the $5 \mid y$ branch $Q_5(z) = 2000 z^4 - 100 z^2 + 1 = v^3$ via $\mathbb{Z}[\phi]$ UFD & $\mathbb{Z}[\theta]$ Skolem $3$-adic descent](erdos-364/notes/039.md) | [Q5CubicThueComplete.lean](erdos-364/lean/pure/Q5CubicThueComplete.lean) |
 | 2026-12-14 | `erdos-364` | 038 | [Complete solution of the $W_5$ cubic Thue equation via pure-integer $\mathbb{Z}[\theta]$ unit descent & Skolem's $3$-adic method](erdos-364/notes/038.md) | [W5CubicThueComplete.lean](erdos-364/lean/pure/W5CubicThueComplete.lean) |
@@ -26,12 +28,10 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | 2026-12-14 | `erdos-364` | 035 | [Euclidean domain $\mathbb{Z}[\phi]$ & exact cubic Thue reduction for $W_5(y) = v^3$](erdos-364/notes/035.md) | [ZPhiW5CubicReduction.lean](erdos-364/lean/pure/ZPhiW5CubicReduction.lean) |
 | 2026-12-14 | `erdos-364` | 034 | [Universal odd-prime Chebyshev powerful splitting & composite index step-down](erdos-364/notes/034.md) | [ChebyshevOddPrimeSplitting.lean](erdos-364/lean/pure/ChebyshevOddPrimeSplitting.lean) |
 | 2026-12-14 | `erdos-364` | 033 | [Degree-5 Chebyshev quotient $W_5(y)$, Quadratic Reciprocity for $5$, and cube-kernel bound $v \ge 29$](erdos-364/notes/033.md) | [ChebyshevW5Structure.lean](erdos-364/lean/pure/ChebyshevW5Structure.lean) |
-| 2026-12-14 | `erdos-364` | 032 | [Structural classification, sharp cube-kernel bounds ($v \ge 13, 23$), and infinite-family obstruction for powerful $W_3(y) = 4y^2 - 3$](erdos-364/notes/032.md) | [ChebyshevW3PowerfulStructure.lean](erdos-364/lean/pure/ChebyshevW3PowerfulStructure.lean) |
-| 2026-12-14 | `erdos-364` | 031 | [Euclidean domain $\mathbb{Z}[\sqrt{3}]$ & complete cubic exclusion $4x^2 \neq 3y^3 + 3$](erdos-364/notes/031.md) | [ChebyshevCubicComplete.lean](erdos-364/lean/pure/ChebyshevCubicComplete.lean) |
 
 ## Conditional Proof Interfaces (`erdos-364/if/`)
 
-Strictly separated from the 100% unconditional entries `001`–`040`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **6 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, and Truncated Vojta / Strong Bombieri–Lang; unreviewed):
+Strictly separated from the 100% unconditional entries `001`–`042`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **6 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, and Truncated Vojta / Strong Bombieri–Lang; unreviewed):
 
 | Track | Scope | Status | Module |
 |---|---|---|---|

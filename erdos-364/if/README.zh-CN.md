@@ -3,7 +3,7 @@
 [English](README.md) · 简体中文 · [Erdős 364 总目录](../README.zh-CN.md)
 
 > [!IMPORTANT]
-> **条件声明。** 与 `../lean/` 中 100% 无条件的 `001`–`040` 项不同，本 `if/` 目录下的条件定理均**显式以 `openai/math`（`OAI.NumberTheory.ABC.Effective.Main`、`OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc` 与 `OAI.NumberTheory.Vojta.height_bound_on_open` / `strong_bombieri_lang`，2026 年 12 月，未经同行评审）作为前提假设**。本目录**不声称**已无条件证明 Erdős 第 364 题，也**不声称** OpenAI 的符号门槛 `oaiThreshold 1 3`（四层指数塔）在物理上可直接穷举完毕。
+> **条件声明。** 与 `../lean/` 中 100% 无条件的 `001`–`042` 项不同，本 `if/` 目录下的条件定理均**显式以 `openai/math`（`OAI.NumberTheory.ABC.Effective.Main`、`OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc` 与 `OAI.NumberTheory.Vojta.height_bound_on_open` / `strong_bombieri_lang`，2026 年 12 月，未经同行评审）作为前提假设**。本目录**不声称**已无条件证明 Erdős 第 364 题，也**不声称** OpenAI 的符号门槛 `oaiThreshold 1 3`（四层指数塔）在物理上可直接穷举完毕。
 
 ## 已完成模块（零依赖纯 Lean 4.36.0）
 
