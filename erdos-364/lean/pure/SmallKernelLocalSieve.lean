@@ -24,7 +24,7 @@
      flagged as next targets in the Entry 040 handoff are killed by local obstructions.
   7. `small_kernel_batch_338`: every listed pair admits no endpoint solution for ANY
      positive integers `a, t` (no height bound).
-  8. `survivingKernelsLe30`: the complementary list of the 53 locally unobstructed
+  8. `remainingKernelsLe30`: the complementary list of the 53 locally unobstructed
      coprime pairs in the box, recording the true next targets (starting with the
      Mordell branch `(1, 1)`, handled in Entry 040, then `(1, 7)`).
 -/
