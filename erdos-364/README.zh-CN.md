@@ -8,16 +8,16 @@
 
 下表每一条都是 Lean 4 定理，零 `sorry`，公理足迹仅包含标准公理（`propext`、`Classical.choice`、`Quot.sound`）：
 - **001–015 项** 位于固定版本 Mathlib 的 Lake 工程中：[`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.zh-CN.md) 与 [`lean/pell-descent/`](lean/pell-descent/README.zh-CN.md)。
-- **016–033 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
+- **016–034 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
 
 这些条目是朝向猜想的部分结果——归约、正规形、障碍与认证界——而不是对猜想本身的证明。每篇笔记记录候选原创成果，学术优先权尚未核实。
 
 ## 目录结构
 
-- `notes/` — 双语研究笔记（`004`–`033`）
+- `notes/` — 双语研究笔记（`004`–`034`）
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
-- `lean/pure/` — 第 `016`–`033` 项的零依赖纯 Lean 4.36.0 模块
+- `lean/pure/` — 第 `016`–`034` 项的零依赖纯 Lean 4.36.0 模块
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
@@ -65,3 +65,4 @@
 | 031 | [$\mathbb{Z}[\sqrt{3}]$ 欧几里得整环与完整立方排除 $4x^2 \neq 3y^3 + 3$](notes/031.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · four_sq_ne_three_cube_add_three](lean/pure/ChebyshevCubicComplete.lean) |
 | 032 | [强幂 $W_3(y) = 4y^2 - 3$ 的结构分类、紧致立方核下界（$v \ge 13, 23$）与无穷族方法障碍](notes/032.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · W3_even_powerful_infinitely_many](lean/pure/ChebyshevW3PowerfulStructure.lean) |
 | 033 | [五次 Chebyshev 商 $W_5(y)$ 结构分解、$5$ 的二次互反律与立方核下界 $v \ge 29$](notes/033.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · W5_even_cube_kernel_ge_29](lean/pure/ChebyshevW5Structure.lean) |
+| 034 | [任意奇素数 Chebyshev 强幂互素拆分与合数指标递归下降定理](notes/034.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · powerful_chebT_composite_step_down](lean/pure/ChebyshevOddPrimeSplitting.lean) |
