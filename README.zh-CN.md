@@ -12,12 +12,13 @@
 
 | 目录 | 问题 | 条目 | 形式化证明 | 状态 |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–034 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`034`） | 进行中 |
+| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–035 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`035`） | 进行中 |
 
 ## 最新进展时间线（近 10 条）
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 035 | [黄金比例环 $\mathbb{Z}[\phi]$ 欧几里得整环与 $W_5(y) = v^3$ 的精确三次 Thue 归约](erdos-364/notes/035.zh-CN.md) | [ZPhiW5CubicReduction.lean](erdos-364/lean/pure/ZPhiW5CubicReduction.lean) |
 | 2026-12-14 | `erdos-364` | 034 | [任意奇素数 Chebyshev 强幂互素拆分与合数指标递归下降定理](erdos-364/notes/034.zh-CN.md) | [ChebyshevOddPrimeSplitting.lean](erdos-364/lean/pure/ChebyshevOddPrimeSplitting.lean) |
 | 2026-12-14 | `erdos-364` | 033 | [五次 Chebyshev 商 $W_5(y)$ 结构分解、$5$ 的二次互反律与立方核下界 $v \ge 29$](erdos-364/notes/033.zh-CN.md) | [ChebyshevW5Structure.lean](erdos-364/lean/pure/ChebyshevW5Structure.lean) |
 | 2026-12-14 | `erdos-364` | 032 | [强幂 $W_3(y) = 4y^2 - 3$ 的结构分类、紧致立方核下界（$v \ge 13, 23$）与无穷族方法障碍](erdos-364/notes/032.zh-CN.md) | [ChebyshevW3PowerfulStructure.lean](erdos-364/lean/pure/ChebyshevW3PowerfulStructure.lean) |
@@ -27,7 +28,6 @@
 | 2026-12-14 | `erdos-364` | 028 | [Norm-2 Pell 轨道到 Chebyshev 的精确桥接与 $a = 7, 23, 47$ 无上界指标强制整除](erdos-364/notes/028.zh-CN.md) | [Norm2ChebyshevBridge.lean](erdos-364/lean/pure/Norm2ChebyshevBridge.lean) |
 | 2026-12-14 | `erdos-364` | 027 | [Pell-Chebyshev 轨道的一般奇指标素数传播律与精确 2-进刚性](erdos-364/notes/027.zh-CN.md) | [ChebyshevPrimePropagation.lean](erdos-364/lean/pure/ChebyshevPrimePropagation.lean) |
 | 2026-12-14 | `erdos-364` | 026 | [$\mathbb{Z}[\sqrt{2}]$ 欧几里得整环与 $b = 1$ 分支的无条件分解定理](erdos-364/notes/026.zh-CN.md) | [ZSqrt2UFD.lean](erdos-364/lean/pure/ZSqrt2UFD.lean) |
-| 2026-12-14 | `erdos-364` | 025 | [$\mathbb{Z}[\sqrt{2}]$ 单位群约化与 Norm-2 Pell 轨道不变量](erdos-364/notes/025.zh-CN.md) | [ZSqrt2UnitReduction.lean](erdos-364/lean/pure/ZSqrt2UnitReduction.lean) |
 
 ## 仓库结构约定
 
