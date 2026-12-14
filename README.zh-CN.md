@@ -12,12 +12,13 @@
 
 | 目录 | 问题 | 条目 | 形式化证明 | 状态 |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–032 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`032`） | 进行中 |
+| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–033 | Mathlib Lake 工程（`001`–`015`）+ 零依赖纯 Lean 4.36.0（`016`–`033`） | 进行中 |
 
 ## 最新进展时间线（近 10 条）
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 033 | [五次 Chebyshev 商 $W_5(y)$ 结构分解、$5$ 的二次互反律与立方核下界 $v \ge 29$](erdos-364/notes/033.zh-CN.md) | [ChebyshevW5Structure.lean](erdos-364/lean/pure/ChebyshevW5Structure.lean) |
 | 2026-12-14 | `erdos-364` | 032 | [强幂 $W_3(y) = 4y^2 - 3$ 的结构分类、紧致立方核下界（$v \ge 13, 23$）与无穷族方法障碍](erdos-364/notes/032.zh-CN.md) | [ChebyshevW3PowerfulStructure.lean](erdos-364/lean/pure/ChebyshevW3PowerfulStructure.lean) |
 | 2026-12-14 | `erdos-364` | 031 | [$\mathbb{Z}[\sqrt{3}]$ 欧几里得整环与完整立方排除 $4x^2 \neq 3y^3 + 3$](erdos-364/notes/031.zh-CN.md) | [ChebyshevCubicComplete.lean](erdos-364/lean/pure/ChebyshevCubicComplete.lean) |
 | 2026-12-14 | `erdos-364` | 030 | [统一可计算属论筛与 $d = ab \le 1000$ 全部 93 组判别式的无上界内核认证排除](erdos-364/notes/030.zh-CN.md) | [UnifiedGenusSieve.lean](erdos-364/lean/pure/UnifiedGenusSieve.lean) |
@@ -27,7 +28,6 @@
 | 2026-12-14 | `erdos-364` | 026 | [$\mathbb{Z}[\sqrt{2}]$ 欧几里得整环与 $b = 1$ 分支的无条件分解定理](erdos-364/notes/026.zh-CN.md) | [ZSqrt2UFD.lean](erdos-364/lean/pure/ZSqrt2UFD.lean) |
 | 2026-12-14 | `erdos-364` | 025 | [$\mathbb{Z}[\sqrt{2}]$ 单位群约化与 Norm-2 Pell 轨道不变量](erdos-364/notes/025.zh-CN.md) | [ZSqrt2UnitReduction.lean](erdos-364/lean/pure/ZSqrt2UnitReduction.lean) |
 | 2026-12-14 | `erdos-364` | 024 | [二次互反律第二补充、偶 $a_0$ 下 $W_3(a_0) = 4a_0^2 - 3$ 的立方排除与 Chebyshev 复合律](erdos-364/notes/024.zh-CN.md) | [ChebyshevCubicExclusion.lean](erdos-364/lean/pure/ChebyshevCubicExclusion.lean) |
-| 2026-12-14 | `erdos-364` | 023 | [从 `CubePairSolution` 到属论障碍与 $b = 1$ 至 $10^{13}$ 内核认证的端到端桥接](erdos-364/notes/023.zh-CN.md) | [CertifiedB1.lean](erdos-364/lean/pure/CertifiedB1.lean#L1063-L1088) |
 
 ## 仓库结构约定
 

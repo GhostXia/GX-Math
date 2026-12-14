@@ -12,12 +12,13 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–032 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`032`) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–033 | Mathlib Lake projects (`001`–`015`) + zero-dependency pure Lean 4.36.0 (`016`–`033`) | Active |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
+| 2026-12-14 | `erdos-364` | 033 | [Degree-5 Chebyshev quotient $W_5(y)$, Quadratic Reciprocity for $5$, and cube-kernel bound $v \ge 29$](erdos-364/notes/033.md) | [ChebyshevW5Structure.lean](erdos-364/lean/pure/ChebyshevW5Structure.lean) |
 | 2026-12-14 | `erdos-364` | 032 | [Structural classification, sharp cube-kernel bounds ($v \ge 13, 23$), and infinite-family obstruction for powerful $W_3(y) = 4y^2 - 3$](erdos-364/notes/032.md) | [ChebyshevW3PowerfulStructure.lean](erdos-364/lean/pure/ChebyshevW3PowerfulStructure.lean) |
 | 2026-12-14 | `erdos-364` | 031 | [Euclidean domain $\mathbb{Z}[\sqrt{3}]$ & complete cubic exclusion $4x^2 \neq 3y^3 + 3$](erdos-364/notes/031.md) | [ChebyshevCubicComplete.lean](erdos-364/lean/pure/ChebyshevCubicComplete.lean) |
 | 2026-12-14 | `erdos-364` | 030 | [Unified computable genus sieve & unbounded kernel-certified elimination of 93 pairs ($d = ab \le 1000$)](erdos-364/notes/030.md) | [UnifiedGenusSieve.lean](erdos-364/lean/pure/UnifiedGenusSieve.lean) |
@@ -27,7 +28,6 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | 2026-12-14 | `erdos-364` | 026 | [Euclidean domain & unconditional $\mathbb{Z}[\sqrt{2}]$ factorization for $b = 1$](erdos-364/notes/026.md) | [ZSqrt2UFD.lean](erdos-364/lean/pure/ZSqrt2UFD.lean) |
 | 2026-12-14 | `erdos-364` | 025 | [$\mathbb{Z}[\sqrt{2}]$ unit reduction and Norm-2 Pell orbit invariants](erdos-364/notes/025.md) | [ZSqrt2UnitReduction.lean](erdos-364/lean/pure/ZSqrt2UnitReduction.lean) |
 | 2026-12-14 | `erdos-364` | 024 | [Second supplement to quadratic reciprocity, cubic exclusion for $W_3(a_0) = 4a_0^2 - 3$, and Chebyshev composition](erdos-364/notes/024.md) | [ChebyshevCubicExclusion.lean](erdos-364/lean/pure/ChebyshevCubicExclusion.lean) |
-| 2026-12-14 | `erdos-364` | 023 | [End-to-end bridge from `CubePairSolution` to genus obstructions and the $10^{13}$ $b = 1$ certification](erdos-364/notes/023.md) | [CertifiedB1.lean](erdos-364/lean/pure/CertifiedB1.lean#L1063-L1088) |
 
 ## Repository Conventions
 
