@@ -40,3 +40,4 @@
 | 020 | [$\mathbb{Z}[\sqrt{2}]$ 与 $t \pm 1$ 耦合、偶虚部模 8 锁定及 $b = 1$ 验证至 $4\times 10^{20}$](pell-descent/020.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · zsqrt2_t_mod8_of_even_im](pell-descent/ZSqrt2Coupling.lean) |
 | 021 | [$t + \sqrt{2} = \alpha^3 \beta^2$ 的完整统一模 8 二分律](pell-descent/021.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · zsqrt2_unified_dichotomy](pell-descent/ZSqrt2UnifiedMod8.lean) |
 | 022 | [$b = 1$ 分支至 $X \le 10^{13}$ 的纯 Lean 4 内核认证定理](pell-descent/022.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · no_b1_triple_up_to_1e13](pell-descent/CertifiedB1.lean) |
+| 023 | [从 `CubePairSolution` 到属论障碍与 $b = 1$ 至 $10^{13}$ 内核认证的端到端桥接](pell-descent/023.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · cubePair_b1_no_middle_up_to_1e13](pell-descent/CertifiedB1.lean#L1063-L1088) |

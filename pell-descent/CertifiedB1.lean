@@ -1011,4 +1011,88 @@ theorem no_b1_triple_up_to_1e13 :
 
 #print axioms no_b1_triple_up_to_1e13
 
+/-! ## Part 6: End-to-End Bridge to Entry 013 (`CubePairSolution`) and Entry 016–018 Obstructions -/
+
+/-- Exact match of entry 013's `CubePairSolution` predicate (using elementary Squarefree). -/
+def IsSquarefree (n : Nat) : Prop :=
+  ∀ d : Nat, d * d ∣ n → d = 1
+
+def CubePairSolution (a b s t : Nat) : Prop :=
+  0 < a ∧ 0 < s ∧ 0 < b ∧ 0 < t ∧
+  IsSquarefree a ∧ IsSquarefree b ∧ Nat.Coprime a b ∧
+  ((a % 8 = 3 ∧ b % 8 = 5) ∨ (a % 8 = 7 ∧ b % 8 = 1)) ∧
+  b * b * b * (t * t) = a * a * a * (s * s) + 2
+
+private theorem powerful_mul_nat {a b : Nat} (ha : Powerful a) (hb : Powerful b) :
+    Powerful (a * b) := by
+  refine ⟨Nat.mul_pos ha.1 hb.1, fun p hp hdiv => ?_⟩
+  rcases hp.dvd_mul hdiv with hpa | hpb
+  · exact Nat.dvd_trans (ha.2 p hp hpa) (Nat.dvd_mul_right a b)
+  · exact Nat.dvd_trans (hb.2 p hp hpb) (Nat.dvd_mul_left b a)
+
+private theorem powerful_sq {n : Nat} (hn : 0 < n) : Powerful (n * n) := by
+  refine ⟨Nat.mul_pos hn hn, fun p hp hdiv => ?_⟩
+  rcases hp.dvd_mul hdiv with h | h
+  · exact Nat.mul_dvd_mul h h
+  · exact Nat.mul_dvd_mul h h
+
+private theorem powerful_cube {n : Nat} (hn : 0 < n) : Powerful (n * n * n) := by
+  refine ⟨Nat.mul_pos (Nat.mul_pos hn hn) hn, fun p hp hdiv => ?_⟩
+  rcases hp.dvd_mul hdiv with h12 | h3
+  · rcases hp.dvd_mul h12 with h1 | h2
+    · exact Nat.dvd_trans (Nat.mul_dvd_mul h1 h1) (Nat.dvd_mul_right (n * n) n)
+    · exact Nat.dvd_trans (Nat.mul_dvd_mul h2 h2) (Nat.dvd_mul_right (n * n) n)
+  · exact Nat.dvd_trans (Nat.mul_dvd_mul h3 h3) (Nat.dvd_mul_right (n * n) n)
+
+/-- Bridge Theorem 1 (Entry 013 + Entry 016):
+    Every `CubePairSolution a b s t` satisfies the unconditional genus obstruction. -/
+theorem cubePair_genus_obstruction (a b s t : Nat) (h : CubePairSolution a b s t) :
+    (∀ p : Int, p ∣ (a : Int) → ∃ u : Int, p ∣ (u * u - 2 * (b : Int))) ∧
+    (∀ q : Int, q ∣ (b : Int) → ∃ v : Int, q ∣ (v * v + 2 * (a : Int))) := by
+  have heq : (b : Int) * b * b * t * t - (a : Int) * a * a * s * s = 2 := by
+    have hnat := h.2.2.2.2.2.2.2.2
+    have hcast : ((b * b * b * (t * t) : Nat) : Int) = ((a * a * a * (s * s) + 2 : Nat) : Int) :=
+      congrArg Int.ofNat hnat
+    simp only [Int.ofNat_eq_natCast, Int.natCast_mul, Int.natCast_add] at hcast
+    grind
+  constructor
+  · intro p ⟨k, hk⟩
+    refine ⟨(b : Int) * b * t, k * (b : Int) * a * a * s * s, ?_⟩
+    grind
+  · intro q ⟨k, hk⟩
+    refine ⟨(a : Int) * a * s, k * (a : Int) * b * b * t * t, ?_⟩
+    grind
+
+/-- Bridge Theorem 2 (Entry 013 + Entry 022):
+    Every `CubePairSolution a 1 s t` (the entire genus-immune b = 1 branch, covering
+    all prime discriminants d = p ≡ 7 mod 8) with middle term ≤ 10^13 has a
+    NON-POWERFUL middle term — certified end-to-end by the pure Lean 4 kernel! -/
+theorem cubePair_b1_no_middle_up_to_1e13 (a s t : Nat)
+    (hsol : CubePairSolution a 1 s t)
+    (hle : a * a * a * (s * s) + 1 ≤ 10^13) :
+    ¬ Powerful (a * a * a * (s * s) + 1) := by
+  intro hmid
+  obtain ⟨ha0, hs0, _, ht0, _, _, _, _, heq⟩ := hsol
+  have ht2 : t * t = a * a * a * (s * s) + 2 := by simpa using heq
+  have ht_gt1 : 1 < t := by
+    have ha3s2 : 1 ≤ a * a * a * (s * s) :=
+      Nat.mul_pos (Nat.mul_pos (Nat.mul_pos ha0 ha0) ha0) (Nat.mul_pos hs0 hs0)
+    by_cases h1 : t ≤ 1
+    · have : t * t ≤ 1 := Nat.mul_le_mul h1 h1
+      omega
+    omega
+  have hXm1 : Powerful (t * t - 2) := by
+    have : t * t - 2 = a * a * a * (s * s) := by omega
+    rw [this]
+    exact powerful_mul_nat (powerful_cube ha0) (powerful_sq hs0)
+  have hX : Powerful (t * t - 1) := by
+    have : t * t - 1 = a * a * a * (s * s) + 1 := by omega
+    rwa [this]
+  have hXp1 : Powerful (t * t) := powerful_sq ht0
+  have hle' : t * t - 1 ≤ 10^13 := by omega
+  exact no_b1_triple_up_to_1e13 t ht_gt1 hle' ⟨hXm1, hX, hXp1⟩
+
+#print axioms cubePair_genus_obstruction
+#print axioms cubePair_b1_no_middle_up_to_1e13
+
 end CertifiedB1
