@@ -29,3 +29,4 @@ A kernel-certified verification of the conjecture below $10^{14}$ is given in [a
 | 011 | [The spectrum of the energy functional](pell-descent/011.md) | Number theory · Powerful numbers | [Lean 4 · energySpectrum](pell-descent/PellDescent.lean#L2540-L2565) |
 | 012 | [Interfacing with a certified finite search](pell-descent/012.md) | Number theory · Powerful numbers | [Lean 4 · contactSearchSpace](pell-descent/PellDescent.lean#L2683-L2693) |
 | 013 | [Reduction to the endpoint equation](pell-descent/013.md) | Number theory · Powerful numbers | [Lean 4 · triple_iff_cubePairMiddle](pell-descent/PellDescent.lean#L2738-L2775) |
+| 014 | [The defect operator: positivity is the conjecture](pell-descent/014.md) | Number theory · Powerful numbers | [Lean 4 · defectOperator_pos_iff](pell-descent/PellDescent.lean#L2834-L2888) |

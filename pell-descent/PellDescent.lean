@@ -2805,6 +2805,126 @@ theorem knownCubePairSolution : CubePairSolution 7 1 617 11427 := by
 theorem notPowerful_knownMiddle : ¬ Powerful (7^3*617^2+1) :=
   notPowerful_of_witness (p := 29) (by decide) (by decide) (by decide)
 
+/-! ## 014. The defect operator: positivity is the conjecture -/
+
+/-- The number of primes that divide `n` exactly once. -/
+def defect (n : ℕ) : ℕ := (n.primeFactors.filter (fun p => ¬ p^2 ∣ n)).card
+
+theorem defect_zero_iff (n : ℕ) : defect n = 0 ↔ Powerful n := by
+  unfold defect Powerful
+  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  simp
+
+/-- A defect for powerfulness: a nonnegative function vanishing exactly on the
+    powerful numbers. -/
+def IsPowerfulDefect (f : ℕ → ℕ) : Prop := ∀ n, f n = 0 ↔ Powerful n
+
+theorem defect_isPowerfulDefect : IsPowerfulDefect defect := defect_zero_iff
+
+theorem notPowerful_two : ¬ Powerful 2 := by
+  intro h
+  have hp : (2:ℕ) ∈ (2:ℕ).primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨by decide, by decide, by decide⟩
+  exact absurd (h 2 hp) (by decide)
+
+-- The no-go statement: for any defect `f` for powerfulness and any nonnegative
+-- functional `g` vanishing exactly on the contact configurations, the diagonal
+-- operator with entries `g + f(x) + f(y) + f(z)` is positive definite exactly
+-- when the global statement `MinEnergy 2` holds.
+theorem defectOperator_pos_iff (f : ℕ → ℕ) (hf : IsPowerfulDefect f)
+    (g : ℕ → ℕ → ℕ → ℤ) (hg0 : ∀ x y z, 0 ≤ g x y z)
+    (hgc : ∀ x y z, g x y z = 0 ↔ y = x+1 ∧ z = y+1) :
+    (∀ x y z, 0 < g x y z + ((f x + f y + f z : ℕ) : ℤ)) ↔ MinEnergy 2 := by
+  constructor
+  · intro h
+    rw [deltaTwo]
+    rintro ⟨X,hX,big⟩
+    obtain ⟨h0,h1,h2⟩ := big
+    have hg : g (X-1) X (X+1) = 0 := (hgc _ _ _).mpr ⟨by omega, by omega⟩
+    have hfx : f (X-1) = 0 := (hf _).mpr h0
+    have hfy : f X = 0 := (hf _).mpr h1
+    have hfz : f (X+1) = 0 := (hf _).mpr h2
+    have hzero : g (X-1) X (X+1) + ((f (X-1) + f X + f (X+1) : ℕ) : ℤ) = 0 := by
+      rw [hg, hfx, hfy, hfz]
+      simp
+    have hpos := h (X-1) X (X+1)
+    omega
+  · intro hmin x y z
+    by_contra hle
+    have hsum : g x y z + ((f x + f y + f z : ℕ) : ℤ) = 0 := by
+      have hnn : (0:ℤ) ≤ ((f x + f y + f z : ℕ) : ℤ) := Nat.cast_nonneg _
+      have := hg0 x y z
+      omega
+    have hg : g x y z = 0 := by
+      have hnn : (0:ℤ) ≤ ((f x + f y + f z : ℕ) : ℤ) := Nat.cast_nonneg _
+      have := hg0 x y z
+      omega
+    have hfc : f x + f y + f z = 0 := by
+      have : ((f x + f y + f z : ℕ) : ℤ) = 0 := by omega
+      exact Nat.cast_eq_zero.mp this
+    have hfx : f x = 0 := by omega
+    have hfy : f y = 0 := by omega
+    have hfz : f z = 0 := by omega
+    obtain ⟨hy,hz⟩ := (hgc x y z).mp hg
+    have hpx : Powerful x := (hf x).mp hfx
+    have hpy : Powerful y := (hf y).mp hfy
+    have hpz : Powerful z := (hf z).mp hfz
+    have hT : Triple (x+1) := by
+      refine ⟨?_, ?_, ?_⟩
+      · have e : x+1-1 = x := by omega
+        rw [e]
+        exact hpx
+      · rw [← hy]
+        exact hpy
+      · have e : x+1+1 = z := by omega
+        rw [e]
+        exact hpz
+    have hx1 : 1 < x+1 := by
+      by_contra hx0
+      have hx' : x = 0 := by omega
+      have hz2 : z = 2 := by omega
+      rw [hz2] at hpz
+      exact notPowerful_two hpz
+    exact (deltaTwo.mp hmin) ⟨x+1,hx1,hT⟩
+
+-- The defect operator built from the energy functional and the arithmetic defect.
+theorem energyDefect_pos_iff :
+    (∀ x y z, 0 < energy x y z + ((defect x + defect y + defect z : ℕ) : ℤ)) ↔ MinEnergy 2 :=
+  defectOperator_pos_iff defect defect_isPowerfulDefect energy
+    (fun x y z => by
+      have h := energyGap x y z
+      rcases h with h | h <;> omega)
+    energyContact
+
+theorem energyDefect_nonneg (x y z : ℕ) :
+    0 ≤ energy x y z + ((defect x + defect y + defect z : ℕ) : ℤ) := by
+  have hnn : (0:ℤ) ≤ ((defect x + defect y + defect z : ℕ) : ℤ) := Nat.cast_nonneg _
+  have h := energyGap x y z
+  rcases h with h | h <;> omega
+
+theorem energyDefect_zero_iff (x y z : ℕ) :
+    energy x y z + ((defect x + defect y + defect z : ℕ) : ℤ) = 0 ↔
+      y = x+1 ∧ z = y+1 ∧ Powerful x ∧ Powerful y ∧ Powerful z := by
+  constructor
+  · intro h
+    have hnn : (0:ℤ) ≤ ((defect x + defect y + defect z : ℕ) : ℤ) := Nat.cast_nonneg _
+    have he : energy x y z = 0 := by
+      have := energyGap x y z
+      rcases this with h1 | h1 <;> omega
+    have hfc : defect x + defect y + defect z = 0 := by
+      have : ((defect x + defect y + defect z : ℕ) : ℤ) = 0 := by omega
+      exact Nat.cast_eq_zero.mp this
+    obtain ⟨hy,hz⟩ := (energyContact x y z).mp he
+    refine ⟨hy,hz,(defect_zero_iff x).mp (by omega),(defect_zero_iff y).mp (by omega),
+      (defect_zero_iff z).mp (by omega)⟩
+  · rintro ⟨hy,hz,hpx,hpy,hpz⟩
+    have he : energy x y z = 0 := (energyContact x y z).mpr ⟨hy,hz⟩
+    have hfx : defect x = 0 := (defect_zero_iff x).mpr hpx
+    have hfy : defect y = 0 := (defect_zero_iff y).mpr hpy
+    have hfz : defect z = 0 := (defect_zero_iff z).mpr hpz
+    rw [he, hfx, hfy, hfz]
+    simp
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -2896,3 +3016,10 @@ end PellDescent
 #print axioms PellDescent.deltaTwo_of_noCubePairMiddle
 #print axioms PellDescent.knownCubePairSolution
 #print axioms PellDescent.notPowerful_knownMiddle
+#print axioms PellDescent.defect_zero_iff
+#print axioms PellDescent.defect_isPowerfulDefect
+#print axioms PellDescent.notPowerful_two
+#print axioms PellDescent.defectOperator_pos_iff
+#print axioms PellDescent.energyDefect_pos_iff
+#print axioms PellDescent.energyDefect_nonneg
+#print axioms PellDescent.energyDefect_zero_iff

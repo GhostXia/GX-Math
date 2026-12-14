@@ -29,3 +29,4 @@
 | 011 | [能量泛函的谱](pell-descent/011.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · energySpectrum](pell-descent/PellDescent.lean#L2540-L2565) |
 | 012 | [与可核验有限搜索的接口](pell-descent/012.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · contactSearchSpace](pell-descent/PellDescent.lean#L2683-L2693) |
 | 013 | [归约到端点方程](pell-descent/013.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · triple_iff_cubePairMiddle](pell-descent/PellDescent.lean#L2738-L2775) |
+| 014 | [缺陷算子：正定性就是猜想本身](pell-descent/014.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · defectOperator_pos_iff](pell-descent/PellDescent.lean#L2834-L2888) |
