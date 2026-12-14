@@ -76,12 +76,12 @@
 | 041 | [端点方程平方自由核的局部障碍筛：338 组认证排除与 $(b,s)=(1,3),(3,1),(1,5)$ 分支的空洞性](notes/041.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · small_kernel_batch_338](lean/pure/SmallKernelLocalSieve.lean#L609) |
 | 042 | [七次 Chebyshev 商 $W_7(y)$ 的结构：判别式 $7$ 恒等式、精确 $7$-进赋值、立方核锁定与二次剩余前驱](notes/042.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · W7_discriminant_identity](lean/pure/ChebyshevW7Structure.lean#L101) |
 | 043 | [基于 $\mathbb{Z}[\sqrt{2}]$ 唯一分解与六个三次 Thue 方程局部障碍的 $(b, s) = (1, 7)$ 端点分支 $t^2 - 2 = 49 a^3$ 完整求解](notes/043.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b1_s7_no_solution](lean/pure/B1S7Complete.lean#L1501) |
-| 044 | [七次 Chebyshev 商 $W_7(y)$ 的素因子律 $p \equiv \pm 1 \pmod{28}$、Runge 平方夹逼与 $|y| \ge 2$ 时的立方核界 $v \ge 113$](notes/044.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · W7_prime_factor_mod28](lean/pure/ChebyshevW7PrimeLaw.lean#L1070) |
+| 044 | [七次 Chebyshev 商 $W_7(y)$ 的素因子律 $p \equiv \pm 1 \pmod{28}$、Runge 平方夹逼与 $\lvert y \rvert \ge 2$ 时的立方核界 $v \ge 113$](notes/044.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · W7_prime_factor_mod28](lean/pure/ChebyshevW7PrimeLaw.lean#L1070) |
 | 045 | [五次 Chebyshev 立方分支的单文件端到端汇总：$T_5(y)$ 的 5-分支余因子永不为立方数](notes/045.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · T5_cofactor_no_cube](lean/pure/W5EndToEnd.lean#L4166) |
-| 046 | [奇次 Chebyshev 商的 Runge 连续平方夹逼：$|y| \ge 2$ 时 $W_3, W_5, W_7, W_9, W_{11}, W_{13}$ 永不为完全平方](notes/046.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW13_not_square](lean/pure/ChebyshevOddSquareRunge.lean#L524) |
+| 046 | [奇次 Chebyshev 商的 Runge 连续平方夹逼：$\lvert y \rvert \ge 2$ 时 $W_3, W_5, W_7, W_9, W_{11}, W_{13}$ 永不为完全平方](notes/046.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW13_not_square](lean/pure/ChebyshevOddSquareRunge.lean#L524) |
 | 047 | [端点分支 $(b, s) = (1, 17)$ 与 $(1, 23)$ 的 $\mathbb{Z}[\sqrt{2}]$ 下降：完整归约到每支两个未解三次 Thue 方程](notes/047.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b1_s17_iff_openThue](lean/pure/B1S17S23Complete.lean#L1883) |
 | 048 | [$(b, s) = (3, 5)$ 与 $(3, 23)$ 核分支：强制剩余类障碍、一个显式解，以及 $\mathbb{Z}[\sqrt{6}]$ 下降到剩余三次 Thue 方程的条件归约](notes/048.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · no_forcedResidue_of_b_eq_three](lean/pure/B3Sqrt6Descent.lean#L283) |
 | 049 | [基于 $\mathbb{Z}[\sqrt{14}]$ 的 $(b, s) = (7, 11)$ 与 $(7, 25)$ 分支部分下降：固定素数分解、八个三次 Thue 局部障碍与四个剩余方程](notes/049.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b7_reduction_to_four_thue](lean/pure/B7Sqrt14Descent.lean#L1106) |
 | 050 | [一般分裂素数下降模板，以及为何整个 `b = 1, 7 ∣ s` 族不可能为空](notes/050.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · seven_family_counterexample](lean/pure/B1SevenDividedFamily.lean#L1298) |
 | 051 | [纯整数三次 Thue 引擎的可复用三次整环、范数与 Cholesky 证书模板（探索性）](notes/051.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · WeightedSos3.nonneg](lean/pure/CubicThueEngine.lean#L266) |
-| 052 | [更高次奇 Chebyshev 商的 Runge 型平方夹逼：$W_{15}, W_{17}, W_{19}, W_{21}$ 在 $|y| \ge 2$ 时永不为平方数](notes/052.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW21_not_square](lean/pure/ChebyshevOddSquareGeneral.lean#L438) |
+| 052 | [更高次奇 Chebyshev 商的 Runge 型平方夹逼：$W_{15}, W_{17}, W_{19}, W_{21}$ 在 $\lvert y \rvert \ge 2$ 时永不为平方数](notes/052.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW21_not_square](lean/pure/ChebyshevOddSquareGeneral.lean#L438) |
