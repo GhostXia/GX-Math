@@ -1,8 +1,8 @@
 /-
   ChebyshevW7PrimeLaw.lean
   ------------------------
-  Entry 044: Prime-factor law for the degree-7 Chebyshev quotient `W_7` and the
-  first unbounded cube-kernel lower bound.
+  Entry 044: Prime-factor law for the degree-7 Chebyshev quotient `W_7`, cube-kernel
+  bounds, and the Runge square squeeze.
 
   Zero-dependency pure Lean 4.36.0 module (no Mathlib, no `Real`, no `sorry`,
   no `native_decide`).
@@ -34,16 +34,16 @@
      This combines the mod-8 cube-kernel lock with the prime-factor law above
      (every prime factor of `v` lies in `±1 mod 28`).
 
-  3. `W7_cube_kernel_lower_bound`: if `W_7(y) = u^2 v^3` with `v > 0`, then
-       `v = 1 ∨ 113 ≤ v`.
-     In particular `v` cannot be `57 = 3 * 19`, since `3` and `19` are not
-     `±1 mod 28`.
+  3. `W7_cube_kernel_lower_bound`: `W_7(y) = u^2 v^3`, `v > 0` ⇒ `v = 1 ∨ 113 ≤ v`; and `2 ≤ |y|` ⇒ `W7_cube_kernel_lower_bound_abs_ge_two` gives `113 ≤ v`.
+     Runge: with `A(y) = 8 y^3 - 7 y`, `W_7(y) - A(y)^2 = 7 (y^2 - 1)` and
+     `(A(y) + 1)^2 - W_7(y) = 16 y^3 - 7 y^2 - 14 y + 8`; for `y ≥ 2`, `A(y)^2 < W_7(y) < (A(y) + 1)^2`,
+     giving `W7_not_square_of_abs_ge_two` (using `W_7(-y) = W_7(y)`); at `y = ±1`, `W_7(±1) = 1` realizes `v = 1`.
 
   Auxiliary APIs exported by this file include
   `RPow`, `RMul`, `RAdd`, `ZEq`, `scalar_add_pow_binomial`,
   `sumR_binomial_prime_mod`, `nat_pow_prime_mod`, `int_pow_prime_mod`,
-  `sq_eq_one_emod`, `W7_seven_valuation_one`, `W7_cube_kernel_mod8` and
-  `W7_cube_kernel_prime_dvd_property`.
+  `sq_eq_one_emod`, `W7_seven_valuation_one`, `W7_cube_kernel_mod8`,
+  `W7_cube_kernel_prime_dvd_property`, `W7RungeA`, `W7_runge_identity_one`, `W7_runge_identity_two`, `W7_not_square_of_abs_ge_two`.
 -/
 
 set_option maxRecDepth 100000
@@ -1562,6 +1562,156 @@ theorem W7_cube_kernel_lower_bound {y u v : Int} (hv : 0 < v)
     have h113int : (113 : Int) ≤ (v.toNat : Int) := by exact_mod_cast h113
     rwa [hv_cast] at h113int
 
+
+/-! ### 8. Runge square squeeze for `W_7(y)` -/
+
+/-- The auxiliary polynomial `A(y) = 8 y^3 - 7 y` of the Runge square squeeze. -/
+def W7RungeA (y : Int) : Int := 8 * y ^ 3 - 7 * y
+
+/-- **Runge identity (lower gap)**: `W_7(y) - A(y)^2 = 7 (y^2 - 1)`. -/
+theorem W7_runge_identity_one (y : Int) : chebW7 y - (W7RungeA y) ^ 2 = 7 * (y ^ 2 - 1) := by
+  unfold chebW7 W7RungeA
+  simp [Int.pow_succ, Int.pow_zero]
+  grind
+
+/-- **Runge identity (upper gap)**: `(A(y) + 1)^2 - W_7(y) = 16 y^3 - 7 y^2 - 14 y + 8`. -/
+theorem W7_runge_identity_two (y : Int) :
+    (W7RungeA y + 1) ^ 2 - chebW7 y = 16 * y ^ 3 - 7 * y ^ 2 - 14 * y + 8 := by
+  unfold chebW7 W7RungeA
+  simp [Int.pow_succ, Int.pow_zero]
+  grind
+
+theorem W7RungeA_nonneg {y : Int} (hy : 2 ≤ y) : 0 ≤ W7RungeA y := by
+  unfold W7RungeA
+  have hy0 : 0 ≤ y := by omega
+  have hy2 : 4 ≤ y ^ 2 := by
+    have h : (2 : Int) * 2 ≤ y * y := Int.mul_le_mul hy hy (by decide) (by omega)
+    simpa [Int.pow_succ, Int.pow_zero] using h
+  have hpos : 0 ≤ 8 * y ^ 2 - 7 := by omega
+  have heq : 8 * y ^ 3 - 7 * y = y * (8 * y ^ 2 - 7) := by
+    simp [Int.pow_succ, Int.pow_zero]
+    grind
+  rw [heq]
+  exact Int.mul_nonneg hy0 hpos
+
+/-- **Lower Runge gap** for `y ≥ 2`: `A(y)^2 < W_7(y)`. -/
+theorem W7_runge_gap_one {y : Int} (hy : 2 ≤ y) : (W7RungeA y) ^ 2 < chebW7 y := by
+  have h := W7_runge_identity_one y
+  have hy2 : 4 ≤ y ^ 2 := by
+    have h' : (2 : Int) * 2 ≤ y * y := Int.mul_le_mul hy hy (by decide) (by omega)
+    simpa [Int.pow_succ, Int.pow_zero] using h'
+  have h1 : 0 < y ^ 2 - 1 := by omega
+  have hpos : 0 < 7 * (y ^ 2 - 1) := Int.mul_pos (by decide) h1
+  omega
+
+/-- **Upper Runge gap** for `y ≥ 2`: `W_7(y) < (A(y) + 1)^2`. -/
+theorem W7_runge_gap_two {y : Int} (hy : 2 ≤ y) : chebW7 y < (W7RungeA y + 1) ^ 2 := by
+  have h := W7_runge_identity_two y
+  have hfac :
+      16 * y ^ 3 - 7 * y ^ 2 - 14 * y + 8 =
+        (y - 2) * (16 * y ^ 2 + 25 * y + 36) + 80 := by
+    simp [Int.pow_succ, Int.pow_zero]
+    grind
+  have hpos : 0 < 16 * y ^ 3 - 7 * y ^ 2 - 14 * y + 8 := by
+    rw [hfac]
+    have hy0 : 0 ≤ y := by omega
+    have hy2n : 0 ≤ y ^ 2 := Int.sq_nonneg y
+    have h1 : 0 ≤ y - 2 := by omega
+    have h2 : 0 ≤ 16 * y ^ 2 + 25 * y + 36 := by
+      have a : 0 ≤ 16 * y ^ 2 := Int.mul_nonneg (by decide) hy2n
+      have b : 0 ≤ 25 * y := Int.mul_nonneg (by decide) hy0
+      omega
+    have hmul : 0 ≤ (y - 2) * (16 * y ^ 2 + 25 * y + 36) := Int.mul_nonneg h1 h2
+    omega
+  omega
+
+/-- `W_7` is even: `W_7(-y) = W_7(y)`. -/
+theorem W7_neg (y : Int) : chebW7 (-y) = chebW7 y := by
+  unfold chebW7
+  simp [Int.pow_succ, Int.pow_zero]
+  grind
+
+/-- **Runge square exclusion for `y ≥ 2`**: `W_7(y)` is never a square. -/
+theorem W7_not_square_of_two_le {y u : Int} (hy : 2 ≤ y) : chebW7 y ≠ u ^ 2 := by
+  intro heq
+  have hA0 : 0 ≤ W7RungeA y := W7RungeA_nonneg hy
+  have h1 : (W7RungeA y) ^ 2 < chebW7 y := W7_runge_gap_one hy
+  have h2 : chebW7 y < (W7RungeA y + 1) ^ 2 := W7_runge_gap_two hy
+  let n : Nat := (W7RungeA y).toNat
+  let m : Nat := u.natAbs
+  have hAcast : (n : Int) = W7RungeA y := by
+    dsimp [n]
+    exact Int.toNat_of_nonneg hA0
+  have hA2 : ((n * n : Nat) : Int) = (W7RungeA y) ^ 2 := by
+    rw [← hAcast]
+    simp [Int.pow_succ, Int.pow_zero]
+  have hu2 : ((m * m : Nat) : Int) = u ^ 2 := by
+    dsimp [m]
+    rw [show u ^ 2 = u * u by simp [Int.pow_succ, Int.pow_zero]]
+    exact Int.natAbs_mul_self
+  have hA1cast : (((n + 1 : Nat)) : Int) = W7RungeA y + 1 := by
+    rw [← hAcast]
+    simp
+  have hA12 : (((n + 1) * (n + 1) : Nat) : Int) = (W7RungeA y + 1) ^ 2 := by
+    rw [← hA1cast]
+    simp [Int.pow_succ, Int.pow_zero]
+  have h1int : ((n * n : Nat) : Int) < ((m * m : Nat) : Int) := by
+    rw [hA2, hu2, ← heq]
+    exact h1
+  have h2int : ((m * m : Nat) : Int) < (((n + 1) * (n + 1) : Nat) : Int) := by
+    rw [hA12, hu2, ← heq]
+    exact h2
+  have h1nat : n * n < m * m := Int.ofNat_lt.mp h1int
+  have h2nat : m * m < (n + 1) * (n + 1) := Int.ofNat_lt.mp h2int
+  have hnm : n < m := by
+    by_cases hlt : n < m
+    · exact hlt
+    · exfalso
+      have hle : m ≤ n := Nat.le_of_not_lt hlt
+      have h' : m * m ≤ n * n := Nat.mul_le_mul hle hle
+      omega
+  have hm : m < n + 1 := by
+    by_cases hlt : m < n + 1
+    · exact hlt
+    · exfalso
+      have hle : n + 1 ≤ m := Nat.le_of_not_lt hlt
+      have h' : (n + 1) * (n + 1) ≤ m * m := Nat.mul_le_mul hle hle
+      omega
+  omega
+
+/-- **Main Runge theorem (Entry 044 upgrade)**: for every integer `y` with `|y| ≥ 2`
+    and every integer `u`, `W_7(y) ≠ u^2`. -/
+theorem W7_not_square_of_abs_ge_two (y u : Int) (hy : 2 ≤ y.natAbs) :
+    chebW7 y ≠ u ^ 2 := by
+  intro heq
+  rcases Int.natAbs_eq y with hypos | hyneg
+  · have hy2 : 2 ≤ y := by
+      have h : ((2 : Nat) : Int) ≤ (y.natAbs : Int) := by exact_mod_cast hy
+      omega
+    exact W7_not_square_of_two_le hy2 heq
+  · have hy2 : 2 ≤ -y := by
+      have h : ((2 : Nat) : Int) ≤ (y.natAbs : Int) := by exact_mod_cast hy
+      omega
+    have heq' : chebW7 (-y) = u ^ 2 := by rw [W7_neg]; exact heq
+    exact W7_not_square_of_two_le hy2 heq'
+
+/-- **Strengthened cube-kernel lower bound for `|y| ≥ 2`**: if `W_7(y) = u^2 v^3`
+    with `v > 0` and `2 ≤ |y|`, then `113 ≤ v` (the exceptional kernel `v = 1` is
+    excluded by the Runge square squeeze). -/
+theorem W7_cube_kernel_lower_bound_abs_ge_two {y u v : Int} (hv : 0 < v)
+    (hy : 2 ≤ y.natAbs) (heq : chebW7 y = u ^ 2 * v ^ 3) : 113 ≤ v := by
+  rcases W7_cube_kernel_lower_bound hv heq with hv1 | hv113
+  · exfalso
+    have hsquare : chebW7 y = u ^ 2 := by
+      rw [heq, hv1]
+      simp
+    exact W7_not_square_of_abs_ge_two y u hy hsquare
+  · exact hv113
+
+#print axioms W7_runge_identity_one
+#print axioms W7_runge_identity_two
+#print axioms W7_not_square_of_abs_ge_two
+#print axioms W7_cube_kernel_lower_bound_abs_ge_two
 
 #print axioms W7_prime_factor_mod28
 #print axioms W7_cube_kernel_prime_dvd_property

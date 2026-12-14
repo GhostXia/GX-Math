@@ -25,8 +25,8 @@
   7. `small_kernel_batch_338`: every listed pair admits no endpoint solution for ANY
      positive integers `a, t` (no height bound).
   8. `remainingKernelsLe30`: the complementary list of the 53 locally unobstructed
-     coprime pairs in the box, recording the true next targets (starting with the
-     Mordell branch `(1, 1)`, handled in Entry 040, then `(1, 7)`).
+     coprime pairs in the box. It is a local-sieve remainder only: Entry 013's
+     residue condition `b ≡ 1 or 5 (mod 8)` is not imposed here (see notes/041).
 -/
 
 set_option maxRecDepth 200000

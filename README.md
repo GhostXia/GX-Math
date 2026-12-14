@@ -12,26 +12,26 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–045 (+ 7 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`045`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–F, H) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–052 (+ 8 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`052`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–G, H) | Active |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
-| 2026-12-14 | `erdos-364` | 045 | [Single-file end-to-end synthesis of the degree-5 Chebyshev cube branches: the 5-branch cofactor of $T_5(y)$ is never a cube](erdos-364/notes/045.md) | [W5EndToEnd.lean](erdos-364/lean/pure/W5EndToEnd.lean) |
-| 2026-12-14 | `erdos-364` | 044 | [Prime-factor law $p \equiv \pm 1 \pmod{28}$ for the degree-7 Chebyshev quotient $W_7(y)$ and the cube-kernel bound $v = 1$ or $v \ge 113$](erdos-364/notes/044.md) | [ChebyshevW7PrimeLaw.lean](erdos-364/lean/pure/ChebyshevW7PrimeLaw.lean) |
-| 2026-12-14 | `erdos-364` | 043 | [Complete solution of the $(b, s) = (1, 7)$ endpoint branch $t^2 - 2 = 49 a^3$ via $\mathbb{Z}[\sqrt{2}]$ UFD and local obstructions on six cubic Thue forms](erdos-364/notes/043.md) | [B1S7Complete.lean](erdos-364/lean/pure/B1S7Complete.lean) |
-| 2026-12-14 | `erdos-364` | 042 | [Structure of the degree-7 Chebyshev quotient $W_7(y)$: discriminant-7 identity, exact 7-adic valuation, cube-kernel lock and the quadratic-residue precursor](erdos-364/notes/042.md) | [ChebyshevW7Structure.lean](erdos-364/lean/pure/ChebyshevW7Structure.lean) |
-| 2026-12-14 | `erdos-364` | 041 | [Local-obstruction sieve for squarefree kernels of the endpoint equation: 338 certified pairs and the vacuous $(b,s)=(1,3),(3,1),(1,5)$ branches](erdos-364/notes/041.md) | [SmallKernelLocalSieve.lean](erdos-364/lean/pure/SmallKernelLocalSieve.lean) |
-| 2026-12-14 | `erdos-364` | 040 | [Complete solution of Mordell's equation $t^2 - 2 = a^3$ ($b = 1, s = 1$ branch) via $\mathbb{Z}[\sqrt{2}]$ UFD & pure-integer $\mathbb{Z}[\alpha]$ unit descent](erdos-364/notes/040.md) | [MordellB1S1Complete.lean](erdos-364/lean/pure/MordellB1S1Complete.lean) |
-| 2026-12-14 | `erdos-364` | 039 | [Complete solution of the $5 \mid y$ branch $Q_5(z) = 2000 z^4 - 100 z^2 + 1 = v^3$ via $\mathbb{Z}[\phi]$ UFD & $\mathbb{Z}[\theta]$ Skolem $3$-adic descent](erdos-364/notes/039.md) | [Q5CubicThueComplete.lean](erdos-364/lean/pure/Q5CubicThueComplete.lean) |
-| 2026-12-14 | `erdos-364` | 038 | [Complete solution of the $W_5$ cubic Thue equation via pure-integer $\mathbb{Z}[\theta]$ unit descent & Skolem's $3$-adic method](erdos-364/notes/038.md) | [W5CubicThueComplete.lean](erdos-364/lean/pure/W5CubicThueComplete.lean) |
-| 2026-12-14 | `erdos-364` | 037 | [Unified endpoint + middle-term coupled divisor-lattice theorem for powerful triples](erdos-364/notes/037.md) | [ChebyshevCoupledLattice.lean](erdos-364/lean/pure/ChebyshevCoupledLattice.lean) |
-| 2026-12-14 | `erdos-364` | 036 | [Divisor-lattice & prime-power tower descent for powerful Chebyshev middle terms](erdos-364/notes/036.md) | [ChebyshevPrimeTreeDescent.lean](erdos-364/lean/pure/ChebyshevPrimeTreeDescent.lean) |
+| 2026-12-14 | `erdos-364` | 052 | [Runge-Type Square Squeezes for Higher Odd Chebyshev Quotients: $W_{15}, W_{17}, W_{19}, W_{21}$ Are Never Squares for $|y| \ge 2$](erdos-364/notes/052.md) | [ChebyshevOddSquareGeneral.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral.lean) |
+| 2026-12-14 | `erdos-364` | 051 | [A Reusable Cubic-Ring / Norm / Cholesky-Certificate Template for the Pure-Integer Thue Engine](erdos-364/notes/051.md) | [CubicThueEngine.lean](erdos-364/lean/pure/CubicThueEngine.lean) |
+| 2026-12-14 | `erdos-364` | 050 | [General Split-Prime Descent Template, and Why the Whole `b = 1, 7 ∣ s` Family Cannot Be Empty](erdos-364/notes/050.md) | [B1SevenDividedFamily.lean](erdos-364/lean/pure/B1SevenDividedFamily.lean) |
+| 2026-12-14 | `erdos-364` | 049 | [Partial Descent for the $(b, s) = (7, 11)$ and $(7, 25)$ Branches over $\mathbb{Z}[\sqrt{14}]$: Fixed-Prime Factorisations, Eight Local Cubic Obstructions, and Four Remaining Thue Equations](erdos-364/notes/049.md) | [B7Sqrt14Descent.lean](erdos-364/lean/pure/B7Sqrt14Descent.lean) |
+| 2026-12-14 | `erdos-364` | 048 | [The $(b, s) = (3, 5)$ and $(3, 23)$ Kernel Pairs: Forced-Residue Obstruction, an Explicit Solution, and a Conditional $\mathbb{Z}[\sqrt{6}]$ Descent to Residual Cubic Thue Equations](erdos-364/notes/048.md) | [B3Sqrt6Descent.lean](erdos-364/lean/pure/B3Sqrt6Descent.lean) |
+| 2026-12-14 | `erdos-364` | 047 | [Z[√2] Descent for the $(b, s) = (1, 17)$ and $(1, 23)$ Endpoint Branches: Complete Reduction to Two Open Cubic Thue Equations per Branch](erdos-364/notes/047.md) | [B1S17S23Complete.lean](erdos-364/lean/pure/B1S17S23Complete.lean) |
+| 2026-12-14 | `erdos-364` | 046 | [Runge-Type Consecutive-Square Squeezes for Odd Chebyshev Quotients: $W_3, W_5, W_7, W_9, W_{11}, W_{13}$ Are Never Squares for $|y| \ge 2$](erdos-364/notes/046.md) | [ChebyshevOddSquareRunge.lean](erdos-364/lean/pure/ChebyshevOddSquareRunge.lean) |
+| 2026-12-14 | `erdos-364` | 045 | [Single-File End-to-End Synthesis of the Degree-5 Chebyshev Cube Branches: the 5-Branch Cofactor of $T_5(y)$ Is Never a Cube](erdos-364/notes/045.md) | [W5EndToEnd.lean](erdos-364/lean/pure/W5EndToEnd.lean) |
+| 2026-12-14 | `erdos-364` | 044 | [Prime-Factor Law $p \equiv \pm 1 \pmod{28}$ for the Degree-7 Chebyshev Quotient $W_7(y)$, the Cube-Kernel Bound $v \ge 113$ for $|y| \ge 2$, and the Runge Square Squeeze](erdos-364/notes/044.md) | [ChebyshevW7PrimeLaw.lean](erdos-364/lean/pure/ChebyshevW7PrimeLaw.lean) |
+| 2026-12-14 | `erdos-364` | 043 | [Complete Solution of the $(b, s) = (1, 7)$ Endpoint Branch $t^2 - 2 = 49 a^3$ via $\mathbb{Z}[\sqrt{2}]$ UFD and Local Obstructions on Six Cubic Thue Forms](erdos-364/notes/043.md) | [B1S7Complete.lean](erdos-364/lean/pure/B1S7Complete.lean) |
 
 ## Conditional Proof Interfaces (`erdos-364/if/`)
 
-Strictly separated from the 100% unconditional entries `001`–`045`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **7 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, and Truncated Vojta / Strong Bombieri–Lang; unreviewed):
+Strictly separated from the 100% unconditional entries `001`–`052`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **8 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, and Truncated Vojta / Strong Bombieri–Lang; unreviewed):
 
 | Track | Scope | Status | Module |
 |---|---|---|---|
@@ -41,7 +41,8 @@ Strictly separated from the 100% unconditional entries `001`–`045`, [`erdos-36
 | **Direction C + F** | Coupled $F_3 / F_5$ and general odd-prime $F_p$ log-general-type Vojta/Bombieri–Lang height bounds & infinite-family exclusion | Verified | [P364BombieriLangCoupledSurface.lean](erdos-364/if/P364BombieriLangCoupledSurface.lean) |
 | **Direction D** | `CubePairSolution` extra $1/(ab)$ discriminant savings (`(ab)^2 < C` at critical $\delta = 1/3$, `(ab)^3 X < C` at $\delta = 1/5$) | Verified | [P364EndpointCubePairFromOAI.lean](erdos-364/if/P364EndpointCubePairFromOAI.lean) |
 | **Direction E** | Erdős 1976 strong three-point power-gap (`x < (z - x)^(2e)`) & fixed-gap finiteness for all $g \ge 2$ | Verified | [P364StrongPowerGapFromOAI.lean](erdos-364/if/P364StrongPowerGapFromOAI.lean) |
-| **Direction H** | OAI critical-bound `(ab)^2 < C` + unconditional Entry 030/040/041 sieve closed-loop template (`SieveCoverage C` remains the explicit arithmetic hypothesis) | Verified | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean) |
+| **Direction G** | `openai/math` four-term exception and Effective Zilber–Pink statement interfaces (`OAI_MinimalFourTermException`, `OAI_EffectiveZilberPink`) with pure-Lean P364 bridge templates | Verified interface | [P364OAIZilberPinkInterface.lean](erdos-364/if/P364OAIZilberPinkInterface.lean) |
+| **Direction H** | OAI critical-bound `(ab)^2 < C` + unconditional Entry 030/040/041/043 sieve closed-loop template; Entry 040 and 043 proofs are embedded, and the new `SieveCoverage2 C` template removes the former `Entry040NoMordell` hypothesis | Verified | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean) |
 
 ## Repository Conventions
 
