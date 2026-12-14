@@ -2413,6 +2413,88 @@ theorem deltaTwo_of_noContactNormalForm
     (h : ∀ X d Y : ℕ, 1 < X → Triple X → Squarefree d → d%8 = 7 → X^2 = d*Y^2+1 → d ∣ Y → False) :
     MinEnergy 2 := deltaTwo.mpr (noTriple_iff_noContactNormalForm.mpr h)
 
+/-! ## 010. The contact triple lies on the Pell orbit -/
+
+-- The normal form of entry 009 puts the middle term on the orbit of the
+-- fundamental solution, with no minimality hypothesis: the index is odd, the
+-- fundamental first coordinate is divisible by four, the fundamental second
+-- coordinate is odd, and the discriminant divides the product of the index and
+-- that second coordinate.
+theorem contactOrbit {X : ℕ} (hX : 1 < X) (big : Triple X) :
+    ∃ d Y a b m : ℕ, Squarefree d ∧ d%8 = 7 ∧ X^2 = d*Y^2+1 ∧ d ∣ Y ∧
+      1 < a ∧ 0 < b ∧ Odd b ∧ a^2 = d*b^2+1 ∧
+      (∀ x y : ℕ, 0 < y → x^2 = d*y^2+1 → b ≤ y) ∧
+      pellPower d a b m = (X,Y) ∧ Odd m ∧ 4 ∣ a ∧ d ∣ m*b := by
+  classical
+  obtain ⟨d,Y,hsf,hres,unit,hdvd⟩ := contactNormalForm hX big
+  have h1 : 1 ≤ X := by omega
+  obtain ⟨_,h4⟩ := middle (n := X-1) big.1
+    (by rw [Nat.sub_add_cancel h1]; exact big.2.1)
+    (by rw [show X-1+2 = X+1 by omega]; exact big.2.2)
+  rw [Nat.sub_add_cancel h1] at h4
+  have hd1 : 1 < d := by omega
+  have hY0 : 0 < Y := by
+    by_contra hz
+    have hY' : Y = 0 := by omega
+    rw [hY'] at unit
+    have hsq : X^2 = 1 := by simpa using unit
+    have hX1 : X = 1 := (Nat.pow_eq_one.mp hsq).resolve_right (by decide)
+    omega
+  have ex : ∃ y : ℕ, 0 < y ∧ ∃ x : ℕ, x^2 = d*y^2+1 := ⟨Y,hY0,X,unit⟩
+  let b := Nat.find ex
+  obtain ⟨hb,a,hu⟩ := Nat.find_spec ex
+  have minB : ∀ x y : ℕ, 0 < y → x^2 = d*y^2+1 → b ≤ y :=
+    fun x y pos h => Nat.find_min' ex ⟨pos,x,h⟩
+  have ha : 1 < a := by nlinarith [Nat.mul_pos (show 0 < d by omega) (pow_pos hb 2)]
+  have small : ∀ x : Fin a, ∀ y : Fin b, x.val^2 = d*y.val^2+1 → y.val = 0 := by
+    intro x y h
+    by_contra hy
+    exact (Nat.not_le_of_gt y.isLt) (minB _ _ (Nat.pos_of_ne_zero hy) h)
+  obtain ⟨m,hm,hgcd⟩ := forcedPell d a b hd1 hb hu small X Y unit
+  have par := axisParity hu hm h4
+  have hbodd : Odd b := by
+    rw [Nat.odd_iff]
+    by_contra h
+    obtain ⟨k,hk⟩ : ∃ k, b = 2*k := ⟨b/2, by omega⟩
+    have hsq : b^2 = 4*k^2 := by rw [hk]; ring
+    have heq : a^2 = 4*(d*k^2)+1 := by rw [hu, hsq]; ring
+    have h16 : 16 ∣ a^2 := by simpa using pow_dvd_pow_of_dvd par.2 2
+    omega
+  refine ⟨d,Y,a,b,m,hsf,hres,unit,hdvd,ha,hb,hbodd,hu,minB,hm,par.1,par.2,?_⟩
+  have hgd : Nat.gcd d Y = d := Nat.gcd_eq_left hdvd
+  rw [hgd] at hgcd
+  exact hgcd
+
+-- The middle term also solves the Pell equation for the cube of the
+-- discriminant, with second coordinate s*t.
+theorem contactCubePell {X : ℕ} (hX : 1 < X) (big : Triple X) :
+    ∃ d s t : ℕ, Squarefree d ∧ d%8 = 7 ∧ X^2 = d^3*(s*t)^2+1 := by
+  obtain ⟨a,b,s,t,hleft,hright,ha,hb,hab,_,hdich⟩ := contactCubeParts hX big
+  refine ⟨a*b, s, t, (Nat.squarefree_mul hab).mpr ⟨ha,hb⟩, ?_, ?_⟩
+  · rw [Nat.mul_mod]
+    rcases hdich with ⟨h1,h2⟩ | ⟨h1,h2⟩ <;> rw [h1,h2]
+  · have hX2 : X^2 = (X-1)*(X+1)+1 := by
+      nlinarith [Nat.sub_add_cancel (by omega : 1 ≤ X)]
+    rw [hX2, hleft, hright]
+    ring
+
+-- The upper endpoint may be a square, but only in the case 8 ∣ X.
+theorem contactRightSquare {X : ℕ} (hX : 1 < X) (big : Triple X) (r : ℕ)
+    (hr : X+1 = r^2) : 8 ∣ X := by
+  have h1 : 1 ≤ X := by omega
+  obtain ⟨_,h4⟩ := middle (n := X-1) big.1
+    (by rw [Nat.sub_add_cancel h1]; exact big.2.1)
+    (by rw [show X-1+2 = X+1 by omega]; exact big.2.2)
+  rw [Nat.sub_add_cancel h1] at h4
+  have hodd : (X+1)%2 = 1 := by omega
+  have hodd' : r^2%2 = 1 := by rw [← hr]; exact hodd
+  have hsq : (X+1)%8 = 1 := by
+    rw [hr]
+    have h := residue (m := r^2) (r := r) (k := 1) (by ring) hodd'
+    omega
+  rcases h4 with ⟨k,hk⟩
+  omega
+
 end PellDescent
 
 #print axioms PellDescent.middle
@@ -2473,3 +2555,6 @@ end PellDescent
 #print axioms PellDescent.contactLeftNotSquare
 #print axioms PellDescent.noTriple_iff_noContactNormalForm
 #print axioms PellDescent.deltaTwo_of_noContactNormalForm
+#print axioms PellDescent.contactOrbit
+#print axioms PellDescent.contactCubePell
+#print axioms PellDescent.contactRightSquare
