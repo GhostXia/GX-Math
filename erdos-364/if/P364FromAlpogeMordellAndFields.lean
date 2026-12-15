@@ -1710,7 +1710,295 @@ theorem W3_n5_height_bound_lt_tower3_126 :
     (by decide) (by decide) (by decide)
   simpa [WcoeffBound] using h
 
-/-! ### 11. Axiom Audit -/
+/-! ### 11. `EffectiveMordellSharp` Interfaces (`Siegel` for Genus-1 Endpoints & `Superelliptic` for `W_n`)
+
+    **Upstream source**: `statements_only/EffectiveMordellSharp.lean` (#14 of 41;
+    verified 41/41 at MIT on 14 Dec 2026 in `project-03` and `project-06`; **no**
+    Formal Conjectures bridge).
+
+    **Why this section is added (and honest compute boundary)**:
+    Section 9 noted that the open `(1,17)` and `(1,23)` endpoint/Thue curves have
+    geometric genus `g = 1` and therefore lie outside `MordellPlaneCurves` (`2 ≤ g`).
+    However, `EffectiveMordellSharp.Arithmetic.IntegralPoints.AllDegrees.Siegel`
+    applies to **integral points** whenever `2 < 2 * g + n` (where `n` is the number
+    of places at infinity):
+    * For `endpoint17Curve` (`t^2 - 289 a^3 - 2 = 0`) and `endpoint23Curve`
+      (`t^2 - 529 a^3 - 2 = 0`), `g = 1` and `n = 1`, so `2 * g + n = 3 > 2`.
+    * For the four cubic Thue curves `A_17 = 1`, `B_17 = 1`, `A_23 = 1`, `B_23 = 1`,
+      `g = 1` and `n = 3`, so `2 * g + n = 5 > 2`.
+
+    Over `K = ℚ` with `S = ∅`, `fieldTerm ℚ = 1`, so the MIT `Siegel` log-height bound
+    is `h(P_j) ≤ δ^(2^420) * (H + 1)`. Using `e < 3` and `H ≤ log B`, every integer
+    point satisfies `|P_j| ≤ (3 * B)^(δ^(2^420))` (`siegelHeightBound δ B`).
+    Likewise, `EffectiveMordellSharp.Arithmetic.CurveHeights.Superelliptic` gives an
+    exponent `4 * 10^15` (10× smaller than `MordellPlaneCurves`'s `4 * 10^16`) for
+    `W_n(y) = u^2` (odd `n ≥ 7`) and `W_n(y) = v^3` (odd `n ≥ 5`).
+
+    **COMPUTE LIMITATION (HONEST BOUNDARY)**:
+    Because `siegelExponent δ = δ^(2^420)` is already doubly exponential, taking
+    exponentials gives a **triple-exponential** coordinate bound
+    `siegelHeightBound 3 529 < tower 3 422` (larger than Direction I's `tower 3 126`,
+    though `superellipticHeightBound` for `W_n` stays strictly below `tower 3 126`).
+    Both bounds are far beyond physical enumeration with finite computing resources.
+    This section therefore does **NOT** prove `(1,17)` or `(1,23)` empty and does
+    **NOT** close Erdős #364; it formally wires the `EffectiveMordellSharp`
+    interfaces into `if/` as a documented proof-architecture route. -/
+
+/-- Exact MIT `EffectiveMordellSharp.AllDegrees.Siegel` log-height multiplier `δ^(2^420)`. -/
+def siegelExponent (δ : Nat) : Nat := δ ^ (2 ^ 420)
+
+/-- Integer-coordinate height bound `(3 * B)^(δ^(2^420))` over `ℚ` (`S = ∅`,
+    `fieldTerm ℚ = 1`, `e < 3`) implied by `EffectiveMordellSharp.AllDegrees.Siegel`.
+    Bounded by `tower 3 422` (for `δ ≤ 3`, `B ≤ 529`), far beyond physical enumeration. -/
+def siegelHeightBound (δ B : Nat) : Nat := (3 * B) ^ (siegelExponent δ)
+
+/-- **Pure-Lean interface to MIT `EffectiveMordellSharp.AllDegrees.Siegel` over `ℚ`
+    (`S = ∅`)**:
+    * `IsPlanePoly C`: `C.G` is a bivariate integer polynomial of total degree
+      `≤ C.degree` and coefficient bound `≤ C.coeffBound`;
+    * `HasType G g n`: `Type' (map i G) g n` (irreducible, genus `g`, `n` places
+      at infinity);
+    * `integral_height_bound`: for every curve with `2 < 2 * g + n`, every integer
+      solution `(x, y)` satisfies `|x|, |y| ≤ siegelHeightBound C.degree C.coeffBound`.
+
+    This structure is an explicit conditional hypothesis (no FC bridge; not proved here). -/
+structure MITEffectiveMordellSharpSiegel where
+  IsPlanePoly : MordellCurve → Prop
+  HasType : (Rat → Rat → Rat) → Nat → Nat → Prop
+  integral_height_bound : ∀ (C : MordellCurve) (g n : Nat) (x y : Int),
+    1 ≤ C.degree → 1 ≤ C.coeffBound → 2 < 2 * g + n →
+    IsPlanePoly C → HasType C.G g n → C.G (x : Rat) (y : Rat) = 0 →
+      x.natAbs ≤ siegelHeightBound C.degree C.coeffBound ∧
+      y.natAbs ≤ siegelHeightBound C.degree C.coeffBound
+
+/-- Curve hypothesis package for `MITEffectiveMordellSharpSiegel`. -/
+def HasSiegelIntegralData (hS : MITEffectiveMordellSharpSiegel)
+    (C : MordellCurve) (g n : Nat) : Prop :=
+  hS.IsPlanePoly C ∧ hS.HasType C.G g n
+
+/-- General integral height bound from `MITEffectiveMordellSharpSiegel`. -/
+theorem siegel_integral_height_bound {hS : MITEffectiveMordellSharpSiegel}
+    {C : MordellCurve} {g n : Nat}
+    (hdeg : 1 ≤ C.degree) (hB : 1 ≤ C.coeffBound) (htype : 2 < 2 * g + n)
+    (hC : HasSiegelIntegralData hS C g n)
+    {x y : Int} (hzero : C.G (x : Rat) (y : Rat) = 0) :
+    x.natAbs ≤ siegelHeightBound C.degree C.coeffBound ∧
+    y.natAbs ≤ siegelHeightBound C.degree C.coeffBound :=
+  hS.integral_height_bound C g n x y hdeg hB htype hC.1 hC.2 hzero
+
+/-- General integral finiteness (explicit finite list) from `MITEffectiveMordellSharpSiegel`.
+    Because `siegelHeightBound` is still doubly exponential in `420`, the list cannot
+    be enumerated with finite physical compute; this is an architectural bridge only. -/
+theorem siegel_integral_points_in_finite_list {hS : MITEffectiveMordellSharpSiegel}
+    {C : MordellCurve} {g n : Nat}
+    (hdeg : 1 ≤ C.degree) (hB : 1 ≤ C.coeffBound) (htype : 2 < 2 * g + n)
+    (hC : HasSiegelIntegralData hS C g n) :
+    ∃ L : List (Int × Int),
+      ∀ x y : Int, C.G (x : Rat) (y : Rat) = 0 → (x, y) ∈ L := by
+  refine ⟨intPairsUpTo (siegelHeightBound C.degree C.coeffBound), ?_⟩
+  intro x y hzero
+  have h := siegel_integral_height_bound (hS := hS) hdeg hB htype hC hzero
+  exact int_pair_mem h.1 h.2
+
+/-- **Conditional Siegel integral height bound for `(b, s) = (1, 17)` (`g = 1, n = 1`)**:
+    `2 * 1 + 1 = 3 > 2`. Conditional on `hS` and `HasSiegelIntegralData`; unenumerable
+    with finite compute, wired here as a proof-architecture route. -/
+theorem endpoint17_siegel_integral_height_bound
+    (hS : MITEffectiveMordellSharpSiegel)
+    (hC : HasSiegelIntegralData hS endpoint17Curve 1 1)
+    {a t : Int} (hzero : endpoint17Curve.G (a : Rat) (t : Rat) = 0) :
+    a.natAbs ≤ siegelHeightBound 3 289 ∧ t.natAbs ≤ siegelHeightBound 3 289 :=
+  siegel_integral_height_bound (hS := hS) (C := endpoint17Curve) (g := 1) (n := 1)
+    (by decide) (by decide) (by decide) hC hzero
+
+/-- **Conditional Siegel integral finiteness for `(b, s) = (1, 17)`**. -/
+theorem endpoint17_siegel_integral_points_in_finite_list
+    (hS : MITEffectiveMordellSharpSiegel)
+    (hC : HasSiegelIntegralData hS endpoint17Curve 1 1) :
+    ∃ L : List (Int × Int),
+      ∀ a t : Int, endpoint17Curve.G (a : Rat) (t : Rat) = 0 → (a, t) ∈ L :=
+  siegel_integral_points_in_finite_list (hS := hS) (C := endpoint17Curve) (g := 1) (n := 1)
+    (by decide) (by decide) (by decide) hC
+
+/-- **Conditional Siegel integral height bound for `(b, s) = (1, 23)` (`g = 1, n = 1`)**:
+    `2 * 1 + 1 = 3 > 2`. Conditional on `hS` and `HasSiegelIntegralData`; unenumerable
+    with finite compute, wired here as a proof-architecture route. -/
+theorem endpoint23_siegel_integral_height_bound
+    (hS : MITEffectiveMordellSharpSiegel)
+    (hC : HasSiegelIntegralData hS endpoint23Curve 1 1)
+    {a t : Int} (hzero : endpoint23Curve.G (a : Rat) (t : Rat) = 0) :
+    a.natAbs ≤ siegelHeightBound 3 529 ∧ t.natAbs ≤ siegelHeightBound 3 529 :=
+  siegel_integral_height_bound (hS := hS) (C := endpoint23Curve) (g := 1) (n := 1)
+    (by decide) (by decide) (by decide) hC hzero
+
+/-- **Conditional Siegel integral finiteness for `(b, s) = (1, 23)`**. -/
+theorem endpoint23_siegel_integral_points_in_finite_list
+    (hS : MITEffectiveMordellSharpSiegel)
+    (hC : HasSiegelIntegralData hS endpoint23Curve 1 1) :
+    ∃ L : List (Int × Int),
+      ∀ a t : Int, endpoint23Curve.G (a : Rat) (t : Rat) = 0 → (a, t) ∈ L :=
+  siegel_integral_points_in_finite_list (hS := hS) (C := endpoint23Curve) (g := 1) (n := 1)
+    (by decide) (by decide) (by decide) hC
+
+/-- **Conditional Siegel integral finiteness for the four cubic Thue curves
+    `A_17 = 1`, `B_17 = 1`, `A_23 = 1`, `B_23 = 1` (`g = 1, n = 3`, `2*g + n = 5 > 2`)**. -/
+theorem cubicThue17A_siegel_finite_list
+    (hS : MITEffectiveMordellSharpSiegel)
+    (hC : HasSiegelIntegralData hS cubicThue17ACurve 1 3) :
+    ∃ L : List (Int × Int),
+      ∀ x y : Int, cubicThue17ACurve.G (x : Rat) (y : Rat) = 0 → (x, y) ∈ L :=
+  siegel_integral_points_in_finite_list (hS := hS) (C := cubicThue17ACurve) (g := 1) (n := 3)
+    (by decide) (by decide) (by decide) hC
+
+theorem cubicThue17B_siegel_finite_list
+    (hS : MITEffectiveMordellSharpSiegel)
+    (hC : HasSiegelIntegralData hS cubicThue17BCurve 1 3) :
+    ∃ L : List (Int × Int),
+      ∀ x y : Int, cubicThue17BCurve.G (x : Rat) (y : Rat) = 0 → (x, y) ∈ L :=
+  siegel_integral_points_in_finite_list (hS := hS) (C := cubicThue17BCurve) (g := 1) (n := 3)
+    (by decide) (by decide) (by decide) hC
+
+theorem cubicThue23A_siegel_finite_list
+    (hS : MITEffectiveMordellSharpSiegel)
+    (hC : HasSiegelIntegralData hS cubicThue23ACurve 1 3) :
+    ∃ L : List (Int × Int),
+      ∀ x y : Int, cubicThue23ACurve.G (x : Rat) (y : Rat) = 0 → (x, y) ∈ L :=
+  siegel_integral_points_in_finite_list (hS := hS) (C := cubicThue23ACurve) (g := 1) (n := 3)
+    (by decide) (by decide) (by decide) hC
+
+theorem cubicThue23B_siegel_finite_list
+    (hS : MITEffectiveMordellSharpSiegel)
+    (hC : HasSiegelIntegralData hS cubicThue23BCurve 1 3) :
+    ∃ L : List (Int × Int),
+      ∀ x y : Int, cubicThue23BCurve.G (x : Rat) (y : Rat) = 0 → (x, y) ∈ L :=
+  siegel_integral_points_in_finite_list (hS := hS) (C := cubicThue23BCurve) (g := 1) (n := 3)
+    (by decide) (by decide) (by decide) hC
+
+/-- Exponent `4 * 10^15` from `EffectiveMordellSharp.Arithmetic.CurveHeights.Superelliptic`
+    (over `ℚ`, `d = 1`), 10× smaller than `mordellExponent = 4 * 10^16`. -/
+def superellipticExponent : Nat := 4 * 10 ^ 15
+
+/-- Rational height bound `(9 * B)^((15 * (m + 1))^(4 * 10^15))` for a superelliptic
+    curve `s^N = f(t)` of degree `m` over `ℚ`. Still far beyond physical enumeration. -/
+def superellipticHeightBound (m B : Nat) : Nat :=
+  (9 * B) ^ ((15 * (m + 1)) ^ superellipticExponent)
+
+/-- Pure-Lean interface to MIT `EffectiveMordellSharp.CurveHeights.Superelliptic` over `ℚ`
+    for `s^N = f(t)` (`N ≥ 2`, squarefree `f` of degree `m` satisfying `SuperellipticCondition N m`). -/
+structure MITEffectiveMordellSharpSuperelliptic where
+  IsSquarefreePoly : (Rat → Rat) → Nat → Nat → Prop
+  height_bound : ∀ (N m B : Nat) (f : Rat → Rat) (s t : Rat),
+    2 ≤ N → 3 ≤ m → (N = 2 → 5 ≤ m) → 1 ≤ B →
+    IsSquarefreePoly f m B → s ^ N = f t →
+      ratHeight t ≤ superellipticHeightBound m B
+
+/-- Conditional `EffectiveMordellSharp.Superelliptic` integer height bound for
+    `u^2 = W_n(y)` (odd `n ≥ 7`, `m = n - 1 ≥ 6`). Unenumerable with finite compute. -/
+theorem W2_superelliptic_integral_height_bound {n : Nat} (hn : 7 ≤ n) (_hodd : n % 2 = 1)
+    (hSE : MITEffectiveMordellSharpSuperelliptic)
+    (hf : hSE.IsSquarefreePoly (fun y => Wn n y) (n - 1) (WcoeffBound n))
+    {u y : Int} (heq : (u : Rat) ^ 2 = Wn n (y : Rat)) :
+    y.natAbs ≤ superellipticHeightBound (n - 1) (WcoeffBound n) := by
+  have hm3 : 3 ≤ n - 1 := by omega
+  have hm5 : (2 : Nat) = 2 → 5 ≤ n - 1 := fun _ => by omega
+  have hB : 1 ≤ WcoeffBound n := by
+    unfold WcoeffBound
+    exact Nat.one_le_pow n 4 (by decide)
+  have h := hSE.height_bound 2 (n - 1) (WcoeffBound n) (fun y => Wn n y) (u : Rat) (y : Rat)
+    (by decide) hm3 hm5 hB hf heq
+  exact Nat.le_trans (int_natAbs_le_ratHeight y) h
+
+/-- Conditional `EffectiveMordellSharp.Superelliptic` integer height bound for
+    `v^3 = W_n(y)` (odd `n ≥ 5`, `m = n - 1 ≥ 4`). Unenumerable with finite compute. -/
+theorem W3_superelliptic_integral_height_bound {n : Nat} (hn : 5 ≤ n) (_hodd : n % 2 = 1)
+    (hSE : MITEffectiveMordellSharpSuperelliptic)
+    (hf : hSE.IsSquarefreePoly (fun y => Wn n y) (n - 1) (WcoeffBound n))
+    {v y : Int} (heq : (v : Rat) ^ 3 = Wn n (y : Rat)) :
+    y.natAbs ≤ superellipticHeightBound (n - 1) (WcoeffBound n) := by
+  have hm3 : 3 ≤ n - 1 := by omega
+  have hm5 : (3 : Nat) = 2 → 5 ≤ n - 1 := fun h => by cases h
+  have hB : 1 ≤ WcoeffBound n := by
+    unfold WcoeffBound
+    exact Nat.one_le_pow n 4 (by decide)
+  have h := hSE.height_bound 3 (n - 1) (WcoeffBound n) (fun y => Wn n y) (v : Rat) (y : Rat)
+    (by decide) hm3 hm5 hB hf heq
+  exact Nat.le_trans (int_natAbs_le_ratHeight y) h
+
+/-- General parametric bound: `(3 * B) ^ (δ ^ (2 ^ K)) < tower 3 (K + 2)` for `δ ≤ 3`,
+    `B ≤ 529`, `2 ≤ K`. Parameterizing over `K` avoids evaluating `2 ^ 420`. -/
+theorem siegelHeightBound_param_lt_tower3 {K δ B : Nat}
+    (hK : 2 ≤ K) (hδ : δ ≤ 3) (hB : B ≤ 529) :
+    (3 * B) ^ (δ ^ (2 ^ K)) < tower 3 (K + 2) := by
+  have hbase : 3 * B ≤ 2 ^ 11 := Nat.le_trans (Nat.mul_le_mul_left 3 hB) (by decide)
+  have h1 : (3 * B) ^ (δ ^ (2 ^ K)) ≤ (2 ^ 11) ^ (δ ^ (2 ^ K)) :=
+    Nat.pow_le_pow_left hbase _
+  have h2 : (2 ^ 11) ^ (δ ^ (2 ^ K)) = 2 ^ (11 * δ ^ (2 ^ K)) := by
+    rw [← Nat.pow_mul]
+  rw [h2] at h1
+  have hδ4 : δ ^ (2 ^ K) ≤ 4 ^ (2 ^ K) := Nat.pow_le_pow_left (Nat.le_trans hδ (by decide)) _
+  have h4eq : (4 : Nat) ^ (2 ^ K) = 2 ^ (2 * 2 ^ K) := by
+    have h4 : (4 : Nat) = 2 ^ 2 := by decide
+    rw [h4, ← Nat.pow_mul]
+  rw [h4eq] at hδ4
+  have hmul : 11 * δ ^ (2 ^ K) ≤ 2 ^ 4 * 2 ^ (2 * 2 ^ K) :=
+    Nat.mul_le_mul (by decide) hδ4
+  have hsum : 2 ^ 4 * 2 ^ (2 * 2 ^ K) = 2 ^ (4 + 2 * 2 ^ K) := by
+    rw [← Nat.pow_add]
+  rw [hsum] at hmul
+  have hexp_small : 4 + 2 * 2 ^ K < 2 ^ (K + 2) := by
+    have h4lt : 4 < 2 ^ (K + 1) := by
+      have h2eq : (4 : Nat) = 2 ^ 2 := by decide
+      rw [h2eq]
+      exact Nat.pow_lt_pow_right (by decide) (by omega)
+    have hmul2 : 2 * 2 ^ K = 2 ^ (K + 1) := by
+      rw [Nat.pow_succ, Nat.mul_comm]
+    have hk2 : (2 : Nat) ^ (K + 2) = 2 ^ (K + 1) + 2 ^ (K + 1) := by
+      rw [Nat.pow_succ, Nat.mul_two]
+    rw [hmul2, hk2]
+    exact Nat.add_lt_add_right h4lt _
+  have hpow_lt : 2 ^ (4 + 2 * 2 ^ K) < 2 ^ (2 ^ (K + 2)) :=
+    Nat.pow_lt_pow_right (by decide) hexp_small
+  have hfinal : 11 * δ ^ (2 ^ K) < 2 ^ (2 ^ (K + 2)) := Nat.lt_of_le_of_lt hmul hpow_lt
+  exact Nat.lt_of_le_of_lt h1 (pow_lt_tower3 hfinal)
+
+/-- **Unconditional quantitative comparison for `Siegel`**: for `δ ≤ 3` and `B ≤ 529`
+    (covering `endpoint17Curve`, `endpoint23Curve`, and all four cubic Thue curves),
+    `siegelHeightBound δ B < tower 3 422`.
+    (Triple-exponential and far beyond physical enumeration — recorded honestly.) -/
+theorem siegelHeightBound_lt_tower3_422 {δ B : Nat} (hδ : δ ≤ 3) (hB : B ≤ 529) :
+    siegelHeightBound δ B < tower 3 422 := by
+  have h := siegelHeightBound_param_lt_tower3 (K := 420) (by decide) hδ hB
+  have h422 : 420 + 2 = 422 := rfl
+  rw [h422] at h
+  rw [siegelHeightBound, siegelExponent]
+  exact h
+
+theorem endpoint17_siegel_bound_lt_tower3_422 :
+    siegelHeightBound 3 289 < tower 3 422 :=
+  siegelHeightBound_lt_tower3_422 (by decide) (by decide)
+
+theorem endpoint23_siegel_bound_lt_tower3_422 :
+    siegelHeightBound 3 529 < tower 3 422 :=
+  siegelHeightBound_lt_tower3_422 (by decide) (by decide)
+
+/-- **Unconditional quantitative comparison for `Superelliptic`**: for `m ≤ 5`,
+    `B ≤ 4^7` (e.g. `W_5(y) = v^3` with `m = 4`), `superellipticHeightBound m B < tower 3 126`.
+    Still far beyond physical enumeration. -/
+theorem superellipticHeightBound_lt_tower3_126 {m B : Nat}
+    (hm : m ≤ 5) (hB : B ≤ 4 ^ 7) :
+    superellipticHeightBound m B < tower 3 126 := by
+  have h : mordellHeightBoundE (4 * 10 ^ 15) (m + 1) B < tower 3 126 :=
+    mordellHeightBoundE_lt_tower3 (n := 126) (E := 4 * 10 ^ 15)
+      (by decide) (by decide) (by omega) (by omega) hB
+  simpa only [superellipticHeightBound, superellipticExponent, mordellHeightBoundE] using h
+
+theorem W3_n5_superelliptic_bound_lt_tower3_126 :
+    superellipticHeightBound (5 - 1) (WcoeffBound 5) < tower 3 126 := by
+  have h := superellipticHeightBound_lt_tower3_126 (m := 4) (B := 4 ^ 5)
+    (by decide) (by decide)
+  simpa [WcoeffBound] using h
+
+/-! ### 12. Axiom Audit -/
 
 #print axioms factorial_five
 #print axioms mitFields_chebT_general_bound
@@ -1740,5 +2028,22 @@ theorem W3_n5_height_bound_lt_tower3_126 :
 #print axioms mordellHeightBound_lt_tower3_126
 #print axioms W2_n7_height_bound_lt_tower3_126
 #print axioms W3_n5_height_bound_lt_tower3_126
+#print axioms siegel_integral_height_bound
+#print axioms siegel_integral_points_in_finite_list
+#print axioms endpoint17_siegel_integral_height_bound
+#print axioms endpoint17_siegel_integral_points_in_finite_list
+#print axioms endpoint23_siegel_integral_height_bound
+#print axioms endpoint23_siegel_integral_points_in_finite_list
+#print axioms cubicThue17A_siegel_finite_list
+#print axioms cubicThue17B_siegel_finite_list
+#print axioms cubicThue23A_siegel_finite_list
+#print axioms cubicThue23B_siegel_finite_list
+#print axioms W2_superelliptic_integral_height_bound
+#print axioms W3_superelliptic_integral_height_bound
+#print axioms siegelHeightBound_lt_tower3_422
+#print axioms endpoint17_siegel_bound_lt_tower3_422
+#print axioms endpoint23_siegel_bound_lt_tower3_422
+#print axioms superellipticHeightBound_lt_tower3_126
+#print axioms W3_n5_superelliptic_bound_lt_tower3_126
 
 end P364FromAlpogeMordellAndFields
