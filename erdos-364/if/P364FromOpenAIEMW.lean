@@ -1,7 +1,7 @@
 /-
   P364FromOpenAIEMW.lean — Direction L: Conditional Interface to OpenAI Family 385
-  EMW Preprint (Theorem 15.4 + Proposition 16.1) with Kernel-Certified Elimination
-  of All 46 Step-1 Powerful Pairs.
+  EMW Preprint (Theorem 15.4 + Proposition 16.1) with Kernel-Certified Reduction
+  of All 46 Step-1 and 15 Step-2 Candidate Powerful Pairs.
 
   Upstream source (unreviewed preprint, NO upstream Lean formalization of EMW):
     openai/math commit d8a83e9 (merged 2026-12-15), Family 385:
@@ -11,6 +11,9 @@
       - Theorem 15.4 (`\label{A:cut}`): n * s^3 < 2^{112.15} (< 2^{114}) for d = 1
       - Proposition 16.1 (`\label{V:finite}`): Exactly 46 powerful pairs (n, n+1)
         with 4 ∣ n and n * s^3 ≤ 2^{114}, recorded in verification/computations/verify/pairs.tsv
+      - Step d = 2: Theorem 15.4 gives n * s^3 < 2^{127.35} << 3 * 2^{126}, and
+        Proposition 16.1 gives exactly 15 odd powerful pairs (n, n+2) with
+        n * s^3 ≤ 3 * 2^{126}, recorded in verification/computations/step2/pairs.json
 
   CRITICAL HONEST BOUNDARY:
     1. OpenAI's own Lean 4 formalization in Family 385 (`lean/docs/385.md`) covers
@@ -26,12 +29,18 @@
        - Parity forcing: every centered powerful triple (n-1, n, n+1) satisfies 4 ∣ n;
        - Canonical powerful decomposition: every powerful n admits n = r^2 * s^3 with s squarefree;
        - Pure-Nat Lucas–Pratt primality soundness (`isPrime_of_lucas`, zero Mathlib);
-       - Full kernel verification of all 76 primes in the recursive Pratt DAG (up to 21 digits);
+       - Full kernel verification of all 106 primes in the recursive Pratt DAG (up to 23 digits);
        - Full kernel verification of all 46 rows of `pairs.tsv` (`n = a^2 b^3`, `n+1 = c^2 d^3`,
          `4 ∣ n`, `n * b^3 ≤ 2^114`, and exact simple prime divisor `p ∥ (n - 1)`);
        - Unconditional elimination `openAI_EMW_46_pairs_no_triple`: NONE of the 46 pairs
          extends to a consecutive powerful triple;
-       - Exact conditional closure `p364_no_triple_of_oai_emw` and `p364_no_triple_of_oai_emw_exact`.
+       - Unconditional step-2 parity forcing (`step2_triple_odd`: every step-2 triple center is odd);
+       - Full kernel verification of all 15 rows of `step2/pairs.json` (`n = a^2 b^3`,
+         `n+2 = c^2 d^3`, `n` odd, `n * b^3 ≤ 3 * 2^126`, exact simple prime divisor
+         `p ∥ (n - 2)`), and unconditional elimination of all 15 centers;
+       - Exact conditional closure `p364_no_triple_of_oai_emw` / `..._exact`, the step-2 closure
+         `p364_no_step2_triple_of_oai_emw`, and the combined d ∈ {1, 2} closure
+         `p364_oai_theorem1_1_steps_1_and_2` (conditional on four explicit hypotheses).
 
   Zero dependencies: pure Lean 4.36.0, no `import`, no Mathlib, no `Real`,
   no `sorry`, no `admit`, no `axiom`, no `native_decide`.
@@ -2232,5 +2241,789 @@ theorem p364_no_triple_of_oai_emw_exact
 #print axioms p364_no_centered_triple_of_oai_emw
 #print axioms p364_no_triple_of_oai_emw
 #print axioms p364_no_triple_of_oai_emw_exact
+
+
+/-! ## Section 9: Step-2 (d = 2) Unconditional Parity Forcing & 30 Incremental Pratt Primes -/
+
+def IsStep2PowerfulTriple (n : Nat) : Prop :=
+  2 < n ∧ IsPowerful (n - 2) ∧ IsPowerful n ∧ IsPowerful (n + 2)
+
+/-- Unconditional parity forcing for step d = 2: in any powerful 3-term AP (n-2, n, n+2),
+    the center n must be odd (otherwise one of n-2, n, n+2 is ≡ 2 (mod 4)). -/
+theorem step2_triple_odd {n : Nat} (h : IsStep2PowerfulTriple n) : n % 2 = 1 := by
+  rcases h with ⟨hn, hnm2, hn_pow, hnp2⟩
+  have hmod : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
+  rcases hmod with h0 | h1 | h2 | h3
+  · have h2dvd : 2 ∣ n + 2 := Nat.dvd_of_mod_eq_zero (by omega)
+    have h4dvd : 4 ∣ n + 2 := hnp2.2 2 prime_2 h2dvd
+    omega
+  · omega
+  · have h2dvd : 2 ∣ n := Nat.dvd_of_mod_eq_zero (by omega)
+    have h4dvd : 4 ∣ n := hn_pow.2 2 prime_2 h2dvd
+    omega
+  · omega
+
+private theorem prime_139 : IsPrime 139 := by
+  refine isPrime_of_lucas 139 2 9 (by decide) (by decide) (by rfl) [(2, 1), (3, 1), (23, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_23, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_433 : IsPrime 433 := by
+  refine isPrime_of_lucas 433 5 10 (by decide) (by decide) (by rfl) [(2, 4), (3, 3)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_3, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_491 : IsPrime 491 := by
+  refine isPrime_of_lucas 491 2 10 (by decide) (by decide) (by rfl) [(2, 1), (5, 1), (7, 2)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_7, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_541 : IsPrime 541 := by
+  refine isPrime_of_lucas 541 2 11 (by decide) (by decide) (by rfl) [(2, 2), (3, 3), (5, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_5, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_631 : IsPrime 631 := by
+  refine isPrime_of_lucas 631 3 11 (by decide) (by decide) (by rfl) [(2, 1), (3, 2), (5, 1), (7, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_7, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_643 : IsPrime 643 := by
+  refine isPrime_of_lucas 643 11 11 (by decide) (by decide) (by rfl) [(2, 1), (3, 1), (107, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_107, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_677 : IsPrime 677 := by
+  refine isPrime_of_lucas 677 2 11 (by decide) (by decide) (by rfl) [(2, 2), (13, 2)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_13, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_941 : IsPrime 941 := by
+  refine isPrime_of_lucas 941 2 11 (by decide) (by decide) (by rfl) [(2, 2), (5, 1), (47, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_47, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_983 : IsPrime 983 := by
+  refine isPrime_of_lucas 983 5 11 (by decide) (by decide) (by rfl) [(2, 1), (491, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_491, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_1117 : IsPrime 1117 := by
+  refine isPrime_of_lucas 1117 2 12 (by decide) (by decide) (by rfl) [(2, 2), (3, 2), (31, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_31, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_3511 : IsPrime 3511 := by
+  refine isPrime_of_lucas 3511 7 13 (by decide) (by decide) (by rfl) [(2, 1), (3, 3), (5, 1), (13, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_13, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_9479 : IsPrime 9479 := by
+  refine isPrime_of_lucas 9479 7 15 (by decide) (by decide) (by rfl) [(2, 1), (7, 1), (677, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_7, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_677, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_9871 : IsPrime 9871 := by
+  refine isPrime_of_lucas 9871 3 15 (by decide) (by decide) (by rfl) [(2, 1), (3, 1), (5, 1), (7, 1), (47, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_7, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_47, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_10009 : IsPrime 10009 := by
+  refine isPrime_of_lucas 10009 11 15 (by decide) (by decide) (by rfl) [(2, 3), (3, 2), (139, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_139, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_11171 : IsPrime 11171 := by
+  refine isPrime_of_lucas 11171 2 15 (by decide) (by decide) (by rfl) [(2, 1), (5, 1), (1117, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_1117, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_11779 : IsPrime 11779 := by
+  refine isPrime_of_lucas 11779 2 15 (by decide) (by decide) (by rfl) [(2, 1), (3, 1), (13, 1), (151, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_13, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_151, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_22343 : IsPrime 22343 := by
+  refine isPrime_of_lucas 22343 5 16 (by decide) (by decide) (by rfl) [(2, 1), (11171, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_11171, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_35111 : IsPrime 35111 := by
+  refine isPrime_of_lucas 35111 13 17 (by decide) (by decide) (by rfl) [(2, 1), (5, 1), (3511, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_3511, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_44687 : IsPrime 44687 := by
+  refine isPrime_of_lucas 44687 5 17 (by decide) (by decide) (by rfl) [(2, 1), (22343, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_22343, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_70223 : IsPrime 70223 := by
+  refine isPrime_of_lucas 70223 5 18 (by decide) (by decide) (by rfl) [(2, 1), (35111, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_35111, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_114553 : IsPrime 114553 := by
+  refine isPrime_of_lucas 114553 7 18 (by decide) (by decide) (by rfl) [(2, 3), (3, 2), (37, 1), (43, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_37, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_43, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_141461 : IsPrime 141461 := by
+  refine isPrime_of_lucas 141461 7 19 (by decide) (by decide) (by rfl) [(2, 2), (5, 1), (11, 1), (643, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_11, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_643, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_263759 : IsPrime 263759 := by
+  refine isPrime_of_lucas 263759 11 20 (by decide) (by decide) (by rfl) [(2, 1), (11, 1), (19, 1), (631, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_11, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_19, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_631, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_632353 : IsPrime 632353 := by
+  refine isPrime_of_lucas 632353 5 21 (by decide) (by decide) (by rfl) [(2, 5), (3, 1), (7, 1), (941, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_7, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_941, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_1373059 : IsPrime 1373059 := by
+  refine isPrime_of_lucas 1373059 2 22 (by decide) (by decide) (by rfl) [(2, 1), (3, 3), (47, 1), (541, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_47, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_541, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_12155929 : IsPrime 12155929 := by
+  refine isPrime_of_lucas 12155929 13 25 (by decide) (by decide) (by rfl) [(2, 3), (3, 1), (43, 1), (11779, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_43, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_11779, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_189750623 : IsPrime 189750623 := by
+  refine isPrime_of_lucas 189750623 5 29 (by decide) (by decide) (by rfl) [(2, 1), (9479, 1), (10009, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_9479, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_10009, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+private theorem prime_13837575261121 : IsPrime 13837575261121 := by
+  refine isPrime_of_lucas 13837575261121 7 45 (by decide) (by decide) (by rfl) [(2, 6), (3, 1), (5, 1), (13, 1), (17, 1), (31, 1), (43, 1), (113, 1), (433, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_3, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_13, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_17, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_31, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_43, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_113, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_433, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+set_option maxRecDepth 2000 in
+private theorem prime_5057016404808970637111 : IsPrime 5057016404808970637111 := by
+  refine isPrime_of_lucas 5057016404808970637111 13 74 (by decide) (by decide) (by rfl) [(2, 1), (5, 1), (9871, 1), (141461, 1), (263759, 1), (1373059, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_5, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_9871, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_141461, by decide⟩
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_263759, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_1373059, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+set_option maxRecDepth 2000 in
+private theorem prime_10114032809617941274223 : IsPrime 10114032809617941274223 := by
+  refine isPrime_of_lucas 10114032809617941274223 5 75 (by decide) (by decide) (by rfl) [(2, 1), (5057016404808970637111, 1)] (by rfl) ?_ ?_
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; exact ⟨prime_2, by decide⟩
+    simp only [List.mem_singleton] at hmem
+    cases hmem; exact ⟨prime_5057016404808970637111, by decide⟩
+  · intro q e hmem
+    rcases List.mem_cons.mp hmem with hEq | hmem
+    · cases hEq; decide
+    simp only [List.mem_singleton] at hmem
+    cases hmem; decide
+
+/-! ## Section 10: The 15 Step-2 Powerful Pairs from OpenAI step2/pairs.json (Kernel-Verified) -/
+
+/-- The 15 step-2 powerful pairs (n, a, b, c, d, p) listed in
+    `verification/computations/step2/pairs.json`, each with `n` odd and
+    `n * b^3 ≤ 3 * 2^126`. -/
+def openAI_EMW_step2_pairs_15 : List (Nat × Nat × Nat × Nat × Nat × Nat) := [
+  (25, 5, 1, 1, 3, 23),
+  (70225, 265, 1, 51, 3, 70223),
+  (130576327, 617, 7, 11427, 1, 11),
+  (189750625, 13775, 1, 2651, 3, 189750623),
+  (512706121225, 716035, 1, 137801, 3, 632353),
+  (13837575261123, 715893, 3, 332717, 5, 13837575261121),
+  (99612037019889, 9980583, 1, 273569, 11, 7),
+  (1385331749802025, 37220045, 1, 7163001, 3, 47),
+  (3743165875258953025, 1934726305, 1, 372338251, 3, 983),
+  (10114032809617941274225, 100568547815, 1, 19354426051, 3, 10114032809617941274223),
+  (8905398244301708746029223, 161131189369, 7, 2984191388685, 1, 103),
+  (27328112908421802064005625, 5227629760075, 1, 1006057816401, 3, 12155929),
+  (73840550964522899559001927225, 271736178976085, 1, 52295652026801, 3, 44687),
+  (199517141378027966186621143359025, 14125053676996345, 1, 2718367847577251, 3, 114553),
+  (539095242162880600113350770354161025, 734231055024833855, 1, 141302832421990251, 3, 23)
+]
+
+def openAI_EMW_step2_centers_15 : List Nat :=
+  openAI_EMW_step2_pairs_15.map (fun t => t.1)
+
+theorem openAI_EMW_step2_pairs_15_length : openAI_EMW_step2_pairs_15.length = 15 := rfl
+
+private def checkStep2Row (row : Nat × Nat × Nat × Nat × Nat × Nat) : Bool :=
+  let (n, a, b, c, d, p) := row
+  decide (2 < n) &&
+  decide (n = a * a * (b * b * b)) &&
+  decide (n + 2 = c * c * (d * d * d)) &&
+  decide (n % 2 = 1) &&
+  decide (n * (b * b * b) ≤ 3 * 2 ^ 126) &&
+  decide ((n - 2) % p = 0) &&
+  decide ((n - 2) % (p * p) ≠ 0)
+
+private theorem openAI_EMW_step2_pairs_15_check :
+    openAI_EMW_step2_pairs_15.all checkStep2Row = true := rfl
+
+private theorem openAI_EMW_step2_pairs_15_witness_prime :
+    ∀ row ∈ openAI_EMW_step2_pairs_15, IsPrime row.2.2.2.2.2 := by
+  intro row hmem
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_23
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_70223
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_11
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_189750623
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_632353
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_13837575261121
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_7
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_47
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_983
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_10114032809617941274223
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_103
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_12155929
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_44687
+  rcases List.mem_cons.mp hmem with hEq | hmem
+  · cases hEq; exact prime_114553
+  simp only [List.mem_singleton] at hmem
+  cases hmem; exact prime_23
+
+/-- Every row (n, a, b, c, d, p) in openAI_EMW_step2_pairs_15 is a genuine odd powerful
+    pair (n, n+2) with `n * b^3 ≤ 3 * 2^126` and exact simple prime divisor `p ∥ (n - 2)`. -/
+theorem openAI_EMW_step2_pairs_15_structure :
+    ∀ row ∈ openAI_EMW_step2_pairs_15,
+      let (n, a, b, c, d, p) := row
+      2 < n ∧
+      n = a * a * (b * b * b) ∧
+      n + 2 = c * c * (d * d * d) ∧
+      n % 2 = 1 ∧
+      n * (b * b * b) ≤ 3 * 2 ^ 126 ∧
+      IsPrime p ∧
+      p ∣ (n - 2) ∧
+      ¬ (p * p ∣ (n - 2)) := by
+  intro row hmem
+  have hchk : checkStep2Row row = true :=
+    List.all_eq_true.mp openAI_EMW_step2_pairs_15_check row hmem
+  have hp : IsPrime row.2.2.2.2.2 := openAI_EMW_step2_pairs_15_witness_prime row hmem
+  rcases row with ⟨n, a, b, c, d, p⟩
+  dsimp only [checkStep2Row] at hchk
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk
+  rcases hchk with ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩
+  refine ⟨h1, h2, h3, h4, h5, hp, Nat.dvd_of_mod_eq_zero h6, ?_⟩
+  intro hdvd
+  exact h7 (Nat.mod_eq_zero_of_dvd hdvd)
+
+/-- **Unconditional Kernel-Certified Elimination Over the 15 Listed Centers (Step d = 2)**:
+    NONE of the 15 step-2 powerful pairs listed in `step2/pairs.json` extends to a
+    step-2 powerful triple (n - 2, n, n + 2). Exhaustiveness of this list over all
+    `n * s^3 ≤ 3 * 2^126` is the separate conditional hypothesis
+    `OAI_EMW_Prop16_1_Step2_Completeness`. -/
+theorem openAI_EMW_step2_15_pairs_no_triple :
+    ∀ n ∈ openAI_EMW_step2_centers_15, ¬ IsStep2PowerfulTriple n := by
+  intro n hn htriple
+  rcases List.mem_map.mp hn with ⟨row, hmem, hrow_eq⟩
+  have hstr := openAI_EMW_step2_pairs_15_structure row hmem
+  rcases row with ⟨n0, a, b, c, d, p⟩
+  dsimp only at hrow_eq hstr
+  subst hrow_eq
+  rcases hstr with ⟨_, _, _, _, _, hp, hdvd, hndvd⟩
+  exact not_powerful_of_exact_prime hp hdvd hndvd htriple.2.1
+
+/-! ## Section 11: Step-2 Conditional Interfaces & Combined Theorem 1.1 Closure (d ∈ {1, 2}) -/
+
+/-- Exact integer-power form of OpenAI Family 385 Theorem 15.4 (\label{A:cut}, step d = 2):
+    `n * s^3 < 2^{127.35}`, i.e., `(n * s^3)^20 < 2^2547` (unreviewed preprint). -/
+def OAI_EMW_Theorem15_4_Step2_Exact : Prop :=
+  ∀ n r s : Nat,
+    IsStep2PowerfulTriple n →
+    CanonicalPowerfulDecomp n r s →
+    (n * (s * s * s)) ^ 20 < 2 ^ 2547
+
+/-- Coarse form of OpenAI Family 385 Theorem 15.4 (\label{A:cut}, step d = 2):
+    n * s^3 ≤ 3 * 2^126 (matching H_2 = 3 * 2^126 of Proposition 16.1). -/
+def OAI_EMW_Theorem15_4_Step2 : Prop :=
+  ∀ n r s : Nat,
+    IsStep2PowerfulTriple n →
+    CanonicalPowerfulDecomp n r s →
+    n * (s * s * s) ≤ 3 * 2 ^ 126
+
+private theorem two_pow_add_lt_mul (a b c d : Nat) (h1 : 2 ^ a < c) (h2 : a + b = d) :
+    2 ^ d < c * 2 ^ b := by
+  have hmul : 2 ^ a * 2 ^ b < c * 2 ^ b :=
+    Nat.mul_lt_mul_of_pos_right h1 (Nat.pow_pos (by decide))
+  rw [← Nat.pow_add, h2] at hmul
+  exact hmul
+
+theorem oai_emw_step2_exact_implies_coarse :
+    OAI_EMW_Theorem15_4_Step2_Exact → OAI_EMW_Theorem15_4_Step2 := by
+  intro hExact n r s htriple hdecomp
+  have hpow : (n * (s * s * s)) ^ 20 < 2 ^ 2547 := hExact n r s htriple hdecomp
+  by_cases hle : n * (s * s * s) ≤ 3 * 2 ^ 126
+  · exact hle
+  · exfalso
+    have hge : 3 * 2 ^ 126 ≤ n * (s * s * s) := by omega
+    have hpow_ge : (3 * 2 ^ 126) ^ 20 ≤ (n * (s * s * s)) ^ 20 := Nat.pow_le_pow_left hge 20
+    have hexpand : (3 * 2 ^ 126) ^ 20 = 3 ^ 20 * 2 ^ (126 * 20) := by
+      rw [Nat.mul_pow, ← Nat.pow_mul]
+    have hlt2 := two_pow_add_lt_mul 27 (126 * 20) (3 ^ 20) 2547 (by decide) (by decide)
+    have hge2 : 3 ^ 20 * 2 ^ (126 * 20) ≤ (n * (s * s * s)) ^ 20 := by
+      rw [← hexpand]; exact hpow_ge
+    exact Nat.lt_irrefl _ (Nat.lt_trans hpow (Nat.lt_of_lt_of_le hlt2 hge2))
+
+/-- Conditional interface for OpenAI Family 385 Proposition 16.1 (\label{V:finite}, step d = 2):
+    completeness of the external C++ ideal-lattice search on `n * s^3 ≤ 3 * 2^126`. -/
+def OAI_EMW_Prop16_1_Step2_Completeness : Prop :=
+  ∀ n r s : Nat,
+    2 < n →
+    n % 2 = 1 →
+    CanonicalPowerfulDecomp n r s →
+    IsPowerful (n + 2) →
+    n * (s * s * s) ≤ 3 * 2 ^ 126 →
+    n ∈ openAI_EMW_step2_centers_15
+
+theorem p364_no_step2_triple_of_oai_emw
+    (h15_4 : OAI_EMW_Theorem15_4_Step2)
+    (h16_1 : OAI_EMW_Prop16_1_Step2_Completeness) :
+    ∀ n : Nat, ¬ IsStep2PowerfulTriple n := by
+  intro n htriple
+  have hodd : n % 2 = 1 := step2_triple_odd htriple
+  rcases powerful_has_canonical_decomp n htriple.2.2.1 with ⟨r, s, hdecomp⟩
+  have hbound : n * (s * s * s) ≤ 3 * 2 ^ 126 := h15_4 n r s htriple hdecomp
+  have hmem : n ∈ openAI_EMW_step2_centers_15 :=
+    h16_1 n r s htriple.1 hodd hdecomp htriple.2.2.2 hbound
+  exact openAI_EMW_step2_15_pairs_no_triple n hmem htriple
+
+/-- **Combined Conditional Closure of OpenAI Family 385 Theorem 1.1 (d ∈ {1, 2})**:
+    Neither step d = 1 (Erdős #364) nor step d = 2 admits a 3-term powerful progression. -/
+theorem p364_oai_theorem1_1_steps_1_and_2
+    (h15_1 : OAI_EMW_Theorem15_4_Exact)
+    (h16_1 : OAI_EMW_Prop16_1_Completeness)
+    (h15_2 : OAI_EMW_Theorem15_4_Step2_Exact)
+    (h16_2 : OAI_EMW_Prop16_1_Step2_Completeness) :
+    (∀ x : Nat, ¬ IsPowerfulTriple x) ∧ (∀ n : Nat, ¬ IsStep2PowerfulTriple n) :=
+  ⟨p364_no_triple_of_oai_emw_exact h15_1 h16_1,
+   p364_no_step2_triple_of_oai_emw (oai_emw_step2_exact_implies_coarse h15_2) h16_2⟩
+
+#print axioms step2_triple_odd
+#print axioms openAI_EMW_step2_pairs_15_length
+#print axioms openAI_EMW_step2_pairs_15_structure
+#print axioms openAI_EMW_step2_15_pairs_no_triple
+#print axioms oai_emw_step2_exact_implies_coarse
+#print axioms p364_no_step2_triple_of_oai_emw
+#print axioms p364_oai_theorem1_1_steps_1_and_2
 
 end P364FromOpenAIEMW
