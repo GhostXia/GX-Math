@@ -1435,18 +1435,1621 @@ theorem step2_I_Jbar2_iff_even_norm {b a x c : Int}
     rcases hp with ⟨ha1, _, _, _, hdisc, _⟩
     exact inJbarSq_even_norm_imp hbodd ha1 hdisc hu.1 hu.2
 
+/-! ## Ideal product lemmas: the full product `J * J̄ = a * O`
+
+The weak form `ideal_of_reduced_param` above only says that every product `z * w`
+with `z ∈ J`, `w ∈ J̄` is divisible by `a`, and exhibits three products witnessing `a`.
+Below we prove the full product statement: the `Z`-span of the four products
+`a²`, `a * (x - ω)`, `(x + ω) * a`, `(x + ω) * (x - ω)` is exactly `a * O`
+(the set of `z` with both coordinates divisible by `a`). -/
+
+/-- Divisibility of both coordinates by `a` is preserved by `smul` and addition. -/
+theorem intDvd_zero {a : Int} {B : Int} : IntDvd (B := B) a 0 := by
+  rw [intDvd_iff_exists_smul]
+  exact ⟨0, by z_ring⟩
+
+theorem intDvd_smul {a k : Int} {B : Int} {z : QElem B} (h : IntDvd a z) :
+    IntDvd a (smul k z) := by
+  rcases h with ⟨⟨p, hp⟩, ⟨q, hq⟩⟩
+  exact ⟨⟨k * p, by dsimp [smul]; rw [hp]; grind⟩, ⟨k * q, by dsimp [smul]; rw [hq]; grind⟩⟩
+
+theorem intDvd_add {a : Int} {B : Int} {z w : QElem B} (hz : IntDvd a z) (hw : IntDvd a w) :
+    IntDvd a (z + w) := by
+  rcases hz with ⟨⟨p, hp⟩, ⟨q, hq⟩⟩
+  rcases hw with ⟨⟨r, hr⟩, ⟨s, hs⟩⟩
+  exact ⟨⟨p + r, by show z.re + w.re = a * (p + r); rw [hp, hr]; grind⟩,
+    ⟨q + s, by show z.im + w.im = a * (q + s); rw [hq, hs]; grind⟩⟩
+
+/-- `z` lies in the `Z`-span of four explicit elements. -/
+def InSpan4 {B : Int} (g0 g1 g2 g3 : QElem B) (z : QElem B) : Prop :=
+  ∃ c0 c1 c2 c3 : Int, z = smul c0 g0 + smul c1 g1 + smul c2 g2 + smul c3 g3
+
+theorem inSpan4_zero {B : Int} (g0 g1 g2 g3 : QElem B) : InSpan4 g0 g1 g2 g3 0 :=
+  ⟨0, 0, 0, 0, by z_ring⟩
+
+theorem inSpan4_smul {B : Int} {g0 g1 g2 g3 z : QElem B} (k : Int)
+    (h : InSpan4 g0 g1 g2 g3 z) : InSpan4 g0 g1 g2 g3 (smul k z) := by
+  rcases h with ⟨c0, c1, c2, c3, rfl⟩
+  refine ⟨k * c0, k * c1, k * c2, k * c3, ?_⟩
+  z_ring
+
+theorem inSpan4_add {B : Int} {g0 g1 g2 g3 z w : QElem B}
+    (hz : InSpan4 g0 g1 g2 g3 z) (hw : InSpan4 g0 g1 g2 g3 w) :
+    InSpan4 g0 g1 g2 g3 (z + w) := by
+  rcases hz with ⟨c0, c1, c2, c3, rfl⟩
+  rcases hw with ⟨d0, d1, d2, d3, rfl⟩
+  refine ⟨c0 + d0, c1 + d1, c2 + d2, c3 + d3, ?_⟩
+  z_ring
+
+theorem inSpan4_neg {B : Int} {g0 g1 g2 g3 z : QElem B}
+    (h : InSpan4 g0 g1 g2 g3 z) : InSpan4 g0 g1 g2 g3 (-z) := by
+  rcases h with ⟨c0, c1, c2, c3, rfl⟩
+  refine ⟨-c0, -c1, -c2, -c3, ?_⟩
+  z_ring
+
+theorem inSpan4_sub {B : Int} {g0 g1 g2 g3 z w : QElem B}
+    (hz : InSpan4 g0 g1 g2 g3 z) (hw : InSpan4 g0 g1 g2 g3 w) :
+    InSpan4 g0 g1 g2 g3 (z - w) := by
+  have := inSpan4_add hz (inSpan4_neg hw)
+  rwa [sub_eq_add_neg]
+
+theorem inSpan4_mem0 {B : Int} (g0 g1 g2 g3 : QElem B) : InSpan4 g0 g1 g2 g3 g0 :=
+  ⟨1, 0, 0, 0, by z_ring⟩
+
+theorem inSpan4_mem1 {B : Int} (g0 g1 g2 g3 : QElem B) : InSpan4 g0 g1 g2 g3 g1 :=
+  ⟨0, 1, 0, 0, by z_ring⟩
+
+theorem inSpan4_mem2 {B : Int} (g0 g1 g2 g3 : QElem B) : InSpan4 g0 g1 g2 g3 g2 :=
+  ⟨0, 0, 1, 0, by z_ring⟩
+
+theorem inSpan4_mem3 {B : Int} (g0 g1 g2 g3 : QElem B) : InSpan4 g0 g1 g2 g3 g3 :=
+  ⟨0, 0, 0, 1, by z_ring⟩
+
+theorem inSpan4_intDvd {a : Int} {B : Int} {g0 g1 g2 g3 z : QElem B}
+    (h0 : IntDvd a g0) (h1 : IntDvd a g1) (h2 : IntDvd a g2) (h3 : IntDvd a g3)
+    (hz : InSpan4 g0 g1 g2 g3 z) : IntDvd a z := by
+  rcases hz with ⟨c0, c1, c2, c3, rfl⟩
+  exact intDvd_add (intDvd_add (intDvd_add (intDvd_smul h0) (intDvd_smul h1))
+    (intDvd_smul h2)) (intDvd_smul h3)
+
+/-- `unitG x = x + ω` and `unitGbar x = x - ω`, the two generators of `J` and `J̄`. -/
+def unitG (B x : Int) : QElem B := ⟨x, 1⟩
+
+def unitGbar (B x : Int) : QElem B := ⟨x, -1⟩
+
+/-- The `Z`-span of the four products `a²`, `a·(x-ω)`, `(x+ω)·a`, `(x+ω)·(x-ω)`. -/
+def InJJbarSpan (B a x : Int) (z : QElem B) : Prop :=
+  InSpan4 (ofInt (a * a)) (mul (ofInt a) (unitGbar B x))
+    (mul (unitG B x) (ofInt a)) (mul (unitG B x) (unitGbar B x)) z
+
+/-- Full product form of Lemma 16.2's converse for **any** primitive parameter
+`(a, x, c)` with `a c - x² = B`: `J * J̄ = a * O` as subsets of `O`. -/
+theorem ideal_product_full {B a x c : Int} (hdisc : x * x + B = a * c)
+    (hgcd : ∀ g : Int, g ∣ a → g ∣ 2 * x → g ∣ c → g = 1 ∨ g = -1) :
+    ∀ z : QElem B, InJJbarSpan B a x z ↔ IntDvd a z := by
+  intro z
+  constructor
+  · intro hz
+    refine inSpan4_intDvd ?_ ?_ ?_ ?_ hz
+    · -- a²
+      exact ⟨⟨a, rfl⟩, ⟨0, by simp [ofInt]⟩⟩
+    · -- a * (x - ω) = (a x, -a)
+      refine ⟨⟨x, ?_⟩, ⟨-1, ?_⟩⟩
+      · dsimp [mul, ofInt, unitGbar]; grind
+      · dsimp [mul, ofInt, unitGbar]; grind
+    · -- (x + ω) * a = (a x, a)
+      refine ⟨⟨x, ?_⟩, ⟨1, ?_⟩⟩
+      · dsimp [mul, ofInt, unitG]; grind
+      · dsimp [mul, ofInt, unitG]; grind
+    · -- (x + ω)(x - ω) = (x² + B, 0) = (a c, 0)
+      refine ⟨⟨c, ?_⟩, ⟨0, ?_⟩⟩
+      · dsimp [mul, unitG, unitGbar]; grind
+      · dsimp [mul, unitG, unitGbar]; grind
+  · intro hz
+    rcases hz with ⟨⟨p, hp⟩, ⟨q, hq⟩⟩
+    have hbez := three_bezout (a := a) (b := 2 * x) (c := c) hgcd
+    obtain ⟨u, v, w, hcomb⟩ := hbez
+    let G0 : QElem B := ofInt (a * a)
+    let G1 : QElem B := mul (ofInt a) (unitGbar B x)
+    let G2 : QElem B := mul (unitG B x) (ofInt a)
+    let G3 : QElem B := mul (unitG B x) (unitGbar B x)
+    have hspan_a : InSpan4 G0 G1 G2 G3 (ofInt a) := by
+      refine ⟨u, v, v, w, ?_⟩
+      dsimp only [G0, G1, G2, G3, unitG, unitGbar]
+      z_ring
+    -- aω = (0, a) = G2 - x·(a, 0)
+    have hzero_a : InSpan4 G0 G1 G2 G3 (⟨0, a⟩ : QElem B) := by
+      have hsub := inSpan4_sub (inSpan4_mem2 G0 G1 G2 G3) (inSpan4_smul x hspan_a)
+      have heq : G2 - smul x (ofInt a) = (⟨0, a⟩ : QElem B) := by
+        dsimp only [G2, unitG, ofInt]
+        z_ring
+      rwa [heq] at hsub
+    have hzform : z = smul p (ofInt a) + smul q (⟨0, a⟩ : QElem B) := by
+      apply QElem.ext
+      · show z.re = p * a + q * 0
+        rw [hp]; grind
+      · show z.im = p * 0 + q * a
+        rw [hq]; grind
+    have hres : InSpan4 G0 G1 G2 G3 z := by
+      rw [hzform]
+      exact inSpan4_add (inSpan4_smul p hspan_a) (inSpan4_smul q hzero_a)
+    exact hres
+
+theorem ideal_of_reduced_param_full {B a x c : Int} (h : ReducedQuadParam B a x c) :
+    ∀ z : QElem B, InJJbarSpan B a x z ↔ IntDvd a z := by
+  have hdisc : x * x + B = a * c := by have := h.2.2.2.2.1; omega
+  exact ideal_product_full hdisc h.2.2.2.2.2
+
+
+def Squarefree (b : Int) : Prop := ∀ g : Int, g * g ∣ b → g = 1 ∨ g = -1
+
+theorem coprime_sq_left {a b : Int} (h : Coprime a b) : Coprime (a * a) b := by
+  intro g hg1 hg2
+  rcases hg1 with ⟨k1, hk1⟩
+  rcases hg2 with ⟨k2, hk2⟩
+  rcases coprime_bezout h with ⟨u, v, huv⟩
+  apply int_dvd_one
+  refine ⟨u * u * k1 + k2 * (2 * u * v * a + v * v * b), ?_⟩
+  grind
+
+theorem coprime_sq_right {a b : Int} (h : Coprime a b) : Coprime a (b * b) :=
+  coprime_symm (coprime_sq_left (coprime_symm h))
+
+theorem exists_x0 {d b h M : Int} (hd : d = 1 ∨ d = 2) (_hb : 0 < b)
+    (hM : M = b * h * h + d) (hModd : ¬ (2 : Int) ∣ M) (hcop : Coprime h M) :
+    ∃ x0 : Int, M ∣ h * x0 - d ∧ M ∣ x0 * x0 + d * b ∧
+      (∀ g : Int, g ∣ x0 → g ∣ M → g = 1 ∨ g = -1) ∧
+      (∀ g : Int, g ∣ 2 * x0 → g ∣ M → g = 1 ∨ g = -1) ∧
+      (d = 1 ∨ d = 2) ∧ (d = 2 → 2 ∣ x0) := by
+  rcases coprime_bezout hcop with ⟨u, v, huv⟩
+  let x0 : Int := u * d
+  have hx : h * x0 = d - d * v * M := by
+    dsimp [x0]
+    grind
+  have hx1 : M ∣ h * x0 - d := ⟨-(d * v), by grind⟩
+  have hx2 : M ∣ x0 * x0 + d * b := by
+    have hkey : h * h * (x0 * x0 + d * b) = M * (d - 2 * d * d * v + d * d * v * v * M) := by
+      grind
+    have hcop2 : Coprime M (h * h) := coprime_symm (coprime_sq_left hcop)
+    have hmul : M ∣ (x0 * x0 + d * b) * (h * h) := by
+      refine ⟨d - 2 * d * d * v + d * d * v * v * M, ?_⟩
+      rw [Int.mul_comm (x0 * x0 + d * b)]
+      exact hkey
+    exact dvd_of_dvd_mul_coprime (d := M) (p := x0 * x0 + d * b) (c := h * h) hmul hcop2
+  have hgx0 : ∀ g : Int, g ∣ x0 → g ∣ M → g = 1 ∨ g = -1 := by
+    intro g hgx hgM
+    have hg_d : g ∣ d := by
+      rcases hgx with ⟨k, hk⟩
+      rcases hgM with ⟨l, hl⟩
+      refine ⟨h * k + d * v * l, ?_⟩
+      grind
+    rcases hd with rfl | rfl
+    · exact int_dvd_one hg_d
+    · rcases int_dvd_two hg_d with h1 | h1 | h2 | h2
+      · left; exact h1
+      · right; exact h1
+      · exfalso; apply hModd; rw [← h2]; exact hgM
+      · exfalso; apply hModd; have hgM' : (-2 : Int) ∣ M := by rw [h2] at hgM; exact hgM
+        exact Int.neg_dvd.mp hgM'
+  have hg2x0 : ∀ g : Int, g ∣ 2 * x0 → g ∣ M → g = 1 ∨ g = -1 := by
+    intro g hg2x hgM
+    have hgodd : ¬ (2 : Int) ∣ g := by
+      intro h2g
+      exact hModd (Int.dvd_trans h2g hgM)
+    have hcopg2 : Coprime g 2 := coprime_two_of_not_dvd_two hgodd
+    have hgx : g ∣ x0 := by
+      apply dvd_of_dvd_mul_coprime (d := g) (p := x0) (c := 2) _ hcopg2
+      rw [Int.mul_comm]
+      exact hg2x
+    exact hgx0 g hgx hgM
+  have hx0even : d = 2 → (2 : Int) ∣ x0 := by
+    intro hd2
+    refine ⟨u, ?_⟩
+    dsimp [x0]
+    rw [hd2]
+    grind
+  exact ⟨x0, hx1, hx2, hgx0, hg2x0, hd, hx0even⟩
+
+theorem squarefree_of_sq_dvd_mul {b d g : Int} (hsq : Squarefree b) (hd : d = 1 ∨ d = 2)
+    (hgodd : ¬ (2 : Int) ∣ g) (h : g * g ∣ d * b) : g = 1 ∨ g = -1 := by
+  rcases hd with rfl | rfl
+  · exact hsq g (by simpa using h)
+  · have hgodd2 : ¬ (2 : Int) ∣ g * g := by
+      intro h2
+      exact hgodd (two_dvd_of_two_dvd_sq h2)
+    have hcop : Coprime (g * g) 2 := coprime_two_of_not_dvd_two hgodd2
+    have hb : g * g ∣ b := by
+      apply dvd_of_dvd_mul_coprime (d := g * g) (p := b) (c := 2) _ hcop
+      rw [Int.mul_comm b 2]
+      exact h
+    exact hsq g hb
+
+
+
+/-- `t` lies in the `Z`-span of the four triple products generating `J^3`,
+where `J = Z a + Z(x + ω)`. -/
+def InJcube (B a x : Int) (t : QElem B) : Prop :=
+  InSpan4 (ofInt (a * a * a)) (mul (ofInt (a * a)) (unitG B x))
+    (mul (ofInt a) (mul (unitG B x) (unitG B x)))
+    (mul (mul (unitG B x) (unitG B x)) (unitG B x)) t
+
+/-- `z` lies in the `Z`-span of the four triple products generating `Lbar^3`,
+where `Lbar = Z w + Z(x0 - ω)`. -/
+def InLbarCube (B w x0 : Int) (z : QElem B) : Prop :=
+  InSpan4 (ofInt (w * w * w)) (mul (ofInt (w * w)) (unitGbar B x0))
+    (mul (ofInt w) (mul (unitGbar B x0) (unitGbar B x0)))
+    (mul (mul (unitGbar B x0) (unitGbar B x0)) (unitGbar B x0)) z
+
+/-- `z` lies in the `Z`-span of the four triple products generating `L^3`,
+where `L = Z w + Z(x0 + ω)`. -/
+def InLcube (B w x0 : Int) (z : QElem B) : Prop :=
+  InSpan4 (ofInt (w * w * w)) (mul (ofInt (w * w)) (unitG B x0))
+    (mul (ofInt w) (mul (unitG B x0) (unitG B x0)))
+    (mul (mul (unitG B x0) (unitG B x0)) (unitG B x0)) z
+
+/-- If `J * Jbar = aO` for `J = Z a + Z(x + ω)`, then `a, 2x, c` have no
+common divisor: the integer span of the four additive generators of
+`J Jbar / a` contains `1`, so `1 = p a + 2 q x + s c`. -/
+theorem gcd_of_JJbar_eq {B a x c : Int} (hdisc : x * x + B = a * c) (ha : a ≠ 0)
+    (h : ∀ z : QElem B, InJJbarSpan B a x z ↔ IntDvd a z) :
+    ∀ g : Int, g ∣ a → g ∣ 2 * x → g ∣ c → g = 1 ∨ g = -1 := by
+  intro g hga hg2x hgc
+  have haO : IntDvd (B := B) a (ofInt a) := by
+    refine ⟨⟨1, ?_⟩, ⟨0, ?_⟩⟩
+    · simp [ofInt]
+    · simp [ofInt]
+  have hspan : InJJbarSpan B a x (ofInt a) := (h (ofInt a)).mpr haO
+  rcases hspan with ⟨c0, c1, c2, c3, hc⟩
+  have hre : a = c0 * (a * a) + c1 * (a * x) + c2 * (x * a) + c3 * (x * x + B) := by
+    have h := congrArg QElem.re hc
+    simp only [ofInt, unitG, unitGbar, add, mul, smul, HAdd.hAdd, Add.add] at h
+    grind
+  have him : c1 * (-a) + c2 * a = 0 := by
+    have h := congrArg QElem.im hc
+    simp only [ofInt, unitG, unitGbar, add, mul, smul, HAdd.hAdd, Add.add] at h
+    grind
+  have hc12 : c2 = c1 := by
+    have h2 : a * (c2 - c1) = 0 := by grind
+    have h3 : a * (c2 - c1) = a * 0 := by rw [h2]; grind
+    have h4 := Int.eq_of_mul_eq_mul_left ha h3
+    omega
+  have hone : 1 = c0 * a + 2 * c1 * x + c3 * c := by
+    have h1 : a = a * (c0 * a + 2 * c1 * x + c3 * c) := by
+      rw [hre, hc12]; grind
+    have h2 : a * 1 = a * (c0 * a + 2 * c1 * x + c3 * c) := by
+      rw [Int.mul_one]; exact h1
+    exact Int.eq_of_mul_eq_mul_left ha h2
+  rcases hga with ⟨ka, hka⟩
+  rcases hg2x with ⟨k2, hk2⟩
+  rcases hgc with ⟨kc, hkc⟩
+  have hg1 : g ∣ 1 := by
+    rw [hone]
+    refine ⟨c0 * ka + c1 * k2 + c3 * kc, ?_⟩
+    have h2x : 2 * c1 * x = c1 * (2 * x) := by grind
+    rw [h2x, hk2, hka, hkc]
+    grind
+  exact int_dvd_one hg1
+
+theorem int_shift_helper (x0 w u v h : Int) (huv : u * (2 * x0) + v * w = 1) :
+    2 * x0 * (h * u) = h - w * (h * v) := by
+  have h1 : u * (2 * x0) = 1 - v * w := by omega
+  calc
+    2 * x0 * (h * u) = h * (u * (2 * x0)) := by ac_rfl
+    _ = h * (1 - v * w) := by rw [h1]
+    _ = h - h * (v * w) := by rw [Int.mul_sub, Int.mul_one]
+    _ = h - w * (h * v) := by ac_rfl
+
+/-- `beta_mem_L2`, d=1 branch: with w = D E and e = x0 + ω, `beta = ⟨1,h⟩` lies in
+`L² = Z w² + Z(w e) + Z e²`. -/
+theorem beta_mem_L2_d1 {b h M D E w x0 c k : Int}
+    (hD : 0 < D) (hE : 0 < E)
+    (hM : M = b * h * h + 1) (hDE : M = D * D * (E * E * E))
+    (hw : w = D * E)
+    (hx : h * x0 = 1 + k * M)
+    (hc : x0 * x0 + b = w * c)
+    (hModd : ¬ (2 : Int) ∣ M) :
+    ∃ A B C : Int, (⟨1, h⟩ : QElem b) =
+      smul A (ofInt w * ofInt w) + smul B (ofInt w * unitG b x0) +
+        smul C (unitG b x0 * unitG b x0) := by
+  have hwne : w ≠ 0 := by
+    have hwpos : 0 < w := by rw [hw]; exact Int.mul_pos hD hE
+    omega
+  have hwM : w ∣ M := by
+    rw [hw, hDE]
+    exact ⟨D * E * E, by grind⟩
+  have hw2M : w * w ∣ M := by
+    rw [hw, hDE]
+    exact ⟨E, by grind⟩
+  have hcop_wh : Coprime w h := by
+    intro g hgw hgh
+    have hgM : g ∣ M := Int.dvd_trans hgw hwM
+    have h1 : g ∣ h * x0 := Int.dvd_mul_of_dvd_left (c := x0) hgh
+    have h2 : g ∣ k * M := Int.dvd_mul_of_dvd_right (b := k) hgM
+    have h3 : g ∣ h * x0 - k * M := Int.dvd_sub h1 h2
+    rw [hx] at h3
+    have h4 : 1 + k * M - k * M = 1 := by omega
+    rw [h4] at h3
+    exact int_dvd_one h3
+  have hcop2 : Coprime (2 * x0) w := by
+    intro g hg2 hgw
+    have hgM : g ∣ M := Int.dvd_trans hgw hwM
+    have hgodd : ¬ (2 : Int) ∣ g := by
+      intro h2
+      exact hModd (Int.dvd_trans h2 hgM)
+    have hcopg2 : Coprime g 2 := coprime_two_of_not_dvd_two hgodd
+    have hgx : g ∣ x0 := by
+      apply dvd_of_dvd_mul_coprime (d := g) (p := x0) (c := 2) _ hcopg2
+      rw [Int.mul_comm]
+      exact hg2
+    have h1 : g ∣ h * x0 := Int.dvd_mul_of_dvd_right (b := h) hgx
+    have h2 : g ∣ k * M := Int.dvd_mul_of_dvd_right (b := k) hgM
+    have h3 : g ∣ h * x0 - k * M := Int.dvd_sub h1 h2
+    rw [hx] at h3
+    have h4 : 1 + k * M - k * M = 1 := by omega
+    rw [h4] at h3
+    exact int_dvd_one h3
+  obtain ⟨u, v, huv⟩ := coprime_bezout hcop2
+  let C : Int := h * u
+  let B : Int := h * v
+  have hBC : 2 * x0 * C = h - w * B := by
+    dsimp only [C, B]
+    exact int_shift_helper x0 w u v h huv
+  have hcop_w2_h2 : Coprime (w * w) (h * h) :=
+    coprime_sq_left (coprime_sq_right hcop_wh)
+  have hkey : h * h * (x0 * x0 + b) = M * (2 * k + k * k * M + 1) := by
+    have h1 : h * h * (x0 * x0 + b) = (h * x0) * (h * x0) + h * h * b := by grind
+    rw [h1, hx, hM]
+    grind
+  have hw2dvd : w * w ∣ x0 * x0 + b := by
+    have h1 : w * w ∣ h * h * (x0 * x0 + b) := by
+      rw [hkey]
+      rcases hw2M with ⟨q, hq⟩
+      refine ⟨q * (2 * k + k * k * M + 1), ?_⟩
+      rw [hq]
+      grind
+    have h2 : w * w ∣ (x0 * x0 + b) * (h * h) := by
+      rw [Int.mul_comm (x0 * x0 + b) (h * h)]
+      exact h1
+    exact dvd_of_dvd_mul_coprime (d := w * w) (p := x0 * x0 + b) (c := h * h) h2 hcop_w2_h2
+  obtain ⟨q, hq⟩ := hw2dvd
+  have hcw : c = w * q := by
+    have h1 : w * c = w * (w * q) := by
+      rw [← hc, hq]
+      grind
+    exact Int.eq_of_mul_eq_mul_left hwne h1
+  let A : Int := C * q - k * E
+  have hA : A * w = C * c - k * D * E * E := by
+    dsimp only [A]
+    rw [hcw, hw]
+    grind
+  have hBw : B * w = h - 2 * x0 * C := by
+    have h := hBC
+    rw [Int.mul_comm w B] at h
+    omega
+  refine ⟨A, B, C, ?_⟩
+  apply QElem.ext
+  · -- real part
+    symm
+    dsimp only [smul, ofInt, unitG, add, mul, HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
+    change A * (w * w - (b * 0) * 0) + B * (w * x0 - (b * 0) * 1) + C * (x0 * x0 - (b * 1) * 1) = 1
+    simp only [Int.mul_zero, Int.mul_one, Int.sub_zero]
+    rw [← Int.mul_assoc A w w, ← Int.mul_assoc B w x0, hA, hBw]
+    have hx2 : x0 * x0 = w * c - b := by omega
+    have hx2' : 2 * x0 * C * x0 = 2 * C * (x0 * x0) := by ac_rfl
+    rw [Int.sub_mul, Int.sub_mul]
+    rw [hx2', hx2]
+    rw [Int.mul_sub]
+    rw [Int.mul_assoc C c w, Int.mul_comm c w]
+    have hK : k * D * E * E * w = k * M := by
+      rw [hDE, hw]; ac_rfl
+    rw [hK]
+    have h2a : 2 * C * (w * c) = 2 * (C * (w * c)) := by ac_rfl
+    have h2b : 2 * C * b = 2 * (C * b) := by ac_rfl
+    rw [h2a, h2b, Int.mul_sub, Int.mul_sub]
+    omega
+  · -- imaginary part
+    symm
+    dsimp only [smul, ofInt, unitG, add, mul, HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
+    change A * ((w * 0) + 0 * w) + B * ((w * 1) + 0 * x0) + C * ((x0 * 1) + 1 * x0) = h
+    simp only [Int.mul_zero, Int.zero_mul, Int.mul_one, Int.zero_add, Int.add_zero, Int.one_mul]
+    have hwx : x0 + x0 = 2 * x0 := by omega
+    rw [hwx, Int.mul_comm C (2 * x0), hBw]
+    omega
+
 end TwoLatticeIdealDescent
 
-/-! ## Axiom audit -/
 
+namespace TwoLatticeIdealDescent
+open QElem
+
+theorem beta_mem_L2_d2_real_aux
+    (b h M w0 E c r C Bq C1 q kp A : Int)
+    (hBq : w0 * Bq = h - 4 * r * C1)
+    (hcq : c = w0 * q)
+    (h2r2b : 2 * r * r + b = w0 * c)
+    (hrx : h * r = 1 + kp * M)
+    (hM : M = w0 * w0 * E)
+    (hA : A = C1 * q - kp * E)
+    (hC : C = 2 * C1) :
+    A * (2 * w0) * (2 * w0) + Bq * (2 * w0) * (2 * r) +
+      C * ((2 * r) * (2 * r) - 2 * b) = 4 := by
+  have hA' : A * (2 * w0) * (2 * w0) = 4 * C1 * (w0 * c) - 4 * kp * M := by
+    have e : A * (2 * w0) * (2 * w0) = 4 * (w0 * w0 * A) := by
+      have h4 : (4 : Int) = 2 * 2 := by decide
+      rw [h4]; ac_rfl
+    rw [e, hA, Int.mul_sub, Int.mul_sub]
+    have e1 : 4 * (w0 * w0 * (C1 * q)) = 4 * C1 * (w0 * c) := by rw [hcq]; ac_rfl
+    have e2 : 4 * (w0 * w0 * (kp * E)) = 4 * kp * M := by rw [hM]; ac_rfl
+    rw [e1, e2]
+  have hB' : Bq * (2 * w0) * (2 * r) = 4 * r * h - 16 * r * r * C1 := by
+    have e : Bq * (2 * w0) * (2 * r) = 4 * r * (w0 * Bq) := by
+      have h4 : (4 : Int) = 2 * 2 := by decide
+      rw [h4]; ac_rfl
+    rw [e, hBq, Int.mul_sub]
+    have e2 : 4 * r * (4 * r * C1) = 16 * r * r * C1 := by
+      have h16 : (16 : Int) = 4 * 4 := by decide
+      rw [h16]; ac_rfl
+    rw [e2]
+  have hC' : C * ((2 * r) * (2 * r) - 2 * b) = 8 * C1 * r * r - 4 * C1 * b := by
+    rw [hC, Int.mul_sub]
+    have e1 : (2 * C1) * ((2 * r) * (2 * r)) = 8 * C1 * r * r := by
+      have h8 : (8 : Int) = 2 * 2 * 2 := by decide
+      rw [h8]; ac_rfl
+    have e2 : (2 * C1) * (2 * b) = 4 * C1 * b := by
+      have h4 : (4 : Int) = 2 * 2 := by decide
+      rw [h4]; ac_rfl
+    rw [e1, e2]
+  rw [hA', hB', hC']
+  have hsum : 4 * C1 * (w0 * c) - 16 * r * r * C1 + 8 * C1 * r * r - 4 * C1 * b = 0 := by
+    have hb : 4 * C1 * (w0 * c) = 4 * C1 * (2 * r * r + b) := by rw [← h2r2b]
+    rw [hb, Int.mul_add]
+    have e1 : 4 * C1 * (2 * r * r) = 8 * (C1 * r * r) := by
+      have h4 : (4 : Int) = 2 * 2 := by decide
+      have h8 : (8 : Int) = 2 * 2 * 2 := by decide
+      rw [h4, h8]; ac_rfl
+    have e2 : 16 * r * r * C1 = 16 * (C1 * r * r) := by ac_rfl
+    have e3 : 8 * C1 * r * r = 8 * (C1 * r * r) := by ac_rfl
+    have e4 : 4 * C1 * b = 4 * (C1 * b) := by ac_rfl
+    rw [e1, e2, e3, e4]
+    omega
+  have hrh : 4 * r * h = 4 + 4 * kp * M := by
+    have e : 4 * r * h = 4 * (h * r) := by ac_rfl
+    rw [e, hrx, Int.mul_add, Int.mul_one]
+    have e2 : 4 * (kp * M) = 4 * kp * M := by ac_rfl
+    rw [e2]
+  have hrearr : 4 * C1 * (w0 * c) - 4 * kp * M + (4 * r * h - 16 * r * r * C1) +
+      (8 * C1 * r * r - 4 * C1 * b) =
+      (4 * C1 * (w0 * c) - 16 * r * r * C1 + 8 * C1 * r * r - 4 * C1 * b) +
+        (4 * r * h - 4 * kp * M) := by omega
+  rw [hrearr, hsum, hrh]
+  omega
+
+
+/-- `beta_mem_L2`, d=2 branch: with `w = 2 D E` and `e = x0 + ω`, `beta = ⟨4,2h⟩` lies in
+`L² = Z w² + Z(w e) + Z e²`. -/
+theorem beta_mem_L2_d2 {b h M D E w x0 c k : Int}
+    (hD : 0 < D) (hE : 0 < E)
+    (hM : M = b * h * h + 2) (hDE : M = D * D * (E * E * E))
+    (hw : w = 2 * D * E)
+    (hx : h * x0 = 2 + k * M)
+    (hc : x0 * x0 + 2 * b = w * c)
+    (hx0even : (2 : Int) ∣ x0)
+    (hModd : ¬ (2 : Int) ∣ M)
+    (hcop : Coprime h M) (hk : (2 : Int) ∣ k) :
+    ∃ A Bq C : Int, (⟨4, 2 * h⟩ : QElem (2 * b)) =
+      smul A (ofInt w * ofInt w) + smul Bq (ofInt w * unitG (2 * b) x0) +
+        smul C (unitG (2 * b) x0 * unitG (2 * b) x0) := by
+  let w0 : Int := D * E
+  have hw0pos : 0 < w0 := by dsimp only [w0]; exact Int.mul_pos hD hE
+  have hw0ne : w0 ≠ 0 := by omega
+  have hw' : w = 2 * w0 := by dsimp only [w0]; rw [hw]; ac_rfl
+  have hDE' : M = w0 * w0 * E := by dsimp only [w0]; rw [hDE]; ac_rfl
+  have hw0M : w0 ∣ M := ⟨w0 * E, by rw [hDE']; ac_rfl⟩
+  have hw0sqM : w0 * w0 ∣ M := ⟨E, hDE'⟩
+  have hcop_h_w0 : Coprime h w0 := coprime_of_dvd_right hcop hw0M
+  have hw0odd : ¬ (2 : Int) ∣ w0 := by
+    intro h2
+    have h2sq : (2 : Int) ∣ w0 * w0 := Int.dvd_trans h2 ⟨w0, by ac_rfl⟩
+    exact hModd (Int.dvd_trans h2sq hw0sqM)
+  rcases hx0even with ⟨r, hr⟩
+  rcases hk with ⟨kp, hkp⟩
+  have hrx : h * r = 1 + kp * M := by
+    have hx' : 2 * (h * r) = 2 + 2 * (kp * M) := by
+      rw [hr, hkp] at hx
+      calc 2 * (h * r) = h * (2 * r) := by ac_rfl
+        _ = 2 + (2 * kp) * M := hx
+        _ = 2 + 2 * (kp * M) := by ac_rfl
+    have hx2 : 2 * (h * r) = 2 * (1 + kp * M) := by
+      rw [hx', Int.mul_add, Int.mul_one]
+    exact Int.eq_of_mul_eq_mul_left (by omega) hx2
+  have hbM : h * h * b = M - 2 := by
+    rw [hM]
+    have e : h * h * b = b * h * h := by ac_rfl
+    omega
+  have hnum : h * h * (2 * r * r + b) = M * (4 * kp + 2 * kp * kp * M + 1) := by
+    have h1 : h * h * (2 * r * r + b) = 2 * (h * r) * (h * r) + h * h * b := by
+      rw [Int.mul_add]; ac_rfl
+    rw [h1, hrx, hbM]
+    grind
+  have hMdiv : M ∣ h * h * (2 * r * r + b) := ⟨4 * kp + 2 * kp * kp * M + 1, hnum⟩
+  have hw0sq_hh : w0 * w0 ∣ h * h * (2 * r * r + b) := Int.dvd_trans hw0sqM hMdiv
+  have hcop_w0sq_hh2 : Coprime (w0 * w0) (h * h) := by
+    have h1 : Coprime (h * h) w0 := coprime_sq_left hcop_h_w0
+    have h2 : Coprime w0 (h * h) := coprime_symm h1
+    exact coprime_sq_left h2
+  have h2r2b_div : w0 * w0 ∣ 2 * r * r + b := by
+    have h1 : w0 * w0 ∣ (2 * r * r + b) * (h * h) := by
+      rw [Int.mul_comm (2 * r * r + b) (h * h)]
+      exact hw0sq_hh
+    exact dvd_of_dvd_mul_coprime (d := w0 * w0) (p := 2 * r * r + b) (c := h * h) h1 hcop_w0sq_hh2
+  obtain ⟨q0, hq0⟩ := h2r2b_div
+  have h2r2b : 2 * r * r + b = w0 * c := by
+    have hc' : (2 * r) * (2 * r) + 2 * b = (2 * w0) * c := by
+      rw [hr, hw'] at hc
+      exact hc
+    have hc2 : 2 * (2 * r * r + b) = 2 * (w0 * c) := by grind
+    exact Int.eq_of_mul_eq_mul_left (by omega) hc2
+  have hcq0 : c = w0 * q0 := by
+    have h1 : w0 * c = w0 * (w0 * q0) := by
+      rw [← h2r2b, hq0]
+      ac_rfl
+    exact Int.eq_of_mul_eq_mul_left hw0ne h1
+  let q : Int := q0
+  have hcq : c = w0 * q := hcq0
+  have hcop2r_w0 : Coprime (2 * r) w0 := by
+    intro g hg2r hgw
+    have hgM : g ∣ M := Int.dvd_trans hgw hw0M
+    have hgodd : ¬ (2 : Int) ∣ g := by
+      intro h2
+      exact hw0odd (Int.dvd_trans h2 hgw)
+    have hcopg2 : Coprime g 2 := coprime_two_of_not_dvd_two hgodd
+    have hgr : g ∣ r := by
+      apply dvd_of_dvd_mul_coprime (d := g) (p := r) (c := 2) _ hcopg2
+      rw [Int.mul_comm r 2]
+      exact hg2r
+    have h1 : g ∣ h * r := by
+      rcases hgr with ⟨t, ht⟩
+      exact ⟨h * t, by rw [ht]; ac_rfl⟩
+    have h2 : g ∣ kp * M := by
+      rcases hgM with ⟨t, ht⟩
+      exact ⟨kp * t, by rw [ht]; ac_rfl⟩
+    have h3 : g ∣ h * r - kp * M := Int.dvd_sub h1 h2
+    rw [hrx] at h3
+    have h4 : 1 + kp * M - kp * M = 1 := by omega
+    rw [h4] at h3
+    exact int_dvd_one h3
+  obtain ⟨u, v, huv⟩ := coprime_bezout hcop2r_w0
+  let C0 : Int := h * u
+  let B0 : Int := h * v
+  have hBC0 : 2 * r * C0 = h - w0 * B0 := by
+    dsimp only [C0, B0]
+    exact int_shift_helper r w0 u v h huv
+  rcases even_or_odd C0 with ⟨C1, hC1⟩ | ⟨C1, hC1⟩
+  · -- C0 even
+    let Bq : Int := B0
+    have hBq : w0 * Bq = h - 4 * r * C1 := by
+      dsimp only [Bq]
+      have e : 2 * r * (2 * C1) = 4 * r * C1 := by
+        have h4 : (4 : Int) = 2 * 2 := by decide
+        rw [h4]; ac_rfl
+      rw [hC1] at hBC0
+      rw [e] at hBC0
+      omega
+    let A : Int := C1 * q - kp * E
+    have hCpar : C0 = 2 * C1 := hC1
+    refine ⟨A, Bq, C0, ?_⟩
+    apply QElem.ext
+    · -- real part
+      symm
+      dsimp only [smul, ofInt, unitG, add, mul, HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
+      change A * (w * w - ((2 * b) * 0) * 0) + Bq * (w * x0 - ((2 * b) * 0) * 1) +
+          C0 * (x0 * x0 - ((2 * b) * 1) * 1) = 4
+      simp only [Int.mul_zero, Int.mul_one, Int.sub_zero]
+      rw [hw', hr]
+      rw [← Int.mul_assoc A (2 * w0) (2 * w0), ← Int.mul_assoc Bq (2 * w0) (2 * r)]
+      exact beta_mem_L2_d2_real_aux b h M w0 E c r C0 Bq C1 q kp A hBq hcq h2r2b hrx hDE' rfl hCpar
+    · -- imaginary part
+      symm
+      dsimp only [smul, ofInt, unitG, add, mul, HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
+      change A * ((w * 0) + 0 * w) + Bq * ((w * 1) + 0 * x0) +
+          C0 * ((x0 * 1) + 1 * x0) = 2 * h
+      simp only [Int.mul_zero, Int.zero_mul, Int.mul_one, Int.zero_add, Int.add_zero, Int.one_mul]
+      rw [hw', hr, hCpar]
+      grind
+  · -- C0 odd
+    have hw0form : w0 = 2 * (w0 / 2) + 1 := odd_form_of_not_two_dvd hw0odd
+    let C1' : Int := C1 + w0 / 2 + 1
+    let Bq : Int := B0 - 2 * r
+    let C : Int := C0 + w0
+    have hCpar : C = 2 * C1' := by
+      dsimp only [C, C1']
+      omega
+    have hBq : w0 * Bq = h - 4 * r * C1' := by
+      dsimp only [Bq]
+      have h1 : w0 * B0 = h - 2 * r * C0 := by omega
+      have h3 : w0 * (2 * r) = 2 * r * w0 := by ac_rfl
+      calc w0 * (B0 - 2 * r)
+          = w0 * B0 - w0 * (2 * r) := by rw [Int.mul_sub]
+        _ = (h - 2 * r * C0) - 2 * r * w0 := by rw [h1, h3]
+        _ = h - (2 * r * C0 + 2 * r * w0) := by omega
+        _ = h - 2 * r * (C0 + w0) := by rw [Int.mul_add]
+        _ = h - 2 * r * (2 * C1') := by rw [← hCpar]
+        _ = h - 4 * r * C1' := by
+            have e : 2 * r * (2 * C1') = 4 * r * C1' := by
+              have h4' : (4 : Int) = 2 * 2 := by decide
+              rw [h4']; ac_rfl
+            rw [e]
+    let A : Int := C1' * q - kp * E
+    refine ⟨A, Bq, C, ?_⟩
+    apply QElem.ext
+    · -- real part
+      symm
+      dsimp only [smul, ofInt, unitG, add, mul, HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
+      change A * (w * w - ((2 * b) * 0) * 0) + Bq * (w * x0 - ((2 * b) * 0) * 1) +
+          C * (x0 * x0 - ((2 * b) * 1) * 1) = 4
+      simp only [Int.mul_zero, Int.mul_one, Int.sub_zero]
+      rw [hw', hr]
+      rw [← Int.mul_assoc A (2 * w0) (2 * w0), ← Int.mul_assoc Bq (2 * w0) (2 * r)]
+      exact beta_mem_L2_d2_real_aux b h M w0 E c r C Bq C1' q kp A hBq hcq h2r2b hrx hDE' rfl hCpar
+    · -- imaginary part
+      symm
+      dsimp only [smul, ofInt, unitG, add, mul, HMul.hMul, Mul.mul, HAdd.hAdd, Add.add]
+      change A * ((w * 0) + 0 * w) + Bq * ((w * 1) + 0 * x0) +
+          C * ((x0 * 1) + 1 * x0) = 2 * h
+      simp only [Int.mul_zero, Int.zero_mul, Int.mul_one, Int.zero_add, Int.add_zero, Int.one_mul]
+      rw [hw', hr, hCpar]
+      grind
+
+
+open QElem
+
+local macro "z_ring" : tactic =>
+  `(tactic| (ext <;> simp only [HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, Neg.neg,
+    HMul.hMul, Mul.mul, Zero.zero, One.one, OfNat.ofNat, add, sub, neg, mul, conj, smul,
+    ofInt, zero, one, omega, norm] <;> grind))
+
+local macro "z_simp" : tactic =>
+  `(tactic| (simp only [HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, Neg.neg,
+    HMul.hMul, Mul.mul, Zero.zero, One.one, OfNat.ofNat, add, sub, neg, mul, conj, smul,
+    ofInt, zero, one, omega, norm] <;> grind))
+
+/-! ## Block C: shortest vector in `L = InLat B w x0`, determinant basis, and `g0` -/
+
+/-- Existence of a nonzero element of minimal norm in `L = Z w + Z (x0 + ω)`. -/
+theorem exists_shortest_L {B w x0 : Int} (hB : 0 < B) (hw : 0 < w) :
+    ∃ z : QElem B, InLat B w x0 z ∧ z ≠ 0 ∧
+      ∀ z' : QElem B, InLat B w x0 z' → z' ≠ 0 → norm z ≤ norm z' := by
+  have hmem : ∃ z : QElem B, InLat B w x0 z ∧ z ≠ 0 := by
+    refine ⟨ofInt w, ?_, ?_⟩
+    · refine ⟨1, ?_⟩
+      show (ofInt w).re - x0 * (ofInt w).im = w * 1
+      simp [ofInt]
+    · intro h
+      have h1 : (ofInt (B := B) w).re = 0 := by rw [h]; rfl
+      have h2 : w = 0 := by simpa [ofInt] using h1
+      omega
+  have key : ∀ n : Nat, ∀ z : QElem B, InLat B w x0 z → z ≠ 0 → (norm z).natAbs = n →
+      ∃ z0 : QElem B, InLat B w x0 z0 ∧ z0 ≠ 0 ∧ (norm z0).natAbs ≤ n ∧
+        ∀ z' : QElem B, InLat B w x0 z' → z' ≠ 0 → norm z0 ≤ norm z' := by
+    intro n
+    induction n using Nat.strongRecOn with
+    | ind n ih =>
+      intro z hz hz0 hn
+      by_cases hlt : ∃ z' : QElem B, InLat B w x0 z' ∧ z' ≠ 0 ∧ norm z' < norm z
+      · rcases hlt with ⟨z', hz', hz'0, hlt'⟩
+        have hnn' : 0 ≤ norm z' := norm_nonneg hB z'
+        have hltn : (norm z').natAbs < n := by
+          rw [← hn]
+          exact Int.natAbs_lt_natAbs_of_nonneg_of_lt hnn' hlt'
+        obtain ⟨z0, hz0m, hz00, hle0, hmin⟩ := ih (norm z').natAbs hltn z' hz' hz'0 rfl
+        refine ⟨z0, hz0m, hz00, ?_, hmin⟩
+        have hle : norm z0 ≤ norm z := hmin z hz hz0
+        have hA : ((norm z0).natAbs : Int) = norm z0 :=
+          Int.natAbs_of_nonneg (norm_nonneg hB z0)
+        have hBz : ((norm z).natAbs : Int) = norm z :=
+          Int.natAbs_of_nonneg (norm_nonneg hB z)
+        rw [hn] at hBz
+        omega
+      · refine ⟨z, hz, hz0, ?_, ?_⟩
+        · have hA : ((norm z).natAbs : Int) = norm z :=
+            Int.natAbs_of_nonneg (norm_nonneg hB z)
+          have hBz : ((norm z).natAbs : Int) = norm z :=
+            Int.natAbs_of_nonneg (norm_nonneg hB z)
+          rw [hn] at hBz
+          omega
+        · intro z' hz' hz'0
+          have hle : ¬ norm z' < norm z := fun hlt' => hlt ⟨z', hz', hz'0, hlt'⟩
+          omega
+  rcases hmem with ⟨z0, hz0, hz00⟩
+  obtain ⟨z, hz, hz0', hle, hmin⟩ := key (norm z0).natAbs z0 hz0 hz00 rfl
+  exact ⟨z, hz, hz0', hmin⟩
+
+/-- A shortest nonzero element of `L` has coprime coordinates in the basis `(w, x0+ω)`:
+if `z = ⟨A*w + Bz*x0, Bz⟩` is nonzero and of minimal norm in `L`, then
+`gcd(A, Bz) = 1` in the Bezout sense. -/
+theorem shortest_primitive {B w x0 A Bz : Int} (hB : 0 < B) (_hw : 0 < w)
+    (hz0 : (⟨A * w + Bz * x0, Bz⟩ : QElem B) ≠ 0)
+    (hmin : ∀ z' : QElem B, InLat B w x0 z' → z' ≠ 0 →
+      norm (⟨A * w + Bz * x0, Bz⟩ : QElem B) ≤ norm z') :
+    ∀ g : Int, g ∣ A → g ∣ Bz → g = 1 ∨ g = -1 := by
+  intro g hgA hgB
+  by_cases htriv : g = 1 ∨ g = -1
+  · exact htriv
+  · exfalso
+    rcases hgA with ⟨a, ha⟩
+    rcases hgB with ⟨b, hb⟩
+    have hz0' : ¬ (A = 0 ∧ Bz = 0) := by
+      intro hAB
+      apply hz0
+      apply QElem.ext
+      · show A * w + Bz * x0 = 0
+        rw [hAB.1, hAB.2]
+        grind
+      · show Bz = 0
+        exact hAB.2
+    have hg2 : 2 ≤ g.natAbs := by
+      have hpos : 0 < g.natAbs := by
+        rw [Int.natAbs_pos]
+        intro h0
+        apply hz0'
+        constructor
+        · rw [h0] at ha
+          rw [ha]
+          grind
+        · rw [h0] at hb
+          rw [hb]
+          grind
+      have hne1 : g ≠ 1 := fun h1 => htriv (Or.inl h1)
+      have hne1' : g ≠ -1 := fun h1 => htriv (Or.inr h1)
+      have h := Int.natAbs_eq g
+      rcases h with h | h <;> omega
+    -- z' with coordinates (a, b)
+    let z' : QElem B := ⟨a * w + b * x0, b⟩
+    have hz'L : InLat B w x0 z' := by
+      refine ⟨a, ?_⟩
+      show (a * w + b * x0) - x0 * b = w * a
+      grind
+    have hz'0 : z' ≠ 0 := by
+      intro h
+      apply hz0
+      apply QElem.ext
+      · have h1 : z'.re = 0 := by rw [h]; rfl
+        have h1' : a * w + b * x0 = 0 := h1
+        show A * w + Bz * x0 = 0
+        rw [ha, hb]
+        grind
+      · have h2 : z'.im = 0 := by rw [h]; rfl
+        have h2' : b = 0 := h2
+        show Bz = 0
+        rw [hb, h2']
+        grind
+    -- z = g • z'
+    have hzg : (⟨A * w + Bz * x0, Bz⟩ : QElem B) = smul g z' := by
+      apply QElem.ext
+      · show A * w + Bz * x0 = g * (a * w + b * x0)
+        rw [ha, hb]
+        grind
+      · show Bz = g * b
+        rw [hb]
+    have hnorm' : 0 < norm z' := norm_pos_of_ne_zero hB hz'0
+    have hnormz : norm (⟨A * w + Bz * x0, Bz⟩ : QElem B) = norm z' * (g * g) := by
+      rw [hzg, norm_smul]
+      grind
+    have hg2' : 1 < g * g := by
+      have hsq : g * g = (g.natAbs : Int) * (g.natAbs : Int) := by
+        have h1 := Int.natAbs_of_nonneg (int_mul_self_nonneg g)
+        rw [Int.natAbs_mul] at h1
+        push_cast at h1
+        rw [← h1]
+      have hcast : (2 : Int) ≤ (g.natAbs : Int) := by exact_mod_cast hg2
+      rw [hsq]
+      have := Int.mul_le_mul hcast hcast (by omega) (by omega)
+      omega
+    have hlt : norm z' < norm (⟨A * w + Bz * x0, Bz⟩ : QElem B) := by
+      rw [hnormz]
+      have h1 : 1 * norm z' < (g * g) * norm z' :=
+        Int.mul_lt_mul_of_pos_right hg2' hnorm'
+      rw [Int.one_mul] at h1
+      rw [Int.mul_comm (norm z') (g * g)]
+      exact h1
+    have hle := hmin z' hz'L hz'0
+    omega
+
+/-- Given coprime coordinates `(A, Bz)` of `z` in `L`, there is `u ∈ L` with
+`det(z, u) = -w`. -/
+theorem exists_det_basis {B w x0 A Bz : Int}
+    (hprim : ∀ g : Int, g ∣ A → g ∣ Bz → g = 1 ∨ g = -1) :
+    ∃ u : QElem B, InLat B w x0 u ∧
+      (A * w + Bz * x0) * u.im - Bz * u.re = -w := by
+  have hgcd : ∀ g : Int, g ∣ A → g ∣ Bz → g ∣ (0 : Int) → g = 1 ∨ g = -1 := by
+    intro g h1 h2 h3
+    exact hprim g h1 h2
+  obtain ⟨p, q, r, hcomb⟩ := three_bezout (a := A) (b := Bz) (c := 0) hgcd
+  have hpq : p * A + q * Bz = 1 := by
+    have h0 : r * 0 = 0 := by grind
+    rw [h0] at hcomb
+    omega
+  refine ⟨⟨q * w - p * x0, -p⟩, ?_, ?_⟩
+  · refine ⟨q, ?_⟩
+    show (q * w - p * x0) - x0 * (-p) = w * q
+    grind
+  · show (A * w + Bz * x0) * (-p) - Bz * (q * w - p * x0) = -w
+    have h1 : p * A + q * Bz = 1 := hpq
+    grind
+
+/-- Algebraic content of `g0 = z·ū/w` and `a = N(z)/w` in coordinates. -/
+theorem g0_of_det {B w x0 A Bz C D c_r : Int}
+    (hc : x0 * x0 + B = w * c_r)
+    (hdet : (A * w + Bz * x0) * D - Bz * (C * w + D * x0) = -w) :
+    mul (⟨A * w + Bz * x0, Bz⟩ : QElem B) (conj (⟨C * w + D * x0, D⟩ : QElem B)) =
+      smul w (⟨A * C * w + A * D * x0 + Bz * C * x0 + Bz * D * c_r, 1⟩ : QElem B) ∧
+    norm (⟨A * w + Bz * x0, Bz⟩ : QElem B) =
+      w * (A * A * w + 2 * A * Bz * x0 + Bz * Bz * c_r) := by
+  constructor
+  · apply QElem.ext
+    · show (A * w + Bz * x0) * (C * w + D * x0) - B * Bz * (-D) =
+        w * (A * C * w + A * D * x0 + Bz * C * x0 + Bz * D * c_r)
+      grind
+    · show (A * w + Bz * x0) * (-D) + Bz * (C * w + D * x0) = w * 1
+      grind
+  · show (A * w + Bz * x0) * (A * w + Bz * x0) + B * Bz * Bz =
+      w * (A * A * w + 2 * A * Bz * x0 + Bz * Bz * c_r)
+    grind
+
+/-! ## Block D: `w ∣ x0² + B`, and the shortest-vector data package -/
+
+/-- From `M = b h² + d = D² E³` odd, `M ∣ x0² + d b`, `x0` even when `d = 2`, we get
+`w = d D E ∣ x0² + d b`. -/
+theorem w_dvd_x0_sq {d b M D E x0 : Int}
+    (hd : d = 1 ∨ d = 2) (hDE : M = D * D * (E * E * E))
+    (hModd : ¬ (2 : Int) ∣ M)
+    (hx0b : M ∣ x0 * x0 + d * b) (hx0even : d = 2 → (2 : Int) ∣ x0) :
+    d * D * E ∣ x0 * x0 + d * b := by
+  obtain ⟨k, hk⟩ : ∃ k : Int, x0 * x0 + d * b = M * k := hx0b
+  rcases hd with hd1 | hd2
+  · subst hd1
+    refine ⟨D * (E * E) * k, ?_⟩
+    rw [hk, hDE]
+    grind
+  · subst hd2
+    rcases hx0even rfl with ⟨u, hu⟩
+    have hk2 : 2 * (2 * u * u + b) = M * k := by
+      rw [hu] at hk
+      grind
+    have hcop : Coprime M 2 := coprime_two_of_not_dvd_two hModd
+    have hMdvd : M ∣ 2 * u * u + b := by
+      have h1 : M ∣ (2 * u * u + b) * 2 := by
+        have he : (2 * u * u + b) * 2 = 2 * (2 * u * u + b) := by grind
+        rw [he]
+        exact ⟨k, hk2⟩
+      exact dvd_of_dvd_mul_coprime h1 hcop
+    rcases hMdvd with ⟨k2, hk2'⟩
+    refine ⟨D * (E * E) * k2, ?_⟩
+    rw [hu]
+    have h2 : (2 * u) * (2 * u) + 2 * b = 2 * (2 * u * u + b) := by grind
+    rw [h2, hk2', hDE]
+    grind
+
+/-- All numerical data attached to a shortest nonzero vector `z` of
+`L = Z w + Z (x0 + ω)` (with `w ∣ x0² + B`), including `u` with `det(z,u) = -w`,
+its coordinates in `L`, and the element `g0 = z·ū/w = ⟨x0g, 1⟩`. -/
+theorem shortest_data {B w x0 : Int} (hB : 0 < B) (hw : 0 < w) (hx : w ∣ x0 * x0 + B) :
+    ∃ (z u : QElem B) (A Bz C D c_r a x0g c0 : Int),
+      z = ⟨A * w + Bz * x0, Bz⟩ ∧ u = ⟨C * w + D * x0, D⟩ ∧
+      InLat B w x0 z ∧ InLat B w x0 u ∧ z ≠ 0 ∧
+      (A * w + Bz * x0) * D - Bz * (C * w + D * x0) = -w ∧
+      x0 * x0 + B = w * c_r ∧
+      mul z (conj u) = smul w (⟨x0g, 1⟩ : QElem B) ∧
+      norm z = w * a ∧ norm u = w * c0 ∧ x0g * x0g + B = a * c0 ∧
+      0 < a ∧ a ≤ c0 ∧
+      (∀ l : QElem B, InLat B w x0 l → l ≠ 0 → norm z ≤ norm l) := by
+  obtain ⟨z, hz, hz0, hmin⟩ := exists_shortest_L hB hw
+  have hzL : InLat B w x0 z := hz
+  obtain ⟨A, hA⟩ : ∃ A : Int, z.re - x0 * z.im = w * A := hz
+  have hzform : z = ⟨A * w + z.im * x0, z.im⟩ := by
+    apply QElem.ext
+    · show z.re = A * w + z.im * x0
+      grind
+    · rfl
+  have hz0' : (⟨A * w + z.im * x0, z.im⟩ : QElem B) ≠ 0 := by
+    rw [← hzform]
+    exact hz0
+  have hmin' : ∀ z' : QElem B, InLat B w x0 z' → z' ≠ 0 →
+      norm (⟨A * w + z.im * x0, z.im⟩ : QElem B) ≤ norm z' := by
+    intro z' h1 h2
+    have hn : norm (⟨A * w + z.im * x0, z.im⟩ : QElem B) = norm z := by
+      rw [← hzform]
+    rw [hn]
+    exact hmin z' h1 h2
+  have hprim : ∀ g : Int, g ∣ A → g ∣ z.im → g = 1 ∨ g = -1 :=
+    shortest_primitive (B := B) (w := w) (x0 := x0) (A := A) (Bz := z.im) hB hw hz0' hmin'
+  obtain ⟨u, huL, hdet⟩ :=
+    exists_det_basis (B := B) (w := w) (x0 := x0) (A := A) (Bz := z.im) hprim
+  have huL' : InLat B w x0 u := huL
+  obtain ⟨C, hC⟩ : ∃ C : Int, u.re - x0 * u.im = w * C := huL
+  have huform : u = ⟨C * w + u.im * x0, u.im⟩ := by
+    apply QElem.ext
+    · show u.re = C * w + u.im * x0
+      grind
+    · rfl
+  have hdet' : (A * w + z.im * x0) * u.im - z.im * (C * w + u.im * x0) = -w := by
+    rw [huform] at hdet
+    exact hdet
+  obtain ⟨c_r, hcr⟩ : ∃ c_r : Int, x0 * x0 + B = w * c_r := hx
+  let aE : Int := A * A * w + 2 * A * z.im * x0 + z.im * z.im * c_r
+  let x0gE : Int := A * C * w + A * u.im * x0 + z.im * C * x0 + z.im * u.im * c_r
+  let c0E : Int := C * C * w + 2 * C * u.im * x0 + u.im * u.im * c_r
+  have hzu0 :=
+    (g0_of_det (B := B) (w := w) (x0 := x0) (A := A) (Bz := z.im) (C := C) (D := u.im)
+      (c_r := c_r) hcr hdet').1
+  have hNz0 :=
+    (g0_of_det (B := B) (w := w) (x0 := x0) (A := A) (Bz := z.im) (C := C) (D := u.im)
+      (c_r := c_r) hcr hdet').2
+  have hzu : mul z (conj u) = smul w (⟨x0gE, 1⟩ : QElem B) := by
+    dsimp only [x0gE]
+    rw [hzform, huform]
+    exact hzu0
+  have hNz : norm z = w * aE := by
+    dsimp only [aE]
+    rw [hzform]
+    exact hNz0
+  have hNu : norm u = w * c0E := by
+    dsimp only [c0E]
+    rw [huform]
+    z_simp
+  have hg0norm : x0gE * x0gE + B = aE * c0E := by
+    have h1 : norm (mul z (conj u)) = norm z * norm (conj u) := norm_mul z (conj u)
+    rw [norm_conj] at h1
+    have h2 : norm (mul z (conj u)) = norm (smul w (⟨x0gE, 1⟩ : QElem B)) := by rw [hzu]
+    rw [norm_smul] at h2
+    have hnormg : norm (⟨x0gE, 1⟩ : QElem B) = x0gE * x0gE + B := by z_simp
+    rw [hnormg] at h2
+    rw [hNz, hNu] at h1
+    have heq : w * w * (x0gE * x0gE + B) = w * w * (aE * c0E) := by
+      rw [← h2, h1]
+      grind
+    have hw2 : w * w ≠ 0 := by
+      intro h0
+      rcases Int.mul_eq_zero.mp h0 with h' | h' <;> omega
+    exact Int.eq_of_mul_eq_mul_left hw2 heq
+  have ha_pos : 0 < aE := by
+    have hNpos : 0 < norm z := norm_pos_of_ne_zero hB hz0
+    have hwa : 0 < w * aE := by rw [← hNz]; exact hNpos
+    by_cases h : 0 < aE
+    · exact h
+    · exfalso
+      have hle : aE ≤ 0 := by omega
+      have h1 : w * aE ≤ w * 0 := Int.mul_le_mul_of_nonneg_left hle (by omega)
+      rw [Int.mul_zero] at h1
+      omega
+  have hu0 : u ≠ 0 := by
+    intro h0
+    have huim : u.im = 0 := by rw [h0]; rfl
+    have hure : u.re = 0 := by rw [h0]; rfl
+    rw [huim, hure] at hdet
+    omega
+  have hle : aE ≤ c0E := by
+    have hge : norm z ≤ norm u := hmin u huL' hu0
+    rw [hNz, hNu] at hge
+    by_cases hle0 : aE ≤ c0E
+    · exact hle0
+    · exfalso
+      have hc : c0E < aE := by omega
+      have h1 := Int.mul_lt_mul_of_pos_left hc hw
+      omega
+  have hminZ : ∀ l : QElem B, InLat B w x0 l → l ≠ 0 → norm z ≤ norm l := by
+    intro l h1 h2
+    exact hmin l h1 h2
+  refine ⟨z, u, A, z.im, C, u.im, c_r, aE, x0gE, c0E,
+    hzform, huform, hzL, huL', hz0, hdet', hcr, hzu, hNz, hNu, hg0norm, ha_pos, hle, hminZ⟩
+
+/-! ## Block D3: reduction of the shortest-vector parameter to `ReducedQuadParam`
+
+From a shortest nonzero `z` of `L = Z w + Z (x0 + ω)` and a basis `u` with
+`det(z,u) = -w`, we have `g0 = z·ū/w = ⟨x0g, 1⟩` in `J = Z a + Z (x0g + ω)`,
+`a = N(z)/w`, `x0g² + B = a c0`. Reducing `x0g` modulo `a` gives `x ∈ [0, a/2]`
+and `c`, possibly after conjugating `J`; the conjugate branch flips the sign of `h`
+in the RHS `d + hh ω`. We record the explicit element `l` of `L` (or `L̄`)
+satisfying `w·(x + ω) = zt · l`, from which `c = N(l)/w ≥ N(z)/w = a`. -/
+
+theorem reduce_shortest {B w x0 a x0g c0 : Int}
+    (hw : 0 < w) (ha : 0 < a)
+    (z u : QElem B)
+    (hzL : InLat B w x0 z) (huL : InLat B w x0 u)
+    (hzu : mul z (conj u) = smul w (⟨x0g, 1⟩ : QElem B))
+    (hNz : norm z = w * a)
+    (hg0 : x0g * x0g + B = a * c0)
+    (hgcd0 : ∀ g : Int, g ∣ a → g ∣ 2 * x0g → g ∣ c0 → g = 1 ∨ g = -1)
+    (hmin : ∀ l : QElem B, InLat B w x0 l → l ≠ 0 → norm z ≤ norm l) :
+    (∃ x c : Int, x = x0g % a ∧ 2 * x ≤ a ∧
+      (unitG B x) = unitG B x ∧
+      mul z (conj u - smul (x0g / a) (conj z)) = smul w (unitG B x) ∧
+      norm (conj u - smul (x0g / a) (conj z)) = w * c ∧
+      norm z = w * a ∧ ReducedQuadParam B a x c) ∨
+    (∃ x c : Int, x = a - x0g % a ∧ 2 * (x0g % a) > a ∧
+      mul (conj z) (smul (x0g / a + 1) z - u) = smul w (unitG B x) ∧
+      norm (smul (x0g / a + 1) z - u) = w * c ∧
+      norm (conj z) = w * a ∧ ReducedQuadParam B a x c) := by
+  let q : Int := x0g / a
+  let xr : Int := x0g % a
+  have hx0g : x0g = a * q + xr := by
+    have h := Int.emod_add_mul_ediv x0g a
+    dsimp only [q, xr]
+    rw [Int.add_comm] at h
+    exact h.symm
+  have hxr0 : 0 ≤ xr := Int.emod_nonneg x0g (by omega)
+  have hxrlt : xr < a := Int.emod_lt_of_pos x0g ha
+  have hw0 : w ≠ 0 := by omega
+  have ha0 : a ≠ 0 := by omega
+  have hzz : mul z (conj z) = smul w (ofInt a) := by
+    change z * conj z = smul w (ofInt a)
+    rw [mul_conj, hNz]
+    apply QElem.ext <;> dsimp [smul, ofInt] <;> grind
+  have hzz' : mul (conj z) z = smul w (ofInt a) := by
+    change conj z * z = smul w (ofInt a)
+    rw [mul_comm, mul_conj, hNz]
+    apply QElem.ext <;> dsimp [smul, ofInt] <;> grind
+  have hzu' : mul (conj z) u = smul w (⟨x0g, -1⟩ : QElem B) := by
+    have h := congrArg conj hzu
+    have hl : conj (mul z (conj u)) = mul (conj z) u := by z_ring
+    rw [hl] at h
+    have hr : conj (smul w (⟨x0g, 1⟩ : QElem B)) = smul w (⟨x0g, -1⟩ : QElem B) := by
+      apply QElem.ext <;> dsimp [smul, conj] <;> grind
+    rw [hr] at h
+    exact h
+  by_cases hcase : 2 * xr ≤ a
+  · -- first branch: no conjugation, x = xr
+    let base : Int := c0 - 2 * q * x0g + q * q * a
+    let lbar : QElem B := conj u - smul q (conj z)
+    have hdisc : xr * xr + B = a * base := by
+      have hxr : xr = x0g - a * q := by omega
+      dsimp only [base]
+      rw [hxr]
+      grind
+    have hlbar_mem : InLatConj B w x0 lbar := by
+      rw [inLat_conj_iff]
+      have hcl : conj lbar = u - smul q z := by
+        dsimp only [lbar]
+        z_ring
+      rw [hcl]
+      exact inLat_sub huL (inLat_smul q hzL)
+    have hrel : mul z lbar = smul w (unitG B xr) := by
+      have h1 : mul z lbar = mul z (conj u) - smul q (mul z (conj z)) := by
+        dsimp only [lbar]
+        z_ring
+      rw [h1, hzu, hzz]
+      dsimp only [unitG, ofInt]
+      rw [hx0g]
+      z_ring
+    have hNl : norm lbar = w * base := by
+      have hn1 : norm (mul z lbar) = norm z * norm lbar := norm_mul z lbar
+      have h2 : norm (mul z lbar) = norm (smul w (unitG B xr)) := by rw [hrel]
+      have h3 : norm (smul w (unitG B xr)) = w * w * (xr * xr + B) := by
+        rw [norm_smul]
+        have hg : norm (unitG B xr) = xr * xr + B := by dsimp only [unitG]; z_simp
+        rw [hg]
+      rw [h2, hNz, h3, hdisc] at hn1
+      have heq : w * a * norm lbar = w * a * (w * base) := by
+        rw [← hn1]
+        grind
+      have hwa : w * a ≠ 0 := by
+        intro h0; rcases Int.mul_eq_zero.mp h0 with h' | h' <;> omega
+      exact Int.eq_of_mul_eq_mul_left hwa heq
+    have hlL : InLat B w x0 (conj lbar) := by
+      rw [← inLat_conj_iff]
+      exact hlbar_mem
+    have hl0 : conj lbar ≠ 0 := by
+      intro h0
+      have hlbar0 : lbar = 0 := by
+        have h1 : conj (conj lbar) = conj (0 : QElem B) := by rw [h0]
+        have h2 : conj (0 : QElem B) = 0 := by z_simp
+        rw [conj_conj, h2] at h1
+        exact h1
+      rw [hlbar0] at hrel
+      have h0' : mul z (0 : QElem B) = 0 := mul_zero z
+      rw [h0'] at hrel
+      have him := congrArg (fun r : QElem B => r.im) hrel
+      have h00 : (0 : QElem B).im = 0 := rfl
+      rw [h00] at him
+      dsimp [smul, unitG] at him
+      omega
+    have hleN : norm z ≤ norm (conj lbar) := hmin (conj lbar) hlL hl0
+    have hnorml : norm (conj lbar) = w * base := by rw [norm_conj, hNl]
+    rw [hNz, hnorml] at hleN
+    have hge : a ≤ base := by
+      by_cases h : a ≤ base
+      · exact h
+      · exfalso
+        have hlt : base < a := by omega
+        have h1 := Int.mul_lt_mul_of_pos_left hlt hw
+        omega
+    have hgcd : ∀ g : Int, g ∣ a → g ∣ 2 * xr → g ∣ base → g = 1 ∨ g = -1 := by
+      intro g h1 h2 h3
+      apply hgcd0 g h1
+      · have he2 : 2 * x0g = a * (2 * q) + 2 * xr := by rw [hx0g]; grind
+        rw [he2]
+        exact Int.dvd_add (Int.dvd_mul_of_dvd_left (c := 2 * q) h1) h2
+      · have he2 : 2 * x0g = a * (2 * q) + 2 * xr := by rw [hx0g]; grind
+        have hd2 : g ∣ 2 * x0g := by
+          rw [he2]
+          exact Int.dvd_add (Int.dvd_mul_of_dvd_left (c := 2 * q) h1) h2
+        have hc0 : c0 = base + q * (2 * x0g) - q * q * a := by dsimp only [base]; grind
+        rw [hc0]
+        exact Int.dvd_sub (Int.dvd_add h3 (Int.dvd_mul_of_dvd_right (b := q) hd2))
+          (Int.dvd_mul_of_dvd_right (b := q * q) h1)
+    refine Or.inl ⟨xr, base, rfl, hcase, rfl, hrel, hNl, hNz, ?_⟩
+    refine ⟨?_, hge, ?_, hcase, ?_, hgcd⟩
+    · omega
+    · omega
+    · omega
+  · -- second branch: conjugation, x = a - xr
+    let base : Int := c0 - 2 * q * x0g + q * q * a
+    let c : Int := base - 2 * xr + a
+    let l : QElem B := smul (q + 1) z - u
+    have hxr : xr = x0g - a * q := by omega
+    have hbase : xr * xr + B = a * base := by
+      dsimp only [base]
+      rw [hxr]
+      grind
+    have hl_mem : InLat B w x0 l := by
+      dsimp only [l]
+      exact inLat_sub (inLat_smul (q + 1) hzL) huL
+    have hrel : mul (conj z) l = smul w (unitG B (a - xr)) := by
+      have h1 : mul (conj z) l = smul (q + 1) (mul (conj z) z) - mul (conj z) u := by
+        dsimp only [l]
+        z_ring
+      rw [h1, hzz', hzu']
+      dsimp only [unitG, ofInt]
+      rw [hxr]
+      z_ring
+    have hdisc : (a - xr) * (a - xr) + B = a * c := by
+      have h1 : a * c = xr * xr + B - 2 * a * xr + a * a := by
+        dsimp only [c, base]
+        grind
+      rw [h1]
+      grind
+    have hNl : norm l = w * c := by
+      have hn1 : norm (mul (conj z) l) = norm (conj z) * norm l := norm_mul (conj z) l
+      have h2 : norm (mul (conj z) l) = norm (smul w (unitG B (a - xr))) := by rw [hrel]
+      have h3 : norm (smul w (unitG B (a - xr))) = w * w * ((a - xr) * (a - xr) + B) := by
+        rw [norm_smul]
+        have hg : norm (unitG B (a - xr)) = (a - xr) * (a - xr) + B := by dsimp only [unitG]; z_simp
+        rw [hg]
+      rw [h2, norm_conj, hNz, h3, hdisc] at hn1
+      have heq : w * a * norm l = w * a * (w * c) := by
+        rw [← hn1]
+        grind
+      have hwa : w * a ≠ 0 := by
+        intro h0; rcases Int.mul_eq_zero.mp h0 with h' | h' <;> omega
+      exact Int.eq_of_mul_eq_mul_left hwa heq
+    have hl0 : l ≠ 0 := by
+      intro h0
+      rw [h0] at hrel
+      have h0' : mul (conj z) (0 : QElem B) = 0 := mul_zero (conj z)
+      rw [h0'] at hrel
+      have him := congrArg (fun r : QElem B => r.im) hrel
+      have h00 : (0 : QElem B).im = 0 := rfl
+      rw [h00] at him
+      dsimp [smul, unitG] at him
+      omega
+    have hleN : norm z ≤ norm l := hmin l hl_mem hl0
+    rw [hNz, hNl] at hleN
+    have hge : a ≤ c := by
+      by_cases h : a ≤ c
+      · exact h
+      · exfalso
+        have hlt : c < a := by omega
+        have h1 := Int.mul_lt_mul_of_pos_left hlt hw
+        omega
+    have hnormzt : norm (conj z) = w * a := by rw [norm_conj, hNz]
+    have hgcd : ∀ g : Int, g ∣ a → g ∣ 2 * (a - xr) → g ∣ c → g = 1 ∨ g = -1 := by
+      intro g h1 h2 h3
+      have h2r : g ∣ 2 * xr := by
+        have he : 2 * xr = 2 * a - 2 * (a - xr) := by omega
+        rw [he]
+        exact Int.dvd_sub (Int.dvd_mul_of_dvd_right (b := 2) h1) h2
+      have h3b : g ∣ base := by
+        have he : base = c + 2 * xr - a := by dsimp only [c]; omega
+        rw [he]
+        exact Int.dvd_sub (Int.dvd_add h3 h2r) h1
+      apply hgcd0 g h1
+      · have he2 : 2 * x0g = a * (2 * q) + 2 * xr := by rw [hx0g]; grind
+        rw [he2]
+        exact Int.dvd_add (Int.dvd_mul_of_dvd_left (c := 2 * q) h1) h2r
+      · have he2 : 2 * x0g = a * (2 * q) + 2 * xr := by rw [hx0g]; grind
+        have hd2 : g ∣ 2 * x0g := by
+          rw [he2]
+          exact Int.dvd_add (Int.dvd_mul_of_dvd_left (c := 2 * q) h1) h2r
+        have hc0 : c0 = base + q * (2 * x0g) - q * q * a := by dsimp only [base]; grind
+        rw [hc0]
+        exact Int.dvd_sub (Int.dvd_add h3b (Int.dvd_mul_of_dvd_right (b := q) hd2))
+          (Int.dvd_mul_of_dvd_right (b := q * q) h1)
+    refine Or.inr ⟨a - xr, c, rfl, by omega, hrel, hNl, hnormzt, ?_⟩
+    refine ⟨?_, hge, ?_, ?_, ?_, hgcd⟩
+    · omega
+    · omega
+    · omega
+    · omega
+
+
+
+
+
+
+
+
+/-! ## Block D4a: coprimality of `(w, 2 x0, c_r)` and `L L̄ = w O`
+
+`L = Z w + Z(x0 + ω)` with `w = d D E`. We show `gcd(w, 2 x0, c_r) = 1` where
+`x0² + B = w c_r`, using the coprimality properties of `x0` from `exists_x0`.
+Then `ideal_product_full` gives `L · L̄ = w O` as spans (`InJJbarSpan` ↔ `IntDvd w`). -/
+
+theorem not_two_dvd_of_dvd_odd {g m : Int} (hgm : g ∣ m) (hm : ¬ (2 : Int) ∣ m) :
+    ¬ (2 : Int) ∣ g := by
+  intro h2
+  exact hm (Int.dvd_trans h2 hgm)
+
+theorem odd_dvd_x0 {g x0 : Int} (hg : ¬ (2 : Int) ∣ g) (h : g ∣ 2 * x0) : g ∣ x0 := by
+  have hcop : Coprime g 2 := coprime_two_of_not_dvd_two hg
+  have h' : g ∣ x0 * 2 := by
+    have he : 2 * x0 = x0 * 2 := by grind
+    rwa [he] at h
+  exact dvd_of_dvd_mul_coprime h' hcop
+
+theorem gcd_w_2x0_c_r {d b M D E w x0 c_r : Int}
+    (hd : d = 1 ∨ d = 2)
+    (hDE : M = D * D * (E * E * E)) (hw : w = d * D * E)
+    (hbodd : ¬ (2 : Int) ∣ b) (hModd : ¬ (2 : Int) ∣ M)
+    (hx0even : d = 2 → (2 : Int) ∣ x0)
+    (hcop1 : ∀ g : Int, g ∣ x0 → g ∣ M → g = 1 ∨ g = -1)
+    (hc : x0 * x0 + d * b = w * c_r) :
+    ∀ g : Int, g ∣ w → g ∣ 2 * x0 → g ∣ c_r → g = 1 ∨ g = -1 := by
+  intro g hgw hg2x hgcr
+  rcases hd with hd1 | hd2
+  · -- d = 1: w = D E, so g ∣ M
+    subst hd1
+    have hw1 : w = D * E := by rw [hw]; grind
+    have hgDE : g ∣ D * E := by rwa [hw1] at hgw
+    have hgM : g ∣ M := by
+      rw [hDE]
+      have heq : D * D * (E * E * E) = (D * E) * (D * (E * E)) := by grind
+      rw [heq]
+      exact Int.dvd_mul_of_dvd_left hgDE
+    -- g divides w = D E which is odd because M = D²E³ is odd
+    have hM' : M = (D * E) * (D * (E * E)) := by
+      rw [hDE]; grind
+    have hwodd2 : ¬ (2 : Int) ∣ w := by
+      intro h2
+      rw [hw1] at h2
+      have hM2 : (2 : Int) ∣ M := by
+        rw [hM']
+        exact Int.dvd_mul_of_dvd_left h2
+      exact hModd hM2
+    have hgodd : ¬ (2 : Int) ∣ g := not_two_dvd_of_dvd_odd hgw hwodd2
+    have hgx0 : g ∣ x0 := odd_dvd_x0 hgodd hg2x
+    exact hcop1 g hgx0 hgM
+  · -- d = 2: w = 2 D E; c_r is odd, so g is odd, hence g ∣ D E ∣ M
+    subst hd2
+    have hw2 : w = 2 * (D * E) := by rw [hw]; grind
+    have hcrodd : ¬ (2 : Int) ∣ c_r := by
+      intro h2
+      rcases hx0even rfl with ⟨s, hs⟩
+      rcases h2 with ⟨t, ht⟩
+      have h1 : (2 * s) * (2 * s) + 2 * b = (2 * (D * E)) * (2 * t) := by
+        rw [← hs, ← ht, ← hw2]
+        exact hc
+      have hb2 : b = 2 * (D * E * t - s * s) := by grind
+      exact hbodd ⟨D * E * t - s * s, hb2⟩
+    have hgodd : ¬ (2 : Int) ∣ g := by
+      intro h2g
+      exact hcrodd (Int.dvd_trans h2g hgcr)
+    have hgw' : g ∣ (D * E) * 2 := by
+      have he : 2 * (D * E) = (D * E) * 2 := by grind
+      rw [hw2, he] at hgw
+      exact hgw
+    have hgDE : g ∣ D * E :=
+      dvd_of_dvd_mul_coprime hgw' (coprime_two_of_not_dvd_two hgodd)
+    have hgM : g ∣ M := by
+      rw [hDE]
+      have heq : D * D * (E * E * E) = (D * E) * (D * (E * E)) := by grind
+      rw [heq]
+      exact Int.dvd_mul_of_dvd_left hgDE
+    have hgx0 : g ∣ x0 := odd_dvd_x0 hgodd hg2x
+    exact hcop1 g hgx0 hgM
+
+/-- `L L̄ = w O` as spans, for `L = Z w + Z(x0 + ω)` with `x0² + B = w c_r`. -/
+theorem LLbar_eq_wO {B w x0 c_r : Int}
+    (hdisc : x0 * x0 + B = w * c_r)
+    (hgcd : ∀ g : Int, g ∣ w → g ∣ 2 * x0 → g ∣ c_r → g = 1 ∨ g = -1) :
+    ∀ z : QElem B, InJJbarSpan B w x0 z ↔ IntDvd w z :=
+  ideal_product_full hdisc hgcd
+
+/-! ## Block D4b: the shortest-vector parameters satisfy `J0 = Z a + Z(x0g + ω)` and `J0 J̄0 = a O` -/
+
+/-- `z = A w + Bz (x0 + ω)` in coordinates. -/
+def zJ (B w x0 A Bz : Int) : QElem B := ⟨A * w + Bz * x0, Bz⟩
+
+/-- `e = z (x0 − ω) / w = (A x0 + Bz c_r, −A)`. -/
+def eJ (B x0 A Bz c_r : Int) : QElem B := ⟨A * x0 + Bz * c_r, -A⟩
+
+local macro "q_simp" : tactic =>
+  `(tactic| (simp only [HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, Neg.neg,
+    HMul.hMul, Mul.mul, Zero.zero, One.one, OfNat.ofNat,
+    QElem.add, QElem.sub, QElem.neg, QElem.mul, QElem.conj, QElem.smul,
+    QElem.ofInt, QElem.zero, QElem.one, QElem.omega, QElem.norm,
+    zJ, eJ, unitG, unitGbar] <;> grind))
+
+local macro "q_ring" : tactic =>
+  `(tactic| (apply QElem.ext <;> q_simp))
+
+theorem shortest_J_lin {B w x0 A Bz C Dv a x0g c_r : Int}
+    (hw : w ≠ 0) (hdet : A * Dv - Bz * C = -1)
+    (hzz : (A * w + Bz * x0) * (A * w + Bz * x0) + B * Bz * Bz = w * a)
+    (hzu : (A * w + Bz * x0) * (C * w + Dv * x0) + B * Bz * Dv = w * x0g)
+    (hc : x0 * x0 + B = w * c_r) :
+    (ofInt a = smul A (zJ B w x0 A Bz) + smul Bz (eJ B x0 A Bz c_r)) ∧
+    (unitG B x0g = smul C (zJ B w x0 A Bz) + smul Dv (eJ B x0 A Bz c_r)) ∧
+    (zJ B w x0 A Bz = smul (-Dv) (ofInt a) + smul Bz (unitG B x0g)) ∧
+    (eJ B x0 A Bz c_r = smul C (ofInt a) - smul A (unitG B x0g)) ∧
+    (unitGbar B x0g = smul C (conj (zJ B w x0 A Bz)) + smul Dv (conj (eJ B x0 A Bz c_r))) ∧
+    (conj (zJ B w x0 A Bz) = smul (-Dv) (ofInt a) + smul Bz (unitGbar B x0g)) ∧
+    (conj (eJ B x0 A Bz c_r) = smul C (ofInt a) - smul A (unitGbar B x0g)) := by
+  have ha_eq : a = A * A * w + 2 * A * Bz * x0 + Bz * Bz * c_r := by
+    have h2 : w * (A * A * w + 2 * A * Bz * x0 + Bz * Bz * c_r) = w * a := by
+      rw [← hzz]
+      grind
+    exact (Int.eq_of_mul_eq_mul_left hw h2).symm
+  have hx0g_eq : x0g = C * (A * w + Bz * x0) + Dv * (A * x0 + Bz * c_r) := by
+    have h2 : w * (C * (A * w + Bz * x0) + Dv * (A * x0 + Bz * c_r)) = w * x0g := by
+      rw [← hzu]
+      calc w * (C * (A * w + Bz * x0) + Dv * (A * x0 + Bz * c_r))
+          = C * A * w * w + C * Bz * w * x0 + Dv * A * w * x0 + Dv * Bz * (w * c_r) := by grind
+        _ = C * A * w * w + C * Bz * w * x0 + Dv * A * w * x0 + Dv * Bz * (x0 * x0 + B) := by rw [← hc]
+        _ = (A * w + Bz * x0) * (C * w + Dv * x0) + B * Bz * Dv := by grind
+    exact (Int.eq_of_mul_eq_mul_left hw h2).symm
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · q_ring
+  · rw [hx0g_eq]
+    q_ring
+  · rw [hx0g_eq, ha_eq]
+    q_ring
+  · rw [hx0g_eq, ha_eq]
+    q_ring
+  · rw [hx0g_eq]
+    q_ring
+  · rw [hx0g_eq, ha_eq]
+    q_ring
+  · rw [hx0g_eq, ha_eq]
+    q_ring
+
+theorem J0_iff_ze {B w x0 A Bz C Dv a x0g c_r : Int}
+    (hw : w ≠ 0) (hdet : A * Dv - Bz * C = -1)
+    (hzz : (A * w + Bz * x0) * (A * w + Bz * x0) + B * Bz * Bz = w * a)
+    (hzu : (A * w + Bz * x0) * (C * w + Dv * x0) + B * Bz * Dv = w * x0g)
+    (hc : x0 * x0 + B = w * c_r) :
+    ∀ y : QElem B,
+      InLat B a x0g y ↔ ∃ p q : Int, y = smul p (zJ B w x0 A Bz) + smul q (eJ B x0 A Bz c_r) := by
+  intro y
+  obtain ⟨h1, h2, h3, h4, -, -, -⟩ := shortest_J_lin hw hdet hzz hzu hc
+  constructor
+  · intro hy
+    rw [inLat_iff_basis] at hy
+    obtain ⟨u, v, rfl⟩ := hy
+    refine ⟨u * A + v * C, u * Bz + v * Dv, ?_⟩
+    have hye : (⟨u * a + v * x0g, v⟩ : QElem B) = smul u (ofInt a) + smul v (unitG B x0g) := by
+      q_ring
+    rw [hye, h1, h2]
+    q_ring
+  · rintro ⟨p, q, rfl⟩
+    rw [h3, h4]
+    rw [inLat_iff_basis]
+    refine ⟨-(p * Dv) + q * C, p * Bz - q * A, ?_⟩
+    q_ring
+
+theorem J0Jbar_iff {B w x0 A Bz C Dv a x0g c_r c0 : Int}
+    (hw : w ≠ 0) (hdet : A * Dv - Bz * C = -1)
+    (hzz : (A * w + Bz * x0) * (A * w + Bz * x0) + B * Bz * Bz = w * a)
+    (hzu : (A * w + Bz * x0) * (C * w + Dv * x0) + B * Bz * Dv = w * x0g)
+    (hc : x0 * x0 + B = w * c_r)
+    (hg0 : x0g * x0g + B = a * c0)
+    (hLspan : InJJbarSpan B w x0 (ofInt w)) :
+    ∀ y : QElem B, InJJbarSpan B a x0g y ↔ IntDvd a y := by
+  intro y
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := shortest_J_lin hw hdet hzz hzu hc
+  have ha_eq : a = A * A * w + 2 * A * Bz * x0 + Bz * Bz * c_r := by
+    have h2 : w * (A * A * w + 2 * A * Bz * x0 + Bz * Bz * c_r) = w * a := by
+      rw [← hzz]
+      grind
+    exact (Int.eq_of_mul_eq_mul_left hw h2).symm
+  let z0 : QElem B := zJ B w x0 A Bz
+  let e0 : QElem B := eJ B x0 A Bz c_r
+  let g0 : QElem B := unitG B x0g
+  let gb0 : QElem B := unitGbar B x0g
+  have hzb : z0 = smul (-Dv) (ofInt a) + smul Bz g0 := h3
+  have heb : e0 = smul C (ofInt a) - smul A g0 := h4
+  have hzbb : conj z0 = smul (-Dv) (ofInt a) + smul Bz gb0 := h6
+  have hebb : conj e0 = smul C (ofInt a) - smul A gb0 := h7
+  have hP1 : InJJbarSpan B a x0g (mul z0 (conj z0)) := by
+    unfold InJJbarSpan
+    refine ⟨Dv * Dv, -Dv * Bz, -Bz * Dv, Bz * Bz, ?_⟩
+    rw [hzbb, hzb]
+    dsimp only [g0, gb0]
+    q_simp
+  have hP2 : InJJbarSpan B a x0g (mul z0 (conj e0)) := by
+    unfold InJJbarSpan
+    refine ⟨-Dv * C, Dv * A, Bz * C, -Bz * A, ?_⟩
+    rw [hebb, hzb]
+    dsimp only [g0, gb0]
+    q_simp
+  have hP3 : InJJbarSpan B a x0g (mul e0 (conj z0)) := by
+    unfold InJJbarSpan
+    refine ⟨-C * Dv, C * Bz, A * Dv, -A * Bz, ?_⟩
+    rw [hzbb, heb]
+    dsimp only [g0, gb0]
+    q_simp
+  have hP4 : InJJbarSpan B a x0g (mul e0 (conj e0)) := by
+    unfold InJJbarSpan
+    refine ⟨C * C, -C * A, -A * C, A * A, ?_⟩
+    rw [hebb, heb]
+    dsimp only [g0, gb0]
+    q_simp
+  have hZ0 : mul z0 (conj z0) = smul w (ofInt a) := by
+    change z0 * conj z0 = smul w (ofInt a)
+    rw [mul_conj]
+    change ofInt (norm z0) = smul w (ofInt a)
+    have hn : norm z0 = w * a := hzz
+    rw [hn, smul_ofInt]
+  have hZ1 : mul z0 (conj e0) = mul (ofInt a) (unitG B x0) := by
+    dsimp only [z0, e0]
+    clear hw hdet hzz hzu hg0 hLspan y z0 e0 g0 gb0 hzb heb hzbb hebb hP1 hP2 hP3 hP4 hZ0
+    q_ring
+  have hZ2 : mul e0 (conj z0) = mul (ofInt a) (unitGbar B x0) := by
+    dsimp only [z0, e0]
+    clear hw hdet hzz hzu hg0 hLspan y z0 e0 g0 gb0 hzb heb hzbb hebb hP1 hP2 hP3 hP4 hZ0 hZ1
+    q_ring
+  have hZ3 : mul e0 (conj e0) = smul a (ofInt c_r) := by
+    change e0 * conj e0 = smul a (ofInt c_r)
+    rw [mul_conj]
+    change ofInt (norm e0) = smul a (ofInt c_r)
+    have hn : norm e0 = a * c_r := by
+      dsimp only [e0, eJ, norm]
+      have h2 : w * ((A * x0 + Bz * c_r) * (A * x0 + Bz * c_r) + B * (-A) * (-A)) = w * (a * c_r) := by
+        clear hw hdet hzz hzu hg0 hLspan y z0 e0 g0 gb0 hzb heb hzbb hebb hP1 hP2 hP3 hP4 hZ0 hZ1 hZ2
+        grind
+      exact Int.eq_of_mul_eq_mul_left hw h2
+    rw [hn, smul_ofInt]
+  have hOfA : InJJbarSpan B a x0g (ofInt a) := by
+    unfold InJJbarSpan at hLspan
+    rcases hLspan with ⟨α, β, γ, δ, hw_eq⟩
+    have hm1 : mul (ofInt w) (unitGbar B x0) = (⟨w * x0, -w⟩ : QElem B) := by q_ring
+    have hm2 : mul (unitG B x0) (ofInt w) = (⟨x0 * w, w⟩ : QElem B) := by q_ring
+    have hm3 : mul (unitG B x0) (unitGbar B x0) = (⟨x0 * x0 + B, 0⟩ : QElem B) := by q_ring
+    rw [hm1, hm2, hm3] at hw_eq
+    have hre := congrArg (fun r : QElem B => r.re) hw_eq
+    have him := congrArg (fun r : QElem B => r.im) hw_eq
+    dsimp only [HAdd.hAdd, Add.add, QElem.add, add, QElem.smul, smul, QElem.ofInt, ofInt] at hre him
+    simp at hre him
+    have hre' := hre
+    have him' : 0 = -(β * w) + γ * w := by
+      rw [him]; grind
+    have hβγ : β = γ := by
+      have hmul : γ * w = β * w := by omega
+      have h2 : w * γ = w * β := by rw [Int.mul_comm w γ, Int.mul_comm w β]; exact hmul
+      exact (Int.eq_of_mul_eq_mul_left hw h2).symm
+    have hw_scalar : w = α * w * w + 2 * β * w * x0 + δ * w * c_r := by
+      rw [hc] at hre'
+      calc w = α * (w * w) + β * (w * x0) + γ * (x0 * w) + δ * (w * c_r) := hre'
+        _ = α * w * w + 2 * β * w * x0 + δ * w * c_r := by rw [← hβγ]; grind
+    have h1 : 1 = α * w + 2 * β * x0 + δ * c_r := by
+      have h2 : w * (α * w + 2 * β * x0 + δ * c_r) = w * 1 := by
+        rw [Int.mul_one]
+        calc w * (α * w + 2 * β * x0 + δ * c_r) = α * w * w + 2 * β * w * x0 + δ * w * c_r := by grind
+          _ = w := hw_scalar.symm
+      exact (Int.eq_of_mul_eq_mul_left hw h2).symm
+    have hEqA : smul α (mul z0 (conj z0)) + smul β (mul z0 (conj e0) + mul e0 (conj z0)) + smul δ (mul e0 (conj e0)) = ofInt a := by
+      rw [hZ0, hZ1, hZ2, hZ3]
+      apply QElem.ext
+      · dsimp only [HAdd.hAdd, Add.add, HMul.hMul, Mul.mul, QElem.add, add, QElem.mul, mul,
+          QElem.smul, smul, QElem.ofInt, ofInt, unitG, unitGbar]
+        clear hw hdet hzz hzu hc hg0 y z0 e0 g0 gb0 hzb heb hzbb hebb hP1 hP2 hP3 hP4 hZ0 hZ1 hZ2 hZ3 hre him hβγ hw_scalar hw_eq
+        grind
+      · dsimp only [HAdd.hAdd, Add.add, HMul.hMul, Mul.mul, QElem.add, add, QElem.mul, mul,
+          QElem.smul, smul, QElem.ofInt, ofInt, unitG, unitGbar, QElem.sub, sub, QElem.neg, neg]
+        grind
+    have hsum : InJJbarSpan B a x0g
+        (smul α (mul z0 (conj z0)) + smul β (mul z0 (conj e0) + mul e0 (conj z0)) + smul δ (mul e0 (conj e0))) := by
+      apply inSpan4_add
+      · apply inSpan4_add
+        · exact inSpan4_smul α hP1
+        · exact inSpan4_smul β (inSpan4_add hP2 hP3)
+      · exact inSpan4_smul δ hP4
+    rwa [hEqA] at hsum
+  have hAw : InJJbarSpan B a x0g (mul omega (ofInt a)) := by
+    have heq : mul omega (ofInt a) = mul (unitG B x0g) (ofInt a) - smul x0g (ofInt a) := by
+      q_ring
+    rw [heq]
+    apply inSpan4_sub
+    · exact inSpan4_mem2 _ _ _ _
+    · exact inSpan4_smul x0g hOfA
+  have hfwd : InJJbarSpan B a x0g y → IntDvd a y := by
+    have hA0 : IntDvd a (ofInt (a * a)) :=
+      intDvd_iff_exists_smul.mpr ⟨ofInt a, (smul_ofInt (B := B) a a).symm⟩
+    have hA1 : IntDvd a (mul (ofInt a) (unitGbar B x0g)) :=
+      intDvd_iff_exists_smul.mpr ⟨unitGbar B x0g, ofInt_mul a (unitGbar B x0g)⟩
+    have hA2 : IntDvd a (mul (unitG B x0g) (ofInt a)) :=
+      intDvd_iff_exists_smul.mpr ⟨unitG B x0g, by
+        change unitG B x0g * ofInt a = smul a (unitG B x0g)
+        rw [mul_comm, ofInt_mul]⟩
+    have hA3 : IntDvd a (mul (unitG B x0g) (unitGbar B x0g)) := by
+      refine intDvd_iff_exists_smul.mpr ⟨ofInt c0, ?_⟩
+      q_ring
+    intro hy
+    exact inSpan4_intDvd hA0 hA1 hA2 hA3 hy
+  have hbwd : IntDvd a y → InJJbarSpan B a x0g y := by
+    rintro ⟨⟨r0, hr0⟩, ⟨p0, hp0⟩⟩
+    have hy : y = smul a (⟨r0, p0⟩ : QElem B) := by
+      apply QElem.ext
+      · dsimp only [smul, QElem.re, QElem.smul]
+        exact hr0
+      · dsimp only [smul, QElem.im, QElem.smul]
+        exact hp0
+    rw [hy]
+    have hdecomp : smul a (⟨r0, p0⟩ : QElem B) = smul r0 (ofInt a) + smul p0 (mul omega (ofInt a)) := by
+      q_ring
+    rw [hdecomp]
+    exact inSpan4_add (inSpan4_smul r0 hOfA) (inSpan4_smul p0 hAw)
+  exact ⟨hfwd, hbwd⟩
+
+theorem hgcd_of_shortest {B w x0 A Bz C Dv a x0g c_r c0 : Int}
+    (hw : w ≠ 0) (ha0 : a ≠ 0) (hdet : A * Dv - Bz * C = -1)
+    (hzz : (A * w + Bz * x0) * (A * w + Bz * x0) + B * Bz * Bz = w * a)
+    (hzu : (A * w + Bz * x0) * (C * w + Dv * x0) + B * Bz * Dv = w * x0g)
+    (hc : x0 * x0 + B = w * c_r)
+    (hg0 : x0g * x0g + B = a * c0)
+    (hLspan : InJJbarSpan B w x0 (ofInt w)) :
+    ∀ g : Int, g ∣ a → g ∣ 2 * x0g → g ∣ c0 → g = 1 ∨ g = -1 := by
+  have hspan : ∀ z : QElem B, InJJbarSpan B a x0g z ↔ IntDvd a z :=
+    J0Jbar_iff hw hdet hzz hzu hc hg0 hLspan
+  exact gcd_of_JJbar_eq (B := B) (a := a) (x := x0g) (c := c0) hg0 ha0 hspan
+
+/-! ## Block D4c: discharging `hgcd0` from the shortest-vector scalar data -/
+
+/-- `hgcd0 : gcd(a, 2*x0g, c0) = 1` follows from the scalar data of `shortest_data`,
+using `L L̄ = w O` (`LLbar_eq_wO`) and `J0 J̄0 = a O` (`hgcd_of_shortest`). -/
+theorem hgcd0_of_scalars {B w x0 A Bz C Dv a x0g c_r c0 : Int}
+    (hw0 : 0 < w)
+    (hdet : A * Dv - Bz * C = -1)
+    (hzz : (A * w + Bz * x0) * (A * w + Bz * x0) + B * Bz * Bz = w * a)
+    (hzu : (A * w + Bz * x0) * (C * w + Dv * x0) + B * Bz * Dv = w * x0g)
+    (hc : x0 * x0 + B = w * c_r)
+    (hg0 : x0g * x0g + B = a * c0)
+    (ha : 0 < a)
+    (hgcdL : ∀ g : Int, g ∣ w → g ∣ 2 * x0 → g ∣ c_r → g = 1 ∨ g = -1) :
+    ∀ g : Int, g ∣ a → g ∣ 2 * x0g → g ∣ c0 → g = 1 ∨ g = -1 := by
+  have hw : w ≠ 0 := by omega
+  have ha0 : a ≠ 0 := by omega
+  have hLspan : InJJbarSpan B w x0 (ofInt w) := by
+    apply (LLbar_eq_wO hc hgcdL (ofInt w)).mpr
+    exact ⟨⟨1, (Int.mul_one w).symm⟩, ⟨0, (Int.mul_zero w).symm⟩⟩
+  exact hgcd_of_shortest hw ha0 hdet hzz hzu hc hg0 hLspan
+
+end TwoLatticeIdealDescent
 #print axioms TwoLatticeIdealDescent.QElem.norm_mul
 #print axioms TwoLatticeIdealDescent.reduced_param_bound
 #print axioms TwoLatticeIdealDescent.ideal_of_reduced_param
-#print axioms TwoLatticeIdealDescent.idealLatticeOfReduced_index
 #print axioms TwoLatticeIdealDescent.qL_idealLatticeOfReduced
 #print axioms TwoLatticeIdealDescent.min_factor_fifth_root_bound
-#print axioms TwoLatticeIdealDescent.inIJbarSq_imp_even_norm
-#print axioms TwoLatticeIdealDescent.inJbarSq_even_norm_imp_a_odd
-#print axioms TwoLatticeIdealDescent.inJbarSq_even_norm_imp_a_even
-#print axioms TwoLatticeIdealDescent.inJbarSq_even_norm_imp
 #print axioms TwoLatticeIdealDescent.step2_I_Jbar2_iff_even_norm
+#print axioms TwoLatticeIdealDescent.ideal_product_full
+#print axioms TwoLatticeIdealDescent.gcd_of_JJbar_eq
+#print axioms TwoLatticeIdealDescent.exists_shortest_L
+#print axioms TwoLatticeIdealDescent.reduce_shortest
+#print axioms TwoLatticeIdealDescent.gcd_w_2x0_c_r
+#print axioms TwoLatticeIdealDescent.LLbar_eq_wO
+#print axioms TwoLatticeIdealDescent.beta_mem_L2_d1
+#print axioms TwoLatticeIdealDescent.beta_mem_L2_d2
+#print axioms TwoLatticeIdealDescent.shortest_J_lin
+#print axioms TwoLatticeIdealDescent.J0_iff_ze
+#print axioms TwoLatticeIdealDescent.J0Jbar_iff
+#print axioms TwoLatticeIdealDescent.hgcd_of_shortest
+#print axioms TwoLatticeIdealDescent.hgcd0_of_scalars

@@ -18,7 +18,7 @@
 
 | 日期 | 条目 / 轨道 | 阶段性成果 | 核心证明 |
 |---|---|---|---|
-| 2026-12-15 | `070` | **二次理想格、约化参数与 $d=2$ 奇偶判据**：纯 `Int` 环 $\mathcal{O}=\mathbb{Z}[\sqrt{-db}]$ 与乘法范数、约化二次参数界 $3a^2\le 4B$、理想格归一化 $q_L=N/\det$、弱理想互反 $J\bar J=a\mathcal{O}$、半径界 $\min(D,E)^5\le n+d$，以及 **Lemma 16.3**：$d=2$、奇 $b$、约化 $(a,x,c)$ 时 $u\in I\bar J^2\iff u\in\bar J^2\land 2\mid N(u)/a^2$；Lemma 16.2（双理想格主理想化）尚未形式化，已在诚实边界中说明 | [070](erdos-364/notes/070.zh-CN.md) · [TwoLatticeIdealDescent.lean](erdos-364/lean/pure/TwoLatticeIdealDescent.lean#L1426) |
+| 2026-12-15 | `070` | **二次理想格、最短向量归约与 $d=2$ 奇偶判据**：纯 `Int` 环 $\mathcal{O}=\mathbb{Z}[\sqrt{-db}]$ 与乘法范数、约化二次参数界 $3a^2\le 4B$、理想格归一化 $q_L=N/\det$、**完整**理想互反 $J\bar J=a\mathcal{O}$（双向）、最短向量 $L$/归约/$J_0$/gcd 链、$\beta\in L^2$、半径界 $\min(D,E)^5\le n+d$，以及 **Lemma 16.3**：$d=2$、奇 $b$、约化 $(a,x,c)$ 时 $u\in I\bar J^2\iff u\in\bar J^2\land 2\mid N(u)/a^2$；Lemma 16.2（双理想格主理想化）尚未形式化，已在诚实边界中说明并列出精确剩余缺口 | [070](erdos-364/notes/070.zh-CN.md) · [TwoLatticeIdealDescent.lean](erdos-364/lean/pure/TwoLatticeIdealDescent.lean#L1426) |
 | 2026-12-15 | `if/` 方向 L | **OpenAI Family 385 EMW 接口（`Theorem 15.4` + `Proposition 16.1`）与 61 对强幂数内核全清**：纯 `Nat` Lucas–Pratt 素性引擎（DAG 全部 106 个素数、最高 23 位）在内核中无条件证伪 `pairs.tsv` 全部 46 对步长 1 强幂数（`openAI_EMW_46_pairs_no_triple`）与 `step2/pairs.json` 全部 15 对步长 2 强幂数（`openAI_EMW_step2_15_pairs_no_triple`），步长 1 闭合 `OAI_EMW_Theorem15_4_Exact + OAI_EMW_Prop16_1_Completeness → ∀ x, ¬ IsPowerfulTriple x`，步长 2 闭合 `OAI_EMW_Theorem15_4_Step2 + OAI_EMW_Prop16_1_Step2_Completeness → ¬ IsStep2PowerfulTriple n`；上游 EMW 预印本未经同行评审且上游无 EMW 的 Lean 形式化 | [P364FromOpenAIEMW.lean](erdos-364/if/P364FromOpenAIEMW.lean#L2137) · [步长 2](erdos-364/if/P364FromOpenAIEMW.lean#L2935) · [闭环](erdos-364/if/P364FromOpenAIEMW.lean#L2226) · [合并](erdos-364/if/P364FromOpenAIEMW.lean#L3012) |
 | 2026-12-15 | `069` | **端点 $(b,3)$ 的模 9 无穷族与 $(29,3)$、$(101,3)$ 无条件闭合**：内核认证 48/216 个剩余类覆盖全部六个单位陪集，通用纯 `Int` 的 $L=2$、$s=3$ 下降引擎，具体闭合 $29^3t^2\ne 9a^3+2$ 与 $101^3t^2\ne 9a^3+2$（$b=101$ 的大单位 $3141+221\sqrt{202}$） | [069](erdos-364/notes/069.zh-CN.md) · [B3InfiniteFamily.lean](erdos-364/lean/pure/B3InfiniteFamily.lean#L2429) |
 | 2026-12-15 | `068` | **模 $p^2$ Chebyshev–Frobenius 刚性与非 Wieferich Pell 轨道**：证明 $T_p(x+pk)\equiv T_p(x)\pmod{p^2}$ 与 Chebyshev–Fermat 律，推出 Pell 单位沿 $n=p\pm1$ 的非 Wieferich 刚性，并对 $4q\mid p-1$、$q\ge2$ 给出纯整数提升类下界 $\lvert B(p)\rvert\ge p-1$ | [068](erdos-364/notes/068.zh-CN.md) · [ChebyshevFrobeniusNonWieferich.lean](erdos-364/lean/pure/ChebyshevFrobeniusNonWieferich.lean#L2469) |
@@ -84,7 +84,7 @@ flowchart TD
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
 |---|---|---|---|---|
-| 2026-12-15 | `erdos-364` | 070 | [二次理想格、约化参数与 $d=2$ 奇偶判据](erdos-364/notes/070.zh-CN.md) | [TwoLatticeIdealDescent.lean](erdos-364/lean/pure/TwoLatticeIdealDescent.lean#L1426) |
+| 2026-12-15 | `erdos-364` | 070 | [二次理想格、最短向量归约与 $d=2$ 奇偶判据](erdos-364/notes/070.zh-CN.md) | [TwoLatticeIdealDescent.lean](erdos-364/lean/pure/TwoLatticeIdealDescent.lean#L1426) |
 | 2026-12-15 | `erdos-364` | 069 | [端点 $(b,3)$ 的模 9 无穷族与 $(29,3)$、$(101,3)$ 的无条件闭合](erdos-364/notes/069.zh-CN.md) | [B3InfiniteFamily.lean](erdos-364/lean/pure/B3InfiniteFamily.lean#L2429) |
 | 2026-12-15 | `erdos-364` | 068 | [模 $p^2$ Chebyshev–Frobenius 刚性与非 Wieferich Pell 轨道](erdos-364/notes/068.zh-CN.md) | [ChebyshevFrobeniusNonWieferich.lean](erdos-364/lean/pure/ChebyshevFrobeniusNonWieferich.lean#L2469) |
 | 2026-12-15 | `erdos-364` | 067 | [类数 4 三分支下降与 $(337,1)$ 的无条件闭合](erdos-364/notes/067.zh-CN.md) | [B337ClassNumber4Unconditional.lean](erdos-364/lean/pure/B337ClassNumber4Unconditional.lean#L3064) |
