@@ -110,5 +110,5 @@ Each problem folder follows the same layout:
 - `README.md` / `README.zh-CN.md` — problem statement, related work, and full entry index
 - `notes/` — bilingual research notes (`NNN.md` and `NNN.zh-CN.md`)
 - `lean/` — unconditional Lean 4 formalizations, separating Lake/Mathlib projects from zero-dependency standalone `pure/` modules
-- `if/` — conditional Lean 4 proof interfaces assuming external unreviewed theorems (strictly isolated from `lean/`)
+- `if/` — conditional Lean 4 proof interfaces (Track 1 MIT-verified Alpöge–Claude statements, Track 2 unreviewed `openai/math` hypotheses, and standalone explicit-`abc` calibration; strictly isolated from `lean/`)
 - `tools/` — local computational probes and sanity-check scripts (never trusted by Lean kernels)

@@ -110,5 +110,5 @@ flowchart TD
 - `README.md` / `README.zh-CN.md` — 问题描述、相关工作与完整条目索引
 - `notes/` — 双语研究笔记（`NNN.md` 与 `NNN.zh-CN.md`）
 - `lean/` — 无条件 Lean 4 形式化代码，区分 Lake/Mathlib 工程与零依赖独立 `pure/` 模块
-- `if/` — 条件证明接口目录，显式假设外部未审定理（与 `lean/` 严格隔离）
+- `if/` — 条件证明接口目录（轨道 1 MIT 复核 Alpöge–Claude 陈述、轨道 2 未审 `openai/math` 假设与独立显式 `abc` 校准；与 `lean/` 严格隔离）
 - `tools/` — 本地计算探测与验证脚本（不被 Lean 内核信任，仅用于探索与交叉核验）
