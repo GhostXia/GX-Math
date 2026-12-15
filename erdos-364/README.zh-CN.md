@@ -8,11 +8,11 @@
 
 下表每一条都是 Lean 4 定理，零 `sorry`，公理足迹仅包含标准公理（`propext`、`Classical.choice`、`Quot.sound`）：
 - **001–015 项** 位于固定版本 Mathlib 的 Lake 工程中：[`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.zh-CN.md) 与 [`lean/pell-descent/`](lean/pell-descent/README.zh-CN.md)。
-- **016–070 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
+- **016–071 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
 
 这些条目是朝向猜想的部分结果——归约、正规形、障碍与认证界——而不是对猜想本身的证明。每篇笔记记录候选原创成果，学术优先权尚未核实。
 
-## 主题总览（条目 001–070）
+## 主题总览（条目 001–071）
 
 条目按主要角色归组；不少条目跨越两个主题。
 
@@ -22,18 +22,18 @@
 | 筛法 | 029, 030, 041 | Euler–Legendre 属障碍、93 对可计算属筛与 338 对局部障碍筛。 |
 | 端点闭合 | 040, 043, 059, 060, 062, 063, 065, 067, 069 | 所列小端点分支的无条件闭合、统一的 $1\le b,s\le30$ 分类、062/063 对 $(37,1)$ 与 $(61,1)$ 的独立互证、首个类数 4 的 $(337,1)$ 闭合，以及 $(b,3)$ 端点 $(29,3)$ 与 $(101,3)$ 的闭合。 |
 | Chebyshev 屏障 | 016–018, 024, 031–036, 038, 039, 042, 044–046, 052, 056, 057, 061, 064, 066, 068 | 素数/合数指标的平方与立方屏障、强幂累积、Entry 066 的统一平方/塔耦合，以及 Entry 068 的模 $p^2$ Chebyshev–Frobenius 刚性。 |
-| 理想格与奇偶判据 | 070 | 纯 `Int` 二次环 $\mathbb{Z}[\sqrt{-db}]$、乘法范数、约化参数界 $3a^2\le4B$、理想格归一化范数、完整理想互反 $J\bar J=a\mathcal O$、最短向量归约链、半径界 $\min(D,E)^5\le n+d$、**无条件 Lemma 16.2（`two_lattice_factorization`，$d\in\{1,2\}$）**与**完整 Lemma 16.3（$d=2$ 奇偶判据）** $u\in I\bar J^2\iff u\in\bar J^2\land 2\mid N(u)/a^2$。 |
+| 理想格与奇偶判据 | 070, 071 | 纯 `Int` 二次环 $\mathbb{Z}[\sqrt{-db}]$、约化参数界 $3a^2\le4B$、完整理想互反 $J\bar J=a\mathcal O$、**无条件 Lemma 16.2（`two_lattice_factorization`）**与 **Lemma 16.3（$d=2$ 奇偶判据）**（070），以及立方正规形（$b\mid h$）、**Proposition 16.1 有限搜索完备性**、小范围内核认证（$n\le2047$）与端点立方缩放（071）。 |
 | 条件接口 | [`if/`](if/README.zh-CN.md)（12 个模块） | MIT 轨道 1、未审 `openai/math` 轨道 2（含 Family 385 EMW 方向 L）、独立显式 `abc` 校准与 `SieveCoverage5` 闭环模板；与无条件条目严格隔离。 |
 
 Entry 062 与 Entry 063 独立闭合 $(37,1)$ 与 $(61,1)$；Entry 065 使用 Entry 062 的 $(17,1)$ 闭合结果，并把八条闭合分支打包进单一分类。Entry 066 打包 Chebyshev 屏障，但不闭合新端点。Entry 067 把下降从类数 2 推进到 $D=674$ 的 4 阶循环类群，无条件闭合 $(337,1)$；其基例表与范数排除阈值都只针对该环。Entry 068 是自包含的模 $p^2$ Chebyshev–Frobenius 与非 Wieferich Pell 轨道刚性模块，不闭合端点。Entry 069 将 $(b,1)$ 无穷族方法推广到 $(b,3)$ 端点，认证 48/216 个模 9 剩余类，并无条件闭合 $(29,3)$ 与 $(101,3)$。Entry 070 完整实现了与类数无关的无条件双理想格下降引擎（3,879 行）：形式化环 $\mathcal{O}=\mathbb{Z}[\sqrt{-db}]$、完整理想互反 $J\bar J=a\mathcal O$、最短向量归约链、$D\beta\in L^3$、**Lemma 16.2（`two_lattice_factorization`，$d\in\{1,2\}$）**与 **Lemma 16.3（`step2_I_Jbar2_iff_even_norm`，$d=2$）**；本条目不证明高度界，也不闭合任何端点。
 
 ## 目录结构
 
-- `notes/` — 双语研究笔记（`004`–`070`）
+- `notes/` — 双语研究笔记（`004`–`071`）
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
-- `lean/pure/` — 第 `016`–`070` 项的零依赖纯 Lean 4.36.0 模块
-- `if/` — 条件证明接口目录（12 个模块：MIT 复核 Alpöge–Claude 轨道 1、未审 `openai/math` 轨道 2 含 Family 385 EMW 方向 L 与独立显式 `abc` 校准；见 [`if/README.zh-CN.md`](if/README.zh-CN.md)，与无条件的 `001`–`070` 项严格隔离）
+- `lean/pure/` — 第 `016`–`071` 项的零依赖纯 Lean 4.36.0 模块
+- `if/` — 条件证明接口目录（12 个模块：MIT 复核 Alpöge–Claude 轨道 1、未审 `openai/math` 轨道 2 含 Family 385 EMW 方向 L 与独立显式 `abc` 校准；见 [`if/README.zh-CN.md`](if/README.zh-CN.md)，与无条件的 `001`–`071` 项严格隔离）
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
@@ -137,3 +137,4 @@ Entry 062 与 Entry 063 独立闭合 $(37,1)$ 与 $(61,1)$；Entry 065 使用 En
 | 068 | [模 $p^2$ Chebyshev–Frobenius 刚性与非 Wieferich Pell 轨道](notes/068.zh-CN.md) | 数论 · Pell–Chebyshev 刚性 | [Lean 4 · p364_split_lift_classes_unified](lean/pure/ChebyshevFrobeniusNonWieferich.lean#L3857) |
 | 069 | [端点 $(b,3)$ 的模 9 无穷族与 $(29,3)$、$(101,3)$ 的无条件闭合](notes/069.zh-CN.md) | 数论 · 端点闭合 | [Lean 4 · b101_s3_no_solution](lean/pure/B3InfiniteFamily.lean#L2333) |
 | 070 | [无条件双理想格主理想化（Lemma 16.2）与 $d=2$ 奇偶判据（Lemma 16.3）](notes/070.zh-CN.md) | 数论 · 理想格 | [Lean 4 · two_lattice_factorization](lean/pure/TwoLatticeIdealDescent.lean#L3594) |
+| 071 | [立方正规形、Proposition 16.1 有限搜索完备性、小范围内核认证（$n \le 2047$）与端点立方缩放](notes/071.zh-CN.md) | 数论 · 理想格 | [Lean 4 · prop16_1_finite_search_completeness](lean/pure/TwoLatticeProp16Bridge.lean#L480) |

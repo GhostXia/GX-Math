@@ -8,11 +8,11 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–070** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–071** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
-## Theme Map (Entries 001–070)
+## Theme Map (Entries 001–071)
 
 Entries are grouped by their primary role; many entries bridge two themes.
 
@@ -22,18 +22,18 @@ Entries are grouped by their primary role; many entries bridge two themes.
 | Sieves | 029, 030, 041 | Euler–Legendre genus obstructions, the computable 93-pair genus sieve, and the 338-pair local-obstruction sieve. |
 | Endpoint closures | 040, 043, 059, 060, 062, 063, 065, 067, 069 | Unconditional closures of the listed small endpoint branches, the unified $1\le b,s\le30$ classification, the independent 062/063 cross-check for $(37,1)$ and $(61,1)$, the first class-number-4 closure $(337,1)$, and the $(b,3)$ closures $(29,3)$ and $(101,3)$. |
 | Chebyshev barrier | 016–018, 024, 031–036, 038, 039, 042, 044–046, 052, 056, 057, 061, 064, 066, 068 | Prime/composite-index square and cube barriers, strong-power accumulation, the unified square/tower coupling of Entry 066, and the modulo-$p^2$ Chebyshev–Frobenius rigidity of Entry 068. |
-| Ideal lattices & parity | 070 | Pure-`Int` quadratic ring $\mathbb{Z}[\sqrt{-db}]$, norm multiplicativity, reduced-parameter bound $3a^2\le4B$, normalized ideal-lattice norm, full ideal reciprocity $J\bar J=a\mathcal O$, shortest-vector reduction chain, radius bound $\min(D,E)^5\le n+d$, **unconditional Lemma 16.2 (`two_lattice_factorization`)** for $d\in\{1,2\}$, and **full Lemma 16.3 ($d=2$ parity criterion)** $u\in I\bar J^2\iff u\in\bar J^2\land 2\mid N(u)/a^2$. |
+| Ideal lattices & parity | 070, 071 | Pure-`Int` quadratic ring $\mathbb{Z}[\sqrt{-db}]$, reduced-parameter bound $3a^2\le4B$, full ideal reciprocity $J\bar J=a\mathcal O$, **unconditional Lemma 16.2 (`two_lattice_factorization`)** and **Lemma 16.3 ($d=2$ parity)** (070), plus cube-normal form ($b\mid h$), **Proposition 16.1 finite-search completeness**, small-range kernel certification ($n\le2047$), and endpoint cube-scaling (071). |
 | Conditional interfaces | [`if/`](if/README.md) (12 modules) | MIT Track 1, unreviewed `openai/math` Track 2 (including Family 385 EMW Direction L), standalone explicit-`abc` calibration, and the `SieveCoverage5` closed-loop template; strictly separate from the unconditional entries. |
 
 Entry 062 and Entry 063 independently close $(37,1)$ and $(61,1)$; Entry 065 consumes Entry 062's $(17,1)$ closure and packages the eight closed pairs in one classification. Entry 066 packages the Chebyshev barriers without closing an endpoint. Entry 067 moves the descent from class number 2 to the cyclic class group of order 4 at $D=674$, closing $(337,1)$ unconditionally; its base table and norm-exclusion threshold are specific to that ring. Entry 068 is a self-contained modulo-$p^2$ Chebyshev–Frobenius and non-Wieferich Pell-orbit rigidity module; it does not close an endpoint. Entry 069 generalizes the $(b,1)$ infinite-family method to the $(b,3)$ endpoint, certifies 48 of 216 mod-9 residue classes, and closes $(29,3)$ and $(101,3)$ unconditionally. Entry 070 completes the unconditional, class-number-independent two-lattice descent engine (3,879 lines): it formalizes the ring $\mathcal{O}=\mathbb{Z}[\sqrt{-db}]$, full ideal reciprocity $J\bar J=a\mathcal O$, the shortest-vector reduction chain, $D\beta\in L^3$, **Lemma 16.2 (`two_lattice_factorization`)** for $d\in\{1,2\}$, and **Lemma 16.3 (`step2_I_Jbar2_iff_even_norm`)** for $d=2$; it proves no height bound and closes no endpoint.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`070`)
+- `notes/` — bilingual notes (`004`–`071`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`070`
-- `if/` — conditional Lean 4.36.0 proof interfaces (12 modules: MIT-verified Alpöge–Claude Track 1, unreviewed `openai/math` Track 2 including Family 385 EMW Direction L, and standalone explicit-`abc` calibration; see [`if/README.md`](if/README.md), strictly separated from unconditional entries `001`–`070`)
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`071`
+- `if/` — conditional Lean 4.36.0 proof interfaces (12 modules: MIT-verified Alpöge–Claude Track 1, unreviewed `openai/math` Track 2 including Family 385 EMW Direction L, and standalone explicit-`abc` calibration; see [`if/README.md`](if/README.md), strictly separated from unconditional entries `001`–`071`)
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -136,3 +136,4 @@ A third line, recorded here without independent checking: the repository [`xingm
 | 068 | [Chebyshev–Frobenius Rigidity Modulo $p^2$ and Non-Wieferich Pell Orbits](notes/068.md) | Number theory · Pell–Chebyshev rigidity | [Lean 4 · p364_split_lift_classes_unified](lean/pure/ChebyshevFrobeniusNonWieferich.lean#L3857) |
 | 069 | [Endpoint $(b,3)$ Mod-9 Infinite Family and Unconditional Closures of $(29,3)$, $(101,3)$](notes/069.md) | Number theory · Endpoint closures | [Lean 4 · b101_s3_no_solution](lean/pure/B3InfiniteFamily.lean#L2333) |
 | 070 | [Unconditional Two-Lattice Principalization (Lemma 16.2) and the $d=2$ Parity Criterion (Lemma 16.3)](notes/070.md) | Number theory · Ideal lattices | [Lean 4 · two_lattice_factorization](lean/pure/TwoLatticeIdealDescent.lean#L3594) |
+| 071 | [Cube-Normal Form, Proposition 16.1 Finite-Search Completeness, Small-Range Kernel Certification (`n ≤ 2047`), and Endpoint Cube-Scaling](notes/071.md) | Number theory · Ideal lattices | [Lean 4 · prop16_1_finite_search_completeness](lean/pure/TwoLatticeProp16Bridge.lean#L480) |
