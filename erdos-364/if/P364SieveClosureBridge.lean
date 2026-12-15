@@ -14,7 +14,7 @@
       `(a * b)^2 < C` is killed by one of the unconditional sieves.
   It does NOT claim an unconditional proof of Erdos Problem #364.
 
-  Upgraded coverage (Section G):
+  Upgraded coverage (Section G; Section H adds Entry 059, coverage-3 and Entry 013):
   - `SieveCoverage2 C` adds the fourth kill relation Entry 043 (`(b, s) = (1, 7)`);
   - `Entry043Kills` and `entry043Kills_sound` prove the Entry 043 exclusion here;
   - the full body of `lean/pure/MordellB1S1Complete.lean` (Entry 040) is included, and
@@ -36,8 +36,8 @@
 
   What remains an explicit interface hypothesis:
   - `OpenAIExplicitABCBound 1 3 C` (external OAI hypothesis, never proved here);
-  - `SieveCoverage C` / `SieveCoverage2 C` (coverage up to `sqrt C`, still open);
-  - `h013` (triple-level corollaries only; Entry 013 reduction in the Lake project).
+  - `SieveCoverage C` / `SieveCoverage2 C` / `SieveCoverage3 C` (coverage up to `sqrt C`);
+  - `h013` only in old coverage/coverage2 templates; coverage3 proves Entry 013 in-file (no `h013`).
 
   Main theorems (over standard axioms [propext, Classical.choice, Quot.sound]):
   - `no_powerfulMiddle_cubePair_below_coverage` / `..._coverage2`
@@ -6142,5 +6142,3536 @@ theorem no_powerful_triple_of_coverage2 {C : Nat}
 #print axioms no_powerfulMiddle_cubePair_of_coverage2
 #print axioms no_powerfulMiddle_cubePairSolution_of_coverage2
 #print axioms no_powerful_triple_of_coverage2
+
+end P364SieveClosureBridge
+
+
+/-! ============================================================================
+    SECTION H. Entry 059: full pure-Int proof of the `(b, s) = (5, 1)` branch,
+    the embedded pure-Nat Entry 013 forward reduction, and the upgraded
+    five-disjunct closure (Entries 030, 041, 040, 043 and 059).
+    ============================================================================ -/
+
+/-! ### H.1 Full Entry 059 body (copied from `lean/pure/B5S1Unconditional.lean`) -/
+namespace B5S1Unconditional
+
+/-! ### 1. Ring `Z[√10]` -/
+
+structure Z10 where
+  a : Int
+  b : Int
+  deriving DecidableEq
+
+namespace Z10
+
+@[ext]
+theorem ext {x y : Z10} (ha : x.a = y.a) (hb : x.b = y.b) : x = y := by
+  cases x; cases y; simp_all
+
+def zero : Z10 := ⟨0, 0⟩
+def one : Z10 := ⟨1, 0⟩
+def sqrt10 : Z10 := ⟨0, 1⟩
+def eps : Z10 := ⟨3, 1⟩
+def epsInv : Z10 := ⟨-3, 1⟩
+def ofInt (k : Int) : Z10 := ⟨k, 0⟩
+
+def add (x y : Z10) : Z10 := ⟨x.a + y.a, x.b + y.b⟩
+def neg (x : Z10) : Z10 := ⟨-x.a, -x.b⟩
+def sub (x y : Z10) : Z10 := ⟨x.a - y.a, x.b - y.b⟩
+def mul (x y : Z10) : Z10 := ⟨x.a * y.a + 10 * x.b * y.b, x.a * y.b + x.b * y.a⟩
+def conj (x : Z10) : Z10 := ⟨x.a, -x.b⟩
+def norm (x : Z10) : Int := x.a * x.a - 10 * (x.b * x.b)
+def scale (k : Int) (x : Z10) : Z10 := ⟨k * x.a, k * x.b⟩
+def pow (x : Z10) : Nat → Z10
+  | 0 => one
+  | n + 1 => mul (pow x n) x
+
+instance : Zero Z10 := ⟨zero⟩
+instance : One Z10 := ⟨one⟩
+instance : OfNat Z10 0 := ⟨zero⟩
+instance : OfNat Z10 1 := ⟨one⟩
+instance : Add Z10 := ⟨add⟩
+instance : Neg Z10 := ⟨neg⟩
+instance : Sub Z10 := ⟨sub⟩
+instance : Mul Z10 := ⟨mul⟩
+instance : HPow Z10 Nat Z10 := ⟨pow⟩
+
+local macro "z10_ring" : tactic =>
+  `(tactic| (ext <;> simp only [HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, Neg.neg,
+    HMul.hMul, Mul.mul, Zero.zero, One.one, OfNat.ofNat, add, sub, neg, mul, conj, scale, ofInt,
+    zero, one, sqrt10, eps, epsInv] <;> grind))
+
+theorem mul_comm (x y : Z10) : x * y = y * x := by z10_ring
+theorem mul_assoc (x y z : Z10) : (x * y) * z = x * (y * z) := by z10_ring
+theorem one_mul (x : Z10) : (1 : Z10) * x = x := by z10_ring
+theorem mul_one (x : Z10) : x * (1 : Z10) = x := by z10_ring
+theorem scale_mul_left (k : Int) (x y : Z10) : scale k x * y = scale k (x * y) := by z10_ring
+theorem scale_mul_right (k : Int) (x y : Z10) : x * scale k y = scale k (x * y) := by z10_ring
+theorem scale_scale (j k : Int) (x : Z10) : scale j (scale k x) = scale (j * k) x := by z10_ring
+theorem scale_one (x : Z10) : scale 1 x = x := by z10_ring
+theorem scale_neg_one (x : Z10) : scale (-1) x = -x := by z10_ring
+theorem conj_mul (x y : Z10) : conj (x * y) = conj x * conj y := by z10_ring
+theorem conj_conj (x : Z10) : conj (conj x) = x := by z10_ring
+theorem mul_conj (x : Z10) : x * conj x = scale (norm x) 1 := by
+  ext <;> simp only [HMul.hMul, Mul.mul, OfNat.ofNat, mul, conj, scale, norm, one] <;> grind
+theorem conj_mul_self (x : Z10) : conj x * x = scale (norm x) 1 := by
+  rw [mul_comm, mul_conj]
+
+theorem norm_mul (x y : Z10) : norm (x * y) = norm x * norm y := by
+  unfold norm; simp only [HMul.hMul, Mul.mul, mul]; grind
+
+theorem norm_conj (x : Z10) : norm (conj x) = norm x := by
+  unfold norm conj; grind
+
+theorem norm_scale (k : Int) (x : Z10) : norm (scale k x) = k * k * norm x := by
+  unfold norm scale; grind
+
+theorem norm_neg (x : Z10) : norm (-x) = norm x := by
+  unfold norm; simp only [Neg.neg, neg]; grind
+
+theorem eps_mul_inv : eps * epsInv = 1 := by decide
+theorem epsInv_mul : epsInv * eps = 1 := by decide
+theorem norm_eps : norm eps = -1 := by decide
+theorem norm_epsInv : norm epsInv = -1 := by decide
+
+theorem pow_zero (x : Z10) : x ^ 0 = 1 := rfl
+theorem pow_succ (x : Z10) (n : Nat) : x ^ (n + 1) = x ^ n * x := rfl
+theorem pow_one (x : Z10) : x ^ 1 = x := by rw [pow_succ, pow_zero, one_mul]
+
+theorem cube_eq (x : Z10) : x ^ 3 = x * x * x := by
+  rw [pow_succ, pow_succ, pow_succ, pow_zero, one_mul]
+
+theorem norm_cube (x : Z10) : norm (x ^ 3) = norm x * norm x * norm x := by
+  rw [cube_eq, norm_mul, norm_mul]
+
+theorem scale_cube (k : Int) (x : Z10) : (scale k x) ^ 3 = scale (k * k * k) (x ^ 3) := by
+  rw [cube_eq, cube_eq]; z10_ring
+
+theorem neg_cube (x : Z10) : ((-x) ^ 3 : Z10) = -(x ^ 3 : Z10) := by
+  rw [cube_eq, cube_eq]; z10_ring
+
+theorem mul_cube (x y : Z10) : (x * y) ^ 3 = x ^ 3 * y ^ 3 := by
+  rw [cube_eq, cube_eq, cube_eq]; z10_ring
+
+/-- Cancellation of a nonzero integer scalar in `Z[√10]`. -/
+theorem scale_cancel {k : Int} (hk : k ≠ 0) {x y : Z10} (h : scale k x = scale k y) : x = y := by
+  ext
+  · have ha : k * x.a = k * y.a := congrArg Z10.a h
+    exact Int.eq_of_mul_eq_mul_left hk ha
+  · have hb : k * x.b = k * y.b := congrArg Z10.b h
+    exact Int.eq_of_mul_eq_mul_left hk hb
+
+/-- Cancellation of a nonzero-norm element in `Z[√10]`. -/
+theorem mul_left_cancel_of_norm_ne_zero {x y z : Z10} (hx : norm x ≠ 0) (h : x * y = x * z) :
+    y = z := by
+  have h1 : conj x * (x * y) = conj x * (x * z) := congrArg (conj x * ·) h
+  rw [← mul_assoc, ← mul_assoc, conj_mul_self, scale_mul_left, scale_mul_left, one_mul, one_mul] at h1
+  exact scale_cancel hx h1
+
+/-- Divisibility by a nonzero-norm element: `π ∣ z ↔ norm π ∣ (z * conj π)` (componentwise). -/
+def Dvd (x y : Z10) : Prop := ∃ q : Z10, y = x * q
+
+theorem dvd_iff_scale_dvd {x y : Z10} (hx : norm x ≠ 0) :
+    Dvd x y ↔ ∃ q : Z10, y * conj x = scale (norm x) q := by
+  constructor
+  · rintro ⟨q, rfl⟩
+    refine ⟨q, ?_⟩
+    calc (x * q) * conj x = q * (x * conj x) := by z10_ring
+      _ = q * scale (norm x) 1 := by rw [mul_conj]
+      _ = scale (norm x) q := by rw [scale_mul_right, mul_one]
+  · rintro ⟨q, hq⟩
+    refine ⟨q, ?_⟩
+    have h1 : (y * conj x) * x = scale (norm x) q * x := congrArg (· * x) hq
+    rw [mul_assoc, conj_mul_self, scale_mul_right, mul_one, scale_mul_left] at h1
+    rw [mul_comm q x] at h1
+    exact scale_cancel hx h1
+
+/-! ### 2. Pure-`Int` Even-Norm Parity & Norm-10 / Norm-5 Lemmas -/
+
+theorem two_dvd_norm_iff (x : Z10) : (2 : Int) ∣ norm x ↔ (2 : Int) ∣ x.a := by
+  unfold norm
+  constructor
+  · intro ⟨k, hk⟩
+    have hmod : (x.a * x.a) % 2 = 0 := by omega
+    have hr : x.a % 2 = 0 ∨ x.a % 2 = 1 := by omega
+    rcases hr with h0 | h1
+    · exact Int.dvd_of_emod_eq_zero h0
+    · exfalso
+      have : (x.a * x.a) % 2 = 1 := by rw [Int.mul_emod, h1]; decide
+      omega
+  · intro ⟨k, hk⟩
+    refine ⟨2 * k * k - 5 * x.b * x.b, ?_⟩
+    rw [hk]; grind
+
+theorem two_dvd_mul_of_even_norm {x y : Z10} (hx : (2 : Int) ∣ norm x) (hy : (2 : Int) ∣ norm y) :
+    ∃ z : Z10, x * y = scale 2 z := by
+  rcases (two_dvd_norm_iff x).mp hx with ⟨xa, hxa⟩
+  rcases (two_dvd_norm_iff y).mp hy with ⟨ya, hya⟩
+  refine ⟨⟨2 * xa * ya + 5 * x.b * y.b, xa * y.b + x.b * ya⟩, ?_⟩
+  ext <;> simp only [HMul.hMul, Mul.mul, mul, scale] <;> rw [hxa, hya] <;> grind
+
+theorem norm_ne_pm_five (x : Z10) : norm x ≠ 5 ∧ norm x ≠ -5 := by
+  unfold norm
+  have hsq : ∀ n : Int, (n * n) % 5 = 0 ∨ (n * n) % 5 = 1 ∨ (n * n) % 5 = 4 := by
+    intro n
+    have hr : n % 5 = 0 ∨ n % 5 = 1 ∨ n % 5 = 2 ∨ n % 5 = 3 ∨ n % 5 = 4 := by omega
+    rcases hr with h | h | h | h | h <;> (rw [Int.mul_emod, h]; decide)
+  constructor <;> intro heq
+  · have h5a : (5 : Int) ∣ x.a := by
+      have h0 : (x.a * x.a) % 5 = 0 := by omega
+      have hr : x.a % 5 = 0 ∨ x.a % 5 = 1 ∨ x.a % 5 = 2 ∨ x.a % 5 = 3 ∨ x.a % 5 = 4 := by omega
+      rcases hr with h | h | h | h | h
+      · exact Int.dvd_of_emod_eq_zero h
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+    rcases h5a with ⟨k, hk⟩
+    rw [hk] at heq
+    have h2 : (2 * (x.b * x.b)) % 5 = 4 := by
+      have : 5 * (5 * (k * k) - 2 * (x.b * x.b)) = 5 := by grind
+      have : 5 * (k * k) - 2 * (x.b * x.b) = 1 := by omega
+      omega
+    rcases hsq x.b with h | h | h <;>
+      (rw [Int.mul_emod 2 (x.b * x.b), h] at h2; exact absurd h2 (by decide))
+  · have h5a : (5 : Int) ∣ x.a := by
+      have h0 : (x.a * x.a) % 5 = 0 := by omega
+      have hr : x.a % 5 = 0 ∨ x.a % 5 = 1 ∨ x.a % 5 = 2 ∨ x.a % 5 = 3 ∨ x.a % 5 = 4 := by omega
+      rcases hr with h | h | h | h | h
+      · exact Int.dvd_of_emod_eq_zero h
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+    rcases h5a with ⟨k, hk⟩
+    rw [hk] at heq
+    have h2 : (2 * (x.b * x.b)) % 5 = 1 := by
+      have : 5 * (5 * (k * k) - 2 * (x.b * x.b)) = -5 := by grind
+      have : 5 * (k * k) - 2 * (x.b * x.b) = -1 := by omega
+      omega
+    rcases hsq x.b with h | h | h <;>
+      (rw [Int.mul_emod 2 (x.b * x.b), h] at h2; exact absurd h2 (by decide))
+
+theorem two_dvd_of_norm_pm_forty {x : Z10} (h : norm x = 40 ∨ norm x = -40) :
+    ∃ y : Z10, x = scale 2 y ∧ (norm y = 10 ∨ norm y = -10) := by
+  have h2a : (2 : Int) ∣ x.a := (two_dvd_norm_iff x).mp (by
+    rcases h with h | h
+    · exact ⟨20, by omega⟩
+    · exact ⟨-20, by omega⟩)
+  rcases h2a with ⟨xa, hxa⟩
+  have h2b : (2 : Int) ∣ x.b := by
+    unfold norm at h; rw [hxa] at h
+    have hmod : (x.b * x.b) % 2 = 0 := by
+      have h4 : 4 * (xa * xa) - 10 * (x.b * x.b) = 40 ∨ 4 * (xa * xa) - 10 * (x.b * x.b) = -40 := by
+        rcases h with h | h
+        · left; grind
+        · right; grind
+      rcases h4 with h4 | h4 <;> omega
+    have hr : x.b % 2 = 0 ∨ x.b % 2 = 1 := by omega
+    rcases hr with h0 | h1
+    · exact Int.dvd_of_emod_eq_zero h0
+    · exfalso; rw [Int.mul_emod, h1] at hmod; exact absurd hmod (by decide)
+  rcases h2b with ⟨xb, hxb⟩
+  refine ⟨⟨xa, xb⟩, ?_, ?_⟩
+  · ext <;> simp only [scale] <;> grind
+  · unfold norm at h ⊢; rw [hxa, hxb] at h
+    rcases h with h | h
+    · left; grind
+    · right; grind
+
+theorem eq_sqrt10_mul_unit_of_norm_pm_ten {x : Z10} (h : norm x = 10 ∨ norm x = -10) :
+    ∃ u : Z10, x = sqrt10 * u ∧ (norm u = 1 ∨ norm u = -1) := by
+  have h2a : (2 : Int) ∣ x.a := (two_dvd_norm_iff x).mp (by
+    rcases h with h | h
+    · exact ⟨5, by omega⟩
+    · exact ⟨-5, by omega⟩)
+  have h5a : (5 : Int) ∣ x.a := by
+    unfold norm at h
+    have h0 : (x.a * x.a) % 5 = 0 := by rcases h with h | h <;> omega
+    have hr : x.a % 5 = 0 ∨ x.a % 5 = 1 ∨ x.a % 5 = 2 ∨ x.a % 5 = 3 ∨ x.a % 5 = 4 := by omega
+    rcases hr with h1 | h1 | h1 | h1 | h1
+    · exact Int.dvd_of_emod_eq_zero h1
+    · exfalso; rw [Int.mul_emod, h1] at h0; exact absurd h0 (by decide)
+    · exfalso; rw [Int.mul_emod, h1] at h0; exact absurd h0 (by decide)
+    · exfalso; rw [Int.mul_emod, h1] at h0; exact absurd h0 (by decide)
+    · exfalso; rw [Int.mul_emod, h1] at h0; exact absurd h0 (by decide)
+  rcases h2a with ⟨k2, hk2⟩
+  rcases h5a with ⟨k5, hk5⟩
+  have h10a : (10 : Int) ∣ x.a := ⟨k2 - 2 * k5, by omega⟩
+  rcases h10a with ⟨c, hc⟩
+  refine ⟨⟨x.b, c⟩, ?_, ?_⟩
+  · ext <;> simp only [HMul.hMul, Mul.mul, mul, sqrt10] <;> grind
+  · unfold norm at h ⊢; rw [hc] at h
+    rcases h with h | h
+    · right; grind
+    · left; grind
+
+/-! ### 3. Pure-`Int` Ideal Norm Reduction (`Cl(Z[√10]) = C_2`) -/
+
+/-- Membership in the primitive 2-generator ideal `(a, b + √10)` of `Z[√10]`. -/
+def InIdeal (a : Nat) (b : Int) (z : Z10) : Prop :=
+  (a : Int) ∣ (z.a - b * z.b)
+
+/-- No integer has square equal to `10`. -/
+private theorem sq_ne_ten (r : Int) : r * r ≠ 10 := by
+  intro h
+  have hle : r.natAbs * r.natAbs = 10 := by
+    have : ((r.natAbs * r.natAbs : Nat) : Int) = r * r := Int.natAbs_mul_self
+    omega
+  by_cases h4 : 4 ≤ r.natAbs
+  · have := Nat.mul_le_mul h4 h4; omega
+  · have : r.natAbs = 0 ∨ r.natAbs = 1 ∨ r.natAbs = 2 ∨ r.natAbs = 3 := by omega
+    rcases this with h0 | h0 | h0 | h0 <;> rw [h0] at hle <;> omega
+
+/-- Centered residue `r ≡ b (mod a)` with `|r| ≤ a / 2` (for `a ≥ 1`). -/
+private theorem exists_centered_mod (a : Nat) (ha : 0 < a) (b : Int) :
+    ∃ r : Int, (a : Int) ∣ (b - r) ∧ 2 * r.natAbs ≤ a := by
+  let m := b % (a : Int)
+  have hm0 : 0 ≤ m := Int.emod_nonneg b (by omega)
+  have hma : m < (a : Int) := Int.emod_lt_of_pos b (by omega)
+  by_cases hhalf : 2 * m ≤ (a : Int)
+  · refine ⟨m, ?_, by omega⟩
+    refine ⟨b / (a : Int), ?_⟩
+    have := Int.emod_add_mul_ediv b (a : Int)
+    grind
+  · refine ⟨m - (a : Int), ?_, by omega⟩
+    refine ⟨b / (a : Int) + 1, ?_⟩
+    have := Int.emod_add_mul_ediv b (a : Int)
+    grind
+
+/-- **Core Elementary Class-Number-2 Theorem in `Z[√10]` (Zero Ideal Multiplication!)**:
+    for every `a ≥ 1` and `b : Int` with `a ∣ b^2 - 10`, there exists `π ∈ Z[√10]` such that
+    EITHER `(norm π).natAbs = a` and `π` divides every `z ∈ InIdeal a b`,
+    OR `(norm π).natAbs = 2 * a` and `π` divides `2 * z` for every `z ∈ InIdeal a b`. -/
+theorem inIdeal_gen : ∀ (a : Nat), 0 < a → ∀ (b : Int), (a : Int) ∣ (b * b - 10) →
+    ∃ π : Z10,
+      ((norm π).natAbs = a ∧ ∀ z : Z10, InIdeal a b z → Dvd π z) ∨
+      ((norm π).natAbs = 2 * a ∧ ∀ z : Z10, InIdeal a b z → Dvd π (scale 2 z)) := by
+  intro a; induction a using Nat.strongRecOn with
+  | ind a ih =>
+    intro ha b hb
+    by_cases ha1 : a = 1
+    · subst ha1
+      refine ⟨1, Or.inl ⟨by decide, fun z _ => ⟨z, (one_mul z).symm⟩⟩⟩
+    · by_cases ha2 : a = 2
+      · subst ha2
+        refine ⟨ofInt 2, Or.inr ⟨by decide, fun z _ => ⟨z, by z10_ring⟩⟩⟩
+      · by_cases ha3 : a = 3
+        · subst ha3
+          have hb3 : b % 3 = 1 ∨ b % 3 = 2 := by
+            rcases hb with ⟨k, hk⟩
+            have hmod : (b * b - 10) % 3 = 0 := by rw [hk]; exact Int.mul_emod_right 3 k
+            have hr : b % 3 = 0 ∨ b % 3 = 1 ∨ b % 3 = 2 := by omega
+            rcases hr with h0 | h1 | h2
+            · exfalso
+              have : (b * b) % 3 = 0 := by rw [Int.mul_emod, h0]; decide
+              omega
+            · exact Or.inl h1
+            · exact Or.inr h2
+          rcases hb3 with hb1 | hb2
+          · -- b ≡ 1 (mod 3): π = 2 - √10, norm π = -6, |norm π| = 6 = 2 * 3
+            refine ⟨⟨2, -1⟩, Or.inr ⟨by decide, fun z hz => ?_⟩⟩
+            rw [dvd_iff_scale_dvd (by decide)]
+            rcases hz with ⟨k, hk⟩
+            have h3 : (3 : Int) ∣ (z.a - z.b) := by
+              have hdiv : (3 : Int) ∣ (b - 1) := by rw [Int.dvd_iff_emod_eq_zero]; omega
+              rcases hdiv with ⟨m, hm⟩
+              refine ⟨k + m * z.b, ?_⟩; grind
+            rcases h3 with ⟨q, hq⟩
+            refine ⟨⟨-(2 * q + 4 * z.b), -(q + z.b)⟩, ?_⟩
+            ext <;> simp only [HMul.hMul, Mul.mul, mul, conj, scale, norm] <;> grind
+          · -- b ≡ 2 (mod 3): π = 2 + √10, norm π = -6, |norm π| = 6 = 2 * 3
+            refine ⟨⟨2, 1⟩, Or.inr ⟨by decide, fun z hz => ?_⟩⟩
+            rw [dvd_iff_scale_dvd (by decide)]
+            rcases hz with ⟨k, hk⟩
+            have h3 : (3 : Int) ∣ (z.a + z.b) := by
+              have hdiv : (3 : Int) ∣ (b + 1) := by rw [Int.dvd_iff_emod_eq_zero]; omega
+              rcases hdiv with ⟨m, hm⟩
+              refine ⟨k + m * z.b, ?_⟩; grind
+            rcases h3 with ⟨q, hq⟩
+            refine ⟨⟨-(2 * q - 4 * z.b), q - z.b⟩, ?_⟩
+            ext <;> simp only [HMul.hMul, Mul.mul, mul, conj, scale, norm] <;> grind
+        · -- Inductive step: a ≥ 4
+          have ha4 : 4 ≤ a := by omega
+          rcases exists_centered_mod a ha b with ⟨r, hbr, hr_le⟩
+          have hr_dvd : (a : Int) ∣ (r * r - 10) := by
+            rcases hb with ⟨k, hk⟩
+            rcases hbr with ⟨m, hm⟩
+            refine ⟨k - m * (b + r), ?_⟩
+            have : r = b - (a : Int) * m := by omega
+            rw [this]; grind
+          rcases hr_dvd with ⟨q, hq⟩
+          let a' : Nat := q.natAbs
+          have hq_ne0 : q ≠ 0 := by
+            intro hq0; rw [hq0, Int.mul_zero] at hq
+            exact sq_ne_ten r (by omega)
+          have ha'_pos : 0 < a' := Nat.pos_of_ne_zero (by intro h; exact hq_ne0 (Int.natAbs_eq_zero.mp h))
+          have ha'_lt : a' < a := by
+            have habs : a * a' = (r * r - 10).natAbs := by
+              have h1 := congrArg Int.natAbs hq
+              rw [Int.natAbs_mul, Int.natAbs_natCast] at h1
+              exact h1.symm
+            have hr2_le : 4 * (r.natAbs * r.natAbs) ≤ a * a := by
+              have h1 := Nat.mul_le_mul hr_le hr_le
+              grind
+            have hr_sq : ((r.natAbs * r.natAbs : Nat) : Int) = r * r := Int.natAbs_mul_self
+            by_cases ha7 : 7 ≤ a
+            · by_cases h10 : r.natAbs * r.natAbs ≤ 10
+              · have hdiff : (r * r - 10).natAbs ≤ 10 := by rw [← hr_sq]; omega
+                have h49 : 49 ≤ a * a := Nat.mul_le_mul ha7 ha7
+                have hmul : a * a' < a * a := by omega
+                exact Nat.lt_of_mul_lt_mul_left hmul
+              · have hdiff : (r * r - 10).natAbs ≤ r.natAbs * r.natAbs := by rw [← hr_sq]; omega
+                have hmul : a * a' < a * a := by omega
+                exact Nat.lt_of_mul_lt_mul_left hmul
+            · -- a ∈ {4, 5, 6}: r.natAbs ≤ 3, so |r^2 - 10| ≤ 10 < 16 ≤ a^2!
+              have hr3 : r.natAbs ≤ 3 := by omega
+              have hr9 : r.natAbs * r.natAbs ≤ 9 := Nat.mul_le_mul hr3 hr3
+              have h10 : (r * r - 10).natAbs ≤ 10 := by rw [← hr_sq]; omega
+              have h16 : 16 ≤ a * a := Nat.mul_le_mul ha4 ha4
+              have hmul : a * a' < a * a := by omega
+              exact Nat.lt_of_mul_lt_mul_left hmul
+          have ha'_dvd : (a' : Int) ∣ ((-r) * (-r) - 10) := by
+            have hsign : (a' : Int) ∣ q := by
+              rcases Int.natAbs_eq q with hpos | hneg
+              · exact ⟨1, by omega⟩
+              · exact ⟨-1, by omega⟩
+            rcases hsign with ⟨s, hs⟩
+            refine ⟨(a : Int) * s, ?_⟩
+            have : (-r) * (-r) - 10 = r * r - 10 := by grind
+            rw [this, hq, hs]; grind
+          -- Helper: for any z ∈ InIdeal a b, z * (r - √10) = a * w with w ∈ InIdeal a' (-r)!
+          let μ : Z10 := ⟨r, 1⟩
+          have hnorm_μ : norm μ = (a : Int) * q := by unfold norm μ; exact hq
+          have hpull : ∀ z : Z10, InIdeal a b z →
+              ∃ w : Z10, z * conj μ = scale (a : Int) w ∧ InIdeal a' (-r) w := by
+            intro z hz
+            have hzr : (a : Int) ∣ (z.a - r * z.b) := by
+              rcases hz with ⟨k, hk⟩; rcases hbr with ⟨m, hm⟩
+              refine ⟨k + m * z.b, ?_⟩; grind
+            rcases hzr with ⟨k, hk⟩
+            let w : Z10 := ⟨r * k + q * z.b, -k⟩
+            refine ⟨w, ?_, ?_⟩
+            · ext <;> simp only [HMul.hMul, Mul.mul, mul, conj, scale, μ, w]
+              · grind
+              · grind
+            · unfold InIdeal
+              have hsign : (a' : Int) ∣ q := by
+                rcases Int.natAbs_eq q with hpos | hneg
+                · exact ⟨1, by omega⟩
+                · exact ⟨-1, by omega⟩
+              rcases hsign with ⟨s, hs⟩
+              refine ⟨s * z.b, ?_⟩
+              dsimp only [w]; rw [hs]; grind
+          -- Apply IH to (a', -r):
+          rcases ih a' ha'_lt ha'_pos (-r) ha'_dvd with ⟨π', ⟨hnp', hdiv'⟩ | ⟨hnp', hdiv'⟩⟩
+          · -- Subcase 1: |norm π'| = a' and π' ∣ w for all w ∈ InIdeal a' (-r)
+            have hμ_in : InIdeal a' (-r) (conj μ) := by
+              rcases hpull (ofInt a) ⟨1, by simp [ofInt]⟩ with ⟨w, hw, hwin⟩
+              have heq : conj μ = w := by
+                apply scale_cancel (by omega : (a : Int) ≠ 0)
+                have h1 : ofInt a * conj μ = scale (a : Int) (conj μ) := by z10_ring
+                rw [← h1, hw]
+              rwa [heq]
+            rcases hdiv' (conj μ) hμ_in with ⟨τ, hτ⟩
+            have hnp'_ne0 : norm π' ≠ 0 := by intro h0; rw [h0] at hnp'; omega
+            have hnτ : (norm τ).natAbs = a := by
+              have h1 := congrArg (fun x => (norm x).natAbs) hτ
+              rw [norm_conj, hnorm_μ, norm_mul, Int.natAbs_mul, Int.natAbs_mul,
+                  Int.natAbs_natCast, hnp'] at h1
+              exact Nat.eq_of_mul_eq_mul_left ha'_pos (by rw [Nat.mul_comm] at h1; exact h1.symm)
+            have hnτ_ne0 : norm τ ≠ 0 := by intro h0; rw [h0] at hnτ; omega
+            refine ⟨conj τ, Or.inl ⟨by rw [norm_conj]; exact hnτ, fun z hz => ?_⟩⟩
+            rcases hpull z hz with ⟨w, hw, hwin⟩
+            rcases hdiv' w hwin with ⟨w', hw'⟩
+            have hzt : z * τ = scale (a : Int) w' := by
+              apply mul_left_cancel_of_norm_ne_zero hnp'_ne0
+              calc π' * (z * τ) = z * (π' * τ) := by z10_ring
+                _ = z * conj μ := by rw [← hτ]
+                _ = scale (a : Int) (π' * w') := by rw [hw, hw']
+                _ = π' * scale (a : Int) w' := by rw [scale_mul_right]
+            have hsign_τ : norm τ = (a : Int) ∨ norm τ = -(a : Int) := by
+              rcases Int.natAbs_eq (norm τ) with hpos | hneg
+              · left; omega
+              · right; omega
+            rcases hsign_τ with hpos | hneg
+            · refine ⟨w', ?_⟩
+              apply scale_cancel (by omega : (a : Int) ≠ 0)
+              calc scale (a : Int) z = z * scale (norm τ) 1 := by rw [hpos, scale_mul_right, mul_one]
+                _ = (z * τ) * conj τ := by rw [← mul_conj, mul_assoc]
+                _ = scale (a : Int) w' * conj τ := by rw [hzt]
+                _ = scale (a : Int) (conj τ * w') := by rw [scale_mul_left, mul_comm]
+            · refine ⟨-w', ?_⟩
+              apply scale_cancel (by omega : (a : Int) ≠ 0)
+              calc scale (a : Int) z = scale (-1) (z * scale (norm τ) 1) := by
+                    rw [hneg, scale_mul_right, mul_one, scale_scale]; congr 1; omega
+                _ = scale (-1) ((z * τ) * conj τ) := by rw [← mul_conj, mul_assoc]
+                _ = scale (-1) (scale (a : Int) w' * conj τ) := by rw [hzt]
+                _ = scale (a : Int) (conj τ * (-w')) := by z10_ring
+          · -- Subcase 2: |norm π'| = 2 * a' and π' ∣ 2 * w for all w ∈ InIdeal a' (-r)
+            have hμ_in : InIdeal a' (-r) (conj μ) := by
+              rcases hpull (ofInt a) ⟨1, by simp [ofInt]⟩ with ⟨w, hw, hwin⟩
+              have heq : conj μ = w := by
+                apply scale_cancel (by omega : (a : Int) ≠ 0)
+                have h1 : ofInt a * conj μ = scale (a : Int) (conj μ) := by z10_ring
+                rw [← h1, hw]
+              rwa [heq]
+            rcases hdiv' (conj μ) hμ_in with ⟨τ, hτ⟩
+            have hnp'_ne0 : norm π' ≠ 0 := by intro h0; rw [h0] at hnp'; omega
+            have hnτ : (norm τ).natAbs = 2 * a := by
+              have h1 := congrArg (fun x => (norm x).natAbs) hτ
+              rw [norm_scale, norm_conj, hnorm_μ, norm_mul,
+                  Int.natAbs_mul (2 * 2), Int.natAbs_mul (a : Int),
+                  Int.natAbs_mul (norm π'), Int.natAbs_natCast, hnp'] at h1
+              have h4 : ((2 * 2 : Int).natAbs) = 4 := by decide
+              rw [h4] at h1
+              have hmul : (2 * a') * (2 * a) = (2 * a') * (norm τ).natAbs := by
+                have : 4 * (a * a') = (2 * a') * (2 * a) := by grind
+                rw [← this]; exact h1
+              exact (Nat.eq_of_mul_eq_mul_left (by omega : 0 < 2 * a') hmul).symm
+            refine ⟨conj τ, Or.inr ⟨by rw [norm_conj]; exact hnτ, fun z hz => ?_⟩⟩
+            rcases hpull z hz with ⟨w, hw, hwin⟩
+            rcases hdiv' w hwin with ⟨w', hw'⟩
+            have hzt : z * τ = scale (a : Int) w' := by
+              apply mul_left_cancel_of_norm_ne_zero hnp'_ne0
+              calc π' * (z * τ) = z * (π' * τ) := by z10_ring
+                _ = z * scale 2 (conj μ) := by rw [← hτ]
+                _ = scale 2 (z * conj μ) := by rw [scale_mul_right]
+                _ = scale (a : Int) (scale 2 w) := by rw [hw, scale_scale, scale_scale]; congr 1; omega
+                _ = scale (a : Int) (π' * w') := by rw [hw']
+                _ = π' * scale (a : Int) w' := by rw [scale_mul_right]
+            have hsign_τ : norm τ = 2 * (a : Int) ∨ norm τ = -(2 * (a : Int)) := by
+              rcases Int.natAbs_eq (norm τ) with hpos | hneg
+              · left; omega
+              · right; omega
+            rcases hsign_τ with hpos | hneg
+            · refine ⟨w', ?_⟩
+              apply scale_cancel (by omega : (a : Int) ≠ 0)
+              calc scale (a : Int) (scale 2 z) = z * scale (norm τ) 1 := by
+                    rw [hpos, scale_scale, scale_mul_right, mul_one]; congr 1; omega
+                _ = (z * τ) * conj τ := by rw [← mul_conj, mul_assoc]
+                _ = scale (a : Int) w' * conj τ := by rw [hzt]
+                _ = scale (a : Int) (conj τ * w') := by rw [scale_mul_left, mul_comm]
+            · refine ⟨-w', ?_⟩
+              apply scale_cancel (by omega : (a : Int) ≠ 0)
+              calc scale (a : Int) (scale 2 z) = scale (-1) (z * scale (norm τ) 1) := by
+                    rw [hneg, scale_scale, scale_mul_right, mul_one, scale_scale]; congr 1; omega
+                _ = scale (-1) ((z * τ) * conj τ) := by rw [← mul_conj, mul_assoc]
+                _ = scale (-1) (scale (a : Int) w' * conj τ) := by rw [hzt]
+                _ = scale (a : Int) (conj τ * (-w')) := by z10_ring
+
+/-! ### 4. Pure-`Int` Unit Descent Mod Cubes in `Z[√10]` -/
+
+inductive UnitCoset where
+  | one
+  | eps
+  | eps2
+  deriving DecidableEq
+
+def UnitCoset.toZ10 : UnitCoset → Z10
+  | .one => 1
+  | .eps => Z10.eps
+  | .eps2 => Z10.eps * Z10.eps
+
+private theorem unit_abs_eq {u : Z10} (hu : norm u = 1 ∨ norm u = -1) :
+    u.a * u.a = 10 * (u.b * u.b) + 1 ∨ u.a * u.a = 10 * (u.b * u.b) - 1 := by
+  unfold norm at hu
+  rcases hu with h | h
+  · left; omega
+  · right; omega
+
+private theorem unit_b_zero {u : Z10} (hu : norm u = 1 ∨ norm u = -1) (hb : u.b = 0) :
+    u = 1 ∨ u = -1 := by
+  unfold norm at hu; rw [hb] at hu
+  have hsq : u.a * u.a = 1 := by
+    rcases hu with h | h
+    · omega
+    · have : 0 ≤ u.a * u.a := by
+        have := Int.natAbs_mul_self (a := u.a); omega
+      omega
+  have ha1 : u.a.natAbs * u.a.natAbs = 1 := by
+    have : ((u.a.natAbs * u.a.natAbs : Nat) : Int) = u.a * u.a := Int.natAbs_mul_self
+    omega
+  have ha : u.a.natAbs = 1 := Nat.eq_one_of_mul_eq_one_right ha1
+  have hcases : u.a = 1 ∨ u.a = -1 := by omega
+  rcases hcases with h1 | h1
+  · left; ext <;> simp only [OfNat.ofNat, one, h1, hb]
+  · right; ext <;> simp only [Neg.neg, neg, OfNat.ofNat, one, h1, hb]; rfl
+
+private theorem unit_pos_descent {u : Z10} (hu : norm u = 1 ∨ norm u = -1)
+    (ha : 0 < u.a) (hb : 0 < u.b) :
+    (u * epsInv).b.natAbs < u.b.natAbs := by
+  -- (u * (-3 + √10)).b = u.a - 3 * u.b.
+  -- Since u.a^2 = 10 * u.b^2 ± 1 and u.b ≥ 1, we have 3 * u.b ≤ u.a < 4 * u.b!
+  have hsq := unit_abs_eq hu
+  have hlow : 3 * u.b ≤ u.a := by
+    by_cases h : 3 * u.b ≤ u.a
+    · exact h
+    · exfalso
+      have hlt : u.a ≤ 3 * u.b - 1 := by omega
+      have hmul : u.a * u.a ≤ (3 * u.b - 1) * (3 * u.b - 1) :=
+        Int.mul_le_mul hlt hlt (by omega) (by omega)
+      have hdiff : (3 * u.b - 1) * (3 * u.b - 1) = 9 * (u.b * u.b) - 6 * u.b + 1 := by grind
+      have hb2 : 1 ≤ u.b * u.b := Int.mul_le_mul hb hb (by decide) (by omega)
+      rcases hsq with hs | hs <;> omega
+  have hhigh : u.a < 4 * u.b := by
+    by_cases h : u.a < 4 * u.b
+    · exact h
+    · exfalso
+      have hge : 4 * u.b ≤ u.a := by omega
+      have hmul : (4 * u.b) * (4 * u.b) ≤ u.a * u.a :=
+        Int.mul_le_mul hge hge (by omega) (by omega)
+      have h16 : (4 * u.b) * (4 * u.b) = 16 * (u.b * u.b) := by grind
+      have hb2 : 1 ≤ u.b * u.b := Int.mul_le_mul hb hb (by decide) (by omega)
+      rcases hsq with hs | hs <;> omega
+  have hb_eq : (u * epsInv).b = u.a - 3 * u.b := by
+    simp only [HMul.hMul, Mul.mul, mul, epsInv]; grind
+  rw [hb_eq]; omega
+
+private theorem unit_mod_cubes_aux : ∀ (B : Nat) (u : Z10), u.b.natAbs = B →
+    (norm u = 1 ∨ norm u = -1) →
+    ∃ (c : UnitCoset) (w : Z10), u = c.toZ10 * w ^ 3 := by
+  intro B; induction B using Nat.strongRecOn with
+  | ind B ih =>
+    intro u hB hu
+    by_cases hb0 : u.b = 0
+    · rcases unit_b_zero hu hb0 with rfl | rfl
+      · exact ⟨.one, 1, by decide⟩
+      · exact ⟨.one, -1, by decide⟩
+    · by_cases ha_neg : u.a < 0
+      · have hneg_u : norm (-u) = 1 ∨ norm (-u) = -1 := by rwa [norm_neg]
+        have hneg_b : (-u).b.natAbs = B := by
+          have : (-u).b = -u.b := rfl
+          rw [this, Int.natAbs_neg, hB]
+        -- Recurse on -u (which has (-u).a > 0) — wait, same B! So handle sign directly:
+        by_cases hb_pos : 0 < (-u).b
+        · have hlt : ((-u) * epsInv).b.natAbs < B := by
+            rw [← hneg_b]; exact unit_pos_descent hneg_u (by show 0 < -u.a; omega) hb_pos
+          have hn' : norm ((-u) * epsInv) = 1 ∨ norm ((-u) * epsInv) = -1 := by
+            rw [norm_mul, norm_epsInv]
+            rcases hneg_u with h | h
+            · right; omega
+            · left; omega
+          rcases ih _ hlt ((-u) * epsInv) rfl hn' with ⟨c, w, hw⟩
+          have hu_eq : u = -(eps * ((-u) * epsInv)) := by
+            calc u = -(-u) := by z10_ring
+              _ = -((-u) * (epsInv * eps)) := by rw [epsInv_mul, mul_one]
+              _ = -(eps * ((-u) * epsInv)) := by z10_ring
+          rw [hu_eq, hw]
+          cases c with
+          | one => exact ⟨.eps, -w, by simp [UnitCoset.toZ10, neg_cube]; z10_ring⟩
+          | eps => exact ⟨.eps2, -w, by simp [UnitCoset.toZ10, neg_cube]; z10_ring⟩
+          | eps2 =>
+            refine ⟨.one, -(eps * w), ?_⟩
+            simp only [UnitCoset.toZ10, cube_eq]; z10_ring
+        · have hb_neg : 0 < u.b := by show 0 < u.b; have : (-u).b = -u.b := rfl; omega
+          have hconj_u : norm (conj (-u)) = 1 ∨ norm (conj (-u)) = -1 := by rwa [norm_conj]
+          have hcb_eq : (conj (-u)).b = u.b := by
+            change -(-u.b) = u.b; omega
+          have hlt : (conj (-u) * epsInv).b.natAbs < B := by
+            have hcb : (conj (-u)).b.natAbs = B := by rw [hcb_eq, hB]
+            rw [← hcb]
+            exact unit_pos_descent hconj_u (by show 0 < -u.a; omega) (by rw [hcb_eq]; exact hb_neg)
+          have hn' : norm (conj (-u) * epsInv) = 1 ∨ norm (conj (-u) * epsInv) = -1 := by
+            rw [norm_mul, norm_epsInv]
+            rcases hconj_u with h | h
+            · right; omega
+            · left; omega
+          rcases ih _ hlt (conj (-u) * epsInv) rfl hn' with ⟨c, w, hw⟩
+          -- conj(-u) = c * w^3 * eps ⇒ -u = conj(c) * conj(w)^3 * conj(eps)
+          -- Note conj(eps) = -epsInv, so u = -conj(c) * conj(w)^3 * (-epsInv) = conj(c) * epsInv * conj(w)^3
+          have hcu : conj (-u) = eps * (c.toZ10 * w ^ 3) := by
+            calc conj (-u) = conj (-u) * (epsInv * eps) := by rw [epsInv_mul, mul_one]
+              _ = eps * (conj (-u) * epsInv) := by z10_ring
+              _ = eps * (c.toZ10 * w ^ 3) := by rw [hw]
+          have hu_eq : u = -(conj (eps * (c.toZ10 * w ^ 3))) := by
+            have h1 := congrArg conj hcu
+            rw [conj_conj] at h1
+            calc u = -(-u) := by z10_ring
+              _ = -(conj (eps * (c.toZ10 * w ^ 3))) := by rw [h1]
+          rw [hu_eq]
+          cases c with
+          | one =>
+            refine ⟨.eps2, epsInv * conj w, ?_⟩
+            simp only [UnitCoset.toZ10, cube_eq, conj_mul]
+            z10_ring
+          | eps =>
+            refine ⟨.eps, -(epsInv * conj w), ?_⟩
+            simp only [UnitCoset.toZ10, cube_eq, conj_mul]
+            z10_ring
+          | eps2 =>
+            refine ⟨.one, epsInv * conj w, ?_⟩
+            simp only [UnitCoset.toZ10, cube_eq, conj_mul]
+            z10_ring
+      · -- u.a ≥ 0; since u.b ≠ 0, u.a^2 = 10*u.b^2 ± 1 ≥ 9, so u.a > 0
+        have ha_pos : 0 < u.a := by
+          have hsq := unit_abs_eq hu
+          have hb1 : 1 ≤ u.b * u.b := by
+            have : 1 ≤ u.b.natAbs := by omega
+            have h1 := Nat.mul_le_mul this this
+            have h2 : ((u.b.natAbs * u.b.natAbs : Nat) : Int) = u.b * u.b := Int.natAbs_mul_self
+            omega
+          by_cases h0 : u.a = 0
+          · rw [h0] at hsq; rcases hsq with hs | hs <;> omega
+          · omega
+        by_cases hb_pos : 0 < u.b
+        · have hlt : (u * epsInv).b.natAbs < B := by
+            rw [← hB]; exact unit_pos_descent hu ha_pos hb_pos
+          have hn' : norm (u * epsInv) = 1 ∨ norm (u * epsInv) = -1 := by
+            rw [norm_mul, norm_epsInv]
+            rcases hu with h | h
+            · right; omega
+            · left; omega
+          rcases ih _ hlt (u * epsInv) rfl hn' with ⟨c, w, hw⟩
+          have hu_eq : u = eps * (u * epsInv) := by
+            calc u = u * (epsInv * eps) := by rw [epsInv_mul, mul_one]
+              _ = eps * (u * epsInv) := by z10_ring
+          rw [hu_eq, hw]
+          cases c with
+          | one => exact ⟨.eps, w, by simp [UnitCoset.toZ10]; z10_ring⟩
+          | eps => exact ⟨.eps2, w, by simp [UnitCoset.toZ10]; z10_ring⟩
+          | eps2 =>
+            refine ⟨.one, eps * w, ?_⟩
+            simp only [UnitCoset.toZ10, cube_eq]; z10_ring
+        · have hb_neg : 0 < (conj u).b := by show 0 < -u.b; omega
+          have hconj_u : norm (conj u) = 1 ∨ norm (conj u) = -1 := by rwa [norm_conj]
+          have hcb : (conj u).b.natAbs = B := by
+            show (-u.b).natAbs = B; rw [Int.natAbs_neg, hB]
+          have hlt : (conj u * epsInv).b.natAbs < B := by
+            rw [← hcb]; exact unit_pos_descent hconj_u ha_pos hb_neg
+          have hn' : norm (conj u * epsInv) = 1 ∨ norm (conj u * epsInv) = -1 := by
+            rw [norm_mul, norm_epsInv]
+            rcases hconj_u with h | h
+            · right; omega
+            · left; omega
+          rcases ih _ hlt (conj u * epsInv) rfl hn' with ⟨c, w, hw⟩
+          have hcu : conj u = eps * (c.toZ10 * w ^ 3) := by
+            calc conj u = conj u * (epsInv * eps) := by rw [epsInv_mul, mul_one]
+              _ = eps * (conj u * epsInv) := by z10_ring
+              _ = eps * (c.toZ10 * w ^ 3) := by rw [hw]
+          have hu_eq : u = conj (eps * (c.toZ10 * w ^ 3)) := by
+            have h1 := congrArg conj hcu; rw [conj_conj] at h1; exact h1
+          rw [hu_eq]
+          cases c with
+          | one =>
+            refine ⟨.eps2, -(epsInv * conj w), ?_⟩
+            simp only [UnitCoset.toZ10, cube_eq, conj_mul]
+            z10_ring
+          | eps =>
+            refine ⟨.eps, epsInv * conj w, ?_⟩
+            simp only [UnitCoset.toZ10, cube_eq, conj_mul]
+            z10_ring
+          | eps2 =>
+            refine ⟨.one, -(epsInv * conj w), ?_⟩
+            simp only [UnitCoset.toZ10, cube_eq, conj_mul]
+            z10_ring
+
+theorem unit_mod_cubes (u : Z10) (hu : norm u = 1 ∨ norm u = -1) :
+    ∃ (c : UnitCoset) (w : Z10), u = c.toZ10 * w ^ 3 :=
+  unit_mod_cubes_aux u.b.natAbs u rfl hu
+
+/-! ### 5. Unconditional Proof of `Z10CubeDescent` -/
+
+/-- **Unconditional `Z10CubeDescent` (closes Entry 058's sole remaining gap!)**:
+    for every integer solution of `X^2 - 10 = 5 a^3` with `a` odd and `5 ∤ a`,
+    there exist `c ∈ {1, ε, ε^2}` and `m, n : Int` such that
+    `5 * (X + √10) = c * (m + n √10)^3`. -/
+theorem z10_cube_descent {a X : Int} (ha_odd : a % 2 = 1) (_ha5 : ¬ (5 : Int) ∣ a)
+    (heq : X ^ 2 - 10 = 5 * a ^ 3) :
+    ∃ (c : UnitCoset) (m n : Int),
+      scale 5 ⟨X, 1⟩ = c.toZ10 * (⟨m, n⟩ : Z10) ^ 3 := by
+  have ha_ne0 : a ≠ 0 := by intro h0; rw [h0] at ha_odd; exact absurd ha_odd (by decide)
+  let N : Nat := a.natAbs
+  have hN_pos : 0 < N := Nat.pos_of_ne_zero (by intro h; exact ha_ne0 (Int.natAbs_eq_zero.mp h))
+  have hN_dvd_a : (N : Int) ∣ a := by
+    rcases Int.natAbs_eq a with hpos | hneg
+    · exact ⟨1, by omega⟩
+    · exact ⟨-1, by omega⟩
+  have ha_sign : a = (N : Int) ∨ a = -(N : Int) := by
+    rcases Int.natAbs_eq a with hpos | hneg
+    · left; omega
+    · right; omega
+  have hN_dvd_X2 : (N : Int) ∣ (X * X - 10) := by
+    rcases hN_dvd_a with ⟨s, hs⟩
+    refine ⟨5 * s * a * a, ?_⟩
+    have hpow : X ^ 2 = X * X := by simp [Int.pow_succ, Int.pow_zero]
+    have hpow3 : a ^ 3 = a * a * a := by simp [Int.pow_succ, Int.pow_zero]
+    rw [hpow, hpow3] at heq
+    rw [heq, hs]; grind
+  let β : Z10 := ⟨X, 1⟩
+  have hnorm_β : norm β = 5 * a * a * a := by
+    unfold norm β
+    have hpow : X ^ 2 = X * X := by simp [Int.pow_succ, Int.pow_zero]
+    have hpow3 : a ^ 3 = a * a * a := by simp [Int.pow_succ, Int.pow_zero]
+    rw [hpow, hpow3] at heq; grind
+  have hβ_in : InIdeal N X β := ⟨0, by simp [β]⟩
+  -- Helper: if (k : Int) * (z * conj β) is divisible by N in its b-coord, then InIdeal N X z!
+  have hconj_β_b : ∀ z : Z10, (z * conj β).b = -(z.a - X * z.b) := by
+    intro z; simp only [HMul.hMul, Mul.mul, mul, conj, β]; grind
+  rcases inIdeal_gen N hN_pos X hN_dvd_X2 with ⟨π, ⟨hnπ, hdiv⟩ | ⟨hnπ, hdiv⟩⟩
+  · -- Case 1: |norm π| = N → β = π^3 * β_3 with |norm β_3| = 5, IMPOSSIBLE!
+    exfalso
+    have hnπ_sign : norm π = a ∨ norm π = -a := by
+      rcases Int.natAbs_eq (norm π) with hp | hn <;> rcases ha_sign with ha | ha
+      · left; omega
+      · right; omega
+      · right; omega
+      · left; omega
+    rcases hdiv β hβ_in with ⟨β1, hβ1⟩
+    have hβ1_in : InIdeal N X β1 := by
+      have hmul : norm π * (β1 * conj β).b = (5 * a * a * a) * (conj π).b := by
+        have h1 : conj π * (β * conj β) = conj π * ((π * β1) * conj β) := by rw [← hβ1]
+        rw [mul_conj, scale_mul_right, mul_one, hnorm_β] at h1
+        have h2 : conj π * ((π * β1) * conj β) = scale (norm π) (β1 * conj β) := by
+          calc conj π * ((π * β1) * conj β) = (conj π * π) * (β1 * conj β) := by z10_ring
+            _ = scale (norm π) 1 * (β1 * conj β) := by rw [conj_mul_self]
+            _ = scale (norm π) (β1 * conj β) := by rw [scale_mul_left, one_mul]
+        rw [h2] at h1
+        exact (congrArg Z10.b h1).symm
+      rw [hconj_β_b] at hmul
+      rcases hN_dvd_a with ⟨s, hs⟩
+      rcases hnπ_sign with hpos | hneg
+      · rw [hpos] at hmul
+        have hEq : -(β1.a - X * β1.b) = 5 * a * a * (conj π).b :=
+          Int.eq_of_mul_eq_mul_left ha_ne0 (by grind)
+        exact ⟨-5 * s * a * (conj π).b, by rw [hs] at hEq; grind⟩
+      · rw [hneg] at hmul
+        have hEq : -(β1.a - X * β1.b) = -(5 * a * a * (conj π).b) :=
+          Int.eq_of_mul_eq_mul_left ha_ne0 (by grind)
+        exact ⟨5 * s * a * (conj π).b, by rw [hs] at hEq; grind⟩
+    rcases hdiv β1 hβ1_in with ⟨β2, hβ2⟩
+    have hβ2_in : InIdeal N X β2 := by
+      have hmul : (norm π * norm π) * (β2 * conj β).b = (5 * a * a * a) * (conj π * conj π).b := by
+        have h1 : (conj π * conj π) * (β * conj β) = (conj π * conj π) * ((π * (π * β2)) * conj β) := by
+          rw [← hβ2, ← hβ1]
+        rw [mul_conj, scale_mul_right, mul_one, hnorm_β] at h1
+        have h2 : (conj π * conj π) * ((π * (π * β2)) * conj β) =
+            scale (norm π * norm π) (β2 * conj β) := by
+          calc (conj π * conj π) * ((π * (π * β2)) * conj β)
+              = (conj π * π) * ((conj π * π) * (β2 * conj β)) := by z10_ring
+            _ = scale (norm π) 1 * (scale (norm π) 1 * (β2 * conj β)) := by rw [conj_mul_self]
+            _ = scale (norm π * norm π) (β2 * conj β) := by
+                rw [scale_mul_left, one_mul, scale_mul_left, one_mul, scale_scale]
+        rw [h2] at h1
+        exact (congrArg Z10.b h1).symm
+      rw [hconj_β_b] at hmul
+      have hsq : norm π * norm π = a * a := by rcases hnπ_sign with h | h <;> rw [h] <;> grind
+      rw [hsq] at hmul
+      have ha2_ne0 : a * a ≠ 0 := Int.mul_ne_zero ha_ne0 ha_ne0
+      have hEq : -(β2.a - X * β2.b) = 5 * a * (conj π * conj π).b :=
+        Int.eq_of_mul_eq_mul_left ha2_ne0 (by grind)
+      rcases hN_dvd_a with ⟨s, hs⟩
+      exact ⟨-5 * s * (conj π * conj π).b, by rw [hs] at hEq; grind⟩
+    rcases hdiv β2 hβ2_in with ⟨β3, hβ3⟩
+    have hβ_eq : β = π * (π * (π * β3)) := by rw [hβ1, hβ2, hβ3]
+    have hnorm3 : norm β3 = 5 ∨ norm β3 = -5 := by
+      have h1 := congrArg norm hβ_eq
+      rw [hnorm_β, norm_mul, norm_mul, norm_mul] at h1
+      have ha3_ne0 : a * a * a ≠ 0 := Int.mul_ne_zero (Int.mul_ne_zero ha_ne0 ha_ne0) ha_ne0
+      rcases hnπ_sign with hpos | hneg
+      · rw [hpos] at h1
+        left; exact (Int.eq_of_mul_eq_mul_left ha3_ne0 (by grind)).symm
+      · rw [hneg] at h1
+        right; exact (Int.eq_of_mul_eq_mul_left ha3_ne0 (by grind)).symm
+    rcases hnorm3 with h5 | hm5
+    · exact (norm_ne_pm_five β3).1 h5
+    · exact (norm_ne_pm_five β3).2 hm5
+  · -- Case 2: |norm π| = 2 * N → 4 * β = π^3 * β_4 with |norm β_4| = 10 → 5 * β = u * γ^3!
+    have hnπ_sign : norm π = 2 * a ∨ norm π = -(2 * a) := by
+      rcases Int.natAbs_eq (norm π) with hp | hn <;> rcases ha_sign with ha | ha
+      · left; omega
+      · right; omega
+      · right; omega
+      · left; omega
+    rcases hdiv β hβ_in with ⟨β1, hβ1⟩
+    have hβ1_in : InIdeal N X β1 := by
+      have hmul : norm π * (β1 * conj β).b = 2 * (5 * a * a * a) * (conj π).b := by
+        have h1 : conj π * (scale 2 β * conj β) = conj π * ((π * β1) * conj β) := by rw [← hβ1]
+        rw [scale_mul_left, mul_conj, scale_scale, scale_mul_right, mul_one, hnorm_β] at h1
+        have h2 : conj π * ((π * β1) * conj β) = scale (norm π) (β1 * conj β) := by
+          calc conj π * ((π * β1) * conj β) = (conj π * π) * (β1 * conj β) := by z10_ring
+            _ = scale (norm π) 1 * (β1 * conj β) := by rw [conj_mul_self]
+            _ = scale (norm π) (β1 * conj β) := by rw [scale_mul_left, one_mul]
+        rw [h2] at h1
+        exact (congrArg Z10.b h1).symm
+      rw [hconj_β_b] at hmul
+      have h2a_ne0 : 2 * a ≠ 0 := by omega
+      rcases hN_dvd_a with ⟨s, hs⟩
+      rcases hnπ_sign with hpos | hneg
+      · rw [hpos] at hmul
+        have hEq : -(β1.a - X * β1.b) = 5 * a * a * (conj π).b :=
+          Int.eq_of_mul_eq_mul_left h2a_ne0 (by grind)
+        exact ⟨-5 * s * a * (conj π).b, by rw [hs] at hEq; grind⟩
+      · rw [hneg] at hmul
+        have hEq : -(β1.a - X * β1.b) = -(5 * a * a * (conj π).b) :=
+          Int.eq_of_mul_eq_mul_left h2a_ne0 (by grind)
+        exact ⟨5 * s * a * (conj π).b, by rw [hs] at hEq; grind⟩
+    rcases hdiv β1 hβ1_in with ⟨β2, hβ2⟩
+    have hβ2_in : InIdeal N X β2 := by
+      have hmul : (norm π * norm π) * (β2 * conj β).b = 4 * (5 * a * a * a) * (conj π * conj π).b := by
+        have h1 : (conj π * conj π) * (scale 4 β * conj β) =
+            (conj π * conj π) * ((π * (π * β2)) * conj β) := by
+          have h4β : scale 4 β = π * (π * β2) := by
+            calc scale 4 β = scale 2 (scale 2 β) := by rw [scale_scale]; rfl
+              _ = scale 2 (π * β1) := by rw [hβ1]
+              _ = π * scale 2 β1 := by rw [scale_mul_right]
+              _ = π * (π * β2) := by rw [hβ2]
+          rw [h4β]
+        rw [scale_mul_left, mul_conj, scale_scale, scale_mul_right, mul_one, hnorm_β] at h1
+        have h2 : (conj π * conj π) * ((π * (π * β2)) * conj β) =
+            scale (norm π * norm π) (β2 * conj β) := by
+          calc (conj π * conj π) * ((π * (π * β2)) * conj β)
+              = (conj π * π) * ((conj π * π) * (β2 * conj β)) := by z10_ring
+            _ = scale (norm π) 1 * (scale (norm π) 1 * (β2 * conj β)) := by rw [conj_mul_self]
+            _ = scale (norm π * norm π) (β2 * conj β) := by
+                rw [scale_mul_left, one_mul, scale_mul_left, one_mul, scale_scale]
+        rw [h2] at h1
+        exact (congrArg Z10.b h1).symm
+      rw [hconj_β_b] at hmul
+      have hsq : norm π * norm π = 4 * a * a := by rcases hnπ_sign with h | h <;> rw [h] <;> grind
+      rw [hsq] at hmul
+      have h4a2_ne0 : 4 * a * a ≠ 0 :=
+        Int.mul_ne_zero (Int.mul_ne_zero (by decide) ha_ne0) ha_ne0
+      have hEq : -(β2.a - X * β2.b) = 5 * a * (conj π * conj π).b :=
+        Int.eq_of_mul_eq_mul_left h4a2_ne0 (by grind)
+      rcases hN_dvd_a with ⟨s, hs⟩
+      exact ⟨-5 * s * (conj π * conj π).b, by rw [hs] at hEq; grind⟩
+    rcases hdiv β2 hβ2_in with ⟨β3, hβ3⟩
+    have h8β : scale 8 β = π ^ 3 * β3 := by
+      calc scale 8 β = scale 2 (scale 2 (scale 2 β)) := by rw [scale_scale, scale_scale]; rfl
+        _ = scale 2 (scale 2 (π * β1)) := by rw [hβ1]
+        _ = scale 2 (π * scale 2 β1) := by rw [scale_mul_right]
+        _ = scale 2 (π * (π * β2)) := by rw [hβ2]
+        _ = π * (π * scale 2 β2) := by rw [scale_mul_right, scale_mul_right]
+        _ = π * (π * (π * β3)) := by rw [hβ3]
+        _ = π ^ 3 * β3 := by rw [cube_eq]; z10_ring
+    have hnorm3 : norm β3 = 40 ∨ norm β3 = -40 := by
+      have h1 := congrArg norm h8β
+      rw [norm_scale, hnorm_β, norm_mul, norm_cube] at h1
+      have h8a3_ne0 : 8 * (a * a * a) ≠ 0 := by
+        have := Int.mul_ne_zero (Int.mul_ne_zero ha_ne0 ha_ne0) ha_ne0; omega
+      rcases hnπ_sign with hpos | hneg
+      · rw [hpos] at h1
+        left; exact (Int.eq_of_mul_eq_mul_left h8a3_ne0 (by grind)).symm
+      · rw [hneg] at h1
+        right; exact (Int.eq_of_mul_eq_mul_left h8a3_ne0 (by grind)).symm
+    rcases two_dvd_of_norm_pm_forty hnorm3 with ⟨β4, hβ3_eq, hnorm4⟩
+    rcases eq_sqrt10_mul_unit_of_norm_pm_ten hnorm4 with ⟨u, hβ4_eq, hnorm_u⟩
+    -- 4 * β = π^3 * √10 * u ⇒ 40 * β = (π * √10)^3 * u!
+    have h4β : scale 4 β = π ^ 3 * (sqrt10 * u) := by
+      apply scale_cancel (by decide : (2 : Int) ≠ 0)
+      calc scale 2 (scale 4 β) = scale 8 β := by rw [scale_scale]; rfl
+        _ = π ^ 3 * scale 2 β4 := by rw [h8β, hβ3_eq]
+        _ = scale 2 (π ^ 3 * (sqrt10 * u)) := by rw [hβ4_eq, scale_mul_right]
+    have h2_π : (2 : Int) ∣ norm π := by
+      rcases hnπ_sign with h | h
+      · exact ⟨a, h⟩
+      · exact ⟨-a, by omega⟩
+    have h2_s10 : (2 : Int) ∣ norm sqrt10 := ⟨-5, by decide⟩
+    rcases two_dvd_mul_of_even_norm h2_π h2_s10 with ⟨γ, hγ⟩
+    have h5β : scale 5 β = u * γ ^ 3 := by
+      apply scale_cancel (by decide : (8 : Int) ≠ 0)
+      have hs10_cube : sqrt10 ^ 3 = scale 10 sqrt10 := by decide
+      calc scale 8 (scale 5 β) = scale 10 (scale 4 β) := by rw [scale_scale, scale_scale]; rfl
+        _ = scale 10 (π ^ 3 * (sqrt10 * u)) := by rw [h4β]
+        _ = π ^ 3 * (scale 10 sqrt10 * u) := by rw [← scale_mul_right, ← scale_mul_left]
+        _ = π ^ 3 * (sqrt10 ^ 3 * u) := by rw [← hs10_cube]
+        _ = (π * sqrt10) ^ 3 * u := by rw [mul_cube]; z10_ring
+        _ = (scale 2 γ) ^ 3 * u := by rw [hγ]
+        _ = scale 8 (u * γ ^ 3) := by rw [scale_cube, scale_mul_left, mul_comm]; rfl
+    rcases unit_mod_cubes u hnorm_u with ⟨c, w, hu_eq⟩
+    refine ⟨c, (w * γ).a, (w * γ).b, ?_⟩
+    rw [h5β, hu_eq, mul_assoc, ← mul_cube]
+
+/-! ### 6. Mod-9 Obstructions & Unconditional Theorem `125 t^2 ≠ a^3 + 2` -/
+
+private theorem cube_mod3 (x : Int) : x * x * x % 3 = x % 3 := by
+  have hr : x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2 := by omega
+  rcases hr with h | h | h <;> (rw [Int.mul_emod (x * x) x, Int.mul_emod x x, h]; decide)
+
+private theorem cube_mod9 (x : Int) : x ^ 3 % 9 = 0 ∨ x ^ 3 % 9 = 1 ∨ x ^ 3 % 9 = 8 := by
+  have hpow : x ^ 3 = x * x * x := by simp [Int.pow_succ, Int.pow_zero]
+  rw [hpow]
+  have hr : x % 9 = 0 ∨ x % 9 = 1 ∨ x % 9 = 2 ∨ x % 9 = 3 ∨ x % 9 = 4 ∨
+      x % 9 = 5 ∨ x % 9 = 6 ∨ x % 9 = 7 ∨ x % 9 = 8 := by omega
+  rcases hr with h | h | h | h | h | h | h | h | h <;>
+    (rw [Int.mul_emod (x * x) x, Int.mul_emod x x, h]; decide)
+
+theorem u1_branch_impossible (m n : Int) (h : 3 * m ^ 2 * n + 10 * n ^ 3 = 5) : False := by
+  have h5 : (3 * m ^ 2 * n + 10 * n ^ 3) % 3 = 5 % 3 := congrArg (· % 3) h
+  have hmod : (n ^ 3) % 3 = 2 := by
+    have : 3 * m ^ 2 * n + 10 * n ^ 3 = 3 * (m ^ 2 * n + 3 * n ^ 3) + n ^ 3 := by grind
+    rw [this, Int.mul_add_emod_self_left] at h5
+    exact h5
+  have hpow : n ^ 3 = n * n * n := by simp [Int.pow_succ, Int.pow_zero]
+  rw [hpow, cube_mod3] at hmod
+  have hn5 : (5 : Int) ∣ n := by
+    have : n ∣ (3 * m ^ 2 * n + 10 * n ^ 3) := ⟨3 * m ^ 2 + 10 * n ^ 2, by simp [Int.pow_succ, Int.pow_zero]; grind⟩
+    rw [h] at this
+    have hnat : n.natAbs ∣ 5 := Int.natAbs_dvd_natAbs.mpr this
+    have hle : n.natAbs ≤ 5 := Nat.le_of_dvd (by decide) hnat
+    have hcases : n = -5 ∨ n = -1 ∨ n = 1 ∨ n = 5 := by
+      have : n.natAbs = 1 ∨ n.natAbs = 5 := by
+        have : n.natAbs = 0 ∨ n.natAbs = 1 ∨ n.natAbs = 2 ∨ n.natAbs = 3 ∨ n.natAbs = 4 ∨ n.natAbs = 5 := by omega
+        rcases this with h0 | h1 | h2 | h3 | h4 | h5'
+        · rw [h0] at hnat; exact absurd hnat (by decide)
+        · exact Or.inl h1
+        · rw [h2] at hnat; exact absurd hnat (by decide)
+        · rw [h3] at hnat; exact absurd hnat (by decide)
+        · rw [h4] at hnat; exact absurd hnat (by decide)
+        · exact Or.inr h5'
+      omega
+    rcases hcases with rfl | rfl | rfl | rfl
+    · exact ⟨-1, by decide⟩
+    · exfalso
+      have hm2 : 0 ≤ m ^ 2 := by
+        have : m ^ 2 = m * m := by simp [Int.pow_succ, Int.pow_zero]
+        rw [this]; have := Int.natAbs_mul_self (a := m); omega
+      omega
+    · exfalso
+      have hm2 : 0 ≤ m ^ 2 := by
+        have : m ^ 2 = m * m := by simp [Int.pow_succ, Int.pow_zero]
+        rw [this]; have := Int.natAbs_mul_self (a := m); omega
+      omega
+    · exact ⟨1, by decide⟩
+  rcases hn5 with ⟨k, rfl⟩
+  have h5k : k ∣ 1 := by
+    refine ⟨3 * m ^ 2 + 250 * k ^ 2, ?_⟩
+    have : 5 * 1 = 5 * (k * (3 * m ^ 2 + 250 * k ^ 2)) := by
+      simp [Int.pow_succ, Int.pow_zero] at h ⊢; grind
+    exact Int.eq_of_mul_eq_mul_left (by decide : (5 : Int) ≠ 0) this
+  have hk : k = 1 ∨ k = -1 := by
+    have hnat : k.natAbs ∣ 1 := Int.natAbs_dvd_natAbs.mpr h5k
+    have := Nat.eq_one_of_dvd_one hnat
+    omega
+  have hm2 : 0 ≤ m ^ 2 := by
+    have : m ^ 2 = m * m := by simp [Int.pow_succ, Int.pow_zero]
+    rw [this]; have := Int.natAbs_mul_self (a := m); omega
+  rcases hk with rfl | rfl
+  · have : (5 * 1 : Int) ^ 3 = 125 := by decide
+    omega
+  · have : (5 * (-1) : Int) ^ 3 = -125 := by decide
+    omega
+
+theorem eps_branch_impossible (m n : Int) (h : m ^ 3 + 9 * m ^ 2 * n + 30 * m * n ^ 2 + 30 * n ^ 3 = 5) :
+    False := by
+  have h9 : (m ^ 3 + 9 * m ^ 2 * n + 30 * m * n ^ 2 + 30 * n ^ 3) % 9 = 5 := by rw [h]; decide
+  have hmod9 : (m ^ 3 + 3 * m * n ^ 2 + 3 * n ^ 3) % 9 = 5 := by
+    have : m ^ 3 + 9 * m ^ 2 * n + 30 * m * n ^ 2 + 30 * n ^ 3 =
+        9 * (m ^ 2 * n + 3 * m * n ^ 2 + 3 * n ^ 3) + (m ^ 3 + 3 * m * n ^ 2 + 3 * n ^ 3) := by grind
+    rw [this, Int.mul_add_emod_self_left] at h9
+    exact h9
+  have h3 : (m ^ 3) % 3 = 2 := by
+    have : m ^ 3 + 3 * m * n ^ 2 + 3 * n ^ 3 = 3 * (m * n ^ 2 + n ^ 3) + m ^ 3 := by grind
+    have hmod3 : (m ^ 3 + 3 * m * n ^ 2 + 3 * n ^ 3) % 3 = 2 := by omega
+    rw [this, Int.mul_add_emod_self_left] at hmod3; exact hmod3
+  have hm3 : m % 3 = 2 := by
+    have hpow : m ^ 3 = m * m * m := by simp [Int.pow_succ, Int.pow_zero]
+    rw [hpow, cube_mod3] at h3; exact h3
+  have hm9 : m ^ 3 % 9 = 8 := by
+    rcases cube_mod9 m with h0 | h1 | h8 <;> omega
+  have hn3 : (n * n * (m + n)) % 3 = 2 := by
+    have hfact : m ^ 3 + 3 * m * n ^ 2 + 3 * n ^ 3 = m ^ 3 + 3 * (n * n * (m + n)) := by
+      simp [Int.pow_succ, Int.pow_zero]; grind
+    rw [hfact] at hmod9
+    have : (m ^ 3 + 3 * (n * n * (m + n))) % 9 = (m ^ 3 % 9 + (3 * (n * n * (m + n))) % 9) % 9 :=
+      Int.add_emod _ _ 9
+    rw [this, hm9] at hmod9
+    have h3m : (3 * (n * n * (m + n))) % 9 = 3 * ((n * n * (m + n)) % 3) := by
+      have := Int.mul_emod_mul_of_pos (a := 3) (b := n * n * (m + n)) (c := 3) (by decide)
+      simpa using this
+    rw [h3m] at hmod9; omega
+  have hrn : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
+  rcases hrn with h0 | h1 | h2
+  · have : (n * n * (m + n)) % 3 = 0 := by rw [Int.mul_emod (n * n) (m + n), Int.mul_emod n n, h0]; simp
+    omega
+  · have : (n * n * (m + n)) % 3 = 0 := by
+      rw [Int.mul_emod (n * n) (m + n), Int.mul_emod n n, Int.add_emod m n, hm3, h1]; decide
+    omega
+  · have : (n * n * (m + n)) % 3 = 1 := by
+      rw [Int.mul_emod (n * n) (m + n), Int.mul_emod n n, Int.add_emod m n, hm3, h2]; decide
+    omega
+
+theorem eps2_branch_impossible (m n : Int)
+    (h : 6 * m ^ 3 + 57 * m ^ 2 * n + 180 * m * n ^ 2 + 190 * n ^ 3 = 5) : False := by
+  have h9 : (6 * m ^ 3 + 57 * m ^ 2 * n + 180 * m * n ^ 2 + 190 * n ^ 3) % 9 = 5 := by rw [h]; decide
+  have hmod9 : (6 * m ^ 3 + 3 * m ^ 2 * n + n ^ 3) % 9 = 5 := by
+    have : 6 * m ^ 3 + 57 * m ^ 2 * n + 180 * m * n ^ 2 + 190 * n ^ 3 =
+        9 * (6 * m ^ 2 * n + 20 * m * n ^ 2 + 21 * n ^ 3) + (6 * m ^ 3 + 3 * m ^ 2 * n + n ^ 3) := by grind
+    rw [this, Int.mul_add_emod_self_left] at h9
+    exact h9
+  have h3 : (n ^ 3) % 3 = 2 := by
+    have : 6 * m ^ 3 + 3 * m ^ 2 * n + n ^ 3 = 3 * (2 * m ^ 3 + m ^ 2 * n) + n ^ 3 := by grind
+    have hmod3 : (6 * m ^ 3 + 3 * m ^ 2 * n + n ^ 3) % 3 = 2 := by omega
+    rw [this, Int.mul_add_emod_self_left] at hmod3; exact hmod3
+  have hn3 : n % 3 = 2 := by
+    have hpow : n ^ 3 = n * n * n := by simp [Int.pow_succ, Int.pow_zero]
+    rw [hpow, cube_mod3] at h3; exact h3
+  have hn9 : n ^ 3 % 9 = 8 := by
+    rcases cube_mod9 n with h0 | h1 | h8 <;> omega
+  have hm3 : (m * m * (2 * m + n)) % 3 = 2 := by
+    have hfact : 6 * m ^ 3 + 3 * m ^ 2 * n + n ^ 3 = n ^ 3 + 3 * (m * m * (2 * m + n)) := by
+      simp [Int.pow_succ, Int.pow_zero]; grind
+    rw [hfact] at hmod9
+    have : (n ^ 3 + 3 * (m * m * (2 * m + n))) % 9 = (n ^ 3 % 9 + (3 * (m * m * (2 * m + n))) % 9) % 9 :=
+      Int.add_emod _ _ 9
+    rw [this, hn9] at hmod9
+    have h3m : (3 * (m * m * (2 * m + n))) % 9 = 3 * ((m * m * (2 * m + n)) % 3) := by
+      have := Int.mul_emod_mul_of_pos (a := 3) (b := m * m * (2 * m + n)) (c := 3) (by decide)
+      simpa using this
+    rw [h3m] at hmod9; omega
+  have hrm : m % 3 = 0 ∨ m % 3 = 1 ∨ m % 3 = 2 := by omega
+  rcases hrm with h0 | h1 | h2
+  · have : (m * m * (2 * m + n)) % 3 = 0 := by
+      rw [Int.mul_emod (m * m) (2 * m + n), Int.mul_emod m m, h0]; simp
+    omega
+  · have : (m * m * (2 * m + n)) % 3 = 1 := by
+      rw [Int.mul_emod (m * m) (2 * m + n), Int.mul_emod m m, Int.add_emod (2 * m) n, Int.mul_emod 2 m, h1, hn3]; decide
+    omega
+  · have : (m * m * (2 * m + n)) % 3 = 0 := by
+      rw [Int.mul_emod (m * m) (2 * m + n), Int.mul_emod m m, Int.add_emod (2 * m) n, Int.mul_emod 2 m, h2, hn3]; decide
+    omega
+
+end Z10
+
+/-- **Unconditional Theorem 1 (Entry 059)**:
+    `X^2 - 10 = 5 * a^3` has NO integer solutions `(a, X)`. -/
+theorem X2_sub_10_ne_five_cube (a X : Int) : X ^ 2 - 10 ≠ 5 * a ^ 3 := by
+  intro heq
+  have ha_odd : a % 2 = 1 := by
+    have hpow2 : X ^ 2 = X * X := by simp [Int.pow_succ, Int.pow_zero]
+    have hpow3 : a ^ 3 = a * a * a := by simp [Int.pow_succ, Int.pow_zero]
+    have hsq : (X * X) % 4 = 0 ∨ (X * X) % 4 = 1 := by
+      have hr : X % 4 = 0 ∨ X % 4 = 1 ∨ X % 4 = 2 ∨ X % 4 = 3 := by omega
+      rcases hr with h | h | h | h <;> (rw [Int.mul_emod, h]; decide)
+    by_cases h0 : a % 2 = 0
+    · exfalso
+      have ha4 : (a * a * a) % 4 = 0 := by
+        rcases Int.dvd_of_emod_eq_zero h0 with ⟨k, rfl⟩
+        have : (2 * k) * (2 * k) * (2 * k) = 4 * (2 * k * k * k) := by grind
+        rw [this]; exact Int.mul_emod_right 4 _
+      rw [hpow2, hpow3] at heq
+      have : (5 * (a * a * a)) % 4 = 0 := by rw [Int.mul_emod, ha4]; decide
+      omega
+    · omega
+  have ha5 : ¬ (5 : Int) ∣ a := by
+    intro ⟨k, hk⟩
+    have h5X : (5 : Int) ∣ X := by
+      have h0 : (X * X) % 5 = 0 := by
+        have hpow2 : X ^ 2 = X * X := by simp [Int.pow_succ, Int.pow_zero]
+        rw [hpow2] at heq; omega
+      have hr : X % 5 = 0 ∨ X % 5 = 1 ∨ X % 5 = 2 ∨ X % 5 = 3 ∨ X % 5 = 4 := by omega
+      rcases hr with h | h | h | h | h
+      · exact Int.dvd_of_emod_eq_zero h
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+      · exfalso; rw [Int.mul_emod, h] at h0; exact absurd h0 (by decide)
+    rcases h5X with ⟨m, hm⟩
+    have h25 : (X ^ 2 - 10) % 25 = 15 := by
+      have : X ^ 2 - 10 = 25 * (m * m - 1) + 15 := by
+        rw [hm]; simp [Int.pow_succ, Int.pow_zero]; grind
+      rw [this, Int.mul_add_emod_self_left]; decide
+    have h25r : (5 * a ^ 3) % 25 = 0 := by
+      have : 5 * a ^ 3 = 25 * (25 * k ^ 3) := by
+        rw [hk]; simp [Int.pow_succ, Int.pow_zero]; grind
+      rw [this]; exact Int.mul_emod_right 25 _
+    omega
+  rcases Z10.z10_cube_descent ha_odd ha5 heq with ⟨c, m, n, hfac⟩
+  have hb := congrArg Z10.b hfac
+  cases c with
+  | one =>
+    have h1 : 3 * m ^ 2 * n + 10 * n ^ 3 = 5 := by
+      simp only [Z10.UnitCoset.toZ10, Z10.cube_eq, Z10.scale, OfNat.ofNat, Z10.one,
+        HMul.hMul, Mul.mul, Z10.mul] at hb
+      simp [Int.pow_succ, Int.pow_zero]; grind
+    exact Z10.u1_branch_impossible m n h1
+  | eps =>
+    have h1 : m ^ 3 + 9 * m ^ 2 * n + 30 * m * n ^ 2 + 30 * n ^ 3 = 5 := by
+      simp only [Z10.UnitCoset.toZ10, Z10.cube_eq, Z10.scale, Z10.eps,
+        HMul.hMul, Mul.mul, Z10.mul] at hb
+      simp [Int.pow_succ, Int.pow_zero]; grind
+    exact Z10.eps_branch_impossible m n h1
+  | eps2 =>
+    have h1 : 6 * m ^ 3 + 57 * m ^ 2 * n + 180 * m * n ^ 2 + 190 * n ^ 3 = 5 := by
+      simp only [Z10.UnitCoset.toZ10, Z10.cube_eq, Z10.scale, Z10.eps,
+        HMul.hMul, Mul.mul, Z10.mul] at hb
+      simp [Int.pow_succ, Int.pow_zero]; grind
+    exact Z10.eps2_branch_impossible m n h1
+
+/-- **Unconditional Main Theorem (Entry 059)**:
+    the `(b, s) = (5, 1)` endpoint branch `125 * t^2 = a^3 + 2` has NO integer solutions! -/
+theorem b5_s1_no_solution (a t : Int) : 125 * t ^ 2 ≠ a ^ 3 + 2 := by
+  intro h
+  have hX : (25 * t) ^ 2 - 10 = 5 * a ^ 3 := by
+    simp [Int.pow_succ, Int.pow_zero] at h ⊢; grind
+  exact X2_sub_10_ne_five_cube a (25 * t) hX
+
+#print axioms Z10.inIdeal_gen
+#print axioms Z10.unit_mod_cubes
+#print axioms Z10.z10_cube_descent
+#print axioms X2_sub_10_ne_five_cube
+#print axioms b5_s1_no_solution
+
+end B5S1Unconditional
+
+namespace P364SieveClosureBridge
+
+/-! ### H.2 Entry 059 kill predicate and soundness -/
+
+/-- Entry 059's kill predicate: the kernel pair `(b, s) = (5, 1)`, eliminated by
+    the unconditional pure-`Int` proof of `125 * t^2 != a^3 + 2`. -/
+def Entry059Kills (b s : Nat) : Prop := b = 5 ∧ s = 1
+
+/-- **Entry 059 soundness**, derived in this file from the in-file proof
+    `B5S1Unconditional.b5_s1_no_solution`. -/
+theorem entry059Kills_sound {b s : Nat} (h : Entry059Kills b s) :
+    ∀ a t : Nat, b ^ 3 * t ^ 2 ≠ a ^ 3 * s ^ 2 + 2 := by
+  intro a t heq
+  rcases h with ⟨rfl, rfl⟩
+  have h' : 125 * t ^ 2 = a ^ 3 + 2 := by
+    simpa [Nat.pow_succ, Nat.pow_zero] using heq
+  have hInt : (125 : Int) * (t : Int) ^ 2 = (a : Int) ^ 3 + 2 := by
+    have hcast : ((125 * t ^ 2 : Nat) : Int) = ((a ^ 3 + 2 : Nat) : Int) := by rw [h']
+    simp only [Int.natCast_mul, Int.natCast_pow, Int.natCast_add] at hcast
+    simp at hcast
+    exact hcast
+  exact B5S1Unconditional.b5_s1_no_solution (a : Int) (t : Int) hInt
+
+/-! ### H.3 Extended sieve coverage 3: Entry 059 joins the disjunction -/
+
+/-- **Extended sieve coverage 3**: the five unconditional sieve disjuncts
+    (Entry 030 on `(a, b)`, Entry 041 on `(b, s)`, Entry 040 on `(1, 1)`, Entry 043 on
+    `(1, 7)`, and Entry 059 on `(5, 1)`).  Entry 040, Entry 043 and Entry 059 are proved
+    inside this file. -/
+def SieveCoverage3 (C : Nat) : Prop :=
+  ∀ a b s t : Nat,
+    CubePairData a b s t →
+    PowerfulMiddle a s →
+    (a * b) ^ 2 < C →
+    Entry030Kills a b ∨ Entry041Kills b s ∨ Entry040Kills b s ∨ Entry043Kills b s ∨
+      Entry059Kills b s
+
+/-- Unconditional sieve closure below `C` with the extended coverage 3 (no OAI
+    hypothesis, no `Entry040NoMordell` hypothesis). -/
+theorem no_powerfulMiddle_cubePair_below_coverage3 {C : Nat}
+    (hcov : SieveCoverage3 C) :
+    ∀ a b s t : Nat, CubePairData a b s t → PowerfulMiddle a s →
+      (a * b) ^ 2 < C → False := by
+  intro a b s t hcp hmid hdisc
+  rcases hcp with ⟨ha, hb, hs, ht, heq⟩
+  rcases hcov a b s t ⟨ha, hb, hs, ht, heq⟩ hmid hdisc with h30 | h41 | h40k | h43 | h59
+  · exact entry030Kills_sound h30 s t heq
+  · exact entry041Kills_sound h41 a t heq
+  · exact entry040Kills_sound_proved h40k ha heq
+  · exact entry043Kills_sound h43 a t heq
+  · exact entry059Kills_sound h59 a t heq
+
+/-- **Main closed-loop template with coverage 3**: only the OAI critical bound and
+    `SieveCoverage3 C` are assumed. -/
+theorem no_powerfulMiddle_cubePair_of_coverage3 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage3 C) :
+    ∀ a b s t : Nat, CubePairData a b s t → ¬ PowerfulMiddle a s := by
+  intro a b s t hcp hmid
+  rcases hcp with ⟨ha, hb, hs, ht, heq⟩
+  have hdisc : (a * b) ^ 2 < C :=
+    P364EndpointCubePairFromOAI.p364_cubePair_critical_exponent_disc_bound
+      ha hb hs ht heq hmid habc
+  exact no_powerfulMiddle_cubePair_below_coverage3 hcov a b s t
+    ⟨ha, hb, hs, ht, heq⟩ hmid hdisc
+
+/-- `CubePairSolution` corollary of coverage 3. -/
+theorem no_powerfulMiddle_cubePairSolution_of_coverage3 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage3 C) :
+    ∀ a b s t : Nat, CubePairSolution a b s t → ¬ PowerfulMiddle a s := by
+  intro a b s t hsol hmid
+  exact no_powerfulMiddle_cubePair_of_coverage3 habc hcov a b s t
+    (cubePairSolution_to_data hsol) hmid
+
+/-! ### H.4 Pure-Nat Entry 013 forward reduction (embedded)
+
+    For `Triple X := Powerful (X-1) ∧ Powerful X ∧ Powerful (X+1)` (with
+    `Powerful n = P364EndpointCubePairFromOAI.IsPowerful n`), every triple with
+    `1 < X` produces natural numbers `a b s t` with `CubePairSolution a b s t` and
+    `PowerfulMiddle a s`.  This is the pure-`Nat` form of Entry 013's forward
+    reduction, embedded here with no imports. -/
+
+namespace Entry013Pure
+
+open P364EndpointCubePairFromOAI
+
+/-- Consecutive powerful triple in the `x, x+1, x+2` convention (Entry 013's
+    original indexing); the bridge convention `Triple X` is the centered form with
+    `x = X - 1`. -/
+def IsPowerfulTriple (x : Nat) : Prop :=
+  IsPowerful x ∧ IsPowerful (x + 1) ∧ IsPowerful (x + 2)
+
+/-- `2` is prime, proved directly from the elementary definition. -/
+theorem entry013_prime_two : IsPrime 2 := by
+  refine ⟨by decide, fun d hd => ?_⟩
+  have hle : d ≤ 2 := Nat.le_of_dvd (by decide) hd
+  have hpos : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; rcases hd with ⟨q, hq⟩; omega)
+  omega
+
+theorem squarefree_one : Squarefree 1 := by
+  intro p hp hpp
+  have hle : p * p ≤ 1 := Nat.le_of_dvd (by decide) hpp
+  have hp2 : 2 ≤ p := hp.1
+  have h4 : 4 ≤ p * p := by
+    have h := Nat.mul_le_mul hp2 hp2
+    omega
+  omega
+
+/-- Every natural number is a square times a squarefree number, with the
+    convention `0 = 0^2 * 1`. -/
+theorem exists_sq_mul_squarefree (n : Nat) :
+    ∃ u d : Nat, Squarefree d ∧ n = u * u * d := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases hn0 : n = 0
+    · subst hn0
+      exact ⟨0, 1, squarefree_one, by decide⟩
+    · by_cases hsq : ∃ p : Nat, IsPrime p ∧ p * p ∣ n
+      · obtain ⟨p, hp, hpp⟩ := hsq
+        rcases hpp with ⟨m, hm⟩
+        have hm_pos : 0 < m := by
+          rcases Nat.eq_zero_or_pos m with hm0 | hmpos
+          · subst hm0
+            rw [Nat.mul_zero] at hm
+            omega
+          · exact hmpos
+        have hpp_gt1 : 1 < p * p := by
+          have h := Nat.mul_le_mul hp.1 hp.1
+          omega
+        have hm_lt : m < n := by
+          rw [hm]
+          calc m = m * 1 := (Nat.mul_one m).symm
+            _ < m * (p * p) := Nat.mul_lt_mul_of_pos_left hpp_gt1 hm_pos
+            _ = p * p * m := by rw [Nat.mul_comm]
+        obtain ⟨u, d, hd, hdecomp⟩ := ih m hm_lt
+        refine ⟨p * u, d, hd, ?_⟩
+        rw [hm, hdecomp]
+        grind
+      · refine ⟨1, n, ?_, ?_⟩
+        · intro p hp hpp
+          exact hsq ⟨p, hp, hpp⟩
+        · simp
+
+/-- A squarefree divisor of `n` divides `rad n`. -/
+theorem squarefree_dvd_rad {d n : Nat} (hs : Squarefree d) (hd : 0 < d) (h : d ∣ n) :
+    d ∣ rad n := by
+  by_cases hn0 : n = 0
+  · subst hn0
+    have hrad0 : rad 0 = 0 := by simp [rad]
+    rw [hrad0]
+    exact Nat.dvd_zero d
+  · have hn : 0 < n := Nat.pos_of_ne_zero hn0
+    exact sqfree_dvd_of_prime_dvd d (rad n) hd hs (fun p hp hpd =>
+      (prime_dvd_rad_iff hp hn).mpr (Nat.dvd_trans hpd h))
+
+/-- Entry 009's square-cube decomposition with the cube coefficient squarefree:
+    every powerful positive integer has the form `a^3 * s^2` with `a` squarefree. -/
+theorem powerful_eq_cube_mul_sq {n : Nat} (hn : IsPowerful n) :
+    ∃ a s : Nat, Squarefree a ∧ 0 < a ∧ 0 < s ∧ n = a ^ 3 * s ^ 2 := by
+  have hpos : 0 < n := hn.1
+  obtain ⟨k, hk⟩ := rad_sq_dvd_of_powerful hn
+  obtain ⟨u, d, hd_sq, hkdecomp⟩ := exists_sq_mul_squarefree k
+  have hk_pos : 0 < k := by
+    rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+    · subst hk0
+      rw [Nat.mul_zero] at hk
+      omega
+    · exact hkpos
+  have hd_pos : 0 < d := by
+    rcases Nat.eq_zero_or_pos d with hd0 | hdpos
+    · subst hd0
+      rw [Nat.mul_zero] at hkdecomp
+      rw [hkdecomp, Nat.mul_zero] at hk
+      omega
+    · exact hdpos
+  have hu_pos : 0 < u := by
+    rcases Nat.eq_zero_or_pos u with hu0 | hupos
+    · subst hu0
+      simp at hkdecomp
+      omega
+    · exact hupos
+  have hdvd_n : d ∣ n := by
+    rw [hk, hkdecomp]
+    exact ⟨rad n * rad n * (u * u), by grind⟩
+  have hrad_dvd : d ∣ rad n := squarefree_dvd_rad hd_sq hd_pos hdvd_n
+  obtain ⟨t, ht⟩ := hrad_dvd
+  have ht_pos : 0 < t := by
+    rcases Nat.eq_zero_or_pos t with ht0 | htpos
+    · subst ht0
+      rw [Nat.mul_zero] at ht
+      have hradpos : 0 < rad n := rad_pos hpos
+      omega
+    · exact htpos
+  refine ⟨d, t * u, hd_sq, hd_pos, Nat.mul_pos ht_pos hu_pos, ?_⟩
+  rw [hk, ht, hkdecomp]
+  grind
+
+/-- If a powerful number is even then it is divisible by `4`. -/
+theorem powerful_two_dvd_imp_four_dvd {m : Nat} (hm : IsPowerful m) (h2 : 2 ∣ m) : 4 ∣ m := by
+  have h4 : 2 * 2 ∣ m := hm.2 2 entry013_prime_two h2
+  have he : 2 * 2 = 4 := by decide
+  rwa [he] at h4
+
+/-- For a powerful triple `(x, x+1, x+2)`, both endpoints are odd and `4 ∣ x + 1`. -/
+theorem triple_odd_and_middle_four {x : Nat} (ht : IsPowerfulTriple x) :
+    x % 2 = 1 ∧ (x + 2) % 2 = 1 ∧ 4 ∣ x + 1 := by
+  rcases ht with ⟨hx, hx1, hx2⟩
+  have hx_odd : x % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one x with h0 | h1
+    · exfalso
+      have h2x : 2 ∣ x := Nat.dvd_of_mod_eq_zero h0
+      have h4x : 4 ∣ x := powerful_two_dvd_imp_four_dvd hx h2x
+      have h2x2 : 2 ∣ x + 2 := by
+        rcases h2x with ⟨k, hk⟩
+        refine ⟨k + 1, ?_⟩
+        omega
+      have h4x2 : 4 ∣ x + 2 := powerful_two_dvd_imp_four_dvd hx2 h2x2
+      rcases h4x with ⟨k, hk⟩
+      rcases h4x2 with ⟨l, hl⟩
+      omega
+    · exact h1
+  have hx2_odd : (x + 2) % 2 = 1 := by omega
+  have h2x1 : 2 ∣ x + 1 := by
+    have h : (x + 1) % 2 = 0 := by omega
+    exact Nat.dvd_of_mod_eq_zero h
+  have h4 : 4 ∣ x + 1 := powerful_two_dvd_imp_four_dvd hx1 h2x1
+  exact ⟨hx_odd, hx2_odd, h4⟩
+
+/-- The residue dichotomy for a triple center: `4 ∣ x + 1` forces `x ≡ 3, 7 (mod 8)`. -/
+theorem triple_residue_dichotomy {x : Nat} (h4 : 4 ∣ x + 1) :
+    (x % 8 = 3 ∧ (x + 2) % 8 = 5) ∨ (x % 8 = 7 ∧ (x + 2) % 8 = 1) := by
+  rcases h4 with ⟨k, hk⟩
+  rcases Nat.mod_two_eq_zero_or_one k with h0 | h1
+  · right
+    have h2k : 2 ∣ k := Nat.dvd_of_mod_eq_zero h0
+    rcases h2k with ⟨m, hm⟩
+    constructor <;> omega
+  · left
+    have hkform : k = 2 * (k / 2) + 1 := by omega
+    constructor <;> omega
+
+/-- For odd `m = a^3 * s^2`, the cube coefficient `a` determines `m` modulo `8`. -/
+theorem odd_cube_mul_sq_mod8 {m a s : Nat} (he : m = a ^ 3 * s ^ 2) (ho : m % 2 = 1) :
+    m % 8 = a % 8 := by
+  have h : ∀ a c : Fin 8, (a.val ^ 2 * c.val) % 8 % 2 = 1 → (a.val ^ 2 * c.val) % 8 = c.val := by
+    decide
+  have hh := h ⟨(a * s) % 8, Nat.mod_lt _ (by decide)⟩ ⟨a % 8, Nat.mod_lt _ (by decide)⟩
+  have he' : m = (a * s) ^ 2 * a := by rw [he]; grind
+  have heq : m % 8 = (((a * s) % 8) ^ 2 * (a % 8)) % 8 := by
+    rw [he', Nat.mul_mod, Nat.pow_mod]
+    simp
+  rw [heq]
+  apply hh
+  change (((a * s) % 8) ^ 2 * (a % 8)) % 8 % 2 = 1
+  rw [← heq]
+  omega
+
+/-- The two endpoints of an odd triple are coprime. -/
+theorem triple_endpoint_coprime {x : Nat} (hx_odd : x % 2 = 1) :
+    Nat.gcd x (x + 2) = 1 := by
+  rw [Nat.gcd_eq_one_iff]
+  intro c hcx hcx2
+  have hc2 : c ∣ 2 := by
+    have h := Nat.dvd_sub hcx2 hcx
+    have he : x + 2 - x = 2 := by omega
+    rwa [he] at h
+  have hcle : c ≤ 2 := Nat.le_of_dvd (by decide) hc2
+  by_cases hc0 : c = 0
+  · subst hc0
+    rcases hcx with ⟨k, hk⟩
+    rw [Nat.zero_mul] at hk
+    omega
+  have hcpos : 0 < c := Nat.pos_of_ne_zero hc0
+  by_cases hc2' : c = 2
+  · subst hc2'
+    have hmod : x % 2 = 0 := Nat.dvd_iff_mod_eq_zero.mp hcx
+    omega
+  · omega
+
+/-- **Entry 013 forward reduction (unconditional)**: every consecutive powerful
+    triple `(x, x+1, x+2)` produces a `CubePairSolution a b s t` splitting the
+    endpoints as `x = a^3 * s^2`, `x+2 = b^3 * t^2`, with powerful middle term
+    `a^3 * s^2 + 1 = x + 1`. -/
+theorem entry013_powerfulTriple_to_cubePair {x : Nat} (ht : IsPowerfulTriple x) :
+    ∃ a b s t : Nat, CubePairSolution a b s t ∧
+      x = a ^ 3 * s ^ 2 ∧ x + 2 = b ^ 3 * t ^ 2 ∧
+      IsPowerful (a ^ 3 * s ^ 2 + 1) := by
+  obtain ⟨hx_odd, hx2_odd, h4⟩ := triple_odd_and_middle_four ht
+  rcases ht with ⟨hx, hx1, hx2⟩
+  obtain ⟨a, s, ha_sq, ha_pos, hs_pos, hx_eq⟩ := powerful_eq_cube_mul_sq hx
+  obtain ⟨b, t, hb_sq, hb_pos, ht_pos, hx2_eq⟩ := powerful_eq_cube_mul_sq hx2
+  have hadvd : a ∣ x := ⟨a ^ 2 * s ^ 2, by rw [hx_eq]; grind⟩
+  have hbdvd : b ∣ x + 2 := ⟨b ^ 2 * t ^ 2, by rw [hx2_eq]; grind⟩
+  have hcop_x : Nat.gcd x (x + 2) = 1 := triple_endpoint_coprime hx_odd
+  have hab : Nat.gcd a b = 1 := by
+    rw [Nat.gcd_eq_one_iff]
+    intro c hca hcb
+    exact (Nat.gcd_eq_one_iff.mp hcop_x) c (Nat.dvd_trans hca hadvd) (Nat.dvd_trans hcb hbdvd)
+  have heq : b ^ 3 * t ^ 2 = a ^ 3 * s ^ 2 + 2 := by
+    rw [← hx2_eq, ← hx_eq]
+  have hres_a : x % 8 = a % 8 := odd_cube_mul_sq_mod8 hx_eq hx_odd
+  have hres_b : (x + 2) % 8 = b % 8 := odd_cube_mul_sq_mod8 hx2_eq hx2_odd
+  have hdich : (a % 8 = 3 ∧ b % 8 = 5) ∨ (a % 8 = 7 ∧ b % 8 = 1) := by
+    rcases triple_residue_dichotomy h4 with ⟨h3, h5⟩ | ⟨h7, h1⟩
+    · left
+      constructor <;> omega
+    · right
+      constructor <;> omega
+  refine ⟨a, b, s, t, ?_, hx_eq, hx2_eq, ?_⟩
+  · exact ⟨ha_pos, hs_pos, hb_pos, ht_pos, ha_sq, hb_sq, hab, hdich, heq⟩
+  · rw [← hx_eq]
+    exact hx1
+
+/-- **Entry 013 forward reduction in the bridge's centered `Triple` convention**:
+    from `Triple X` (`Powerful (X-1) ∧ Powerful X ∧ Powerful (X+1)`) with `1 < X`,
+    produce `CubePairSolution a b s t` and `PowerfulMiddle a s`. -/
+theorem entry013_triple_to_cubePair {X : Nat} (hX : 1 < X) (hT : Triple X) :
+    ∃ a b s t : Nat, CubePairSolution a b s t ∧ PowerfulMiddle a s := by
+  have hsub : 1 ≤ X := by omega
+  have htriple : IsPowerfulTriple (X - 1) := by
+    refine ⟨hT.1, ?_, ?_⟩
+    · rw [Nat.sub_add_cancel hsub]
+      exact hT.2.1
+    · rw [show X - 1 + 2 = X + 1 by omega]
+      exact hT.2.2
+  obtain ⟨a, b, s, t, hsol, _hx, _hx2, hmid⟩ := entry013_powerfulTriple_to_cubePair htriple
+  exact ⟨a, b, s, t, hsol, hmid⟩
+
+end Entry013Pure
+
+/-! ### H.5 Triple-level closed loop with coverage 3 and no `h013` hypothesis -/
+
+/-- **Triple-level closed-loop theorem with coverage 3**: under the OAI critical
+    bound `OpenAIExplicitABCBound 1 3 C` and `SieveCoverage3 C` alone (no `h013`
+    hypothesis and no `Entry040NoMordell` hypothesis), there is no triple of
+    consecutive powerful numbers above `1`.  The Entry 013 forward reduction is
+    proved inside this file (`Entry013Pure.entry013_triple_to_cubePair`). -/
+theorem no_powerful_triple_of_coverage3 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage3 C) :
+    ∀ X : Nat, ¬ (1 < X ∧ Triple X) := by
+  intro X hX
+  rcases Entry013Pure.entry013_triple_to_cubePair hX.1 hX.2 with ⟨a, b, s, t, hsol, hmid⟩
+  exact no_powerfulMiddle_cubePairSolution_of_coverage3 habc hcov a b s t hsol hmid
+
+/-! ### H.6 Axiom audit for the new Section H main theorems -/
+
+#print axioms entry059Kills_sound
+#print axioms no_powerfulMiddle_cubePair_below_coverage3
+#print axioms no_powerfulMiddle_cubePair_of_coverage3
+#print axioms no_powerfulMiddle_cubePairSolution_of_coverage3
+#print axioms Entry013Pure.entry013_prime_two
+#print axioms Entry013Pure.squarefree_one
+#print axioms Entry013Pure.exists_sq_mul_squarefree
+#print axioms Entry013Pure.squarefree_dvd_rad
+#print axioms Entry013Pure.powerful_eq_cube_mul_sq
+#print axioms Entry013Pure.powerful_two_dvd_imp_four_dvd
+#print axioms Entry013Pure.triple_odd_and_middle_four
+#print axioms Entry013Pure.triple_residue_dichotomy
+#print axioms Entry013Pure.odd_cube_mul_sq_mod8
+#print axioms Entry013Pure.triple_endpoint_coprime
+#print axioms Entry013Pure.entry013_powerfulTriple_to_cubePair
+#print axioms Entry013Pure.entry013_triple_to_cubePair
+#print axioms no_powerful_triple_of_coverage3
+
+end P364SieveClosureBridge
+
+/-! ============================================================================
+    SECTION I. Entry 060: the `b = 29`, `s ∈ {3, 9, 19, 21}` branches
+    (Z[√58] class-number-2 descent), and the six-disjunct sieve closure
+    (Entries 030, 041, 040, 043, 059 and 060).
+    ============================================================================ -/
+
+/-! ### I.1 Full Entry 060 body (copied from `lean/pure/B29DescentBranches.lean`) -/
+
+/-
+  B29DescentBranches.lean
+  -----------------------
+  Zero-dependency pure Lean 4.36.0 module (no imports, no Mathlib, no Real,
+  no sorry, no admit, no axiom, no native_decide).
+
+  Entry 060: **Unconditional closure of the four endpoint branches with `b = 29`**:
+      (b, s) = (29, 3), (29, 9), (29, 19), (29, 21),
+  i.e. for each `s ∈ {3, 9, 19, 21}` and all integers `a, t`:
+      `29 ^ 3 * t ^ 2 ≠ a ^ 3 * s ^ 2 + 2`.
+
+  Equivalently `X ^ 2 - 58 ≠ 29 * s ^ 2 * a ^ 3` for `X = 29 ^ 2 * t`.
+
+  Proof route (pure integer arithmetic, no ideal multiplication):
+  1. Generic `Z[√D]` ring `QR.Zs D`, norm, conjugation, and the generic
+     class-number-2 ideal reduction `QR.inIdeal_gen` (strong induction on the
+     norm with centered residues; bases `a < 8`).
+  2. Instantiation `D = 58`, `A0 = 8`: bases `a = 1, 2, 3, 6, 7`; `a = 4, 5`
+     are impossible since `58 ≡ 2 (mod 4)` and `58 ≡ 3 (mod 5)` is a
+     non-residue. Smallness for `a ≥ 8`: centered `|r| ≤ a/2` gives
+     `|r² - 58| < a²`.
+  3. Peeling of the split prime factors `s`: for each branch and each
+     `δ ∈ D_s` with `N(δ) = ±s²`, a residue computation shows that one
+     `δ` divides `β = X + √58`; the quotient `β' = β/δ` has
+     `N(β') = ±29 a³`, lies in `I(a, X)`, and has coprime coordinates.
+  4. Extraction (`extract29`): applying `inIdeal_gen` to `(a, X)` and `β'`:
+     - `|Nπ| = a` would give `β' = π³ β₃` with `N(β₃) = ±29`, impossible
+       since `x² - 58 y² = ±29` has no integer solution (mod 29: `2` is a
+       non-residue);
+     - `|Nπ| = 2a` gives `4 β' = π³ √58 u` with `|N(u)| = 1`.
+     Hence `4 β = π³ √58 u δ`; unit descent mod cubes `u = c w³`
+     (`c ∈ {1, ε, ε²}`, `ε = 99 + 13√58`) yields
+     `4 β = (√58 c δ) (π w)³`.
+  5. Comparing `√58`-coefficients gives `V_{√58 c δ}(x, y) = 4`. For every
+     branch, every `δ ∈ D_s` and every `c ∈ {1, ε, ε²}`, the value
+     `V_{√58 c δ}(x, y) mod 9` never equals `4` (a finite check over the
+     ten residue classes of the coefficient pair and `x, y mod 9`).
+  6. `Entry060Kills`, `entry060Kills_sound` and the aggregate theorem.
+
+  All main theorems are proved unconditionally; `#print axioms` at the end
+  shows only standard axioms (`propext`, `Classical.choice` if any, or none).
+-/
+
+set_option maxHeartbeats 1600000
+
+namespace B29DescentBranches
+
+/-! ## Part 1: Generic quadratic ring `Z[√D]` and `inIdeal_gen` -/
+
+
+/- Generic pure-Int quadratic ring Z[sqrt D] engine: part 1 (ring, ideals, inIdeal_gen). -/
+namespace QR
+
+structure Zs (D : Int) where
+  a : Int
+  b : Int
+  deriving DecidableEq
+
+namespace Zs
+
+@[ext]
+theorem ext {D : Int} {x y : Zs D} (ha : x.a = y.a) (hb : x.b = y.b) : x = y := by
+  cases x; cases y; simp_all
+
+def zero (D : Int) : Zs D := ⟨0, 0⟩
+def one (D : Int) : Zs D := ⟨1, 0⟩
+def ofInt (D : Int) (k : Int) : Zs D := ⟨k, 0⟩
+
+def add {D : Int} (x y : Zs D) : Zs D := ⟨x.a + y.a, x.b + y.b⟩
+def neg {D : Int} (x : Zs D) : Zs D := ⟨-x.a, -x.b⟩
+def sub {D : Int} (x y : Zs D) : Zs D := ⟨x.a - y.a, x.b - y.b⟩
+def mul {D : Int} (x y : Zs D) : Zs D := ⟨x.a * y.a + D * x.b * y.b, x.a * y.b + x.b * y.a⟩
+def conj {D : Int} (x : Zs D) : Zs D := ⟨x.a, -x.b⟩
+def norm {D : Int} (x : Zs D) : Int := x.a * x.a - D * (x.b * x.b)
+def scale {D : Int} (k : Int) (x : Zs D) : Zs D := ⟨k * x.a, k * x.b⟩
+def pow {D : Int} (x : Zs D) : Nat → Zs D
+  | 0 => one D
+  | n + 1 => mul (pow x n) x
+
+instance (D : Int) : Zero (Zs D) := ⟨zero D⟩
+instance (D : Int) : One (Zs D) := ⟨one D⟩
+instance (D : Int) : OfNat (Zs D) 0 := ⟨zero D⟩
+instance (D : Int) : OfNat (Zs D) 1 := ⟨one D⟩
+instance (D : Int) : Add (Zs D) := ⟨add⟩
+instance (D : Int) : Neg (Zs D) := ⟨neg⟩
+instance (D : Int) : Sub (Zs D) := ⟨sub⟩
+instance (D : Int) : Mul (Zs D) := ⟨mul⟩
+instance (D : Int) : HPow (Zs D) Nat (Zs D) := ⟨pow⟩
+
+local macro "z_ring" : tactic =>
+  `(tactic| (ext <;> simp only [HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, Neg.neg,
+    HMul.hMul, Mul.mul, Zero.zero, One.one, OfNat.ofNat, add, sub, neg, mul, conj, scale, ofInt,
+    zero, one, pow] <;> grind))
+
+theorem mul_comm {D : Int} (x y : Zs D) : x * y = y * x := by z_ring
+theorem mul_assoc {D : Int} (x y z : Zs D) : (x * y) * z = x * (y * z) := by z_ring
+theorem one_mul {D : Int} (x : Zs D) : (1 : Zs D) * x = x := by z_ring
+theorem mul_one {D : Int} (x : Zs D) : x * (1 : Zs D) = x := by z_ring
+theorem scale_mul_left {D : Int} (k : Int) (x y : Zs D) : scale k x * y = scale k (x * y) := by z_ring
+theorem scale_mul_right {D : Int} (k : Int) (x y : Zs D) : x * scale k y = scale k (x * y) := by z_ring
+theorem scale_scale {D : Int} (j k : Int) (x : Zs D) : scale j (scale k x) = scale (j * k) x := by z_ring
+theorem scale_one {D : Int} (x : Zs D) : scale 1 x = x := by z_ring
+theorem scale_neg_one {D : Int} (x : Zs D) : scale (-1) x = -x := by z_ring
+theorem conj_mul {D : Int} (x y : Zs D) : conj (x * y) = conj x * conj y := by z_ring
+theorem conj_conj {D : Int} (x : Zs D) : conj (conj x) = x := by z_ring
+theorem mul_conj {D : Int} (x : Zs D) : x * conj x = scale (norm x) 1 := by
+  ext <;> simp only [HMul.hMul, Mul.mul, OfNat.ofNat, mul, conj, scale, norm, one] <;> grind
+theorem conj_mul_self {D : Int} (x : Zs D) : conj x * x = scale (norm x) 1 := by
+  rw [mul_comm, mul_conj]
+
+theorem norm_mul {D : Int} (x y : Zs D) : norm (x * y) = norm x * norm y := by
+  unfold norm; simp only [HMul.hMul, Mul.mul, mul]; grind
+
+theorem norm_conj {D : Int} (x : Zs D) : norm (conj x) = norm x := by
+  unfold norm conj; grind
+
+theorem norm_scale {D : Int} (k : Int) (x : Zs D) : norm (scale k x) = k * k * norm x := by
+  unfold norm scale; grind
+
+theorem norm_neg {D : Int} (x : Zs D) : norm (-x) = norm x := by
+  unfold norm; simp only [Neg.neg, neg]; grind
+
+theorem pow_zero {D : Int} (x : Zs D) : x ^ 0 = 1 := rfl
+theorem pow_succ {D : Int} (x : Zs D) (n : Nat) : x ^ (n + 1) = x ^ n * x := rfl
+theorem pow_one {D : Int} (x : Zs D) : x ^ 1 = x := by rw [pow_succ, pow_zero, one_mul]
+
+theorem cube_eq {D : Int} (x : Zs D) : x ^ 3 = x * x * x := by
+  rw [pow_succ, pow_succ, pow_succ, pow_zero, one_mul]
+
+theorem norm_cube {D : Int} (x : Zs D) : norm (x ^ 3) = norm x * norm x * norm x := by
+  rw [cube_eq, norm_mul, norm_mul]
+
+theorem scale_cube {D : Int} (k : Int) (x : Zs D) : (scale k x) ^ 3 = scale (k * k * k) (x ^ 3) := by
+  rw [cube_eq, cube_eq]; z_ring
+
+theorem neg_cube {D : Int} (x : Zs D) : ((-x) ^ 3 : Zs D) = -(x ^ 3 : Zs D) := by
+  rw [cube_eq, cube_eq]; z_ring
+
+theorem mul_cube {D : Int} (x y : Zs D) : (x * y) ^ 3 = x ^ 3 * y ^ 3 := by
+  rw [cube_eq, cube_eq, cube_eq]; z_ring
+
+theorem scale_cancel {D : Int} {k : Int} (hk : k ≠ 0) {x y : Zs D} (h : scale k x = scale k y) : x = y := by
+  ext
+  · have ha : k * x.a = k * y.a := congrArg Zs.a h
+    exact Int.eq_of_mul_eq_mul_left hk ha
+  · have hb : k * x.b = k * y.b := congrArg Zs.b h
+    exact Int.eq_of_mul_eq_mul_left hk hb
+
+theorem mul_left_cancel_of_norm_ne_zero {D : Int} {x y z : Zs D} (hx : norm x ≠ 0) (h : x * y = x * z) :
+    y = z := by
+  have h1 : conj x * (x * y) = conj x * (x * z) := congrArg (conj x * ·) h
+  rw [← mul_assoc, ← mul_assoc, conj_mul_self, scale_mul_left, scale_mul_left, one_mul, one_mul] at h1
+  exact scale_cancel hx h1
+
+def Dvd {D : Int} (x y : Zs D) : Prop := ∃ q : Zs D, y = x * q
+
+theorem dvd_iff_scale_dvd {D : Int} {x y : Zs D} (hx : norm x ≠ 0) :
+    Dvd x y ↔ ∃ q : Zs D, y * conj x = scale (norm x) q := by
+  constructor
+  · rintro ⟨q, rfl⟩
+    refine ⟨q, ?_⟩
+    calc (x * q) * conj x = q * (x * conj x) := by z_ring
+      _ = q * scale (norm x) 1 := by rw [mul_conj]
+      _ = scale (norm x) q := by rw [scale_mul_right, mul_one]
+  · rintro ⟨q, hq⟩
+    refine ⟨q, ?_⟩
+    have h1 : (y * conj x) * x = scale (norm x) q * x := congrArg (· * x) hq
+    rw [mul_assoc, conj_mul_self, scale_mul_right, mul_one, scale_mul_left] at h1
+    rw [mul_comm q x] at h1
+    exact scale_cancel hx h1
+
+end Zs
+
+/-! ### Ideals and even-norm parity -/
+
+/-- Membership in the primitive 2-generator ideal `(a, b + sqrt D)` of `Z[sqrt D]`. -/
+def InIdeal (D : Int) (a : Nat) (b : Int) (z : Zs D) : Prop :=
+  (a : Int) ∣ (z.a - b * z.b)
+
+theorem inIdeal_add {D : Int} {a : Nat} {b : Int} {z w : Zs D}
+    (hz : InIdeal D a b z) (hw : InIdeal D a b w) : InIdeal D a b (z + w) := by
+  rcases hz with ⟨k, hk⟩; rcases hw with ⟨m, hm⟩
+  refine ⟨k + m, ?_⟩
+  simp only [HAdd.hAdd, Add.add, Zs.add] at *
+  grind
+
+theorem inIdeal_neg {D : Int} {a : Nat} {b : Int} {z : Zs D}
+    (hz : InIdeal D a b z) : InIdeal D a b (-z) := by
+  rcases hz with ⟨k, hk⟩
+  refine ⟨-k, ?_⟩
+  simp only [Neg.neg, Zs.neg] at *
+  grind
+
+theorem inIdeal_scale {D : Int} {a : Nat} {b : Int} (k : Int) {z : Zs D}
+    (hz : InIdeal D a b z) : InIdeal D a b (Zs.scale k z) := by
+  rcases hz with ⟨m, hm⟩
+  refine ⟨k * m, ?_⟩
+  simp only [Zs.scale] at *
+  grind
+
+theorem inIdeal_mul {D : Int} {a : Nat} {b : Int} (hD : (a : Int) ∣ (b * b - D))
+    {z w : Zs D} (hz : InIdeal D a b z) : InIdeal D a b (z * w) := by
+  rcases hz with ⟨k, hk⟩
+  rcases hD with ⟨m, hm⟩
+  refine ⟨(w.a - b * w.b) * k - w.b * z.b * m, ?_⟩
+  simp only [HMul.hMul, Mul.mul, Zs.mul] at *
+  grind
+
+theorem two_dvd_norm_iff {D : Int} (hD : (2 : Int) ∣ D) (x : Zs D) :
+    (2 : Int) ∣ Zs.norm x ↔ (2 : Int) ∣ x.a := by
+  rcases hD with ⟨d, rfl⟩
+  constructor
+  · rintro ⟨k, hk⟩
+    have hsq : (2 : Int) ∣ x.a * x.a := by
+      refine ⟨k + d * (x.b * x.b), ?_⟩
+      unfold Zs.norm at hk
+      grind
+    rcases hsq with ⟨m, hm⟩
+    have hmod : (x.a * x.a) % 2 = 0 := by
+      rw [hm, Int.mul_emod]
+      have h2 : (2 : Int) % 2 = 0 := by decide
+      rw [h2]; simp
+    have hr : x.a % 2 = 0 ∨ x.a % 2 = 1 := by omega
+    rcases hr with h0 | h1
+    · exact Int.dvd_of_emod_eq_zero h0
+    · exfalso; rw [Int.mul_emod, h1] at hmod; exact absurd hmod (by decide)
+  · rintro ⟨k, hk⟩
+    refine ⟨2 * k * k - d * (x.b * x.b), ?_⟩
+    unfold Zs.norm
+    grind
+
+theorem two_dvd_mul_of_even_norm {D : Int} (hD : (2 : Int) ∣ D) {x y : Zs D}
+    (hx : (2 : Int) ∣ Zs.norm x) (hy : (2 : Int) ∣ Zs.norm y) :
+    ∃ z : Zs D, x * y = Zs.scale 2 z := by
+  rcases hD with ⟨d, rfl⟩
+  rcases (two_dvd_norm_iff ⟨d, rfl⟩ x).mp hx with ⟨xa, hxa⟩
+  rcases (two_dvd_norm_iff ⟨d, rfl⟩ y).mp hy with ⟨ya, hya⟩
+  refine ⟨⟨2 * xa * ya + d * x.b * y.b, xa * y.b + x.b * ya⟩, ?_⟩
+  ext <;> simp only [HMul.hMul, Mul.mul, Zs.mul, Zs.scale] <;> rw [hxa, hya] <;> grind
+
+end QR
+
+
+
+namespace QR
+
+local macro "z_ring" : tactic =>
+  `(tactic| (ext <;> simp only [HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, Neg.neg,
+    HMul.hMul, Mul.mul, Zero.zero, One.one, OfNat.ofNat, Zs.add, Zs.sub, Zs.neg, Zs.mul, Zs.conj, Zs.scale, Zs.ofInt,
+    Zs.zero, Zs.one] <;> grind))
+
+/-! ### Generic class-number-2 ideal reduction (Entry 059 pattern) -/
+
+/-- Centered residue `r ≡ b (mod a)` with `|r| ≤ a / 2` (for `a ≥ 1`). -/
+private theorem exists_centered_mod (a : Nat) (ha : 0 < a) (b : Int) :
+    ∃ r : Int, (a : Int) ∣ (b - r) ∧ 2 * r.natAbs ≤ a := by
+  let m := b % (a : Int)
+  have hm0 : 0 ≤ m := Int.emod_nonneg b (by omega)
+  have hma : m < (a : Int) := Int.emod_lt_of_pos b (by omega)
+  by_cases hhalf : 2 * m ≤ (a : Int)
+  · refine ⟨m, ?_, by omega⟩
+    refine ⟨b / (a : Int), ?_⟩
+    have := Int.emod_add_mul_ediv b (a : Int)
+    grind
+  · refine ⟨m - (a : Int), ?_, by omega⟩
+    refine ⟨b / (a : Int) + 1, ?_⟩
+    have := Int.emod_add_mul_ediv b (a : Int)
+    grind
+
+/-- **Core Elementary Class-Number-2 Theorem** in a generalized `Z[sqrt D]`:
+    if the induction has base instances for `a < A0` and the centered-residue
+    descent strictly decreases for `a ≥ A0`, then every primitive ideal
+    `(a, b + sqrt D)` with `a ∣ b^2 - D` is generated up to a factor `2` by an
+    element `π` with `|N π| = a` or `|N π| = 2a`. -/
+theorem inIdeal_gen (D : Int) (A0 : Nat)
+    (hbase : ∀ a : Nat, 0 < a → a < A0 → ∀ b : Int, (a : Int) ∣ (b * b - D) →
+      (∃ π : Zs D, (Zs.norm π).natAbs = a ∧ ∀ z : Zs D, InIdeal D a b z → Zs.Dvd π z) ∨
+      (∃ π : Zs D, (Zs.norm π).natAbs = 2 * a ∧ ∀ z : Zs D, InIdeal D a b z → Zs.Dvd π (Zs.scale 2 z)))
+    (hsmall : ∀ a : Nat, A0 ≤ a → ∀ b : Int, (a : Int) ∣ (b * b - D) → ∀ r : Int,
+      (a : Int) ∣ (b - r) → 2 * r.natAbs ≤ a →
+      ∀ q : Int, r * r - D = (a : Int) * q → 0 < q.natAbs ∧ q.natAbs < a) :
+    ∀ (a : Nat), 0 < a → ∀ b : Int, (a : Int) ∣ (b * b - D) →
+      (∃ π : Zs D, (Zs.norm π).natAbs = a ∧ ∀ z : Zs D, InIdeal D a b z → Zs.Dvd π z) ∨
+      (∃ π : Zs D, (Zs.norm π).natAbs = 2 * a ∧ ∀ z : Zs D, InIdeal D a b z → Zs.Dvd π (Zs.scale 2 z)) := by
+  intro a
+  induction a using Nat.strongRecOn with
+  | ind a ih =>
+    intro ha b hb
+    by_cases ha_lt : a < A0
+    · exact hbase a ha ha_lt b hb
+    · have haA : A0 ≤ a := by omega
+      rcases exists_centered_mod a ha b with ⟨r, hbr, hr_le⟩
+      have hr_dvd : (a : Int) ∣ (r * r - D) := by
+        rcases hb with ⟨k, hk⟩
+        rcases hbr with ⟨m, hm⟩
+        refine ⟨k - m * (b + r), ?_⟩
+        have : r = b - (a : Int) * m := by omega
+        rw [this]; grind
+      rcases hr_dvd with ⟨q, hq⟩
+      let a' : Nat := q.natAbs
+      have hsmall' := hsmall a haA b hb r hbr hr_le q hq
+      have ha'_pos : 0 < a' := hsmall'.1
+      have ha'_lt : a' < a := hsmall'.2
+      have ha'_dvd : (a' : Int) ∣ ((-r) * (-r) - D) := by
+        have hsign : (a' : Int) ∣ q := by
+          rcases Int.natAbs_eq q with hpos | hneg
+          · exact ⟨1, by omega⟩
+          · exact ⟨-1, by omega⟩
+        rcases hsign with ⟨s, hs⟩
+        refine ⟨(a : Int) * s, ?_⟩
+        have : (-r) * (-r) - D = r * r - D := by grind
+        rw [this, hq, hs]; grind
+      let μ : Zs D := ⟨r, 1⟩
+      have hnorm_μ : Zs.norm μ = (a : Int) * q := by
+        simp only [Zs.norm, μ]
+        simpa using hq
+      have hpull : ∀ z : Zs D, InIdeal D a b z →
+          ∃ w : Zs D, z * Zs.conj μ = Zs.scale (a : Int) w ∧ InIdeal D a' (-r) w := by
+        intro z hz
+        have hzr : (a : Int) ∣ (z.a - r * z.b) := by
+          rcases hz with ⟨k, hk⟩; rcases hbr with ⟨m, hm⟩
+          refine ⟨k + m * z.b, ?_⟩; grind
+        rcases hzr with ⟨k, hk⟩
+        let w : Zs D := ⟨r * k + q * z.b, -k⟩
+        refine ⟨w, ?_, ?_⟩
+        · ext <;> simp only [HMul.hMul, Mul.mul, Zs.mul, Zs.conj, Zs.scale, μ, w]
+          · grind
+          · grind
+        · unfold InIdeal
+          have hsign : (a' : Int) ∣ q := by
+            rcases Int.natAbs_eq q with hpos | hneg
+            · exact ⟨1, by omega⟩
+            · exact ⟨-1, by omega⟩
+          rcases hsign with ⟨s, hs⟩
+          refine ⟨s * z.b, ?_⟩
+          dsimp only [w]; rw [hs]; grind
+      have hμ_in : InIdeal D a' (-r) (Zs.conj μ) := by
+        unfold InIdeal
+        refine ⟨0, ?_⟩
+        simp only [Zs.conj, μ]
+        grind
+      -- Apply IH to (a', -r):
+      rcases ih a' ha'_lt ha'_pos (-r) ha'_dvd with hres
+      rcases hres with h1 | h2
+      · rcases h1 with ⟨π', hnp', hdiv'⟩
+        -- Subcase 1: |N π'| = a'
+        rcases hdiv' (Zs.conj μ) hμ_in with ⟨τ, hτ⟩
+        have hnp'_ne0 : Zs.norm π' ≠ 0 := by intro h0; rw [h0] at hnp'; omega
+        have hnτ : (Zs.norm τ).natAbs = a := by
+          have h1 := congrArg (fun x => (Zs.norm x).natAbs) hτ
+          rw [Zs.norm_conj, hnorm_μ, Zs.norm_mul, Int.natAbs_mul, Int.natAbs_mul,
+              Int.natAbs_natCast, hnp'] at h1
+          exact Nat.eq_of_mul_eq_mul_left ha'_pos (by rw [Nat.mul_comm] at h1; exact h1.symm)
+        have hnτ_ne0 : Zs.norm τ ≠ 0 := by intro h0; rw [h0] at hnτ; omega
+        refine Or.inl ⟨Zs.conj τ, by rw [Zs.norm_conj]; exact hnτ, fun z hz => ?_⟩
+        rcases hpull z hz with ⟨w, hw, hwin⟩
+        rcases hdiv' w hwin with ⟨w', hw'⟩
+        have hzt : z * τ = Zs.scale (a : Int) w' := by
+          apply Zs.mul_left_cancel_of_norm_ne_zero hnp'_ne0
+          calc π' * (z * τ) = z * (π' * τ) := by z_ring
+            _ = z * Zs.conj μ := by rw [← hτ]
+            _ = Zs.scale (a : Int) (π' * w') := by rw [hw, hw']
+            _ = π' * Zs.scale (a : Int) w' := by rw [Zs.scale_mul_right]
+        have hsign_τ : Zs.norm τ = (a : Int) ∨ Zs.norm τ = -(a : Int) := by
+          rcases Int.natAbs_eq (Zs.norm τ) with hpos | hneg
+          · left; omega
+          · right; omega
+        rcases hsign_τ with hpos | hneg
+        · refine ⟨w', ?_⟩
+          apply Zs.scale_cancel (by omega : (a : Int) ≠ 0)
+          calc Zs.scale (a : Int) z = z * Zs.scale (Zs.norm τ) 1 := by rw [hpos, Zs.scale_mul_right, Zs.mul_one]
+            _ = (z * τ) * Zs.conj τ := by rw [← Zs.mul_conj, Zs.mul_assoc]
+            _ = Zs.scale (a : Int) w' * Zs.conj τ := by rw [hzt]
+            _ = Zs.scale (a : Int) (Zs.conj τ * w') := by rw [Zs.scale_mul_left, Zs.mul_comm]
+        · refine ⟨-w', ?_⟩
+          apply Zs.scale_cancel (by omega : (a : Int) ≠ 0)
+          calc Zs.scale (a : Int) z = Zs.scale (-1) (z * Zs.scale (Zs.norm τ) 1) := by
+                rw [hneg, Zs.scale_mul_right, Zs.mul_one, Zs.scale_scale]; congr 1; omega
+            _ = Zs.scale (-1) ((z * τ) * Zs.conj τ) := by rw [← Zs.mul_conj, Zs.mul_assoc]
+            _ = Zs.scale (-1) (Zs.scale (a : Int) w' * Zs.conj τ) := by rw [hzt]
+            _ = Zs.scale (a : Int) (Zs.conj τ * (-w')) := by z_ring
+      · rcases h2 with ⟨π', hnp', hdiv'⟩
+        -- Subcase 2: |N π'| = 2 a'
+        rcases hdiv' (Zs.conj μ) hμ_in with ⟨τ, hτ⟩
+        have hnp'_ne0 : Zs.norm π' ≠ 0 := by intro h0; rw [h0] at hnp'; omega
+        have hnτ : (Zs.norm τ).natAbs = 2 * a := by
+          have h1 := congrArg (fun x => (Zs.norm x).natAbs) hτ
+          rw [Zs.norm_scale, Zs.norm_conj, hnorm_μ, Zs.norm_mul,
+              Int.natAbs_mul (2 * 2), Int.natAbs_mul (a : Int),
+              Int.natAbs_mul (Zs.norm π'), Int.natAbs_natCast, hnp'] at h1
+          have h4 : ((2 * 2 : Int).natAbs) = 4 := by decide
+          rw [h4] at h1
+          have hmul : (2 * a') * (2 * a) = (2 * a') * (Zs.norm τ).natAbs := by
+            have : 4 * (a * a') = (2 * a') * (2 * a) := by grind
+            rw [← this]; exact h1
+          exact (Nat.eq_of_mul_eq_mul_left (by omega : 0 < 2 * a') hmul).symm
+        refine Or.inr ⟨Zs.conj τ, by rw [Zs.norm_conj]; exact hnτ, fun z hz => ?_⟩
+        rcases hpull z hz with ⟨w, hw, hwin⟩
+        rcases hdiv' w hwin with ⟨w', hw'⟩
+        have hzt : z * τ = Zs.scale (a : Int) w' := by
+          apply Zs.mul_left_cancel_of_norm_ne_zero hnp'_ne0
+          calc π' * (z * τ) = z * (π' * τ) := by z_ring
+            _ = z * Zs.scale 2 (Zs.conj μ) := by rw [← hτ]
+            _ = Zs.scale 2 (z * Zs.conj μ) := by rw [Zs.scale_mul_right]
+            _ = Zs.scale (a : Int) (Zs.scale 2 w) := by rw [hw, Zs.scale_scale, Zs.scale_scale]; congr 1; omega
+            _ = Zs.scale (a : Int) (π' * w') := by rw [hw']
+            _ = π' * Zs.scale (a : Int) w' := by rw [Zs.scale_mul_right]
+        have hsign_τ : Zs.norm τ = 2 * (a : Int) ∨ Zs.norm τ = -(2 * (a : Int)) := by
+          rcases Int.natAbs_eq (Zs.norm τ) with hpos | hneg
+          · left; omega
+          · right; omega
+        rcases hsign_τ with hpos | hneg
+        · refine ⟨w', ?_⟩
+          apply Zs.scale_cancel (by omega : (a : Int) ≠ 0)
+          calc Zs.scale (a : Int) (Zs.scale 2 z) = z * Zs.scale (Zs.norm τ) 1 := by
+                rw [hpos, Zs.scale_scale, Zs.scale_mul_right, Zs.mul_one]; congr 1; omega
+            _ = (z * τ) * Zs.conj τ := by rw [← Zs.mul_conj, Zs.mul_assoc]
+            _ = Zs.scale (a : Int) w' * Zs.conj τ := by rw [hzt]
+            _ = Zs.scale (a : Int) (Zs.conj τ * w') := by rw [Zs.scale_mul_left, Zs.mul_comm]
+        · refine ⟨-w', ?_⟩
+          apply Zs.scale_cancel (by omega : (a : Int) ≠ 0)
+          calc Zs.scale (a : Int) (Zs.scale 2 z) = Zs.scale (-1) (z * Zs.scale (Zs.norm τ) 1) := by
+                rw [hneg, Zs.scale_scale, Zs.scale_mul_right, Zs.mul_one, Zs.scale_scale]; congr 1; omega
+            _ = Zs.scale (-1) ((z * τ) * Zs.conj τ) := by rw [← Zs.mul_conj, Zs.mul_assoc]
+            _ = Zs.scale (-1) (Zs.scale (a : Int) w' * Zs.conj τ) := by rw [hzt]
+            _ = Zs.scale (a : Int) (Zs.conj τ * (-w')) := by z_ring
+
+
+
+
+
+
+
+
+end QR
+
+
+open QR
+
+/-! ## Part 2: The ring `Z[√58]`, base cases and norm lemmas -/
+
+abbrev Z58 := QR.Zs 58
+
+/-- `√58` as an element of `Z[√58]`. -/
+def sqrt58 : Z58 := ⟨0, 1⟩
+
+/-- Fundamental unit `ε = 99 + 13√58` of norm `-1`. -/
+def eps58 : Z58 := ⟨99, 13⟩
+
+/-- `ε⁻¹ = -99 + 13√58`. -/
+def epsInv58 : Z58 := ⟨-99, 13⟩
+
+local macro "zring" : tactic =>
+  `(tactic| (ext <;> simp only [HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, Neg.neg,
+    HMul.hMul, Mul.mul, Zero.zero, One.one, OfNat.ofNat, QR.Zs.add, QR.Zs.sub, QR.Zs.neg, QR.Zs.mul, QR.Zs.conj, QR.Zs.scale, QR.Zs.zero, QR.Zs.one] <;> grind))
+
+local macro "z58" : tactic =>
+  `(tactic| (ext <;> simp only [HAdd.hAdd, Add.add, HSub.hSub, Sub.sub, Neg.neg,
+    HMul.hMul, Mul.mul, Zero.zero, One.one, OfNat.ofNat, QR.Zs.add, QR.Zs.sub, QR.Zs.neg, QR.Zs.mul, QR.Zs.conj, QR.Zs.scale, QR.Zs.zero, QR.Zs.one, sqrt58, eps58, epsInv58] <;> grind))
+
+theorem eps58_mul_inv : eps58 * epsInv58 = 1 := by decide
+theorem epsInv58_mul : epsInv58 * eps58 = 1 := by decide
+theorem norm_eps58 : Zs.norm eps58 = -1 := by decide
+theorem norm_epsInv58 : Zs.norm epsInv58 = -1 := by decide
+theorem conj_eps58 : Zs.conj eps58 = -epsInv58 := by decide
+
+/-! ### Finite residue checks -/
+
+private theorem roots29_check : ∀ r : Fin 29, (((r.val : Int) * r.val) % 29 = 0) →
+    r.val = 0 := by decide
+
+private theorem two_sq_fin : ∀ u : Fin 29,
+    (2 * ((u.val : Int) * u.val)) % 29 ≠ 1 ∧ (2 * ((u.val : Int) * u.val)) % 29 ≠ 28 := by decide
+
+/-! ### Elementary residue facts -/
+
+/-- From `n ∣ x - y` one gets `x % n = y % n`. -/
+theorem emod_eq_of_dvd_sub {n x y : Int} (h : n ∣ x - y) : x % n = y % n := by
+  rcases h with ⟨k, hk⟩
+  have hx : x = y + n * k := by omega
+  rw [hx, Int.add_emod, Int.mul_emod_right, Int.add_zero, Int.emod_emod]
+
+/-- `58` is not an integer square. -/
+theorem sq_ne_58 (r : Int) : r * r ≠ 58 := by
+  intro h
+  have hle : r.natAbs * r.natAbs = 58 := by
+    have : ((r.natAbs * r.natAbs : Nat) : Int) = r * r := Int.natAbs_mul_self
+    omega
+  by_cases h8 : 8 ≤ r.natAbs
+  · have := Nat.mul_le_mul h8 h8
+    omega
+  · have hc : r.natAbs = 0 ∨ r.natAbs = 1 ∨ r.natAbs = 2 ∨ r.natAbs = 3 ∨
+        r.natAbs = 4 ∨ r.natAbs = 5 ∨ r.natAbs = 6 ∨ r.natAbs = 7 := by omega
+    rcases hc with h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 <;> rw [h0] at hle <;> omega
+
+theorem sq_mod4 (b : Int) : (b * b) % 4 = 0 ∨ (b * b) % 4 = 1 := by
+  have hr : b % 4 = 0 ∨ b % 4 = 1 ∨ b % 4 = 2 ∨ b % 4 = 3 := by omega
+  rcases hr with h | h | h | h <;> (rw [Int.mul_emod, h]; decide)
+
+theorem sq_mod5 (b : Int) : (b * b) % 5 = 0 ∨ (b * b) % 5 = 1 ∨ (b * b) % 5 = 4 := by
+  have hr : b % 5 = 0 ∨ b % 5 = 1 ∨ b % 5 = 2 ∨ b % 5 = 3 ∨ b % 5 = 4 := by omega
+  rcases hr with h | h | h | h | h <;> (rw [Int.mul_emod, h]; decide)
+
+/-! ### Base cases `a = 1, 2, 3, 6, 7` for the ideal reduction at `D = 58` -/
+
+/-- `29` is prime for the purpose of squares: `29 ∣ x² → 29 ∣ x`. -/
+theorem dvd29_of_sq {x : Int} (h : (29 : Int) ∣ x * x) : (29 : Int) ∣ x := by
+  have hmod : (x * x) % 29 = 0 := by
+    rcases h with ⟨k, hk⟩
+    rw [hk, Int.mul_emod_right]
+  have hred : (x * x) % 29 = ((x % 29) * (x % 29)) % 29 := by
+    simp only [Int.mul_emod, Int.emod_emod]
+  rw [hred] at hmod
+  have hx0 : 0 ≤ x % 29 := Int.emod_nonneg x (by decide)
+  have hx1 : x % 29 < 29 := Int.emod_lt_of_pos x (by decide)
+  let u : Fin 29 := ⟨(x % 29).toNat, by omega⟩
+  have hu : (u.val : Int) = x % 29 := by simp [u]; omega
+  have hzero : (u.val : Int) * (u.val : Int) % 29 = 0 := by rw [hu]; exact hmod
+  have hthis := roots29_check u hzero
+  have hval : (u.val : Int) = 0 := by rw [hthis]; rfl
+  rw [hu] at hval
+  exact Int.dvd_of_emod_eq_zero hval
+
+/-- `2` is a non-residue modulo `29`: `2 r² ≢ 1, -1 (mod 29)`. -/
+theorem two_sq_mod29 (r : Int) : (2 * (r * r)) % 29 ≠ 1 ∧ (2 * (r * r)) % 29 ≠ 28 := by
+  have hred : (2 * (r * r)) % 29 = (2 * ((r % 29) * (r % 29))) % 29 := by
+    simp only [Int.mul_emod, Int.emod_emod]
+  rw [hred]
+  have hr0 : 0 ≤ r % 29 := Int.emod_nonneg r (by decide)
+  have hr1 : r % 29 < 29 := Int.emod_lt_of_pos r (by decide)
+  let u : Fin 29 := ⟨(r % 29).toNat, by omega⟩
+  have hu : (u.val : Int) = r % 29 := by simp [u]; omega
+  have h := two_sq_fin u
+  rw [hu] at h
+  exact h
+
+/-! ### `x² - 58 y² = ±29` is impossible -/
+
+theorem norm_ne_pm_29 (x : Z58) : Zs.norm x ≠ 29 ∧ Zs.norm x ≠ -29 := by
+  constructor
+  · intro h
+    have h29 : (29 : Int) ∣ x.a * x.a := by
+      refine ⟨2 * (x.b * x.b) + 1, ?_⟩
+      unfold Zs.norm at h
+      grind
+    rcases dvd29_of_sq h29 with ⟨k, hk⟩
+    have hb : (2 * (x.b * x.b)) % 29 = 28 := by
+      have h1 : x.a * x.a - 58 * (x.b * x.b) = 29 := h
+      rw [hk] at h1
+      have h2 : 29 * (29 * (k * k) - 2 * (x.b * x.b)) = 29 := by grind
+      have h3 : 29 * (k * k) - 2 * (x.b * x.b) = 1 := by omega
+      have h4 : 2 * (x.b * x.b) = 29 * (k * k) - 1 := by omega
+      rw [h4, Int.sub_emod, Int.mul_emod_right]
+      decide
+    exact (two_sq_mod29 x.b).2 hb
+  · intro h
+    have h29 : (29 : Int) ∣ x.a * x.a := by
+      refine ⟨2 * (x.b * x.b) - 1, ?_⟩
+      unfold Zs.norm at h
+      grind
+    rcases dvd29_of_sq h29 with ⟨k, hk⟩
+    have hb : (2 * (x.b * x.b)) % 29 = 1 := by
+      have h1 : x.a * x.a - 58 * (x.b * x.b) = -29 := h
+      rw [hk] at h1
+      have h2 : 29 * (29 * (k * k) - 2 * (x.b * x.b)) = -29 := by grind
+      have h3 : 29 * (k * k) - 2 * (x.b * x.b) = -1 := by omega
+      have h4 : 2 * (x.b * x.b) = 29 * (k * k) + 1 := by omega
+      rw [h4, Int.add_emod, Int.mul_emod_right]
+      decide
+    exact (two_sq_mod29 x.b).1 hb
+
+/-! ### Splitting lemmas for norms `±232` and `±58` -/
+
+/-- `N(x) = ±232` forces `x = 2y` with `N(y) = ±58`. -/
+theorem split_232 (x : Z58) (h : Zs.norm x = 232 ∨ Zs.norm x = -232) :
+    ∃ y : Z58, x = Zs.scale 2 y ∧ (Zs.norm y = 58 ∨ Zs.norm y = -58) := by
+  have h2x : (2 : Int) ∣ x.a := by
+    apply (two_dvd_norm_iff (D := 58) (by decide : (2 : Int) ∣ 58) x).mp
+    rcases h with h | h
+    · rw [h]; exact ⟨116, by decide⟩
+    · rw [h]; exact ⟨-116, by decide⟩
+  rcases h2x with ⟨xa, hxa⟩
+  have h2b : (2 : Int) ∣ x.b := by
+    have hmod : (x.b * x.b) % 2 = 0 := by
+      have h1 : 29 * (x.b * x.b) = 2 * (xa * xa) - 116 ∨ 29 * (x.b * x.b) = 2 * (xa * xa) + 116 := by
+        rcases h with h | h <;> unfold Zs.norm at h <;> rw [hxa] at h
+        · left; grind
+        · right; grind
+      rcases h1 with h1 | h1
+      · have : x.b * x.b = 2 * (xa * xa - 58 - 14 * (x.b * x.b)) := by omega
+        rw [this]; exact Int.mul_emod_right 2 _
+      · have : x.b * x.b = 2 * (xa * xa + 58 - 14 * (x.b * x.b)) := by omega
+        rw [this]; exact Int.mul_emod_right 2 _
+    have hr : x.b % 2 = 0 ∨ x.b % 2 = 1 := by omega
+    rcases hr with h0 | h1
+    · exact Int.dvd_of_emod_eq_zero h0
+    · exfalso
+      have : (x.b * x.b) % 2 = 1 := by rw [Int.mul_emod, h1]; decide
+      omega
+  rcases h2b with ⟨xb, hxb⟩
+  refine ⟨(⟨xa, xb⟩ : Z58), ?_, ?_⟩
+  · ext
+    · simp only [QR.Zs.scale]; exact hxa
+    · simp only [QR.Zs.scale]; exact hxb
+  · have h4 : 4 * Zs.norm (⟨xa, xb⟩ : Z58) = 232 ∨ 4 * Zs.norm (⟨xa, xb⟩ : Z58) = -232 := by
+      rcases h with h | h <;> unfold Zs.norm at h ⊢ <;> rw [hxa, hxb] at h
+      · left; grind
+      · right; grind
+    rcases h4 with h4 | h4
+    · left; omega
+    · right; omega
+
+/-- `N(x) = ±58` forces `x = √58 · u` with `|N(u)| = 1`. -/
+theorem split_58 (x : Z58) (h : Zs.norm x = 58 ∨ Zs.norm x = -58) :
+    ∃ u : Z58, x = sqrt58 * u ∧ (Zs.norm u = 1 ∨ Zs.norm u = -1) := by
+  have h2x : (2 : Int) ∣ x.a := by
+    apply (two_dvd_norm_iff (D := 58) (by decide : (2 : Int) ∣ 58) x).mp
+    rcases h with h | h
+    · rw [h]; exact ⟨29, by decide⟩
+    · rw [h]; exact ⟨-29, by decide⟩
+  have h29x : (29 : Int) ∣ x.a := by
+    apply dvd29_of_sq
+    rcases h with h | h
+    · refine ⟨2 * (1 + x.b * x.b), ?_⟩
+      unfold Zs.norm at h; grind
+    · refine ⟨2 * (x.b * x.b - 1), ?_⟩
+      unfold Zs.norm at h; grind
+  rcases h2x with ⟨k2, hk2⟩
+  rcases h29x with ⟨k29, hk29⟩
+  have h2k : (2 : Int) ∣ k29 := by
+    refine ⟨k2 - 14 * k29, ?_⟩
+    omega
+  rcases h2k with ⟨c, hc⟩
+  have hxa : x.a = 58 * c := by omega
+  refine ⟨(⟨x.b, c⟩ : Z58), ?_, ?_⟩
+  · ext
+    · simp only [sqrt58, HMul.hMul, Mul.mul, QR.Zs.mul]; grind
+    · simp only [sqrt58, HMul.hMul, Mul.mul, QR.Zs.mul]; grind
+  · rcases h with h | h <;> unfold Zs.norm at h ⊢ <;> rw [hxa] at h
+    · right; grind
+    · left; grind
+
+
+/-! ## Part 3: Divisibility helpers, base cases and `inIdeal_gen` at `D = 58` -/
+
+/-- If `π, z ∈ I(a,b)` and `a ∣ b² - D`, then `a` divides both coordinates of
+    `z * conj π`. -/
+theorem mem_conj_mul_scale {D : Int} {A : Nat} {b : Int} (hD : (A : Int) ∣ (b * b - D))
+    {π z : QR.Zs D} (hπ : InIdeal D A b π) (hz : InIdeal D A b z) :
+    ∃ q : QR.Zs D, z * Zs.conj π = Zs.scale (A : Int) q := by
+  rcases hD with ⟨t, ht⟩
+  rcases hπ with ⟨k, hk⟩
+  rcases hz with ⟨m, hm⟩
+  have hpa : π.a = b * π.b + (A : Int) * k := by omega
+  have hza : z.a = b * z.b + (A : Int) * m := by omega
+  have hb2 : b * b = D + (A : Int) * t := by omega
+  refine ⟨⟨t * z.b * π.b + b * z.b * k + b * π.b * m + (A : Int) * m * k,
+    z.b * k - m * π.b⟩, ?_⟩
+  ext <;> simp only [HMul.hMul, Mul.mul, Zs.mul, Zs.conj, Zs.scale] <;> rw [hza, hpa] <;> grind
+
+/-- If `π, z ∈ I(a,b)`, `a ∣ b² - D` and `N(π) = ±a`, then `π ∣ z`. -/
+theorem dvd_of_inIdeal_norm {D : Int} {A : Nat} {b : Int} (hD : (A : Int) ∣ (b * b - D))
+    (hA : 0 < A) {π z : QR.Zs D} (hπ : InIdeal D A b π) (hz : InIdeal D A b z)
+    (hn : Zs.norm π = (A : Int) ∨ Zs.norm π = -(A : Int)) : Zs.Dvd π z := by
+  rcases mem_conj_mul_scale hD hπ hz with ⟨q, hq⟩
+  have hn0 : Zs.norm π ≠ 0 := by rcases hn with h | h <;> omega
+  rw [Zs.dvd_iff_scale_dvd hn0]
+  rcases hn with h | h
+  · exact ⟨q, by rw [h]; exact hq⟩
+  · refine ⟨-q, ?_⟩
+    have hsc : Zs.scale (-(A : Int)) (-q) = Zs.scale (A : Int) q := by zring
+    rw [h, hsc]
+    exact hq
+
+/-- If `π, z ∈ I(a,b)`, `a ∣ b² - D` and `N(π) = ±2a`, then `π ∣ 2z`. -/
+theorem dvd_scale_two_of_inIdeal_norm {D : Int} {A : Nat} {b : Int} (hD : (A : Int) ∣ (b * b - D))
+    (hA : 0 < A) {π z : QR.Zs D} (hπ : InIdeal D A b π) (hz : InIdeal D A b z)
+    (hn : Zs.norm π = 2 * (A : Int) ∨ Zs.norm π = -(2 * (A : Int))) :
+    Zs.Dvd π (Zs.scale 2 z) := by
+  rcases mem_conj_mul_scale hD hπ hz with ⟨q, hq⟩
+  have hn0 : Zs.norm π ≠ 0 := by rcases hn with h | h <;> omega
+  rw [Zs.dvd_iff_scale_dvd hn0]
+  have h2 : Zs.scale 2 z * Zs.conj π = Zs.scale (2 * (A : Int)) q := by
+    rw [Zs.scale_mul_left, hq, Zs.scale_scale]
+  rcases hn with h | h
+  · exact ⟨q, by rw [h]; exact h2⟩
+  · refine ⟨-q, ?_⟩
+    have hsc : Zs.scale (-(2 * (A : Int))) (-q) = Zs.scale (2 * (A : Int)) q := by zring
+    rw [h, hsc]
+    exact h2
+
+/-! ### Base cases `a = 1, 2, 3, 6, 7`; `a = 4, 5` are impossible -/
+
+theorem inIdeal_base58 : ∀ a : Nat, 0 < a → a < 8 → ∀ b : Int, (a : Int) ∣ (b * b - 58) →
+    (∃ π : Z58, (Zs.norm π).natAbs = a ∧ ∀ z : Z58, InIdeal 58 a b z → Zs.Dvd π z) ∨
+    (∃ π : Z58, (Zs.norm π).natAbs = 2 * a ∧
+      ∀ z : Z58, InIdeal 58 a b z → Zs.Dvd π (Zs.scale 2 z)) := by
+  intro a ha ha8 b hb
+  have hcases : a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 4 ∨ a = 5 ∨ a = 6 ∨ a = 7 := by omega
+  rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · -- a = 1
+    refine Or.inl ⟨(1 : Z58), ?_, ?_⟩
+    · decide
+    · intro z _
+      exact ⟨z, (Zs.one_mul z).symm⟩
+  · -- a = 2
+    have hπin : InIdeal 58 2 b (⟨2, 0⟩ : Z58) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (2 - b * 0) % 2 = 0
+      rw [show 2 - b * 0 = 2 by omega]; decide
+    refine Or.inr ⟨(⟨2, 0⟩ : Z58), ?_, ?_⟩
+    · decide
+    · intro z hz
+      exact dvd_scale_two_of_inIdeal_norm hb (by omega) hπin hz (Or.inl (by decide))
+  · -- a = 3
+    have hsq0 : (b * b) % 3 = 58 % 3 := emod_eq_of_dvd_sub hb
+    have hsq : (b * b) % 3 = 1 := by rw [hsq0]; decide
+    have hb3 : b % 3 = 1 ∨ b % 3 = 2 := by
+      have hr : b % 3 = 0 ∨ b % 3 = 1 ∨ b % 3 = 2 := by omega
+      rcases hr with h | h | h
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+      · exact Or.inl h
+      · exact Or.inr h
+    rcases hb3 with hb1 | hb2
+    · refine Or.inr ⟨(⟨8, -1⟩ : Z58), ?_, ?_⟩
+      · decide
+      · intro z hz
+        refine dvd_scale_two_of_inIdeal_norm hb (by omega) ?_ hz (Or.inl (by decide))
+        apply Int.dvd_of_emod_eq_zero
+        show (8 - b * (-1)) % 3 = 0
+        rw [show 8 - b * (-1) = 8 + b by grind, Int.add_emod, hb1]; decide
+    · refine Or.inr ⟨(⟨8, 1⟩ : Z58), ?_, ?_⟩
+      · decide
+      · intro z hz
+        refine dvd_scale_two_of_inIdeal_norm hb (by omega) ?_ hz (Or.inl (by decide))
+        apply Int.dvd_of_emod_eq_zero
+        show (8 - b * 1) % 3 = 0
+        rw [show 8 - b * 1 = 8 - b by omega, Int.sub_emod, hb2]; decide
+  · -- a = 4 : 4 ∣ b² - 58, but b² ≡ 0,1 (mod 4) and 58 ≡ 2 (mod 4)
+    exfalso
+    have hsq0 : (b * b) % 4 = 58 % 4 := emod_eq_of_dvd_sub hb
+    have hsq : (b * b) % 4 = 2 := by rw [hsq0]; decide
+    have h4 := sq_mod4 b
+    omega
+  · -- a = 5 : 5 ∣ b² - 58, but b² ≡ 0,1,4 (mod 5) and 58 ≡ 3 (mod 5)
+    exfalso
+    have hsq0 : (b * b) % 5 = 58 % 5 := emod_eq_of_dvd_sub hb
+    have hsq : (b * b) % 5 = 3 := by rw [hsq0]; decide
+    have h5 := sq_mod5 b
+    omega
+  · -- a = 6
+    have hsq0 : (b * b) % 6 = 58 % 6 := emod_eq_of_dvd_sub hb
+    have hsq : (b * b) % 6 = 4 := by rw [hsq0]; decide
+    have hb6 : b % 6 = 2 ∨ b % 6 = 4 := by
+      have hr : b % 6 = 0 ∨ b % 6 = 1 ∨ b % 6 = 2 ∨ b % 6 = 3 ∨ b % 6 = 4 ∨ b % 6 = 5 := by omega
+      rcases hr with h | h | h | h | h | h
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+      · exact Or.inl h
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+      · exact Or.inr h
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+    rcases hb6 with hb2 | hb4
+    · refine Or.inl ⟨(⟨8, 1⟩ : Z58), ?_, ?_⟩
+      · decide
+      · intro z hz
+        refine dvd_of_inIdeal_norm hb (by omega) ?_ hz (Or.inl (by decide))
+        apply Int.dvd_of_emod_eq_zero
+        show (8 - b * 1) % 6 = 0
+        rw [show 8 - b * 1 = 8 - b by omega, Int.sub_emod, hb2]; decide
+    · refine Or.inl ⟨(⟨8, -1⟩ : Z58), ?_, ?_⟩
+      · decide
+      · intro z hz
+        refine dvd_of_inIdeal_norm hb (by omega) ?_ hz (Or.inl (by decide))
+        apply Int.dvd_of_emod_eq_zero
+        show (8 - b * (-1)) % 6 = 0
+        rw [show 8 - b * (-1) = 8 + b by grind, Int.add_emod, hb4]; decide
+  · -- a = 7
+    have hsq0 : (b * b) % 7 = 58 % 7 := emod_eq_of_dvd_sub hb
+    have hsq : (b * b) % 7 = 2 := by rw [hsq0]; decide
+    have hb7 : b % 7 = 3 ∨ b % 7 = 4 := by
+      have hr : b % 7 = 0 ∨ b % 7 = 1 ∨ b % 7 = 2 ∨ b % 7 = 3 ∨ b % 7 = 4 ∨ b % 7 = 5 ∨ b % 7 = 6 := by omega
+      rcases hr with h | h | h | h | h | h | h
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+      · exact Or.inl h
+      · exact Or.inr h
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+      · exfalso; rw [Int.mul_emod, h] at hsq; exact absurd hsq (by decide)
+    rcases hb7 with hb3 | hb4
+    · refine Or.inl ⟨(⟨15, -2⟩ : Z58), ?_, ?_⟩
+      · decide
+      · intro z hz
+        refine dvd_of_inIdeal_norm hb (by omega) ?_ hz (Or.inr (by decide))
+        apply Int.dvd_of_emod_eq_zero
+        show (15 - b * (-2)) % 7 = 0
+        rw [show 15 - b * (-2) = 15 + 2 * b by grind, Int.add_emod, Int.mul_emod, hb3]; decide
+    · refine Or.inl ⟨(⟨15, 2⟩ : Z58), ?_, ?_⟩
+      · decide
+      · intro z hz
+        refine dvd_of_inIdeal_norm hb (by omega) ?_ hz (Or.inr (by decide))
+        apply Int.dvd_of_emod_eq_zero
+        show (15 - b * 2) % 7 = 0
+        rw [show 15 - b * 2 = 15 - 2 * b by omega, Int.sub_emod, Int.mul_emod, hb4]; decide
+
+/-! ### Smallness for `a ≥ 8` -/
+
+theorem inIdeal_small58 : ∀ a : Nat, 8 ≤ a → ∀ b : Int, (a : Int) ∣ (b * b - 58) → ∀ r : Int,
+    (a : Int) ∣ (b - r) → 2 * r.natAbs ≤ a → ∀ q : Int, r * r - 58 = (a : Int) * q →
+      0 < q.natAbs ∧ q.natAbs < a := by
+  intro a ha b _hb r _hbr hrle q hq
+  have hr_lt : r.natAbs < a := by omega
+  have hq_ne : q ≠ 0 := by
+    intro h0; rw [h0, Int.mul_zero] at hq; exact sq_ne_58 r (by omega)
+  have hqpos : 0 < q.natAbs := Nat.pos_of_ne_zero (by intro h; exact hq_ne (Int.natAbs_eq_zero.mp h))
+  refine ⟨hqpos, ?_⟩
+  have h1 : a * q.natAbs = (r * r - 58).natAbs := by
+    have h := congrArg Int.natAbs hq
+    rw [Int.natAbs_mul, Int.natAbs_natCast] at h
+    exact h.symm
+  have h64 : 64 ≤ a * a := by
+    have h := Nat.mul_le_mul ha ha
+    omega
+  have hlt : a * q.natAbs < a * a := by
+    rw [h1]
+    by_cases hcase : r * r ≤ 58
+    · have hna : ((r * r - 58).natAbs : Int) = 58 - r * r := by
+        rw [Int.ofNat_natAbs_of_nonpos (by omega : r * r - 58 ≤ 0)]; omega
+      have hr2 : 0 ≤ r * r := by
+        have h := Int.natAbs_mul_self (a := r); omega
+      have h : ((r * r - 58).natAbs : Int) < ((a * a : Nat) : Int) := by omega
+      exact Int.ofNat_lt.mp h
+    · have hna : ((r * r - 58).natAbs : Int) = r * r - 58 := by
+        rw [Int.natAbs_of_nonneg (by omega : 0 ≤ r * r - 58)]
+      have hr2lt : r * r < ((a * a : Nat) : Int) := by
+        have h := Nat.mul_lt_mul_of_le_of_lt (Nat.le_of_lt hr_lt) hr_lt (by omega : 0 < a)
+        have h2 : ((r.natAbs * r.natAbs : Nat) : Int) = r * r := Int.natAbs_mul_self
+        have h3 : ((a * a : Nat) : Int) = (a : Int) * (a : Int) := by simp
+        omega
+      have h : ((r * r - 58).natAbs : Int) < ((a * a : Nat) : Int) := by omega
+      exact Int.ofNat_lt.mp h
+  exact Nat.lt_of_mul_lt_mul_left hlt
+
+/-- **Class-number-2 ideal reduction at `D = 58`**: for every `a ≥ 1` and
+    `X` with `a ∣ X² - 58`, there is `π ∈ Z[√58]` with `|N π| = a` dividing
+    every `z ∈ I(a, X)`, or `|N π| = 2a` dividing `2z` for every `z ∈ I(a, X)`. -/
+theorem inIdeal_gen58 : ∀ (a : Nat), 0 < a → ∀ b : Int, (a : Int) ∣ (b * b - 58) →
+    (∃ π : Z58, (Zs.norm π).natAbs = a ∧ ∀ z : Z58, InIdeal 58 a b z → Zs.Dvd π z) ∨
+    (∃ π : Z58, (Zs.norm π).natAbs = 2 * a ∧
+      ∀ z : Z58, InIdeal 58 a b z → Zs.Dvd π (Zs.scale 2 z)) :=
+  inIdeal_gen 58 8 inIdeal_base58 inIdeal_small58
+
+
+/-! ## Part 4: Extraction of the descent relation for norm `±29 a³` -/
+
+/-- `(A·d) ∣ g` gives `A ∣ e` from `n q = d e` and `(A·d) ∣ n`. -/
+private theorem dvd_of_scaled {A d e n q : Int} (hd : 0 < d)
+    (h : n * q = d * e) (hn : (A * d) ∣ n) : (A : Int) ∣ e := by
+  rcases hn with ⟨t, ht⟩
+  have h1 : d * (A * t * q) = d * e := by rw [← h, ht]; grind
+  have h2 : A * t * q = e := Int.eq_of_mul_eq_mul_left (by omega : d ≠ 0) h1
+  refine ⟨t * q, ?_⟩
+  rw [← h2]; grind
+
+/-- Norm bookkeeping for the factorization `scale m β = ρ γ`:
+    `m · N(β) · (conj ρ).b = N(ρ) · (γ conj β).b`. -/
+private theorem factor_scale_b {m : Int} {ρ γ β : Z58} (h : Zs.scale m β = ρ * γ) :
+    m * Zs.norm β * (Zs.conj ρ).b = Zs.norm ρ * (γ * Zs.conj β).b := by
+  have h1 : Zs.conj ρ * (Zs.scale m β * Zs.conj β) = Zs.conj ρ * ((ρ * γ) * Zs.conj β) := by
+    rw [h]
+  have h2 : Zs.conj ρ * (Zs.scale m β * Zs.conj β) = Zs.scale (m * Zs.norm β) (Zs.conj ρ) := by
+    rw [Zs.scale_mul_left, Zs.mul_conj, Zs.scale_scale, Zs.scale_mul_right, Zs.mul_one]
+  have h3 : Zs.conj ρ * ((ρ * γ) * Zs.conj β) = Zs.scale (Zs.norm ρ) (γ * Zs.conj β) := by
+    calc Zs.conj ρ * ((ρ * γ) * Zs.conj β)
+        = (Zs.conj ρ * ρ) * (γ * Zs.conj β) := by zring
+      _ = Zs.scale (Zs.norm ρ) 1 * (γ * Zs.conj β) := by rw [Zs.conj_mul_self]
+      _ = Zs.scale (Zs.norm ρ) (γ * Zs.conj β) := by rw [Zs.scale_mul_left, Zs.one_mul]
+  have hb := congrArg Zs.b h1
+  rw [h2, h3] at hb
+  simpa only [Zs.scale] using hb
+
+/-- One extraction step: if `scale m β = ρ γ` with `N(ρ) = ±m d` and `(A d) ∣ N(β)`,
+    then `γ ∈ I(A, X)` (using `A | β.b k → A | k`). -/
+private theorem inIdeal_of_scaled_factor {A : Nat} {X : Int} {m d : Int} {ρ γ β : Z58}
+    (hd : 0 < d) (hm : m ≠ 0)
+    (hβin : InIdeal 58 A X β)
+    (hρ : Zs.scale m β = ρ * γ)
+    (hρnorm : Zs.norm ρ = m * d ∨ Zs.norm ρ = -(m * d))
+    (hAd : (A : Int) * d ∣ Zs.norm β)
+    (hcancel : ∀ k : Int, (A : Int) ∣ β.b * k → (A : Int) ∣ k) :
+    InIdeal 58 A X γ := by
+  have hAe := factor_scale_b hρ
+  have he : Zs.norm β * (Zs.conj ρ).b = d * (γ * Zs.conj β).b ∨
+      Zs.norm β * (Zs.conj ρ).b = d * (-(γ * Zs.conj β).b) := by
+    rcases hρnorm with hr | hr
+    · left
+      have h' : m * (Zs.norm β * (Zs.conj ρ).b) = m * (d * (γ * Zs.conj β).b) := by
+        calc m * (Zs.norm β * (Zs.conj ρ).b) = m * Zs.norm β * (Zs.conj ρ).b := by grind
+          _ = Zs.norm ρ * (γ * Zs.conj β).b := hAe
+          _ = m * d * (γ * Zs.conj β).b := by rw [hr]
+          _ = m * (d * (γ * Zs.conj β).b) := by grind
+      exact Int.eq_of_mul_eq_mul_left hm h'
+    · right
+      have h' : m * (Zs.norm β * (Zs.conj ρ).b) = m * (d * (-(γ * Zs.conj β).b)) := by
+        calc m * (Zs.norm β * (Zs.conj ρ).b) = m * Zs.norm β * (Zs.conj ρ).b := by grind
+          _ = Zs.norm ρ * (γ * Zs.conj β).b := hAe
+          _ = -(m * d) * (γ * Zs.conj β).b := by rw [hr]
+          _ = m * (d * (-(γ * Zs.conj β).b)) := by grind
+      exact Int.eq_of_mul_eq_mul_left hm h'
+  have hdiv_e : (A : Int) ∣ (γ * Zs.conj β).b := by
+    rcases he with he | he
+    · exact dvd_of_scaled hd he hAd
+    · rcases dvd_of_scaled hd he hAd with ⟨w, hw⟩
+      exact ⟨-w, by grind⟩
+  rcases hβin with ⟨m0, hm0⟩
+  have hbe : β.a = X * β.b + (A : Int) * m0 := by omega
+  have hee : (γ * Zs.conj β).b = -(β.b * (γ.a - X * γ.b)) + (A : Int) * m0 * γ.b := by
+    simp only [HMul.hMul, Mul.mul, Zs.mul, Zs.conj]; rw [hbe]; grind
+  have hprod : (A : Int) ∣ β.b * (γ.a - X * γ.b) := by
+    rcases hdiv_e with ⟨w, hw⟩
+    refine ⟨-w + m0 * γ.b, ?_⟩
+    rw [hw] at hee; grind
+  rcases hcancel (γ.a - X * γ.b) hprod with ⟨w, hw⟩
+  exact ⟨w, hw⟩
+
+/-- `A²` and `A³` both divide `N(β) = ±29 A³`. -/
+private theorem normβ_div (A : Nat) (β : Z58)
+    (hβnorm : Zs.norm β = 29 * (A : Int) ^ 3 ∨ Zs.norm β = -(29 * (A : Int) ^ 3)) :
+    ((A : Int) * (A : Int)) ∣ Zs.norm β ∧
+      ((A : Int) * ((A : Int) * (A : Int))) ∣ Zs.norm β := by
+  constructor
+  · rcases hβnorm with h | h
+    · refine ⟨29 * (A : Int), ?_⟩; rw [h]; grind
+    · refine ⟨-29 * (A : Int), ?_⟩; rw [h]; grind
+  · rcases hβnorm with h | h
+    · refine ⟨29, ?_⟩; rw [h]; grind
+    · refine ⟨-29, ?_⟩; rw [h]; grind
+
+/-- **Extraction lemma**: if `β ∈ I(A, X)`, `N(β) = ±29 A³` and the coordinates of
+    `β` are coprime, then `4 β = π³ √58 u` for some `π ∈ Z[√58]` and unit
+    `u` (`N(u) = ±1`). -/
+theorem extract29 (A : Nat) (hA : 0 < A) (X : Int) (hI : (A : Int) ∣ (X * X - 58))
+    (β : Z58) (hβin : InIdeal 58 A X β)
+    (hβnorm : Zs.norm β = 29 * (A : Int) ^ 3 ∨ Zs.norm β = -(29 * (A : Int) ^ 3))
+    (hcop : ∃ u v : Int, u * β.b + v * β.a = 1) :
+    ∃ (u π : Z58), (Zs.norm u = 1 ∨ Zs.norm u = -1) ∧
+      Zs.scale 4 β = π ^ 3 * sqrt58 * u := by
+  have hA_ne0 : (A : Int) ≠ 0 := by omega
+  have hdvd_cancel : ∀ k : Int, (A : Int) ∣ β.b * k → (A : Int) ∣ k := by
+    intro k hk
+    rcases hcop with ⟨u0, v0, huv⟩
+    rcases hβin with ⟨m, hm⟩
+    have hpa : β.a = X * β.b + (A : Int) * m := by omega
+    rcases hk with ⟨t, ht⟩
+    refine ⟨(u0 + v0 * X) * t + v0 * m * k, ?_⟩
+    grind
+  rcases inIdeal_gen58 A hA X hI with ⟨π, hπabs, hdiv⟩ | ⟨π, hπabs, hdiv⟩
+  · -- Case 1: `|N π| = A`
+    exfalso
+    have hπsign : Zs.norm π = (A : Int) ∨ Zs.norm π = -(A : Int) := by
+      rcases Int.natAbs_eq (Zs.norm π) with h | h
+      · left; rw [h, hπabs]
+      · right; rw [h, hπabs]
+    rcases hdiv β hβin with ⟨β1, hβ1⟩
+    have hβ1in : InIdeal 58 A X β1 :=
+      inIdeal_of_scaled_factor (A := A) (X := X) (m := 1) (d := (A : Int)) (ρ := π) (γ := β1)
+        (β := β) (by omega) (by decide) hβin
+        (by rw [Zs.scale_one]; exact hβ1)
+        (by rcases hπsign with h | h
+            · left; simpa using h
+            · right; simpa using h)
+        (normβ_div A β hβnorm).1 hdvd_cancel
+    rcases hdiv β1 hβ1in with ⟨β2, hβ2⟩
+    have hπsqnorm : Zs.norm (π * π) = (A : Int) * (A : Int) := by
+      rw [Zs.norm_mul]
+      rcases hπsign with h | h <;> rw [h] <;> grind
+    have hβ2in : InIdeal 58 A X β2 :=
+      inIdeal_of_scaled_factor (A := A) (X := X) (m := 1) (d := (A : Int) * (A : Int))
+        (ρ := π * π) (γ := β2) (β := β) (by
+          have h := Nat.mul_pos hA hA
+          have h' : ((A * A : Nat) : Int) = (A : Int) * (A : Int) := by push_cast; rfl
+          rw [← h']; exact_mod_cast h)
+        (by decide) hβin
+        (by rw [Zs.scale_one, hβ1, hβ2]; zring)
+        (by left; rw [hπsqnorm, Int.one_mul])
+        (normβ_div A β hβnorm).2 hdvd_cancel
+    rcases hdiv β2 hβ2in with ⟨β3, hβ3⟩
+    have hβeq : β = π * (π * (π * β3)) := by rw [hβ1, hβ2, hβ3]
+    have hnorm3 : Zs.norm β3 = 29 ∨ Zs.norm β3 = -29 := by
+      have h1 := congrArg Zs.norm hβeq
+      rw [Zs.norm_mul, Zs.norm_mul, Zs.norm_mul] at h1
+      have hA3ne0 : (A : Int) * (A : Int) * (A : Int) ≠ 0 := by
+        exact Int.mul_ne_zero (Int.mul_ne_zero hA_ne0 hA_ne0) hA_ne0
+      rcases hβnorm with hbn | hbn <;> rw [hbn] at h1
+      · rcases hπsign with hp | hn
+        · rw [hp] at h1
+          left
+          refine Int.eq_of_mul_eq_mul_left hA3ne0 ?_
+          grind
+        · rw [hn] at h1
+          right
+          refine Int.eq_of_mul_eq_mul_left hA3ne0 ?_
+          grind
+      · rcases hπsign with hp | hn
+        · rw [hp] at h1
+          right
+          refine Int.eq_of_mul_eq_mul_left hA3ne0 ?_
+          grind
+        · rw [hn] at h1
+          left
+          refine Int.eq_of_mul_eq_mul_left hA3ne0 ?_
+          grind
+    rcases hnorm3 with h3 | h3
+    · exact (norm_ne_pm_29 β3).1 h3
+    · exact (norm_ne_pm_29 β3).2 h3
+  · -- Case 2: `|N π| = 2A`
+    have hπsign : Zs.norm π = 2 * (A : Int) ∨ Zs.norm π = -(2 * (A : Int)) := by
+      rcases Int.natAbs_eq (Zs.norm π) with h | h
+      · left; rw [h, hπabs]; omega
+      · right; rw [h, hπabs]; omega
+    rcases hdiv β hβin with ⟨β1, hβ1⟩
+    have hβ1in : InIdeal 58 A X β1 :=
+      inIdeal_of_scaled_factor (A := A) (X := X) (m := 2) (d := (A : Int)) (ρ := π) (γ := β1)
+        (β := β) (by omega) (by decide) hβin hβ1
+        (by rcases hπsign with h | h
+            · left; simpa using h
+            · right; simpa using h)
+        (normβ_div A β hβnorm).1 hdvd_cancel
+    rcases hdiv β1 hβ1in with ⟨β2, hβ2⟩
+    have hπsqnorm : Zs.norm (π * π) = 4 * ((A : Int) * (A : Int)) := by
+      rw [Zs.norm_mul]
+      rcases hπsign with h | h <;> rw [h] <;> grind
+    have h4β : Zs.scale 4 β = (π * π) * β2 := by
+      calc Zs.scale 4 β = Zs.scale 2 (Zs.scale 2 β) := by rw [Zs.scale_scale]; congr 1
+        _ = Zs.scale 2 (π * β1) := by rw [hβ1]
+        _ = π * Zs.scale 2 β1 := by rw [Zs.scale_mul_right]
+        _ = π * (π * β2) := by rw [hβ2]
+        _ = (π * π) * β2 := by zring
+    have hβ2in : InIdeal 58 A X β2 :=
+      inIdeal_of_scaled_factor (A := A) (X := X) (m := 4) (d := (A : Int) * (A : Int))
+        (ρ := π * π) (γ := β2) (β := β) (by
+          have h := Nat.mul_pos hA hA
+          have h' : ((A * A : Nat) : Int) = (A : Int) * (A : Int) := by push_cast; rfl
+          rw [← h']; exact_mod_cast h)
+        (by decide) hβin h4β
+        (by left; exact hπsqnorm)
+        (normβ_div A β hβnorm).2 hdvd_cancel
+    rcases hdiv β2 hβ2in with ⟨β3, hβ3⟩
+    have h8β : Zs.scale 8 β = π ^ 3 * β3 := by
+      calc Zs.scale 8 β = Zs.scale 2 (Zs.scale 4 β) := by rw [Zs.scale_scale]; congr 1
+        _ = Zs.scale 2 ((π * π) * β2) := by rw [h4β]
+        _ = (π * π) * Zs.scale 2 β2 := by rw [Zs.scale_mul_right]
+        _ = (π * π) * (π * β3) := by rw [hβ3]
+        _ = π ^ 3 * β3 := by rw [Zs.cube_eq]; zring
+    have hfac8 : (8 : Int) * (A : Int) * (A : Int) * (A : Int) ≠ 0 := by
+      exact Int.mul_ne_zero (Int.mul_ne_zero (Int.mul_ne_zero (by decide) hA_ne0) hA_ne0) hA_ne0
+    have hnorm3 : Zs.norm β3 = 232 ∨ Zs.norm β3 = -232 := by
+      have h1 := congrArg Zs.norm h8β
+      rw [Zs.norm_scale, Zs.norm_mul, Zs.norm_cube] at h1
+      rcases hβnorm with hbn | hbn <;> rw [hbn] at h1
+      · rcases hπsign with hp | hn
+        · rw [hp] at h1
+          left
+          refine Int.eq_of_mul_eq_mul_left hfac8 ?_
+          grind
+        · rw [hn] at h1
+          right
+          refine Int.eq_of_mul_eq_mul_left hfac8 ?_
+          grind
+      · rcases hπsign with hp | hn
+        · rw [hp] at h1
+          right
+          refine Int.eq_of_mul_eq_mul_left hfac8 ?_
+          grind
+        · rw [hn] at h1
+          left
+          refine Int.eq_of_mul_eq_mul_left hfac8 ?_
+          grind
+    rcases split_232 β3 hnorm3 with ⟨β4, hβ3eq, hnorm4⟩
+    rcases split_58 β4 hnorm4 with ⟨u, hβ4eq, hnormu⟩
+    have h4β' : Zs.scale 4 β = π ^ 3 * β4 := by
+      apply Zs.scale_cancel (by decide : (2 : Int) ≠ 0)
+      calc Zs.scale 2 (Zs.scale 4 β) = Zs.scale 8 β := by rw [Zs.scale_scale]; congr 1
+        _ = π ^ 3 * β3 := h8β
+        _ = π ^ 3 * Zs.scale 2 β4 := by rw [hβ3eq]
+        _ = Zs.scale 2 (π ^ 3 * β4) := by rw [Zs.scale_mul_right]
+    refine ⟨u, π, hnormu, ?_⟩
+    rw [h4β', hβ4eq]
+    zring
+
+
+/-! ## Part 5: Unit descent modulo cubes in `Z[√58]` -/
+
+open QR.Zs
+
+inductive UnitCoset where
+  | one
+  | eps
+  | eps2
+  deriving DecidableEq
+
+/-- The three coset representatives `1, ε, ε²`. -/
+def UnitCoset.toZ58 : UnitCoset → Z58
+  | .one => 1
+  | .eps => eps58
+  | .eps2 => eps58 * eps58
+
+private theorem unit_abs_eq {u : Z58} (hu : norm u = 1 ∨ norm u = -1) :
+    u.a * u.a = 58 * (u.b * u.b) + 1 ∨ u.a * u.a = 58 * (u.b * u.b) - 1 := by
+  unfold norm at hu
+  rcases hu with h | h
+  · left; omega
+  · right; omega
+
+private theorem unit_b_zero {u : Z58} (hu : norm u = 1 ∨ norm u = -1) (hb : u.b = 0) :
+    u = 1 ∨ u = -1 := by
+  have h := unit_abs_eq hu
+  rw [hb] at h
+  have hsq : u.a * u.a = 1 := by
+    rcases h with h | h
+    · simpa using h
+    · have : 0 ≤ u.a * u.a := by
+        have := Int.natAbs_mul_self (a := u.a); omega
+      omega
+  have ha1 : u.a.natAbs * u.a.natAbs = 1 := by
+    have : ((u.a.natAbs * u.a.natAbs : Nat) : Int) = u.a * u.a := Int.natAbs_mul_self
+    omega
+  have ha : u.a.natAbs = 1 := Nat.eq_one_of_mul_eq_one_right ha1
+  have hcases : u.a = 1 ∨ u.a = -1 := by omega
+  rcases hcases with h1 | h1
+  · left; ext <;> simp only [OfNat.ofNat, Zs.one, h1, hb]
+  · right; ext <;> simp only [Neg.neg, Zs.neg, OfNat.ofNat, Zs.one, h1, hb]; rfl
+
+/-- Descent inequality for the fundamental unit `ε = 99 + 13√58`:
+    `|13 u.a - 99 u.b| < u.b` for `u.a, u.b > 0` and `N(u) = ±1`. -/
+private theorem unit_pos_descent {u : Z58} (hu : norm u = 1 ∨ norm u = -1)
+    (ha : 0 < u.a) (hb : 0 < u.b) :
+    ((u * epsInv58).b).natAbs < u.b.natAbs := by
+  have hsq := unit_abs_eq hu
+  have hb1 : 1 ≤ u.b * u.b := by
+    have h : (1 : Int) ≤ u.b := by omega
+    have hm := Int.mul_le_mul h h (by omega : (0 : Int) ≤ 1) (by omega : (0 : Int) ≤ u.b)
+    omega
+  have hsq' : 169 * (u.a * u.a) = 9802 * (u.b * u.b) + 169 ∨
+      169 * (u.a * u.a) = 9802 * (u.b * u.b) - 169 := by
+    rcases hsq with h | h
+    · left; rw [h]; grind
+    · right; rw [h]; grind
+  have hlow : 98 * u.b < 13 * u.a := by
+    by_cases hle : 98 * u.b < 13 * u.a
+    · exact hle
+    · exfalso
+      have hle' : 13 * u.a ≤ 98 * u.b := by omega
+      have hmul := Int.mul_le_mul hle' hle' (by omega : (0 : Int) ≤ 13 * u.a)
+        (by omega : (0 : Int) ≤ 98 * u.b)
+      have h1 : (13 * u.a) * (13 * u.a) = 169 * (u.a * u.a) := by grind
+      have h2 : (98 * u.b) * (98 * u.b) = 9604 * (u.b * u.b) := by grind
+      rw [h1, h2] at hmul
+      rcases hsq' with hs | hs <;> omega
+  have hhigh : 13 * u.a < 100 * u.b := by
+    by_cases hle : 13 * u.a < 100 * u.b
+    · exact hle
+    · exfalso
+      have hle' : 100 * u.b ≤ 13 * u.a := by omega
+      have hmul := Int.mul_le_mul hle' hle' (by omega : (0 : Int) ≤ 100 * u.b)
+        (by omega : (0 : Int) ≤ 13 * u.a)
+      have h1 : (100 * u.b) * (100 * u.b) = 10000 * (u.b * u.b) := by grind
+      have h2 : (13 * u.a) * (13 * u.a) = 169 * (u.a * u.a) := by grind
+      rw [h1, h2] at hmul
+      rcases hsq' with hs | hs <;> omega
+  have hdb : (u * epsInv58).b = 13 * u.a - 99 * u.b := by
+    simp only [HMul.hMul, Mul.mul, Zs.mul, epsInv58]; grind
+  have hub : ((u.b.natAbs : Nat) : Int) = u.b := Int.natAbs_of_nonneg (by omega)
+  rw [hdb]
+  have hlt : (((13 * u.a - 99 * u.b).natAbs : Nat) : Int) < ((u.b.natAbs : Nat) : Int) := by
+    rw [hub]
+    rcases Int.natAbs_eq (13 * u.a - 99 * u.b) with hd | hd
+    · rw [hd]; omega
+    · rw [hd]; omega
+  exact Int.ofNat_lt.mp hlt
+
+private theorem unit_mod_cubes_aux : ∀ (B : Nat) (u : Z58), u.b.natAbs = B →
+    (norm u = 1 ∨ norm u = -1) →
+    ∃ (c : UnitCoset) (w : Z58), u = c.toZ58 * w ^ 3 := by
+  intro B; induction B using Nat.strongRecOn with
+  | ind B ih =>
+    intro u hB hu
+    by_cases hb0 : u.b = 0
+    · rcases unit_b_zero hu hb0 with rfl | rfl
+      · exact ⟨.one, 1, by simp only [UnitCoset.toZ58, cube_eq]; z58⟩
+      · exact ⟨.one, -1, by simp only [UnitCoset.toZ58, cube_eq]; z58⟩
+    · by_cases ha_neg : u.a < 0
+      · have hneg_u : norm (-u) = 1 ∨ norm (-u) = -1 := by rwa [norm_neg]
+        have hneg_b : (-u).b.natAbs = B := by
+          have : (-u).b = -u.b := rfl
+          rw [this, Int.natAbs_neg, hB]
+        by_cases hb_pos : 0 < (-u).b
+        · have hlt : ((-u) * epsInv58).b.natAbs < B := by
+            rw [← hneg_b]; exact unit_pos_descent hneg_u (by show 0 < -u.a; omega) hb_pos
+          have hn' : norm ((-u) * epsInv58) = 1 ∨ norm ((-u) * epsInv58) = -1 := by
+            rw [norm_mul, norm_epsInv58]
+            rcases hneg_u with h | h <;> rw [h] <;> decide
+          rcases ih _ hlt ((-u) * epsInv58) rfl hn' with ⟨c, w, hw⟩
+          have hu_eq : u = -(eps58 * ((-u) * epsInv58)) := by
+            calc u = -(-u) := by z58
+              _ = -((-u) * (epsInv58 * eps58)) := by rw [epsInv58_mul, mul_one]
+              _ = -(eps58 * ((-u) * epsInv58)) := by z58
+          rw [hu_eq, hw]
+          cases c with
+          | one => exact ⟨.eps, -w, by simp [UnitCoset.toZ58, neg_cube]; z58⟩
+          | eps => exact ⟨.eps2, -w, by simp [UnitCoset.toZ58, neg_cube]; z58⟩
+          | eps2 =>
+            refine ⟨.one, -(eps58 * w), ?_⟩
+            simp only [UnitCoset.toZ58, cube_eq]; z58
+        · have hb_neg : 0 < u.b := by show 0 < u.b; have : (-u).b = -u.b := rfl; omega
+          have hconj_u : norm (conj (-u)) = 1 ∨ norm (conj (-u)) = -1 := by rwa [norm_conj]
+          have hcb_eq : (conj (-u)).b = u.b := by
+            change -(-u.b) = u.b; omega
+          have hlt : (conj (-u) * epsInv58).b.natAbs < B := by
+            have hcb : (conj (-u)).b.natAbs = B := by rw [hcb_eq, hB]
+            rw [← hcb]
+            exact unit_pos_descent hconj_u (by show 0 < -u.a; omega) (by rw [hcb_eq]; exact hb_neg)
+          have hn' : norm (conj (-u) * epsInv58) = 1 ∨ norm (conj (-u) * epsInv58) = -1 := by
+            rw [norm_mul, norm_epsInv58]
+            rcases hconj_u with h | h <;> rw [h] <;> decide
+          rcases ih _ hlt (conj (-u) * epsInv58) rfl hn' with ⟨c, w, hw⟩
+          have hcu : conj (-u) = eps58 * (c.toZ58 * w ^ 3) := by
+            calc conj (-u) = conj (-u) * (epsInv58 * eps58) := by rw [epsInv58_mul, mul_one]
+              _ = eps58 * (conj (-u) * epsInv58) := by z58
+              _ = eps58 * (c.toZ58 * w ^ 3) := by rw [hw]
+          have hu_eq : u = -(conj (eps58 * (c.toZ58 * w ^ 3))) := by
+            have h1 := congrArg conj hcu
+            rw [conj_conj] at h1
+            calc u = -(-u) := by z58
+              _ = -(conj (eps58 * (c.toZ58 * w ^ 3))) := by rw [h1]
+          rw [hu_eq]
+          cases c with
+          | one =>
+            refine ⟨.eps2, epsInv58 * conj w, ?_⟩
+            simp only [UnitCoset.toZ58, cube_eq, conj_mul, conj_eps58]
+            z58
+          | eps =>
+            refine ⟨.eps, -(epsInv58 * conj w), ?_⟩
+            simp only [UnitCoset.toZ58, cube_eq, conj_mul, conj_eps58]
+            z58
+          | eps2 =>
+            refine ⟨.one, epsInv58 * conj w, ?_⟩
+            simp only [UnitCoset.toZ58, cube_eq, conj_mul, conj_eps58]
+            z58
+      · have ha_pos : 0 < u.a := by
+          have hsq := unit_abs_eq hu
+          have hb1 : 1 ≤ u.b * u.b := by
+            have : 1 ≤ u.b.natAbs := by omega
+            have h1 := Nat.mul_le_mul this this
+            have h2 : ((u.b.natAbs * u.b.natAbs : Nat) : Int) = u.b * u.b := Int.natAbs_mul_self
+            omega
+          by_cases h0 : u.a = 0
+          · rw [h0] at hsq; rcases hsq with hs | hs <;> omega
+          · omega
+        by_cases hb_pos : 0 < u.b
+        · have hlt : (u * epsInv58).b.natAbs < B := by
+            rw [← hB]; exact unit_pos_descent hu ha_pos hb_pos
+          have hn' : norm (u * epsInv58) = 1 ∨ norm (u * epsInv58) = -1 := by
+            rw [norm_mul, norm_epsInv58]
+            rcases hu with h | h <;> rw [h] <;> decide
+          rcases ih _ hlt (u * epsInv58) rfl hn' with ⟨c, w, hw⟩
+          have hu_eq : u = eps58 * (u * epsInv58) := by
+            calc u = u * (epsInv58 * eps58) := by rw [epsInv58_mul, mul_one]
+              _ = eps58 * (u * epsInv58) := by z58
+          rw [hu_eq, hw]
+          cases c with
+          | one => exact ⟨.eps, w, by simp [UnitCoset.toZ58]; z58⟩
+          | eps => exact ⟨.eps2, w, by simp [UnitCoset.toZ58]; z58⟩
+          | eps2 =>
+            refine ⟨.one, eps58 * w, ?_⟩
+            simp only [UnitCoset.toZ58, cube_eq]; z58
+        · have hb_neg : 0 < (conj u).b := by show 0 < -u.b; omega
+          have hconj_u : norm (conj u) = 1 ∨ norm (conj u) = -1 := by rwa [norm_conj]
+          have hcb : (conj u).b.natAbs = B := by
+            show (-u.b).natAbs = B; rw [Int.natAbs_neg, hB]
+          have hlt : (conj u * epsInv58).b.natAbs < B := by
+            rw [← hcb]; exact unit_pos_descent hconj_u ha_pos hb_neg
+          have hn' : norm (conj u * epsInv58) = 1 ∨ norm (conj u * epsInv58) = -1 := by
+            rw [norm_mul, norm_epsInv58]
+            rcases hconj_u with h | h <;> rw [h] <;> decide
+          rcases ih _ hlt (conj u * epsInv58) rfl hn' with ⟨c, w, hw⟩
+          have hcu : conj u = eps58 * (c.toZ58 * w ^ 3) := by
+            calc conj u = conj u * (epsInv58 * eps58) := by rw [epsInv58_mul, mul_one]
+              _ = eps58 * (conj u * epsInv58) := by z58
+              _ = eps58 * (c.toZ58 * w ^ 3) := by rw [hw]
+          have hu_eq : u = conj (eps58 * (c.toZ58 * w ^ 3)) := by
+            have h1 := congrArg conj hcu; rw [conj_conj] at h1; exact h1
+          rw [hu_eq]
+          cases c with
+          | one =>
+            refine ⟨.eps2, -(epsInv58 * conj w), ?_⟩
+            simp only [UnitCoset.toZ58, cube_eq, conj_mul, conj_eps58]
+            z58
+          | eps =>
+            refine ⟨.eps, epsInv58 * conj w, ?_⟩
+            simp only [UnitCoset.toZ58, cube_eq, conj_mul, conj_eps58]
+            z58
+          | eps2 =>
+            refine ⟨.one, -(epsInv58 * conj w), ?_⟩
+            simp only [UnitCoset.toZ58, cube_eq, conj_mul, conj_eps58]
+            z58
+
+/-- Every unit of `Z[√58]` is a cube times one of `1, ε, ε²`. -/
+theorem unit_mod_cubes58 (u : Z58) (hu : norm u = 1 ∨ norm u = -1) :
+    ∃ (c : UnitCoset) (w : Z58), u = c.toZ58 * w ^ 3 :=
+  unit_mod_cubes_aux u.b.natAbs u rfl hu
+
+
+/-! ## Part 6: The mod-9 obstruction, peeling and the branch-killing lemma -/
+
+/-! ### The direct-form coefficient `V` modulo 9 -/
+
+/-- The `√58`-coefficient of `K · (x + y√58)³` for `K = C + E√58`. -/
+private def V58 (C E x y : Int) : Int :=
+  E * (x * x * x + 174 * (x * (y * y))) + C * (3 * ((x * x) * y) + 58 * (y * y * y))
+
+private theorem v58_dep (C E x y : Int) :
+    V58 C E x y % 9 = V58 (C % 9) (E % 9) (x % 9) (y % 9) % 9 := by
+  unfold V58
+  simp only [Int.add_emod, Int.mul_emod, Int.emod_emod]
+
+/-- The ten residue classes `(C mod 9, E mod 9)` arising from `√58 · c · δ_s`. -/
+private def Good58 (C E : Int) : Prop :=
+  (C % 9 = 4 ∧ E % 9 = 2) ∨ (C % 9 = 4 ∧ E % 9 = 7) ∨ (C % 9 = 5 ∧ E % 9 = 7) ∨
+  (C % 9 = 2 ∧ E % 9 = 1) ∨ (C % 9 = 2 ∧ E % 9 = 8) ∨ (C % 9 = 7 ∧ E % 9 = 8) ∨
+  (C % 9 = 2 ∧ E % 9 = 6) ∨ (C % 9 = 6 ∧ E % 9 = 1) ∨ (C % 9 = 6 ∧ E % 9 = 8) ∨
+  (C % 9 = 7 ∧ E % 9 = 6)
+
+private theorem v58_class_ok (c e : Int)
+    (h : (c = 4 ∧ e = 2) ∨ (c = 4 ∧ e = 7) ∨ (c = 5 ∧ e = 7) ∨
+      (c = 2 ∧ e = 1) ∨ (c = 2 ∧ e = 8) ∨ (c = 7 ∧ e = 8) ∨
+      (c = 2 ∧ e = 6) ∨ (c = 6 ∧ e = 1) ∨ (c = 6 ∧ e = 8) ∨ (c = 7 ∧ e = 6)) :
+    ∀ u v : Fin 9, V58 c e (u.val : Int) (v.val : Int) % 9 ≠ 4 := by
+  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+    ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
+
+/-- Every direct-form coefficient in the ten classes avoids `4` modulo `9`. -/
+private theorem v58_not_four (C E x y : Int) (h : Good58 C E) :
+    V58 C E x y % 9 ≠ 4 := by
+  unfold Good58 at h
+  rw [v58_dep]
+  have hx0 : 0 ≤ x % 9 := Int.emod_nonneg x (by decide)
+  have hx1 : x % 9 < 9 := Int.emod_lt_of_pos x (by decide)
+  have hy0 : 0 ≤ y % 9 := Int.emod_nonneg y (by decide)
+  have hy1 : y % 9 < 9 := Int.emod_lt_of_pos y (by decide)
+  let u : Fin 9 := ⟨(x % 9).toNat, by omega⟩
+  let v : Fin 9 := ⟨(y % 9).toNat, by omega⟩
+  have hu : (u.val : Int) = x % 9 := by simp [u]; omega
+  have hv : (v.val : Int) = y % 9 := by simp [v]; omega
+  have h' := v58_class_ok (C % 9) (E % 9) h u v
+  rw [hu, hv] at h'
+  exact h'
+
+/-- The `b`-coordinate of `K · γ³` is `V58 K.a K.b γ.a γ.b`. -/
+private theorem b_coord_mul_cube (K γ : Z58) :
+    (K * γ ^ 3).b = V58 K.a K.b γ.a γ.b := by
+  rw [Zs.cube_eq]
+  simp only [HMul.hMul, Mul.mul, Zs.mul, V58]
+  grind
+
+/-! ### Roots of `X² ≡ 58 (mod s²)` -/
+
+private theorem root_sq_mod {n x : Int} (h : (x * x - 58) % n = 0) :
+    ((x % n) * (x % n) - 58) % n = 0 := by
+  have hx2 : (x * x) % n = (x % n * (x % n)) % n := Int.mul_emod x x n
+  have h1 : (x * x - 58) % n = ((x % n) * (x % n) - 58) % n := by
+    calc (x * x - 58) % n = ((x * x) % n - 58 % n) % n := Int.sub_emod (x * x) 58 n
+      _ = (((x % n) * (x % n)) % n - 58 % n) % n := by rw [hx2]
+      _ = ((x % n) * (x % n) - 58) % n := (Int.sub_emod ((x % n) * (x % n)) 58 n).symm
+  rwa [h1] at h
+
+private theorem roots9_check : ∀ r : Fin 9, (((r.val : Int) * r.val - 58) % 9 = 0) →
+    r.val = 2 ∨ r.val = 7 := by decide
+
+set_option maxRecDepth 10000 in
+private theorem roots81_check : ∀ r : Fin 81, (((r.val : Int) * r.val - 58) % 81 = 0) →
+    r.val = 25 ∨ r.val = 56 := by decide
+
+set_option maxRecDepth 10000 in
+private theorem roots361_check : ∀ r : Fin 361, (((r.val : Int) * r.val - 58) % 361 = 0) →
+    r.val = 151 ∨ r.val = 210 := by decide
+
+set_option maxRecDepth 10000 in
+private theorem roots441_check : ∀ r : Fin 441, (((r.val : Int) * r.val - 58) % 441 = 0) →
+    r.val = 52 ∨ r.val = 340 ∨ r.val = 101 ∨ r.val = 389 := by decide
+
+private theorem root_mod9 {x : Int} (h : (x * x - 58) % 9 = 0) :
+    x % 9 = 2 ∨ x % 9 = 7 := by
+  have hrs := root_sq_mod (n := 9) h
+  have hx0 : 0 ≤ x % 9 := Int.emod_nonneg x (by decide)
+  have hx1 : x % 9 < 9 := Int.emod_lt_of_pos x (by decide)
+  let u : Fin 9 := ⟨(x % 9).toNat, by omega⟩
+  have hu : (u.val : Int) = x % 9 := by simp [u]; omega
+  have hc := roots9_check u (by rw [hu]; exact hrs)
+  have hc' : (u.val : Int) = 2 ∨ (u.val : Int) = 7 := by
+    rcases hc with h | h
+    · left; rw [h]; rfl
+    · right; rw [h]; rfl
+  rw [hu] at hc'
+  exact hc'
+
+private theorem root_mod81 {x : Int} (h : (x * x - 58) % 81 = 0) :
+    x % 81 = 25 ∨ x % 81 = 56 := by
+  have hrs := root_sq_mod (n := 81) h
+  have hx0 : 0 ≤ x % 81 := Int.emod_nonneg x (by decide)
+  have hx1 : x % 81 < 81 := Int.emod_lt_of_pos x (by decide)
+  let u : Fin 81 := ⟨(x % 81).toNat, by omega⟩
+  have hu : (u.val : Int) = x % 81 := by simp [u]; omega
+  have hc := roots81_check u (by rw [hu]; exact hrs)
+  have hc' : (u.val : Int) = 25 ∨ (u.val : Int) = 56 := by
+    rcases hc with h | h
+    · left; rw [h]; rfl
+    · right; rw [h]; rfl
+  rw [hu] at hc'
+  exact hc'
+
+private theorem root_mod361 {x : Int} (h : (x * x - 58) % 361 = 0) :
+    x % 361 = 151 ∨ x % 361 = 210 := by
+  have hrs := root_sq_mod (n := 361) h
+  have hx0 : 0 ≤ x % 361 := Int.emod_nonneg x (by decide)
+  have hx1 : x % 361 < 361 := Int.emod_lt_of_pos x (by decide)
+  let u : Fin 361 := ⟨(x % 361).toNat, by omega⟩
+  have hu : (u.val : Int) = x % 361 := by simp [u]; omega
+  have hc := roots361_check u (by rw [hu]; exact hrs)
+  have hc' : (u.val : Int) = 151 ∨ (u.val : Int) = 210 := by
+    rcases hc with h | h
+    · left; rw [h]; rfl
+    · right; rw [h]; rfl
+  rw [hu] at hc'
+  exact hc'
+
+private theorem root_mod441 {x : Int} (h : (x * x - 58) % 441 = 0) :
+    x % 441 = 52 ∨ x % 441 = 340 ∨ x % 441 = 101 ∨ x % 441 = 389 := by
+  have hrs := root_sq_mod (n := 441) h
+  have hx0 : 0 ≤ x % 441 := Int.emod_nonneg x (by decide)
+  have hx1 : x % 441 < 441 := Int.emod_lt_of_pos x (by decide)
+  let u : Fin 441 := ⟨(x % 441).toNat, by omega⟩
+  have hu : (u.val : Int) = x % 441 := by simp [u]; omega
+  have hc := roots441_check u (by rw [hu]; exact hrs)
+  have hc' : (u.val : Int) = 52 ∨ (u.val : Int) = 340 ∨ (u.val : Int) = 101 ∨
+      (u.val : Int) = 389 := by
+    rcases hc with h | h | h | h
+    · left; rw [h]; rfl
+    · right; left; rw [h]; rfl
+    · right; right; left; rw [h]; rfl
+    · right; right; right; rw [h]; rfl
+  rw [hu] at hc'
+  exact hc'
+
+/-! ### Positivity of `a` -/
+
+private theorem a_pos_of_eq {a c t : Int} (hc : 3 ≤ c)
+    (h : 29 ^ 3 * t ^ 2 = a ^ 3 * c + 2) : 0 < a := by
+  have ht2 : 0 ≤ t * t := by have := Int.natAbs_mul_self (a := t); omega
+  have htp : t ^ 2 = t * t := by simp [Int.pow_succ, Int.pow_zero]
+  have h29 : (29 : Int) ^ 3 = 24389 := by decide
+  have hnn : 0 ≤ 24389 * (t * t) := Int.mul_nonneg (by decide) ht2
+  rw [htp, h29] at h
+  by_cases ha0 : a = 0
+  · exfalso
+    have h0 : a ^ 3 = 0 := by rw [ha0]; decide
+    rw [h0] at h
+    have htt : t * t = 0 ∨ 1 ≤ t * t := by omega
+    rcases htt with hz | hz <;> omega
+  · by_cases ha_neg : a < 0
+    · exfalso
+      have ha3 : a ^ 3 = a * a * a := by simp [Int.pow_succ, Int.pow_zero]
+      have hsq : 0 < a * a := by
+        have h1 : (1 : Int) ≤ -a := by omega
+        have hm := Int.mul_le_mul h1 h1 (by omega : (0 : Int) ≤ 1) (by omega : (0 : Int) ≤ -a)
+        have h2 : a * a = (-a) * (-a) := by grind
+        omega
+      have h3 : a * a * a < 0 := by
+        have h4 : a * a * a = (a * a) * a := by grind
+        rw [h4]; exact Int.mul_neg_of_pos_of_neg hsq (by omega)
+      have hneg : a ^ 3 ≤ -1 := by rw [ha3]; omega
+      have hc0 : 0 ≤ c := by omega
+      have hm := Int.mul_le_mul_of_nonneg_right hneg hc0
+      -- a³ * c ≤ (-1) * c
+      have hle : a ^ 3 * c + 2 ≤ 0 := by
+        have h5 : a ^ 3 * c ≤ -1 * c := hm
+        have h6 : -1 * c = -c := by grind
+        omega
+      omega
+    · omega
+
+/-! ### Peeling one split-prime factor `δ` from `β = X + √58` -/
+
+private theorem peel_generic (a : Nat) (X : Int) (s2 : Int) (hs2 : 0 < s2)
+    (hXeq : X * X - 58 = 29 * s2 * (a : Int) ^ 3)
+    (δ : Z58) (hδnorm : Zs.norm δ = s2 ∨ Zs.norm δ = -s2)
+    (hq1 : s2 ∣ (δ.a * X - 58 * δ.b))
+    (hq2 : s2 ∣ (δ.a - δ.b * X)) :
+    ∃ β' : Z58, (⟨X, 1⟩ : Z58) = δ * β' ∧ InIdeal 58 a X β' ∧
+      (Zs.norm β' = 29 * (a : Int) ^ 3 ∨ Zs.norm β' = -(29 * (a : Int) ^ 3)) ∧
+      (∃ u v : Int, u * β'.b + v * β'.a = 1) := by
+  have hNne : Zs.norm δ ≠ 0 := by rcases hδnorm with h | h <;> rw [h] <;> omega
+  have hNdef : Zs.norm δ = δ.a * δ.a - 58 * (δ.b * δ.b) := rfl
+  rcases hq1 with ⟨q1, hq1eq⟩
+  rcases hq2 with ⟨q2, hq2eq⟩
+  have hmain : ∃ p1 p2 : Int, Zs.norm δ * p1 = δ.a * X - 58 * δ.b ∧
+      Zs.norm δ * p2 = δ.a - δ.b * X := by
+    rcases hδnorm with hN | hN
+    · exact ⟨q1, q2, by rw [hN, hq1eq], by rw [hN, hq2eq]⟩
+    · refine ⟨-q1, -q2, ?_, ?_⟩
+      · rw [hN]; rw [hq1eq]; grind
+      · rw [hN]; rw [hq2eq]; grind
+  rcases hmain with ⟨p1, p2, hp1, hp2⟩
+  have hβeq : (⟨X, 1⟩ : Z58) = δ * (⟨p1, p2⟩ : Z58) := by
+    ext
+    · apply Int.eq_of_mul_eq_mul_left hNne
+      simp only [QR.Zs.mul, HMul.hMul, Mul.mul]
+      have h1 : Zs.norm δ * X = Zs.norm δ * (δ.a * p1 + 58 * δ.b * p2) := by
+        have h2 : Zs.norm δ * (δ.a * p1 + 58 * δ.b * p2)
+            = δ.a * (Zs.norm δ * p1) + 58 * δ.b * (Zs.norm δ * p2) := by grind
+        rw [h2, hp1, hp2, hNdef]; grind
+      exact h1
+    · apply Int.eq_of_mul_eq_mul_left hNne
+      simp only [QR.Zs.mul, HMul.hMul, Mul.mul]
+      have h1 : Zs.norm δ * 1 = Zs.norm δ * (δ.a * p2 + δ.b * p1) := by
+        have h2 : Zs.norm δ * (δ.a * p2 + δ.b * p1)
+            = δ.a * (Zs.norm δ * p2) + δ.b * (Zs.norm δ * p1) := by grind
+        rw [h2, hp1, hp2, hNdef]; grind
+      exact h1
+  have hqdiff : Zs.norm δ * (p1 - X * p2) = δ.b * (X * X - 58) := by
+    have h1 : Zs.norm δ * (p1 - X * p2) = Zs.norm δ * p1 - X * (Zs.norm δ * p2) := by grind
+    rw [h1, hp1, hp2]; grind
+  have hI : InIdeal 58 a X (⟨p1, p2⟩ : Z58) := by
+    change (a : Int) ∣ (p1 - X * p2)
+    rcases hδnorm with hN | hN
+    · have hq' : s2 * (p1 - X * p2) = δ.b * (X * X - 58) := by
+        have h := hqdiff; rw [hN] at h; exact h
+      have hd : p1 - X * p2 = 29 * δ.b * (a : Int) ^ 3 := by
+        have h2 : s2 * (p1 - X * p2) = s2 * (29 * δ.b * (a : Int) ^ 3) := by
+          rw [hq', hXeq]; grind
+        exact Int.eq_of_mul_eq_mul_left (by omega : s2 ≠ 0) h2
+      refine ⟨29 * δ.b * (a : Int) * (a : Int), ?_⟩
+      rw [hd]; grind
+    · have hq' : s2 * (p1 - X * p2) = -(δ.b * (X * X - 58)) := by
+        have h := hqdiff; rw [hN] at h; grind
+      have hd : p1 - X * p2 = -(29 * δ.b * (a : Int) ^ 3) := by
+        have h2 : s2 * (p1 - X * p2) = s2 * (-(29 * δ.b * (a : Int) ^ 3)) := by
+          rw [hq', hXeq]; grind
+        exact Int.eq_of_mul_eq_mul_left (by omega : s2 ≠ 0) h2
+      refine ⟨-(29 * δ.b * (a : Int) * (a : Int)), ?_⟩
+      rw [hd]; grind
+  have hβnorm : Zs.norm (⟨p1, p2⟩ : Z58) = 29 * (a : Int) ^ 3 ∨
+      Zs.norm (⟨p1, p2⟩ : Z58) = -(29 * (a : Int) ^ 3) := by
+    have hβnorm0 : Zs.norm (⟨X, 1⟩ : Z58) = X * X - 58 := by unfold Zs.norm; grind
+    have hn := congrArg Zs.norm hβeq
+    rw [hβnorm0, hXeq, Zs.norm_mul] at hn
+    rcases hδnorm with hN | hN
+    · left
+      rw [hN] at hn
+      have h2 : s2 * (29 * (a : Int) ^ 3) = s2 * Zs.norm (⟨p1, p2⟩ : Z58) := by grind
+      exact (Int.eq_of_mul_eq_mul_left (by omega : s2 ≠ 0) h2).symm
+    · right
+      rw [hN] at hn
+      have h2 : s2 * (29 * (a : Int) ^ 3) = s2 * (-(Zs.norm (⟨p1, p2⟩ : Z58))) := by grind
+      have h3 := Int.eq_of_mul_eq_mul_left (by omega : s2 ≠ 0) h2
+      omega
+  have hcop : ∃ u v : Int, u * (⟨p1, p2⟩ : Z58).b + v * (⟨p1, p2⟩ : Z58).a = 1 := by
+    refine ⟨δ.a, δ.b, ?_⟩
+    have hb := congrArg Zs.b hβeq
+    simp only [QR.Zs.mul, HMul.hMul, Mul.mul] at hb
+    change δ.a * p2 + δ.b * p1 = 1
+    exact hb.symm
+  exact ⟨(⟨p1, p2⟩ : Z58), hβeq, hI, hβnorm, hcop⟩
+
+/-! ### One branch killed: from one peeled root to the mod-9 contradiction -/
+
+private theorem kill_branch (a : Nat) (ha : 0 < a) (X : Int) (δ β' : Z58)
+    (hI : (a : Int) ∣ (X * X - 58))
+    (hβeq : (⟨X, 1⟩ : Z58) = δ * β')
+    (hβ'in : InIdeal 58 a X β')
+    (hβ'norm : Zs.norm β' = 29 * (a : Int) ^ 3 ∨ Zs.norm β' = -(29 * (a : Int) ^ 3))
+    (hcop : ∃ u v : Int, u * β'.b + v * β'.a = 1)
+    (hgood : ∀ c : UnitCoset,
+      Good58 (sqrt58 * c.toZ58 * δ).a (sqrt58 * c.toZ58 * δ).b) : False := by
+  rcases extract29 a ha X hI β' hβ'in hβ'norm hcop with ⟨u, π, hnormu, h4⟩
+  rcases unit_mod_cubes58 u hnormu with ⟨c, w, hu⟩
+  have hK : Zs.scale 4 (⟨X, 1⟩ : Z58) = (sqrt58 * c.toZ58 * δ) * (π * w) ^ 3 := by
+    calc Zs.scale 4 (⟨X, 1⟩ : Z58) = Zs.scale 4 (δ * β') := by rw [hβeq]
+      _ = δ * Zs.scale 4 β' := by rw [Zs.scale_mul_right]
+      _ = δ * (π ^ 3 * sqrt58 * u) := by rw [h4]
+      _ = (sqrt58 * c.toZ58 * δ) * (π * w) ^ 3 := by rw [hu, Zs.mul_cube]; z58
+  have hb := congrArg Zs.b hK
+  have hb4 : (Zs.scale 4 (⟨X, 1⟩ : Z58)).b = 4 := by
+    simp only [QR.Zs.scale]; decide
+  rw [hb4, b_coord_mul_cube] at hb
+  exact (v58_not_four _ _ _ _ (hgood c)) (by rw [← hb]; decide)
+
+
+/-! ## Part 7: The four endpoint branches and Entry 060 -/
+
+/-- Common setup for a branch `29³ t² = a³ c + 2` with `c = s²`:
+    `a > 0`, `X = 841 t` satisfies `X² - 58 = 29 c a³`, `a ∣ X² - 58`, and
+    `c ∣ X² - 58`. -/
+private theorem branch_setup {a t c : Int} (hc : 3 ≤ c)
+    (h : 29 ^ 3 * t ^ 2 = a ^ 3 * c + 2) :
+    0 < a ∧ (841 * t) * (841 * t) - 58 = 29 * c * a ^ 3 ∧
+      (a : Int) ∣ ((841 * t) * (841 * t) - 58) ∧
+      ((841 * t) * (841 * t) - 58) % c = 0 := by
+  have ha := a_pos_of_eq hc h
+  have htp : t ^ 2 = t * t := by simp [Int.pow_succ, Int.pow_zero]
+  have h1 : 24389 * (t * t) = a ^ 3 * c + 2 := by
+    have h29 : (29 : Int) ^ 3 = 24389 := by decide
+    rw [htp, h29] at h; exact h
+  have hXeq : (841 * t) * (841 * t) - 58 = 29 * c * a ^ 3 := by
+    have h2 : (841 * t) * (841 * t) = 841 * 841 * (t * t) := by grind
+    have h841 : (841 : Int) * 841 = 707281 := by decide
+    have h3 : 707281 * (t * t) = 29 * (a ^ 3 * c + 2) := by
+      have h4 : (29 : Int) * 24389 = 707281 := by decide
+      rw [← h4, ← h1]; grind
+    rw [h2, h841, h3]; grind
+  refine ⟨ha, hXeq, ?_, ?_⟩
+  · refine ⟨29 * c * (a * a), ?_⟩
+    rw [hXeq]; grind
+  · have : (841 * t) * (841 * t) - 58 = c * (29 * a ^ 3) := by rw [hXeq]; grind
+    rw [this]; exact Int.mul_emod_right c _
+
+/-- **Entry 060, branch `(b, s) = (29, 3)`**: `29³ t² = a³ · 3² + 2` has no integer solutions. -/
+theorem b29_s3_no_solution (a t : Int) : 29 ^ 3 * t ^ 2 ≠ a ^ 3 * 3 ^ 2 + 2 := by
+  intro h
+  have h' : 29 ^ 3 * t ^ 2 = a ^ 3 * 9 + 2 := by
+    rw [h, show (3 : Int) ^ 2 = 9 by decide]
+  rcases branch_setup (c := 9) (by decide) h' with ⟨ha, hXeq, hI, hmod⟩
+  let A : Nat := a.natAbs
+  have hAint : (A : Int) = a := by dsimp [A]; exact Int.natAbs_of_nonneg (by omega)
+  have haA : 0 < A := by dsimp [A]; exact Int.natAbs_pos.mpr (by omega)
+  have hXeqA : (841 * t) * (841 * t) - 58 = 29 * 9 * (A : Int) ^ 3 := by rw [hAint]; exact hXeq
+  have hIA : (A : Int) ∣ ((841 * t) * (841 * t) - 58) := by rw [hAint]; exact hI
+  rcases root_mod9 hmod with hX2 | hX7
+  · -- X ≡ 2 (mod 9): δ = 7 - √58
+    have hq1 : (9 : Int) ∣ ((⟨7, -1⟩ : Z58).a * (841 * t) - 58 * (⟨7, -1⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (7 * (841 * t) - 58 * (-1)) % 9 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX2]; decide
+    have hq2 : (9 : Int) ∣ ((⟨7, -1⟩ : Z58).a - (⟨7, -1⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (7 - (-1) * (841 * t)) % 9 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX2]; decide
+    have hδnorm : Zs.norm (⟨7, -1⟩ : Z58) = 9 ∨ Zs.norm (⟨7, -1⟩ : Z58) = -9 := by decide
+    rcases peel_generic A (841 * t) 9 (by decide) hXeqA (⟨7, -1⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨7, -1⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+  · -- X ≡ 7 (mod 9): δ = 7 + √58
+    have hq1 : (9 : Int) ∣ ((⟨7, 1⟩ : Z58).a * (841 * t) - 58 * (⟨7, 1⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (7 * (841 * t) - 58 * 1) % 9 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX7]; decide
+    have hq2 : (9 : Int) ∣ ((⟨7, 1⟩ : Z58).a - (⟨7, 1⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (7 - 1 * (841 * t)) % 9 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX7]; decide
+    have hδnorm : Zs.norm (⟨7, 1⟩ : Z58) = 9 ∨ Zs.norm (⟨7, 1⟩ : Z58) = -9 := by decide
+    rcases peel_generic A (841 * t) 9 (by decide) hXeqA (⟨7, 1⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨7, 1⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+
+/-- **Entry 060, branch `(b, s) = (29, 9)`**: `29³ t² = a³ · 9² + 2` has no integer solutions. -/
+theorem b29_s9_no_solution (a t : Int) : 29 ^ 3 * t ^ 2 ≠ a ^ 3 * 9 ^ 2 + 2 := by
+  intro h
+  have h' : 29 ^ 3 * t ^ 2 = a ^ 3 * 81 + 2 := by
+    rw [h, show (9 : Int) ^ 2 = 81 by decide]
+  rcases branch_setup (c := 81) (by decide) h' with ⟨ha, hXeq, hI, hmod⟩
+  let A : Nat := a.natAbs
+  have hAint : (A : Int) = a := by dsimp [A]; exact Int.natAbs_of_nonneg (by omega)
+  have haA : 0 < A := by dsimp [A]; exact Int.natAbs_pos.mpr (by omega)
+  have hXeqA : (841 * t) * (841 * t) - 58 = 29 * 81 * (A : Int) ^ 3 := by rw [hAint]; exact hXeq
+  have hIA : (A : Int) ∣ ((841 * t) * (841 * t) - 58) := by rw [hAint]; exact hI
+  rcases root_mod81 hmod with hX25 | hX56
+  · -- X ≡ 25 (mod 81): δ = 107 + 14√58
+    have hq1 : (81 : Int) ∣ ((⟨107, 14⟩ : Z58).a * (841 * t) - 58 * (⟨107, 14⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (107 * (841 * t) - 58 * 14) % 81 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX25]; decide
+    have hq2 : (81 : Int) ∣ ((⟨107, 14⟩ : Z58).a - (⟨107, 14⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (107 - 14 * (841 * t)) % 81 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX25]; decide
+    have hδnorm : Zs.norm (⟨107, 14⟩ : Z58) = 81 ∨ Zs.norm (⟨107, 14⟩ : Z58) = -81 := by decide
+    rcases peel_generic A (841 * t) 81 (by decide) hXeqA (⟨107, 14⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨107, 14⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+  · -- X ≡ 56 (mod 81): δ = 107 - 14√58
+    have hq1 : (81 : Int) ∣ ((⟨107, -14⟩ : Z58).a * (841 * t) - 58 * (⟨107, -14⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (107 * (841 * t) - 58 * (-14)) % 81 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX56]; decide
+    have hq2 : (81 : Int) ∣ ((⟨107, -14⟩ : Z58).a - (⟨107, -14⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (107 - (-14) * (841 * t)) % 81 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX56]; decide
+    have hδnorm : Zs.norm (⟨107, -14⟩ : Z58) = 81 ∨ Zs.norm (⟨107, -14⟩ : Z58) = -81 := by decide
+    rcases peel_generic A (841 * t) 81 (by decide) hXeqA (⟨107, -14⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨107, -14⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+
+/-- **Entry 060, branch `(b, s) = (29, 19)`**: `29³ t² = a³ · 19² + 2` has no integer solutions. -/
+theorem b29_s19_no_solution (a t : Int) : 29 ^ 3 * t ^ 2 ≠ a ^ 3 * 19 ^ 2 + 2 := by
+  intro h
+  have h' : 29 ^ 3 * t ^ 2 = a ^ 3 * 361 + 2 := by
+    rw [h, show (19 : Int) ^ 2 = 361 by decide]
+  rcases branch_setup (c := 361) (by decide) h' with ⟨ha, hXeq, hI, hmod⟩
+  let A : Nat := a.natAbs
+  have hAint : (A : Int) = a := by dsimp [A]; exact Int.natAbs_of_nonneg (by omega)
+  have haA : 0 < A := by dsimp [A]; exact Int.natAbs_pos.mpr (by omega)
+  have hXeqA : (841 * t) * (841 * t) - 58 = 29 * 361 * (A : Int) ^ 3 := by rw [hAint]; exact hXeq
+  have hIA : (A : Int) ∣ ((841 * t) * (841 * t) - 58) := by rw [hAint]; exact hI
+  rcases root_mod361 hmod with hX151 | hX210
+  · -- X ≡ 151 (mod 361): δ = 33 + 5√58
+    have hq1 : (361 : Int) ∣ ((⟨33, 5⟩ : Z58).a * (841 * t) - 58 * (⟨33, 5⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (33 * (841 * t) - 58 * 5) % 361 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX151]; decide
+    have hq2 : (361 : Int) ∣ ((⟨33, 5⟩ : Z58).a - (⟨33, 5⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (33 - 5 * (841 * t)) % 361 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX151]; decide
+    have hδnorm : Zs.norm (⟨33, 5⟩ : Z58) = 361 ∨ Zs.norm (⟨33, 5⟩ : Z58) = -361 := by decide
+    rcases peel_generic A (841 * t) 361 (by decide) hXeqA (⟨33, 5⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨33, 5⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+  · -- X ≡ 210 (mod 361): δ = 33 - 5√58
+    have hq1 : (361 : Int) ∣ ((⟨33, -5⟩ : Z58).a * (841 * t) - 58 * (⟨33, -5⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (33 * (841 * t) - 58 * (-5)) % 361 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX210]; decide
+    have hq2 : (361 : Int) ∣ ((⟨33, -5⟩ : Z58).a - (⟨33, -5⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (33 - (-5) * (841 * t)) % 361 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX210]; decide
+    have hδnorm : Zs.norm (⟨33, -5⟩ : Z58) = 361 ∨ Zs.norm (⟨33, -5⟩ : Z58) = -361 := by decide
+    rcases peel_generic A (841 * t) 361 (by decide) hXeqA (⟨33, -5⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨33, -5⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+
+/-- **Entry 060, branch `(b, s) = (29, 21)`**: `29³ t² = a³ · 21² + 2` has no integer solutions. -/
+theorem b29_s21_no_solution (a t : Int) : 29 ^ 3 * t ^ 2 ≠ a ^ 3 * 21 ^ 2 + 2 := by
+  intro h
+  have h' : 29 ^ 3 * t ^ 2 = a ^ 3 * 441 + 2 := by
+    rw [h, show (21 : Int) ^ 2 = 441 by decide]
+  rcases branch_setup (c := 441) (by decide) h' with ⟨ha, hXeq, hI, hmod⟩
+  let A : Nat := a.natAbs
+  have hAint : (A : Int) = a := by dsimp [A]; exact Int.natAbs_of_nonneg (by omega)
+  have haA : 0 < A := by dsimp [A]; exact Int.natAbs_pos.mpr (by omega)
+  have hXeqA : (841 * t) * (841 * t) - 58 = 29 * 441 * (A : Int) ^ 3 := by rw [hAint]; exact hXeq
+  have hIA : (A : Int) ∣ ((841 * t) * (841 * t) - 58) := by rw [hAint]; exact hI
+  rcases root_mod441 hmod with hX52 | hX340 | hX101 | hX389
+  · -- X ≡ 52 (mod 441): δ = 79 + 10√58
+    have hq1 : (441 : Int) ∣ ((⟨79, 10⟩ : Z58).a * (841 * t) - 58 * (⟨79, 10⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (79 * (841 * t) - 58 * 10) % 441 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX52]; decide
+    have hq2 : (441 : Int) ∣ ((⟨79, 10⟩ : Z58).a - (⟨79, 10⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (79 - 10 * (841 * t)) % 441 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX52]; decide
+    have hδnorm : Zs.norm (⟨79, 10⟩ : Z58) = 441 ∨ Zs.norm (⟨79, 10⟩ : Z58) = -441 := by decide
+    rcases peel_generic A (841 * t) 441 (by decide) hXeqA (⟨79, 10⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨79, 10⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+  · -- X ≡ 340 (mod 441): δ = -37 - 4√58
+    have hq1 : (441 : Int) ∣ ((⟨-37, -4⟩ : Z58).a * (841 * t) - 58 * (⟨-37, -4⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (-37 * (841 * t) - 58 * (-4)) % 441 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX340]; decide
+    have hq2 : (441 : Int) ∣ ((⟨-37, -4⟩ : Z58).a - (⟨-37, -4⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (-37 - (-4) * (841 * t)) % 441 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX340]; decide
+    have hδnorm : Zs.norm (⟨-37, -4⟩ : Z58) = 441 ∨ Zs.norm (⟨-37, -4⟩ : Z58) = -441 := by decide
+    rcases peel_generic A (841 * t) 441 (by decide) hXeqA (⟨-37, -4⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨-37, -4⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+  · -- X ≡ 101 (mod 441): δ = -37 + 4√58
+    have hq1 : (441 : Int) ∣ ((⟨-37, 4⟩ : Z58).a * (841 * t) - 58 * (⟨-37, 4⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (-37 * (841 * t) - 58 * 4) % 441 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX101]; decide
+    have hq2 : (441 : Int) ∣ ((⟨-37, 4⟩ : Z58).a - (⟨-37, 4⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (-37 - 4 * (841 * t)) % 441 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX101]; decide
+    have hδnorm : Zs.norm (⟨-37, 4⟩ : Z58) = 441 ∨ Zs.norm (⟨-37, 4⟩ : Z58) = -441 := by decide
+    rcases peel_generic A (841 * t) 441 (by decide) hXeqA (⟨-37, 4⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨-37, 4⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+  · -- X ≡ 389 (mod 441): δ = 79 - 10√58
+    have hq1 : (441 : Int) ∣ ((⟨79, -10⟩ : Z58).a * (841 * t) - 58 * (⟨79, -10⟩ : Z58).b) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (79 * (841 * t) - 58 * (-10)) % 441 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX389]; decide
+    have hq2 : (441 : Int) ∣ ((⟨79, -10⟩ : Z58).a - (⟨79, -10⟩ : Z58).b * (841 * t)) := by
+      apply Int.dvd_of_emod_eq_zero
+      show (79 - (-10) * (841 * t)) % 441 = 0
+      rw [Int.sub_emod, Int.mul_emod, hX389]; decide
+    have hδnorm : Zs.norm (⟨79, -10⟩ : Z58) = 441 ∨ Zs.norm (⟨79, -10⟩ : Z58) = -441 := by decide
+    rcases peel_generic A (841 * t) 441 (by decide) hXeqA (⟨79, -10⟩ : Z58) hδnorm hq1 hq2 with
+      ⟨β', hβeq, hβ'in, hβ'norm, hcop⟩
+    exact kill_branch A haA (841 * t) (⟨79, -10⟩ : Z58) β' hIA hβeq hβ'in hβ'norm hcop
+      (by intro c; cases c <;> unfold Good58 <;> decide)
+
+/-! ### Combined theorem and Entry 060 interface -/
+
+/-- The four branches combined: for `s ∈ {3, 9, 19, 21}` there are no integer solutions. -/
+theorem b29_small_branches_no_solution (a t : Int) (s : Int)
+    (hs : s = 3 ∨ s = 9 ∨ s = 19 ∨ s = 21) :
+    29 ^ 3 * t ^ 2 ≠ a ^ 3 * s ^ 2 + 2 := by
+  rcases hs with rfl | rfl | rfl | rfl
+  · exact b29_s3_no_solution a t
+  · exact b29_s9_no_solution a t
+  · exact b29_s19_no_solution a t
+  · exact b29_s21_no_solution a t
+
+/-- The set of `(b, s)` pairs killed by Entry 060. -/
+def Entry060Kills (b s : Nat) : Prop := b = 29 ∧ (s = 3 ∨ s = 9 ∨ s = 19 ∨ s = 21)
+
+/-- Soundness of `Entry060Kills`: every killed pair has no integer solution of
+    `b³ t² = a³ s² + 2`. -/
+theorem entry060Kills_sound {b s : Nat} (h : Entry060Kills b s) :
+    ∀ a t : Int, (b : Int) ^ 3 * t ^ 2 ≠ a ^ 3 * (s : Int) ^ 2 + 2 := by
+  rcases h with ⟨rfl, hs⟩
+  intro a t
+  rcases hs with rfl | rfl | rfl | rfl
+  · simpa using b29_s3_no_solution a t
+  · simpa using b29_s9_no_solution a t
+  · simpa using b29_s19_no_solution a t
+  · simpa using b29_s21_no_solution a t
+
+/-- **Entry 060 aggregate theorem**: all four `b = 29` endpoint branches are empty. -/
+theorem entry060_aggregate :
+    (∀ a t : Int, 29 ^ 3 * t ^ 2 ≠ a ^ 3 * 3 ^ 2 + 2) ∧
+    (∀ a t : Int, 29 ^ 3 * t ^ 2 ≠ a ^ 3 * 9 ^ 2 + 2) ∧
+    (∀ a t : Int, 29 ^ 3 * t ^ 2 ≠ a ^ 3 * 19 ^ 2 + 2) ∧
+    (∀ a t : Int, 29 ^ 3 * t ^ 2 ≠ a ^ 3 * 21 ^ 2 + 2) :=
+  ⟨b29_s3_no_solution, b29_s9_no_solution, b29_s19_no_solution, b29_s21_no_solution⟩
+
+/-- Entry 060 aggregate in the `Entry060Kills` form. -/
+theorem entry060_no_solution {b s : Nat} (h : Entry060Kills b s) :
+    ∀ a t : Int, (b : Int) ^ 3 * t ^ 2 ≠ a ^ 3 * (s : Int) ^ 2 + 2 :=
+  entry060Kills_sound h
+
+#print axioms b29_s3_no_solution
+#print axioms b29_s9_no_solution
+#print axioms b29_s19_no_solution
+#print axioms b29_s21_no_solution
+#print axioms b29_small_branches_no_solution
+#print axioms entry060Kills_sound
+#print axioms entry060_aggregate
+
+
+end B29DescentBranches
+
+
+namespace P364SieveClosureBridge
+
+/-! ### I.2 Entry 060 kill predicate and soundness -/
+
+/-- Entry 060's kill predicate: the four kernel pairs `(b, s)` with `b = 29` and
+    `s ∈ {3, 9, 19, 21}`, eliminated by the unconditional `Z[√58]` descent in
+    `B29DescentBranches`. -/
+def Entry060Kills (b s : Nat) : Prop :=
+  b = 29 ∧ (s = 3 ∨ s = 9 ∨ s = 19 ∨ s = 21)
+
+/-- **Entry 060 soundness**, derived in this file from the embedded
+    `B29DescentBranches.b29_s3_no_solution`, `b29_s9_no_solution`,
+    `b29_s19_no_solution` and `b29_s21_no_solution`. -/
+theorem entry060Kills_sound {b s : Nat} (h : Entry060Kills b s) :
+    ∀ a t : Nat, b ^ 3 * t ^ 2 ≠ a ^ 3 * s ^ 2 + 2 := by
+  intro a t heq
+  rcases h with ⟨rfl, hs⟩
+  have hcast : ((29 ^ 3 * t ^ 2 : Nat) : Int) = ((a ^ 3 * s ^ 2 + 2 : Nat) : Int) := by
+    rw [heq]
+  simp only [Int.natCast_mul, Int.natCast_pow, Int.natCast_add] at hcast
+  rcases hs with rfl | rfl | rfl | rfl
+  · have hInt : (29 : Int) ^ 3 * (t : Int) ^ 2 = (a : Int) ^ 3 * (3 : Int) ^ 2 + 2 := by
+      simpa using hcast
+    exact B29DescentBranches.b29_s3_no_solution (a : Int) (t : Int) hInt
+  · have hInt : (29 : Int) ^ 3 * (t : Int) ^ 2 = (a : Int) ^ 3 * (9 : Int) ^ 2 + 2 := by
+      simpa using hcast
+    exact B29DescentBranches.b29_s9_no_solution (a : Int) (t : Int) hInt
+  · have hInt : (29 : Int) ^ 3 * (t : Int) ^ 2 = (a : Int) ^ 3 * (19 : Int) ^ 2 + 2 := by
+      simpa using hcast
+    exact B29DescentBranches.b29_s19_no_solution (a : Int) (t : Int) hInt
+  · have hInt : (29 : Int) ^ 3 * (t : Int) ^ 2 = (a : Int) ^ 3 * (21 : Int) ^ 2 + 2 := by
+      simpa using hcast
+    exact B29DescentBranches.b29_s21_no_solution (a : Int) (t : Int) hInt
+
+/-! ### I.3 Extended sieve coverage 4: Entry 060 joins the disjunction -/
+
+/-- **Extended sieve coverage 4**: the six unconditional sieve disjuncts
+    (Entry 030 on `(a, b)`, Entry 041 on `(b, s)`, Entry 040 on `(1, 1)`, Entry 043 on
+    `(1, 7)`, Entry 059 on `(5, 1)`, and Entry 060 on `(29, {3, 9, 19, 21})`).
+    Entries 040, 043, 059 and 060 are proved inside this file. -/
+def SieveCoverage4 (C : Nat) : Prop :=
+  ∀ a b s t : Nat,
+    CubePairData a b s t →
+    PowerfulMiddle a s →
+    (a * b) ^ 2 < C →
+    Entry030Kills a b ∨ Entry041Kills b s ∨ Entry040Kills b s ∨ Entry043Kills b s ∨
+      Entry059Kills b s ∨ Entry060Kills b s
+
+/-- Unconditional sieve closure below `C` with the extended coverage 4 (no OAI
+    hypothesis, no `Entry040NoMordell` hypothesis). -/
+theorem no_powerfulMiddle_cubePair_below_coverage4 {C : Nat}
+    (hcov : SieveCoverage4 C) :
+    ∀ a b s t : Nat, CubePairData a b s t → PowerfulMiddle a s →
+      (a * b) ^ 2 < C → False := by
+  intro a b s t hcp hmid hdisc
+  rcases hcp with ⟨ha, hb, hs, ht, heq⟩
+  rcases hcov a b s t ⟨ha, hb, hs, ht, heq⟩ hmid hdisc with
+    h30 | h41 | h40k | h43 | h59 | h60
+  · exact entry030Kills_sound h30 s t heq
+  · exact entry041Kills_sound h41 a t heq
+  · exact entry040Kills_sound_proved h40k ha heq
+  · exact entry043Kills_sound h43 a t heq
+  · exact entry059Kills_sound h59 a t heq
+  · exact entry060Kills_sound h60 a t heq
+
+/-- **Main closed-loop template with coverage 4**: only the OAI critical bound and
+    `SieveCoverage4 C` are assumed. -/
+theorem no_powerfulMiddle_cubePair_of_coverage4 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage4 C) :
+    ∀ a b s t : Nat, CubePairData a b s t → ¬ PowerfulMiddle a s := by
+  intro a b s t hcp hmid
+  rcases hcp with ⟨ha, hb, hs, ht, heq⟩
+  have hdisc : (a * b) ^ 2 < C :=
+    P364EndpointCubePairFromOAI.p364_cubePair_critical_exponent_disc_bound
+      ha hb hs ht heq hmid habc
+  exact no_powerfulMiddle_cubePair_below_coverage4 hcov a b s t
+    ⟨ha, hb, hs, ht, heq⟩ hmid hdisc
+
+/-- `CubePairSolution` corollary of coverage 4. -/
+theorem no_powerfulMiddle_cubePairSolution_of_coverage4 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage4 C) :
+    ∀ a b s t : Nat, CubePairSolution a b s t → ¬ PowerfulMiddle a s := by
+  intro a b s t hsol hmid
+  exact no_powerfulMiddle_cubePair_of_coverage4 habc hcov a b s t
+    (cubePairSolution_to_data hsol) hmid
+
+/-! ### I.4 Triple-level closed loop with coverage 4 and no `h013` hypothesis -/
+
+/-- **Triple-level closed-loop theorem with coverage 4**: under the OAI critical
+    bound `OpenAIExplicitABCBound 1 3 C` and `SieveCoverage4 C` alone (no `h013`
+    hypothesis and no `Entry040NoMordell` hypothesis), there is no triple of
+    consecutive powerful numbers above `1`.  The Entry 013 forward reduction is
+    proved inside this file (`Entry013Pure.entry013_triple_to_cubePair`). -/
+theorem no_powerful_triple_of_coverage4 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage4 C) :
+    ∀ X : Nat, ¬ (1 < X ∧ Triple X) := by
+  intro X hX
+  rcases Entry013Pure.entry013_triple_to_cubePair hX.1 hX.2 with
+    ⟨a, b, s, t, hsol, hmid⟩
+  exact no_powerfulMiddle_cubePairSolution_of_coverage4 habc hcov a b s t hsol hmid
+
+/-! ### I.5 Axiom audit for the new Section I main theorems -/
+
+#print axioms entry060Kills_sound
+#print axioms no_powerfulMiddle_cubePair_below_coverage4
+#print axioms no_powerfulMiddle_cubePair_of_coverage4
+#print axioms no_powerfulMiddle_cubePairSolution_of_coverage4
+#print axioms no_powerful_triple_of_coverage4
 
 end P364SieveClosureBridge

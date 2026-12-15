@@ -28,9 +28,9 @@
   denominator-cleared form of `AbcInequalityRationals.AbcStatement.AbcInequality`:
       `∀ n, c ^ (n + 1) ≤ (tower 3 (12 * n + 90)) ^ (n + 1) * rad (a * b * c) ^ (n + 2)`
   (equivalent to `c ≤ tower 3 (12 * n + 90) * rad(abc)^(1 + 1/(n+1))`).
-  Every downstream Erdős #364 theorem below is proved unconditionally from this single
-  explicit hypothesis, with zero Mathlib, zero `Real`, zero `sorry`, zero `native_decide`,
-  and standard axioms `[propext, Classical.choice, Quot.sound]` only.
+  Every downstream cutoff/decidability theorem below is proved from this single explicit
+  hypothesis; Section 9's pure-`Int` Entry 013 forward reduction is unconditional. All use
+  zero Mathlib, zero `Real`, zero `sorry`, zero `native_decide`, and standard axioms only.
   Because `tower 3 126 = 2^(2^(2^126))` is a 3-story exponential tower, these theorems
   establish finiteness, explicit cutoffs, and formal decidability — NOT physical
   enumeration or nonexistence of consecutive powerful triples.
@@ -978,6 +978,268 @@ def p364_alpoge_decidable (habc : AlpogeAbcInequalityAt 3) :
         omega
       exact hno ⟨x, hlt, htx⟩)
 
+/-! ### 9. Entry 013 Forward Reduction: Powerful Triple to `CubePairSolution` -/
+
+/-- `Squarefree n` means that no prime square divides `n`. -/
+def Squarefree (n : Nat) : Prop :=
+  ∀ p : Nat, IsPrime p → ¬ (p * p ∣ n)
+
+theorem squarefree_one : Squarefree 1 := by
+  intro p hp hpp
+  have hle : p * p ≤ 1 := Nat.le_of_dvd (by decide) hpp
+  have hp2 : 2 ≤ p := hp.1
+  have h4 : 4 ≤ p * p := by
+    have h := Nat.mul_le_mul hp2 hp2
+    omega
+  omega
+
+/-- Every natural number is a square times a squarefree number, with the
+    convention `0 = 0^2 * 1`. -/
+theorem exists_sq_mul_squarefree (n : Nat) :
+    ∃ u d : Nat, Squarefree d ∧ n = u * u * d := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    by_cases hn0 : n = 0
+    · subst hn0
+      exact ⟨0, 1, squarefree_one, by decide⟩
+    · by_cases hsq : ∃ p : Nat, IsPrime p ∧ p * p ∣ n
+      · obtain ⟨p, hp, hpp⟩ := hsq
+        rcases hpp with ⟨m, hm⟩
+        have hm_pos : 0 < m := by
+          rcases Nat.eq_zero_or_pos m with hm0 | hmpos
+          · subst hm0
+            rw [Nat.mul_zero] at hm
+            omega
+          · exact hmpos
+        have hpp_gt1 : 1 < p * p := by
+          have h := Nat.mul_le_mul hp.1 hp.1
+          omega
+        have hm_lt : m < n := by
+          rw [hm]
+          calc m = m * 1 := (Nat.mul_one m).symm
+            _ < m * (p * p) := Nat.mul_lt_mul_of_pos_left hpp_gt1 hm_pos
+            _ = p * p * m := by rw [Nat.mul_comm]
+        obtain ⟨u, d, hd, hdecomp⟩ := ih m hm_lt
+        refine ⟨p * u, d, hd, ?_⟩
+        rw [hm, hdecomp]
+        grind
+      · refine ⟨1, n, ?_, ?_⟩
+        · intro p hp hpp
+          exact hsq ⟨p, hp, hpp⟩
+        · simp
+
+/-- A squarefree divisor of `n` divides `rad n`. -/
+theorem squarefree_dvd_rad {d n : Nat} (hs : Squarefree d) (hd : 0 < d) (h : d ∣ n) :
+    d ∣ rad n := by
+  by_cases hn0 : n = 0
+  · subst hn0
+    have hrad0 : rad 0 = 0 := by simp [rad]
+    rw [hrad0]
+    exact Nat.dvd_zero d
+  · have hn : 0 < n := Nat.pos_of_ne_zero hn0
+    exact sqfree_dvd_of_prime_dvd d (rad n) hd hs (fun p hp hpd =>
+      (prime_dvd_rad_iff hp hn).mpr (Nat.dvd_trans hpd h))
+
+/-- Entry 009's square-cube decomposition with the cube coefficient squarefree:
+    every powerful positive integer has the form `a^3 * s^2` with `a` squarefree. -/
+theorem powerful_eq_cube_mul_sq {n : Nat} (hn : IsPowerful n) :
+    ∃ a s : Nat, Squarefree a ∧ 0 < a ∧ 0 < s ∧ n = a ^ 3 * s ^ 2 := by
+  have hpos : 0 < n := hn.1
+  obtain ⟨k, hk⟩ := rad_sq_dvd_of_powerful hn
+  obtain ⟨u, d, hd_sq, hkdecomp⟩ := exists_sq_mul_squarefree k
+  have hk_pos : 0 < k := by
+    rcases Nat.eq_zero_or_pos k with hk0 | hkpos
+    · subst hk0
+      rw [Nat.mul_zero] at hk
+      omega
+    · exact hkpos
+  have hd_pos : 0 < d := by
+    rcases Nat.eq_zero_or_pos d with hd0 | hdpos
+    · subst hd0
+      rw [Nat.mul_zero] at hkdecomp
+      rw [hkdecomp, Nat.mul_zero] at hk
+      omega
+    · exact hdpos
+  have hu_pos : 0 < u := by
+    rcases Nat.eq_zero_or_pos u with hu0 | hupos
+    · subst hu0
+      simp at hkdecomp
+      omega
+    · exact hupos
+  have hdvd_n : d ∣ n := by
+    rw [hk, hkdecomp]
+    exact ⟨rad n * rad n * (u * u), by grind⟩
+  have hrad_dvd : d ∣ rad n := squarefree_dvd_rad hd_sq hd_pos hdvd_n
+  obtain ⟨t, ht⟩ := hrad_dvd
+  have ht_pos : 0 < t := by
+    rcases Nat.eq_zero_or_pos t with ht0 | htpos
+    · subst ht0
+      rw [Nat.mul_zero] at ht
+      have hradpos : 0 < rad n := rad_pos hpos
+      omega
+    · exact htpos
+  refine ⟨d, t * u, hd_sq, hd_pos, Nat.mul_pos ht_pos hu_pos, ?_⟩
+  rw [hk, ht, hkdecomp]
+  grind
+
+/-- The square-cube form of the same decomposition: every powerful positive
+    integer is `u^2 * d^3` with `d` squarefree. -/
+theorem powerful_eq_sq_mul_cube {n : Nat} (hn : IsPowerful n) :
+    ∃ u d : Nat, Squarefree d ∧ 0 < d ∧ 0 < u ∧ n = u ^ 2 * d ^ 3 := by
+  obtain ⟨a, s, ha_sq, ha_pos, hs_pos, heq⟩ := powerful_eq_cube_mul_sq hn
+  exact ⟨s, a, ha_sq, ha_pos, hs_pos, by rw [heq]; grind⟩
+
+/-- If a powerful number is even then it is divisible by `4`. -/
+theorem powerful_two_dvd_imp_four_dvd {m : Nat} (hm : IsPowerful m) (h2 : 2 ∣ m) : 4 ∣ m := by
+  have h4 : 2 * 2 ∣ m := hm.2 2 prime_two h2
+  have he : 2 * 2 = 4 := by decide
+  rwa [he] at h4
+
+/-- For a powerful triple `(x, x+1, x+2)`, both endpoints are odd and `4 ∣ x + 1`. -/
+theorem triple_odd_and_middle_four {x : Nat} (ht : IsPowerfulTriple x) :
+    x % 2 = 1 ∧ (x + 2) % 2 = 1 ∧ 4 ∣ x + 1 := by
+  rcases ht with ⟨hx, hx1, hx2⟩
+  have hx_odd : x % 2 = 1 := by
+    rcases Nat.mod_two_eq_zero_or_one x with h0 | h1
+    · exfalso
+      have h2x : 2 ∣ x := Nat.dvd_of_mod_eq_zero h0
+      have h4x : 4 ∣ x := powerful_two_dvd_imp_four_dvd hx h2x
+      have h2x2 : 2 ∣ x + 2 := by
+        rcases h2x with ⟨k, hk⟩
+        refine ⟨k + 1, ?_⟩
+        omega
+      have h4x2 : 4 ∣ x + 2 := powerful_two_dvd_imp_four_dvd hx2 h2x2
+      rcases h4x with ⟨k, hk⟩
+      rcases h4x2 with ⟨l, hl⟩
+      omega
+    · exact h1
+  have hx2_odd : (x + 2) % 2 = 1 := by omega
+  have h2x1 : 2 ∣ x + 1 := by
+    have h : (x + 1) % 2 = 0 := by omega
+    exact Nat.dvd_of_mod_eq_zero h
+  have h4 : 4 ∣ x + 1 := powerful_two_dvd_imp_four_dvd hx1 h2x1
+  exact ⟨hx_odd, hx2_odd, h4⟩
+
+/-- The residue dichotomy for a triple center: `4 ∣ x + 1` forces `x ≡ 3, 7 (mod 8)`. -/
+theorem triple_residue_dichotomy {x : Nat} (h4 : 4 ∣ x + 1) :
+    (x % 8 = 3 ∧ (x + 2) % 8 = 5) ∨ (x % 8 = 7 ∧ (x + 2) % 8 = 1) := by
+  rcases h4 with ⟨k, hk⟩
+  rcases Nat.mod_two_eq_zero_or_one k with h0 | h1
+  · right
+    have h2k : 2 ∣ k := Nat.dvd_of_mod_eq_zero h0
+    rcases h2k with ⟨m, hm⟩
+    constructor <;> omega
+  · left
+    have hkform : k = 2 * (k / 2) + 1 := by omega
+    constructor <;> omega
+
+/-- For odd `m = a^3 * s^2`, the cube coefficient `a` determines `m` modulo `8`. -/
+theorem odd_cube_mul_sq_mod8 {m a s : Nat} (he : m = a ^ 3 * s ^ 2) (ho : m % 2 = 1) :
+    m % 8 = a % 8 := by
+  have h : ∀ a c : Fin 8, (a.val ^ 2 * c.val) % 8 % 2 = 1 → (a.val ^ 2 * c.val) % 8 = c.val := by
+    decide
+  have hh := h ⟨(a * s) % 8, Nat.mod_lt _ (by decide)⟩ ⟨a % 8, Nat.mod_lt _ (by decide)⟩
+  have he' : m = (a * s) ^ 2 * a := by rw [he]; grind
+  have heq : m % 8 = (((a * s) % 8) ^ 2 * (a % 8)) % 8 := by
+    rw [he', Nat.mul_mod, Nat.pow_mod]
+    simp
+  rw [heq]
+  apply hh
+  change (((a * s) % 8) ^ 2 * (a % 8)) % 8 % 2 = 1
+  rw [← heq]
+  omega
+
+/-- The two endpoints of an odd triple are coprime. -/
+theorem triple_endpoint_coprime {x : Nat} (hx_odd : x % 2 = 1) :
+    Nat.gcd x (x + 2) = 1 := by
+  rw [Nat.gcd_eq_one_iff]
+  intro c hcx hcx2
+  have hc2 : c ∣ 2 := by
+    have h := Nat.dvd_sub hcx2 hcx
+    have he : x + 2 - x = 2 := by omega
+    rwa [he] at h
+  have hcle : c ≤ 2 := Nat.le_of_dvd (by decide) hc2
+  by_cases hc0 : c = 0
+  · subst hc0
+    rcases hcx with ⟨k, hk⟩
+    rw [Nat.zero_mul] at hk
+    omega
+  have hcpos : 0 < c := Nat.pos_of_ne_zero hc0
+  by_cases hc2' : c = 2
+  · subst hc2'
+    have hmod : x % 2 = 0 := Nat.dvd_iff_mod_eq_zero.mp hcx
+    omega
+  · omega
+
+/-- Entry 013's `CubePairSolution`: positive squarefree coprime `a, b` in the
+    forced residue class satisfying `b^3 * t^2 = a^3 * s^2 + 2`. -/
+def CubePairSolution (a b s t : Nat) : Prop :=
+  0 < a ∧ 0 < s ∧ 0 < b ∧ 0 < t ∧
+  Squarefree a ∧ Squarefree b ∧ Nat.gcd a b = 1 ∧
+  ((a % 8 = 3 ∧ b % 8 = 5) ∨ (a % 8 = 7 ∧ b % 8 = 1)) ∧
+  b ^ 3 * t ^ 2 = a ^ 3 * s ^ 2 + 2
+
+/-- **Entry 013 forward reduction (unconditional)**: every consecutive powerful
+    triple `(x, x+1, x+2)` produces a `CubePairSolution a b s t` splitting the
+    endpoints as `x = a^3 * s^2`, `x+2 = b^3 * t^2`, with powerful middle term
+    `a^3 * s^2 + 1 = x + 1`. -/
+theorem p364_alpoge_triple_to_cubePair {x : Nat} (ht : IsPowerfulTriple x) :
+    ∃ a b s t : Nat, CubePairSolution a b s t ∧
+      x = a ^ 3 * s ^ 2 ∧ x + 2 = b ^ 3 * t ^ 2 ∧
+      IsPowerful (a ^ 3 * s ^ 2 + 1) := by
+  obtain ⟨hx_odd, hx2_odd, h4⟩ := triple_odd_and_middle_four ht
+  rcases ht with ⟨hx, hx1, hx2⟩
+  obtain ⟨a, s, ha_sq, ha_pos, hs_pos, hx_eq⟩ := powerful_eq_cube_mul_sq hx
+  obtain ⟨b, t, hb_sq, hb_pos, ht_pos, hx2_eq⟩ := powerful_eq_cube_mul_sq hx2
+  have hadvd : a ∣ x := ⟨a ^ 2 * s ^ 2, by rw [hx_eq]; grind⟩
+  have hbdvd : b ∣ x + 2 := ⟨b ^ 2 * t ^ 2, by rw [hx2_eq]; grind⟩
+  have hcop_x : Nat.gcd x (x + 2) = 1 := triple_endpoint_coprime hx_odd
+  have hab : Nat.gcd a b = 1 := by
+    rw [Nat.gcd_eq_one_iff]
+    intro c hca hcb
+    exact (Nat.gcd_eq_one_iff.mp hcop_x) c (Nat.dvd_trans hca hadvd) (Nat.dvd_trans hcb hbdvd)
+  have heq : b ^ 3 * t ^ 2 = a ^ 3 * s ^ 2 + 2 := by
+    rw [← hx2_eq, ← hx_eq]
+  have hres_a : x % 8 = a % 8 := odd_cube_mul_sq_mod8 hx_eq hx_odd
+  have hres_b : (x + 2) % 8 = b % 8 := odd_cube_mul_sq_mod8 hx2_eq hx2_odd
+  have hdich : (a % 8 = 3 ∧ b % 8 = 5) ∨ (a % 8 = 7 ∧ b % 8 = 1) := by
+    rcases triple_residue_dichotomy h4 with ⟨h3, h5⟩ | ⟨h7, h1⟩
+    · left
+      constructor <;> omega
+    · right
+      constructor <;> omega
+  refine ⟨a, b, s, t, ?_, hx_eq, hx2_eq, ?_⟩
+  · exact ⟨ha_pos, hs_pos, hb_pos, ht_pos, ha_sq, hb_sq, hab, hdich, heq⟩
+  · rw [← hx_eq]
+    exact hx1
+
+/-- The forward reduction in the alternative center convention
+    `Powerful (X-1) ∧ Powerful X ∧ Powerful (X+1)` (`Triple X` in
+    `P364SieveClosureBridge.lean`, where the middle term is `X`). -/
+theorem p364_alpoge_centerTriple_to_cubePair {X : Nat} (hX : 1 < X)
+    (ht : IsPowerful (X - 1) ∧ IsPowerful X ∧ IsPowerful (X + 1)) :
+    ∃ a b s t : Nat, CubePairSolution a b s t ∧ IsPowerful (a ^ 3 * s ^ 2 + 1) := by
+  have hsub : 1 ≤ X := by omega
+  have htriple : IsPowerfulTriple (X - 1) := by
+    refine ⟨ht.1, ?_, ?_⟩
+    · rw [Nat.sub_add_cancel hsub]
+      exact ht.2.1
+    · rw [show X - 1 + 2 = X + 1 by omega]
+      exact ht.2.2
+  obtain ⟨a, b, s, t, hsol, _hx, _hx2, hmid⟩ := p364_alpoge_triple_to_cubePair htriple
+  exact ⟨a, b, s, t, hsol, hmid⟩
+
+/-- **Entry 013 triple to critical discriminant bound**: from a consecutive
+    powerful triple and `AlpogeAbcInequalityAt 2`, obtain a `CubePairSolution`
+    satisfying `(a * b)^2 < (alpogeK 2)^3`. -/
+theorem p364_alpoge_triple_to_cubePair_disc_bound {x : Nat}
+    (habc : AlpogeAbcInequalityAt 2) (ht : IsPowerfulTriple x) :
+    ∃ a b s t : Nat, CubePairSolution a b s t ∧ (a * b) ^ 2 < (alpogeK 2) ^ 3 := by
+  obtain ⟨a, b, s, t, hsol, _hx, _hx2, hmid⟩ := p364_alpoge_triple_to_cubePair ht
+  rcases hsol with ⟨ha, hs, hb, ht_pos, hsa, hsb, hcop, hres, heq⟩
+  refine ⟨a, b, s, t, ⟨ha, hs, hb, ht_pos, hsa, hsb, hcop, hres, heq⟩, ?_⟩
+  exact p364_alpoge_cubePair_critical_disc_bound ha hb hs ht_pos heq hmid habc
+
 #print axioms powerful_triple_rad_sq_lt
 #print axioms p364_alpoge_general_cutoff
 #print axioms p364_alpoge_explicit_cutoff
@@ -987,5 +1249,18 @@ def p364_alpoge_decidable (habc : AlpogeAbcInequalityAt 3) :
 #print axioms p364_alpoge_cubePair_critical_disc_bound
 #print axioms p364_alpoge_cubePair_sharpened_bound
 #print axioms p364_alpoge_decidable
+#print axioms squarefree_one
+#print axioms exists_sq_mul_squarefree
+#print axioms squarefree_dvd_rad
+#print axioms powerful_eq_cube_mul_sq
+#print axioms powerful_eq_sq_mul_cube
+#print axioms powerful_two_dvd_imp_four_dvd
+#print axioms triple_odd_and_middle_four
+#print axioms triple_residue_dichotomy
+#print axioms odd_cube_mul_sq_mod8
+#print axioms triple_endpoint_coprime
+#print axioms p364_alpoge_triple_to_cubePair
+#print axioms p364_alpoge_centerTriple_to_cubePair
+#print axioms p364_alpoge_triple_to_cubePair_disc_bound
 
 end P364FromAlpogeClaudeABC

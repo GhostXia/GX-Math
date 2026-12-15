@@ -1,13 +1,16 @@
-# 条件证明接口目录（`if/`）—— Erdős 第 364 题的双轨外部桥接与验证流程
+# 条件证明接口目录（`if/`）—— Erdős 第 364 题的两条外部桥接轨道与独立校准接口
 
 [English](README.md) · 简体中文 · [Erdős 364 总目录](../README.zh-CN.md)
 
 > [!IMPORTANT]
-> **条件声明与诚实边界。** 与 `../lean/` 中 100% 无条件的 `001`–`059` 项不同，本 `if/` 目录下的所有条件定理均**显式以两条外部解析轨道之一作为前提**：
-> 1. **轨道 1（MIT 独立复核 + Formal Conjectures 桥接）**：Levent Alpöge、Anonymous 与 Claude 发布的显式有理数 `abc` 陈述（`AbcInequalityRationals.Statement`，2026 年 12 月 7 日发布于 [`statements_only.tar.gz`](https://alpo.ge/statements_only.tar.gz)；2026 年 12 月 14 日由 MIT 的 Andrew Sutherland 独立完成 41/41 Lean 内核复核，见 [math.mit.edu/~drew/alpoge-anon-claude/](https://math.mit.edu/~drew/alpoge-anon-claude/index.html)，并通过 [`ABCBridge.lean`](https://math.mit.edu/~drew/alpoge-anon-claude/bridges/ABCBridge.lean) 严格桥接至 Formal Conjectures）。
+> **条件声明与诚实边界。** 与 `../lean/` 中 100% 无条件的 `001`–`060` 项不同，本 `if/` 目录下的所有条件定理均**显式以两条外部桥接轨道之一或独立校准接口作为前提**：
+> 1. **轨道 1（MIT 独立复核的已发布陈述；仅部分有 FC 桥接）**：Levent Alpöge、Anonymous 与 Claude 的 `statements_only.tar.gz`（2026 年 12 月 7 日发布于 [`statements_only.tar.gz`](https://alpo.ge/statements_only.tar.gz)；2026 年 12 月 14 日由 MIT 的 Andrew Sutherland 独立完成 41/41 Lean 内核复核，见 [math.mit.edu/~drew/alpoge-anon-claude/](https://math.mit.edu/~drew/alpoge-anon-claude/index.html)）。方向 I 使用 `AbcInequalityRationals.Statement`（#2），是轨道 1 中唯一有 FC 桥接的陈述（[`ABCBridge.lean`](https://math.mit.edu/~drew/alpoge-anon-claude/bridges/ABCBridge.lean)）。方向 J 使用 `AbcInequalityFields.Statement`（#1）与 `MordellPlaneCurves.Statement`（#26），均已 MIT 复核但**没有** FC 桥接；`EffectiveMordellSharp`（#14）、`SzpiroConjectureSharp`（#34）与 `UniformMordellCountSharp`（#38）仅作范围引用。`ERHBridge.lean` 只涉及 `ExtendedRiemannHypothesis.Statement`（#20），不是轨道 1 的假设。
 > 2. **轨道 2（`openai/math`，未经同行评审）**：对接 `OAI.NumberTheory.ABC.Effective.Main`、`OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc`、`TruncatedVojta.lean`、`MinimalFourTermException.lean` 与 `EffectiveZilberPink.lean`（2026 年 12 月，未经同行评审）。
+> 3. **独立校准（方向 K；不是外部桥接）**：`P364ExplicitABCNonexistence.lean` 条件于显式小常数幂形式 `abc` 假设 `ExplicitAbcAt p q K`；它既不是 MIT 复核陈述，也不是 `openai/math`。小 $K$ 的 `abc` **未被证明**；MIT 给出的是巨大的指数塔常数，Baker (2004) 达不到所需阈值，而有限搜索 $X \le 10^{14}$ 在本仓库中**未被证明**。
 >
 > 本目录**不声称**已无条件证明 Erdős 第 364 题，也**不声称**指数塔门槛（`tower 3 126` 或 `oaiThreshold 1 3`）在物理上可直接穷举完毕。
+>
+> **FC 桥接范围（MIT，41 条已发布陈述）。** 只有 `AbcInequalityRationals.Statement`（#2，经由 [`ABCBridge.lean`](https://math.mit.edu/~drew/alpoge-anon-claude/bridges/ABCBridge.lean)）与 `ExtendedRiemannHypothesis.Statement`（#20，经由 [`ERHBridge.lean`](https://math.mit.edu/~drew/alpoge-anon-claude/bridges/ERHBridge.lean)）桥接至 Formal Conjectures。本目录使用的其他 MIT 陈述（`AbcInequalityFields`、`MordellPlaneCurves`、`EffectiveMordellSharp`、`SzpiroConjectureSharp`、`UniformMordellCountSharp`）**没有** FC 桥接。桥接只关联陈述，并不检验证明。
 
 ## 端到端验证流程展示（Erdős #364 的潜在验证方向之一）
 
@@ -15,17 +18,20 @@
 flowchart TD
     A["猜想：不存在三个连续强幂数 (x, x+1, x+2)"]
     B["阶段 1 · 无条件正规形归约 (lean/ 001–013, 048)\nCubePairSolution: b^3 t^2 = a^3 s^2 + 2，且 b ≡ 1, 5 (mod 8)\n中项落于 Pell-Chebyshev 轨道 X = T_n(y)"]
-    C1["阶段 2A · MIT 复核 Alpöge–Claude abc (if/ 方向 I)\nx + 1 < (tower 3 126)^8 · 形式可判定 · (ab)^2 < (tower 3 114)^3"]
-    C2["阶段 2B · openai/math 接口群 (if/ Core + A–G)\n显式门槛、k >= 3 一致 Chebyshev 界、奇素数 F_p Vojta 界、强间距"]
-    D["阶段 3 · 无条件筛法、分支清空与屏障 (lean/ 016–059)\n93 属障碍 + 338 局部障碍 · (1,1), (1,7), (5,1) 已清空\nW_3/W_5 立方排除 · 奇 W_n 非平方 (n <= 33) · b=1 认证至 10^13"]
-    E["阶段 4 · 闭环验证桥 (if/ 方向 H & I)\n显式门槛 + 筛法覆盖 / 有限搜索 => ∀ x, ¬ IsPowerfulTriple x"]
+    C1["阶段 2A · MIT 独立复核陈述（if/ 轨道 1：方向 I & J）\n有理 abc：x + 1 < (tower 3 126)^8、(ab)^2 < (tower 3 114)^3、Entry 013 归约\nFields abc：y^(6k-16) <= C^2 16^8 · Mordell 高度/有限性（亏格 >= 2；仅 #2/#20 有 FC 桥接）"]
+    C2["阶段 2B · openai/math 接口群 (if/ 轨道 2：Core + A–G)\n显式门槛、k >= 3 一致 Chebyshev 界、奇素数 F_p Vojta 界、强间距"]
+    C3["阶段 2C · 独立显式 abc 校准（if/ 方向 K；非 MIT/OAI）\neps=1/4 时 K <= 8 或 eps=1/5 时 K <= 7 => 无三连（小 K abc 未证）\neps=1/4 时 K <= 56 => X <= 1e14 · 有限搜索 / 覆盖假设均显式保留"]
+    D["阶段 3 · 无条件筛法、分支清空与屏障 (lean/ 016–060)\n93 属障碍 + 338 局部障碍 · (1,1), (1,7), (5,1), (29,3), (29,9), (29,19), (29,21) 已清空\nW_3/W_5 立方排除 · 奇 W_n 非平方 (n <= 33) · b=1 认证至 10^13"]
+    E["阶段 4 · 闭环验证桥 (if/ 方向 H & I)\nEntry 013 前向归约 + SieveCoverage4 (030/041/040/043/059/060) => ∀ x, ¬ IsPowerfulTriple x"]
     F["当前剩余缺口：将指数塔门槛压低至可枚举区间\n或在所有幸存分支上建立统一的无条件结构下降"]
 
     A --> B
     B --> C1
     B --> C2
+    B --> C3
     C1 --> E
     C2 --> E
+    C3 --> E
     D --> E
     E -.-> F
 ```
@@ -33,16 +39,18 @@ flowchart TD
 | 阶段 | 当前状态 | 对应模块 | 已机械验证的输出 |
 |---|---|---|---|
 | **1. 正规形归约** | **100% 无条件** | [`001`](../lean/pell-index-divisibility/PellIndex.lean)–[`013`](../notes/013.zh-CN.md)、[`048`](../notes/048.zh-CN.md) | 将任意三连强幂数归约至 $b^3 t^2 = a^3 s^2 + 2$（`CubePairSolution`，$b \equiv 1, 5 \pmod 8$）及 Pell-Chebyshev 中项 $T_n(y)$ |
-| **2A. 显式门槛（轨道 1）** | **条件于 MIT 复核 `abc`** | [`P364FromAlpogeClaudeABC.lean`](P364FromAlpogeClaudeABC.lean) | `x + 1 < (tower 3 126)^8`、有限性、形式可判定性 `Decidable (∃ x, IsPowerfulTriple x)` 及临界 `(ab)^2 < (tower 3 114)^3` |
+| **2A. MIT 独立复核陈述（轨道 1）** | **条件于 MIT 复核陈述**（仅 #2/#20 有 FC 桥接） | [`P364FromAlpogeClaudeABC.lean`](P364FromAlpogeClaudeABC.lean)（方向 I）、[`P364FromAlpogeMordellAndFields.lean`](P364FromAlpogeMordellAndFields.lean)（方向 J） | 有理 `abc`：`x + 1 < (tower 3 126)^8`、有限性、形式可判定性 `Decidable (∃ x, IsPowerfulTriple x)`、临界 `(ab)^2 < (tower 3 114)^3`、纯 `Int` Entry 013 前向归约（`(ab)^2 < (alpogeK 2)^3`）；Fields `abc`：`y^(6k-16) ≤ C^2 * 16^8`；Mordell：$W_n(y)=u^2$（奇 $n\ge7$）与 $W_n(y)=v^3$（奇 $n\ge5$）的显式高度界与有限列表有限性，条件于显式的 `MITMordellRationalHeight`/`HasMordellPlaneData` 接口假设；亏格 1 的 $(1,17)/(1,23)$ 曲线明确在范围之外 |
 | **2B. 解析上界（轨道 2）** | **条件于 `openai/math`** | Core + 方向 A–G（7 个模块） | 显式门槛、$k \ge 3$ 一致 Chebyshev 界、奇素数 $F_p$ Vojta 高度界、临界 `(ab)^2 < C`、Erdős 1976 强间距 |
-| **3. 无条件筛与清空** | **100% 无条件** | [`022`](../notes/022.zh-CN.md)、[`030`](../notes/030.zh-CN.md)、[`038`](../notes/038.zh-CN.md)–[`046`](../notes/046.zh-CN.md)、[`052`](../notes/052.zh-CN.md)、[`056`](../notes/056.zh-CN.md)–[`059`](../notes/059.zh-CN.md) | 93 组属障碍 + 338 组局部障碍无界排除；`(1,1)`、`(1,7)`、`(5,1)` 清空；$W_3/W_5$ 立方与奇 $W_n$ 平方（$n \le 33$）排除；$b=1$ 认证至 $10^{13}$ |
-| **4. 闭环验证桥** | **模板已证（缺口开放）** | [`P364SieveClosureBridge.lean`](P364SieveClosureBridge.lean)、[`P364FromAlpogeClaudeABC.lean`](P364FromAlpogeClaudeABC.lean) | 一旦门槛被筛法或有限搜索覆盖即推出全局无解；如何将指数塔常数压低至可枚举范围仍开放 |
+| **2C. 显式 `abc` 校准（方向 K）** | **条件于小 $K$ 的 `abc`**（非 MIT 复核、非 `openai/math`；有限搜索未证） | [`P364ExplicitABCNonexistence.lean`](P364ExplicitABCNonexistence.lean) | `ExplicitAbcAt p q K`：$\varepsilon=1/4$ 时 `K ≤ 56` ⇒ $x+1<10^{14}$、`K ≤ 42` ⇒ $x+1<10^{13}$；$\varepsilon=1/5$ 时 `K ≤ 630` ⇒ $x+1<10^{14}$；$\varepsilon=1/3$ 时 `K ≤ 9` ⇒ $(ab)^2<729$；单独 `ExplicitAbcAt 1 4 8` 或 `1 5 7` ⇒ 无三连；`ExplicitAbcAt 1 3 6` + `1 4 42` + Entry 022 ⇒ $(ab)^2<225$；有限搜索与筛法覆盖模板均保留显式假设 |
+| **3. 无条件筛与清空** | **100% 无条件** | [`022`](../notes/022.zh-CN.md)、[`030`](../notes/030.zh-CN.md)、[`038`](../notes/038.zh-CN.md)–[`046`](../notes/046.zh-CN.md)、[`052`](../notes/052.zh-CN.md)、[`056`](../notes/056.zh-CN.md)–[`060`](../notes/060.zh-CN.md) | 93 组属障碍 + 338 组局部障碍无界排除；`(1,1)`、`(1,7)`、`(5,1)` 与 `(29,3)`、`(29,9)`、`(29,19)`、`(29,21)` 清空；$W_3/W_5$ 立方与奇 $W_n$ 平方（$n \le 33$）排除；$b=1$ 认证至 $10^{13}$ |
+| **4. 闭环验证桥** | **模板已证（缺口开放）** | [`P364SieveClosureBridge.lean`](P364SieveClosureBridge.lean)、[`P364FromAlpogeClaudeABC.lean`](P364FromAlpogeClaudeABC.lean) | `SieveCoverage3 C`（Entry 030/041/040/043/**059**）推出 `no_powerful_triple_of_coverage3`，而 `SieveCoverage4 C`（加入 Entry **060**，由 `B29DescentBranches` 嵌入）推出 [`no_powerful_triple_of_coverage4`](P364SieveClosureBridge.lean#L9660)；两者均配合嵌入的 Entry 013 归约，**不再需要** `h013` 与 `Entry040NoMordell` 假设；如何将指数塔常数压低至可枚举范围仍开放 |
 
-## 轨道 1：MIT 独立复核的 Alpöge–Anonymous–Claude `abc`（1 个模块）
+## 轨道 1：MIT 独立复核的 Alpöge–Anonymous–Claude 陈述（2 个模块；仅部分有 FC 桥接）
 
 | 模块 | 方向 | 上游引用来源 | 核心机器认证结论 |
 |---|---|---|---|
-| [`P364FromAlpogeClaudeABC.lean`](P364FromAlpogeClaudeABC.lean) | **方向 I**：显式有理数 `abc` 门槛、可判定性与 `CubePairSolution` 界 | [`AbcInequalityRationals.Statement`](https://alpo.ge/statements_only.tar.gz)（$\varepsilon = 1/(n+1)$ 时 `tower 3 (12*n + 90)`）；[MIT 独立核验页](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) 与 [`ABCBridge.lean`](https://math.mit.edu/~drew/alpoge-anon-claude/bridges/ABCBridge.lean) | [`p364_alpoge_explicit_cutoff`](P364FromAlpogeClaudeABC.lean#L800)（`x + 1 < (tower 3 126)^8`）、[`p364_alpoge_general_cutoff`](P364FromAlpogeClaudeABC.lean#L756)、[`p364_alpoge_finiteness`](P364FromAlpogeClaudeABC.lean#L812)、[`p364_alpoge_nonexistence_of_search`](P364FromAlpogeClaudeABC.lean#L820)、[`p364_alpoge_cubePair_critical_disc_bound`](P364FromAlpogeClaudeABC.lean#L894)（$n=2$ 时 `(ab)^2 < (tower 3 114)^3`）、[`p364_alpoge_cubePair_sharpened_bound`](P364FromAlpogeClaudeABC.lean#L919) 与形式可判定性 [`p364_alpoge_decidable`](P364FromAlpogeClaudeABC.lean#L969) |
+| [`P364FromAlpogeClaudeABC.lean`](P364FromAlpogeClaudeABC.lean) | **方向 I**：显式有理数 `abc` 门槛、可判定性、`CubePairSolution` 界与 `if/` 内的纯 `Int` Entry 013 前向归约 | [`AbcInequalityRationals.Statement`](https://alpo.ge/statements_only.tar.gz)（41 条中 #2；$\varepsilon = 1/(n+1)$ 时 `tower 3 (12*n + 90)`）；[MIT 独立核验页](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) 与 [`ABCBridge.lean`](https://math.mit.edu/~drew/alpoge-anon-claude/bridges/ABCBridge.lean) | [`p364_alpoge_explicit_cutoff`](P364FromAlpogeClaudeABC.lean#L800)（`x + 1 < (tower 3 126)^8`）、[`p364_alpoge_general_cutoff`](P364FromAlpogeClaudeABC.lean#L756)、[`p364_alpoge_finiteness`](P364FromAlpogeClaudeABC.lean#L812)、[`p364_alpoge_nonexistence_of_search`](P364FromAlpogeClaudeABC.lean#L820)、[`p364_alpoge_cubePair_critical_disc_bound`](P364FromAlpogeClaudeABC.lean#L894)（$n=2$ 时 `(ab)^2 < (tower 3 114)^3`）、[`p364_alpoge_cubePair_sharpened_bound`](P364FromAlpogeClaudeABC.lean#L919) 与形式可判定性 [`p364_alpoge_decidable`](P364FromAlpogeClaudeABC.lean#L969)。**`if/` 内的 Entry 013 前向归约**（纯 `Int`，第 9 节）：[`Squarefree`](P364FromAlpogeClaudeABC.lean#L984)、[`CubePairSolution`](P364FromAlpogeClaudeABC.lean#L1176)、[`p364_alpoge_triple_to_cubePair`](P364FromAlpogeClaudeABC.lean#L1186)（由 `IsPowerfulTriple x` 得到 `CubePairSolution a b s t`，且 `x = a^3 s^2`、`x + 2 = b^3 t^2`、`IsPowerful (a^3 s^2 + 1)`）、中心形式 [`p364_alpoge_centerTriple_to_cubePair`](P364FromAlpogeClaudeABC.lean#L1219)，以及 [`p364_alpoge_triple_to_cubePair_disc_bound`](P364FromAlpogeClaudeABC.lean#L1235)（`AlpogeAbcInequalityAt 2` 推出 `∃ CubePairSolution, (ab)^2 < (alpogeK 2)^3`） |
+| [`P364FromAlpogeMordellAndFields.lean`](P364FromAlpogeMordellAndFields.lean) | **方向 J**：数域 `abc`（`AbcInequalityFields`）的 Chebyshev-Pell 界与平面曲线 Mordell 高度 | `AbcInequalityFields.Statement`（41 条中 #1，project-13；**无 FC 桥接**）与 `MordellPlaneCurves.Statement`（#26，project-11；**无 FC 桥接**）；`EffectiveMordellSharp`（#14）、`SzpiroConjectureSharp`（#34）与 `UniformMordellCountSharp`（#38）仅作范围引用；[MIT 复核页](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) | [`MITFieldsSharpHigherABCPell`](P364FromAlpogeMordellAndFields.lean#L885)（次数 2、$\varepsilon = 1/(n+1)$ 的 Fields 接口，含 Pell 见证与精确常数 [`mitFieldsPellConstant`](P364FromAlpogeMordellAndFields.lean#L871)）；[`mitFields_chebT_ge3_explicit_bound`](P364FromAlpogeMordellAndFields.lean#L981)（`y^(6k-16) ≤ C^2 * 16^8`，MIT Fields 假设下的方向 B 界）；[`MITMordellRationalHeight`](P364FromAlpogeMordellAndFields.lean#L1114)（接口结构）、[`HasMordellPlaneData`](P364FromAlpogeMordellAndFields.lean#L1124)、[`mordell_rational_height_bound`](P364FromAlpogeMordellAndFields.lean#L1128) 以及有理/整数有限列表有限性 [`mordell_rational_points_in_finite_list`](P364FromAlpogeMordellAndFields.lean#L1239) / [`mordell_integral_points_in_finite_list`](P364FromAlpogeMordellAndFields.lean#L1253)；实例化**条件于接口实例 `hM : MITMordellRationalHeight` 与 `HasMordellPlaneData hM (W2Curve n)`（或 `W3Curve n`）**：[`W2_rational_height_bound`](P364FromAlpogeMordellAndFields.lean#L1425) / [`W2_integral_points_in_finite_list`](P364FromAlpogeMordellAndFields.lean#L1461)（$W_n(y)=u^2$，奇 $n\ge7$，亏格 $\ge2$）与 [`W3_rational_height_bound`](P364FromAlpogeMordellAndFields.lean#L1484) / [`W3_integral_points_in_finite_list`](P364FromAlpogeMordellAndFields.lean#L1520)（$W_n(y)=v^3$，奇 $n\ge5$）；比较 [`mordellHeightBound_lt_tower3_126`](P364FromAlpogeMordellAndFields.lean#L1689)。**范围之外：** 开放的 $(1,17)$ 与 $(1,23)$ 三次 Thue/端点曲线为亏格 1，不在 `MordellPlaneCurves`（$2\le g$）范围内，仅作精确识别（[`endpoint17`](P364FromAlpogeMordellAndFields.lean#L1559)、[`endpoint23`](P364FromAlpogeMordellAndFields.lean#L1562)），**不声称**高度界或清空结论 |
 
 ## 轨道 2：`openai/math` 条件接口（8 个模块，上游未经同行评审）
 
@@ -55,11 +63,26 @@ flowchart TD
 | [`P364EndpointCubePairFromOAI.lean`](P364EndpointCubePairFromOAI.lean) | **方向 D**：`CubePairSolution` 额外 $1/(ab)$ 判别式节省 | `OAI.NumberTheory.ABC.Effective`（$\delta = 1/3, 1/4, 1/5$ 及一般 $3p \le q$） | 无条件 [`cubePair_rad_sq_mul_disc_lt`](P364EndpointCubePairFromOAI.lean#L633-L689)；条件 [`p364_cubePair_critical_exponent_disc_bound`](P364EndpointCubePairFromOAI.lean#L698-L746)（`(ab)^2 < C`）、[`p364_cubePair_sharpened_delta_1_5_bound`](P364EndpointCubePairFromOAI.lean#L752-L804)、[`p364_cubePair_general_exponent_bound`](P364EndpointCubePairFromOAI.lean#L809-L872)、[`endpoint_only_fixed_st_bound`](P364EndpointCubePairFromOAI.lean#L879-L969) |
 | [`P364StrongPowerGapFromOAI.lean`](P364StrongPowerGapFromOAI.lean) | **方向 E**：Erdős 1976 强三点幂间距与固定间距有限性 | `OAI.NumberTheory.ABC.Effective` 一致四次多项式根基界 | 无条件 [`three_powerful_rad_sq_le`](P364StrongPowerGapFromOAI.lean#L575-L613)；条件 [`p364_strong_gap_linear_bound`](P364StrongPowerGapFromOAI.lean#L619-L668)、[`p364_strong_power_gap_explicit_exponent`](P364StrongPowerGapFromOAI.lean#L674-L697)、[`p364_fixed_gap_finiteness`](P364StrongPowerGapFromOAI.lean#L704-L713)、[`p364_consecutive_finiteness`](P364StrongPowerGapFromOAI.lean#L716-L721)、[`p364_gap3_finiteness`](P364StrongPowerGapFromOAI.lean#L724-L730) |
 | [`P364OAIZilberPinkInterface.lean`](P364OAIZilberPinkInterface.lean) | **方向 G**：四项和例外轨与 Effective Zilber–Pink 接口 | `MinimalFourTermException.lean` 与 `EffectiveZilberPink.lean`（上游仅为陈述） | 抽象接口 `OAI_MinimalFourTermException` 与 `OAI_EffectiveZilberPink`；桥接模板 [`P364_four_term_finite_reduction`](P364OAIZilberPinkInterface.lean#L219)、[`P364_four_term_and_zilber_pink_template`](P364OAIZilberPinkInterface.lean#L323) |
-| [`P364SieveClosureBridge.lean`](P364SieveClosureBridge.lean) | **方向 H**：临界上界 + 无条件筛法闭环模板 | `OAI.NumberTheory.ABC.Effective`（$\delta = 1/3$） | 文件内方向 D 界、Entry 030/041 证书、Entry 043 排除与 Entry 040 内核证明 [`entry040NoMordell_proved`](P364SieveClosureBridge.lean#L6066)；闭环模板 [`no_powerfulMiddle_cubePair_of_coverage2`](P364SieveClosureBridge.lean#L6106) 与 [`no_powerful_triple_of_coverage2`](P364SieveClosureBridge.lean#L6128) |
+| [`P364SieveClosureBridge.lean`](P364SieveClosureBridge.lean) | **方向 H**：临界上界 + 无条件筛法闭环模板 | `OAI.NumberTheory.ABC.Effective`（$\delta = 1/3$） | 文件内方向 D 界、Entry 030/041 证书、Entry 043 排除与 Entry 040 内核证明 [`entry040NoMordell_proved`](P364SieveClosureBridge.lean#L6066)；嵌入的 Entry 059 证明体（[`B5S1Unconditional`](P364SieveClosureBridge.lean#L6156)、[`b5_s1_no_solution`](P364SieveClosureBridge.lean#L7304)）与排除谓词 [`Entry059Kills`](P364SieveClosureBridge.lean#L7324)、[`entry059Kills_sound`](P364SieveClosureBridge.lean#L7328)；扩展覆盖 [`SieveCoverage3`](P364SieveClosureBridge.lean#L7347)（Entry 030/041/040/043/**059**）与三连层闭环 [`no_powerful_triple_of_coverage3`](P364SieveClosureBridge.lean#L7656)，**不再需要** `h013` 与 `Entry040NoMordell` 假设，其调用嵌入的纯 `Nat` Entry 013 归约 [`Entry013Pure`](P364SieveClosureBridge.lean#L7401)（[`entry013_triple_to_cubePair`](P364SieveClosureBridge.lean#L7635)）；**第 I 节**追加嵌入的 Entry 060 分支模块 [`B29DescentBranches`](P364SieveClosureBridge.lean#L7739)、桥接层的 [`Entry060Kills`](P364SieveClosureBridge.lean#L9572) / [`entry060Kills_sound`](P364SieveClosureBridge.lean#L9578)、六析取 [`SieveCoverage4`](P364SieveClosureBridge.lean#L9605)（030/041/040/043/059/**060**）与 [`no_powerful_triple_of_coverage4`](P364SieveClosureBridge.lean#L9660)；此前的 `no_powerfulMiddle_cubePair_of_coverage2`（[`#L6106`](P364SieveClosureBridge.lean#L6106)）、`no_powerful_triple_of_coverage2`（[`#L6128`](P364SieveClosureBridge.lean#L6128)）、`SieveCoverage3` 与 `no_powerful_triple_of_coverage3` 保持不变 |
+
+## 独立显式 `abc` 校准（方向 K；不是外部桥接）
+
+[`P364ExplicitABCNonexistence.lean`](P364ExplicitABCNonexistence.lean) 是一个零依赖纯 Lean 4.36.0 模块，**不**以任何 MIT 复核陈述或 `openai/math` 陈述为前提；它校准纯 `Nat` 幂形式假设
+
+```text
+ExplicitAbcAt p q K : ∀ a b c, 0 < a → 0 < b → gcd a b = 1 → a + b = c →
+    c^q ≤ K^q * rad(a*b*c)^(q+p),
+```
+
+即 $c \le K \cdot \mathrm{rad}(abc)^{1+p/q}$，$\varepsilon=p/q$。取 $p=1$、$q=n+1$、$K=\mathrm{tower}\,3\,(12n+90)$ 时它恰好就是 MIT 复核的 `AlpogeAbcInequalityAt n`；模块证明二者一致并可回收轨道 1 的界，但**所有小 $K$ 假设都未被证明**：MIT 只给出巨大的指数塔常数；Baker (2004) 达不到这些阈值（其直接三连上界只在 $\omega\in\{3,4,5\}$ 时到达 $10^{14}$，而 $N=10^{42}$、$\omega=18$ 处的有效 $K_{\mathrm{eff}}(1/3)$ 约为 $1.03\cdot10^6$，远大于所需的 $9$ 或 $56$）；有限搜索 $X \le 10^{14}$ 在本仓库中**未被证明**（仓库内只有 Entry 022 的 $b=1$、$X \le 10^{13}$ 界）。
+
+| 方向 | 假设 | 核心机器认证结论 |
+|---|---|---|
+| **方向 K**（独立校准；不是外部桥接） | [`ExplicitAbcAt`](P364ExplicitABCNonexistence.lean#L1346) $p\ q\ K$（小 $K$ 的 `abc` 未证） | **精确阈值：** [`cutoff_1e13_of_K_le_42_at_eps_one_quarter`](P364ExplicitABCNonexistence.lean#L1533) 与 [`cutoff_1e14_of_K_le_56_at_eps_one_quarter`](P364ExplicitABCNonexistence.lean#L1526)（$\varepsilon=1/4$，$K\le42/56$）；[`cutoff_1e14_of_K_le_630_at_eps_one_fifth`](P364ExplicitABCNonexistence.lean#L1547) 与 [`cutoff_1e13_of_K_le_398_at_eps_one_fifth`](P364ExplicitABCNonexistence.lean#L1554)（$\varepsilon=1/5$）；[`disc_le_900_of_K_le_9_at_eps_one_third`](P364ExplicitABCNonexistence.lean#L2638)、[`disc_le_900_of_K_le_14_at_eps_one_quarter`](P364ExplicitABCNonexistence.lean#L2651)、[`disc_le_900_of_K_le_17_at_eps_one_fifth`](P364ExplicitABCNonexistence.lean#L2687)。**干净闭包：** [`global_nonexistence_of_explicitABC_K8_eps_one_quarter`](P364ExplicitABCNonexistence.lean#L2405)（单独 `ExplicitAbcAt 1 4 8` ⇒ 无三连）与 [`global_nonexistence_of_explicitABC_K7_eps_one_fifth`](P364ExplicitABCNonexistence.lean#L2335)（单独 `ExplicitAbcAt 1 5 7` ⇒ 无三连）。**模板：** [`global_nonexistence_of_explicitABC_and_finiteCheck`](P364ExplicitABCNonexistence.lean#L1675) 与 [`FiniteCheck`](P364ExplicitABCNonexistence.lean#L1667)；[`global_nonexistence_of_explicitABC_and_disc_sieve`](P364ExplicitABCNonexistence.lean#L1731) 与 [`DiscSieveCoverage`](P364ExplicitABCNonexistence.lean#L1724)；**三前提闭包：** `ExplicitAbcAt 1 3 6`（故 $(ab)^2<216$）、`ExplicitAbcAt 1 4 42`（故 $x+1<10^{13}$）与 Entry 022 共同关闭 $(ab)^2<225$（[`global_nonexistence_of_explicitABC_K6_K42_and_entry022`](P364ExplicitABCNonexistence.lean#L1910)）。**覆盖警告：** 030/041/040/043 的排除析取在 $C\le49$ 时空洞、对每个 $C>49$ 都**不成立**——`(7,1,617,11427)`（$X=130{,}576{,}328=2^3\cdot29\cdot197\cdot2857$，见证 29；[`explicit_endpoint_solution_7_1`](P364ExplicitABCNonexistence.lean#L1827)）与 `(3,5,715893,332717)`（$X=13{,}837{,}575{,}261{,}124$，见证 19；[`explicit_endpoint_solution_3_5`](P364ExplicitABCNonexistence.lean#L1815)）都是真实 `CubePairData`，中项非强幂，且不被 030/041/040/043/059 中任何一个排除；Entry 040 只排除 $(b,s)=(1,1)$。因此 `DiscSieveCoverage 225/900/1000` 均为显式假设，并非所列筛法的推论；`DiscSieveCoverage 225` 另可由 Entry 022 加 $X\le10^{13}$ 推出。有限搜索 $X\le10^{14}$ 是单独假设；Baker 不能替代小 $K$ 的 `abc` |
 
 ## 本地可复现一键验证
 
-`erdos-364/if/` 中全部 **9 个模块**均为零依赖纯 Lean 4.36.0 文件（无 Mathlib、无 `Real`、无 `sorry`、无 `native_decide`；仅依赖 `[propext, Classical.choice, Quot.sound]`）。可在本地一键复核：
+`erdos-364/if/` 中全部 **11 个模块**均为零依赖纯 Lean 4.36.0 文件（无 Mathlib、无 `Real`、无 `sorry`、无 `native_decide`；仅依赖 `[propext, Classical.choice, Quot.sound]`）。可在本地一键复核：
 
 ```powershell
 Get-ChildItem erdos-364/if/*.lean | ForEach-Object {

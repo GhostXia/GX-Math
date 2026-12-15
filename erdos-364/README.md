@@ -8,17 +8,17 @@ This directory contains an ongoing, machine-checked investigation of [Erdős pro
 
 Every entry below is a Lean 4 theorem with no `sorry` and standard axiom footprint (`propext`, `Classical.choice`, `Quot.sound`):
 - Entries **001–015** live in Lake projects pinned to Mathlib under [`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.md) and [`lean/pell-descent/`](lean/pell-descent/README.md).
-- Entries **016–059** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
+- Entries **016–060** live under [`lean/pure/`](lean/pure/) as zero-dependency pure Lean 4.36.0 modules that type-check directly via `lean <file>.lean` without Mathlib.
 
 The entries are partial results toward the conjecture — reductions, normal forms, obstructions, and certified bounds — and not a proof of it. Each note records candidate original results, and priority is unverified.
 
 ## Directory Layout
 
-- `notes/` — bilingual notes (`004`–`059`)
+- `notes/` — bilingual notes (`004`–`060`)
 - `lean/pell-index-divisibility/` — Lake/Mathlib project for entry `001`
 - `lean/pell-descent/` — Lake/Mathlib project for entries `002`–`015`
-- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`059`
-- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`059`)
+- `lean/pure/` — standalone zero-dependency Lean 4.36.0 files for entries `016`–`060`
+- `if/` — conditional Lean 4.36.0 proof interfaces assuming external effective `abc` ([`if/README.md`](if/README.md); strictly separated from unconditional entries `001`–`060`)
 - `tools/` — Python exploratory probes and cross-check scripts
 
 ### Related work
@@ -28,6 +28,13 @@ A kernel-certified verification of the conjecture below $10^{14}$ is given in [a
 A second line of work is public: the ProofMesh task [`L-erdos-p364`](https://proofmesh.goldbach.tech/workbench/L-erdos-p364) decomposes the same problem, and one of its branches studies the negative Pell equation. [Entry 015](notes/015.md) records that lead with its sources, formalizes its reduction to a single coprimality statement about the fundamental solution, reports an independent recomputation, and shows why the statement does not transfer to the positive Pell branch used here.
 
 A third line, recorded here without independent checking: the repository [`xingmengqaq/erdos-powerful-numbers`](https://github.com/xingmengqaq/erdos-powerful-numbers) states a Lean 4 proof of Erdős's 1976 power-gap conjecture (`erdos_364.variants.strong` in Formal Conjectures): there is an absolute $c > 0$ such that any three positive powerful integers $x < y < z$ satisfy $z - x > x^c$. Taking $z - x = 2$ gives $x^c < 2$, so if that proof holds, consecutive powerful triples are finite unconditionally, without assuming $abc$. The proof depends on upstream joint-radical and effective $abc$-type bounds from `openai/math` (about 750 modules), which we have not built or audited. It gives no usable value of $c$, so it does not decide whether a triple exists and does not replace the structural reductions below.
+
+### Negative results and scope boundaries
+
+- **Uniform single-shift Runge for odd $W_n$: NO-GO (2026-12-15).** An exact-integer probe ([`chebyshev_odd_runge_uniform_probe.py`](tools/chebyshev_odd_runge_uniform_probe.py), not Lean-formalized) verifies closed forms for all tested odd $n\le101$: the minimal scaling is $m_n=2^{K(n)}$ with $K(n)=\max(0,4\lfloor k/2\rfloor-s_2(\lfloor k/2\rfloor)-k)\approx(n-1)/2$ ($n=2k+1$), the shift forced at infinity is $c_n=0$ for $n\equiv1,7\pmod8$ and $c_n=-1$ for $n\equiv3,5\pmod8$, and the positivity threshold $y_0(n)$ is exponential in $n$ (e.g. $y_0(47)=43171$, $y_0(49)=118$, $y_0(99)\approx4\times10^{12}$). At $y=2$ the required shift $\delta_2(n)$ equals $c_n$ only for $n=3,5,7,9,11,13,17,21$; 42 of the 50 tested odd $n\le101$ fail, and $\lvert\delta_2(n)\rvert$ grows exponentially. Hence no single-shift pure-integer polynomial squeeze covers all $\lvert y\rvert\ge2$, and the small-$y$ exception set is exponentially large. This is a NO-GO for that method only: the finite-range results [046](notes/046.md), [052](notes/052.md), [057](notes/057.md) ($n\le33$) stand, and no numbered entry is claimed for a non-proof. Details: [057](notes/057.md).
+- **ProofMesh node `micro_e2a7a43c6d5f46f1957ffcb470daf200_1` is a branch lemma, not a uniform non-square theorem.** Under the p364 structural hypotheses with prime index $p=2n+1\mid x$, it excludes $v_p(W_p)=1$ with square cofactor $W_p/p$ (equivalently $W_p=p\,m$, $m$ a square, $p\nmid m$). It says nothing about $W_p$ being a square, the branch $p\nmid x$, composite odd indices, or arbitrary $\lvert y\rvert\ge2$; its sibling `_2` remains open. It therefore does not rescue the uniform Runge route.
+- **MIT/Formal-Conjectures bridge scope in `if/`.** Only `AbcInequalityRationals.Statement` (#2) and `ExtendedRiemannHypothesis.Statement` (#20) have MIT Formal Conjectures bridges (`ABCBridge.lean`, `ERHBridge.lean`); the five other MIT targets used by `if/` — `AbcInequalityFields`, `MordellPlaneCurves`, `EffectiveMordellSharp`, `SzpiroConjectureSharp`, `UniformMordellCountSharp` — have **no** FC bridge. The open $(b,s)=(1,17)$ and $(1,23)$ endpoint/Thue curves are genus 1 and outside the scope of `MordellPlaneCurves` ($2\le g$); the genus bounds cover $u^2=W_n(y)$ for odd $n\ge7$ and $v^3=W_n(y)$ for odd $n\ge5$ only. See [`if/README.md`](if/README.md).
+- **Small-constant explicit `abc` and finite search are not proved (Direction K).** The explicit-`abc` calibration in `if/P364ExplicitABCNonexistence.lean` is conditional on a small-constant power-form hypothesis `ExplicitAbcAt p q K`; small $K$ is not proved, MIT's theorem supplies only tower constants (`tower 3 126` at $\varepsilon=1/4$), and Baker (2004) does not reach the required thresholds. A finite search $X\le10^{14}$ is not proved in this repository (only Entry 022's $b=1$ bound up to $X\le10^{13}$). Entries 030/041/040/043/059 alone — even with Entry 060 added in the bridge's `SieveCoverage4` — do **not** give endpoint-level coverage of $(ab)^2\le900$ or even $(ab)^2<225$: `(7,1,617,11427)` ($X=130{,}576{,}328$, witness 29) and `(3,5,715893,332717)` ($X=13{,}837{,}575{,}261{,}124$, witness 19) are genuine `CubePairData` with non-powerful middles; the kill disjunction is vacuous for $C\le49$ and fails for every $C>49$, and Entry 040 kills only $(b,s)=(1,1)$. The $(ab)^2<225$ closure assumes three explicit hypotheses — `ExplicitAbcAt 1 3 6`, `ExplicitAbcAt 1 4 42`, and Entry 022 — and does not follow from Entry 040 alone. See [`if/README.md`](if/README.md).
 
 ## Index
 
@@ -92,3 +99,4 @@ A third line, recorded here without independent checking: the repository [`xingm
 | 057 | [Runge-Type Square Squeezes for Odd Chebyshev Quotients: $W_{23}, W_{25}, W_{27}, W_{29}, W_{31}, W_{33}$ Are Never Squares for $\lvert y \rvert \ge 2$](notes/057.md) | Number theory · Powerful numbers | [Lean 4 · chebW33_not_square](lean/pure/ChebyshevOddSquareGeneral2.lean#L1401) |
 | 058 | [Alternate Conditional Route: $\mathbb{Z}[\sqrt{10}]$ Descent for $125t^2 = a^3 + 2$ with Unconditional Mod-9 Obstruction](notes/058.md) | Number theory · Powerful numbers | [Lean 4 · b5_s1_no_solution_of_cubeDescent](lean/pure/B5S1Alternate.lean#L406) |
 | 059 | [Unconditional Complete Solution of the $(b, s) = (5, 1)$ Endpoint Branch ($125 t^2 \neq a^3 + 2$) via Pure-Integer $\mathbb{Z}[\sqrt{10}]$ Class-Number-2 Descent](notes/059.md) | Number theory · Powerful numbers | [Lean 4 · b5_s1_no_solution](lean/pure/B5S1Unconditional.lean#L1179) |
+| 060 | [Generalized Class-Number-2 Quadratic Descent Engine and Unconditional Closure of Four $b = 29$ Endpoint Branches ($(29,3),(29,9),(29,19),(29,21)$)](notes/060.md) | Number theory · Powerful numbers | [Lean 4 · b29_small_branches_no_solution](lean/pure/B29DescentBranches.lean#L1823) |

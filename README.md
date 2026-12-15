@@ -12,12 +12,17 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–059 (+ 9 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`059`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–I) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–060 (+ 11 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`060`); Conditional: [`if/`](erdos-364/if/README.md) (Track 1 MIT: Directions I–J; Track 2 `openai/math`: Core + A–H; standalone Direction K calibration) | Active |
 
 ## Key Milestones
 
 | Date | Entries / Track | Milestone | Core Proofs |
 |---|---|---|---|
+| 2026-12-15 | `060` | **Unconditional closure of four $b = 29$ endpoint branches $(29,3),(29,9),(29,19),(29,21)$**: generalized pure-integer $\mathbb{Z}[\sqrt{58}]$ class-number-2 descent (engine + self-contained branch module); descent forms excluded modulo $9$; other $b = 29$ branches and $b = 5, 13, 17$ remain blocked; $b = 17$ has no $D = 34$ engine | [060](erdos-364/notes/060.md) · [B29DescentBranches.lean](erdos-364/lean/pure/B29DescentBranches.lean#L1823) |
+| 2026-12-15 | `if/` Directions I + H | **Entry 013 forward reduction inside `if/` and closed-loop coverage 3/4**: pure-`Int` reduction from `IsPowerfulTriple` to `CubePairSolution` (plus $(ab)^2 < (\mathrm{alpogeK}\,2)^3$); the bridge embeds Entries 059 and 060 and proves `no_powerful_triple_of_coverage3`/`no_powerful_triple_of_coverage4` with no `h013`/`Entry040NoMordell` hypothesis | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L1186) · [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L7656) · [coverage4](erdos-364/if/P364SieveClosureBridge.lean#L9660) |
+| 2026-12-15 | `if/` Direction J | **MIT Fields-`abc` and plane-curve Mordell bridges (both unbridged to FC)**: degree-2 `AbcInequalityFields` yields the Direction B-style bound `y^(6k-16) ≤ C^2 * 16^8`; `MordellPlaneCurves` gives explicit height bounds and finite-list finiteness for $W_n(y)=u^2$ (odd $n\ge7$) and $W_n(y)=v^3$ (odd $n\ge5$), under explicit `MITMordellRationalHeight`/`HasMordellPlaneData` interface hypotheses; the genus-1 $(1,17)/(1,23)$ Thue/endpoint curves are explicitly out of Mordell scope | [P364FromAlpogeMordellAndFields.lean](erdos-364/if/P364FromAlpogeMordellAndFields.lean#L885) |
+| 2026-12-15 | `if/` Direction K | **Standalone explicit small-constant `abc` calibration (not MIT/OAI)**: `K ≤ 56` at $\varepsilon=1/4$ ⇒ $x+1<10^{14}$, `K ≤ 42` ⇒ $x+1<10^{13}$; `K ≤ 630`/`398` at $\varepsilon=1/5$; `K ≤ 9` at $\varepsilon=1/3$ ⇒ $(ab)^2<729$; `ExplicitAbcAt 1 4 8` or `1 5 7` alone ⇒ no triple; finite-search and `DiscSieveCoverage` templates keep hypotheses explicit, with the honest caveat that 030/041/040/043 do **not** cover $(ab)^2\le900$ (genuine non-powerful-middle solutions `(7,1,617,11427)` and `(3,5,715893,332717)`) | [P364ExplicitABCNonexistence.lean](erdos-364/if/P364ExplicitABCNonexistence.lean#L1346) |
+| 2026-12-15 | `057` postscript / probe | **Uniform single-shift Runge NO-GO (boundary result)**: exact closed forms $K(n)\approx(n-1)/2$ and forced shift $c_n$, exponential $y_0(n)$, and $y=2$ shift failure for 42 of the 50 tested odd $n\le101$; no numbered entry is claimed | [057](erdos-364/notes/057.md) · [probe](erdos-364/tools/chebyshev_odd_runge_uniform_probe.py) |
 | 2026-12-15 | `if/` Direction I | **MIT-verified Alpöge–Anonymous–Claude `abc` bridge**: aligned `erdos-364/if/` directly with `AbcInequalityRationals.Statement` (`tower 3 (12*n+90)`, verified at [MIT](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) & bridged to Formal Conjectures via `ABCBridge.lean`), proving `x + 1 < (tower 3 126)^8`, finiteness, formal decidability, and `(ab)^2 < (tower 3 114)^3` | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) |
 | 2026-12-15 | `059` | **First unconditional $b = 5$ endpoint closure ($(5, 1)$)**: proved $125 t^2 \neq a^3 + 2$ ($X^2 - 10 \neq 5 a^3$) for all integers $a, t$ via elementary pure-integer $\mathbb{Z}[\sqrt{10}]$ class-number-2 descent (zero ideal multiplication) | [059](erdos-364/notes/059.md) · [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean#L1179) |
 | 2026-12-14 | `044`, `046`, `052`, `056`–`057` | **Odd Chebyshev square & cube-kernel barriers**: proved $W_n(y)$ is never a square for all odd $3 \le n \le 33$ ($\lvert y \rvert \ge 2$), composite odd-index square reduction, and $W_7$ prime law $p \equiv \pm 1 \pmod{28}$ with cube-kernel bound $v \ge 113$ | [044](erdos-364/notes/044.md) · [056](erdos-364/notes/056.md) · [057](erdos-364/notes/057.md) |
@@ -37,17 +42,20 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 flowchart TD
     A["Erdős #364: Do 3 consecutive powerful numbers (x, x+1, x+2) exist?"]
     B["Stage 1 · Unconditional Normal Form (lean/ 001–013, 048)\nCubePairSolution: b^3 t^2 = a^3 s^2 + 2, b ≡ 1, 5 (mod 8)\nPell-Chebyshev middle term X = T_n(y)"]
-    C1["Stage 2A · MIT-Verified Alpöge–Claude abc (if/ Direction I)\nx + 1 < (tower 3 126)^8 · Decidable · (ab)^2 < (tower 3 114)^3"]
+    C1["Stage 2A · MIT-Verified Statements (if/ Track 1: Directions I & J)\nRational abc & Entry 013 reduction · Fields abc Chebyshev-Pell bounds\nMordell heights/finiteness (genus >= 2; only #2/#20 FC-bridged)"]
     C2["Stage 2B · openai/math Interfaces (if/ Core + A–G)\nExplicit cutoffs, uniform k >= 3 Chebyshev bounds, F_p Vojta, power-gap"]
-    D["Stage 3 · Unconditional Eliminations (lean/ 016–059)\n93 genus + 338 local pairs · (1,1), (1,7), (5,1) closed\nW_3/W_5 cubes · W_n non-square (n <= 33) · b=1 certified to 10^13"]
-    E["Stage 4 · Closed-Loop Bridge (if/ Direction H & I)\nAnalytic Cutoff + Sieve Coverage / Finite Search => Nonexistence"]
+    C3["Stage 2C · Standalone Explicit-abc Calibration (if/ Direction K; not MIT/OAI)\nK <= 8 at eps=1/4 or K <= 7 at eps=1/5 => no triple (small-K abc unproved)\nK <= 56 at eps=1/4 => X <= 1e14 · finite search / coverage hypotheses explicit"]
+    D["Stage 3 · Unconditional Eliminations (lean/ 016–060)\n93 genus + 338 local pairs · (1,1), (1,7), (5,1), (29,3), (29,9), (29,19), (29,21) closed\nW_3/W_5 cubes · W_n non-square (n <= 33) · b=1 certified to 10^13"]
+    E["Stage 4 · Closed-Loop Bridge (if/ Directions H & I)\nEntry 013 forward reduction + SieveCoverage4 (030/041/040/043/059/060) => Nonexistence"]
     F["Remaining Open Gap\nShrink exponential-tower cutoff to enumerable range, or prove uniform descent"]
 
     A --> B
     B --> C1
     B --> C2
+    B --> C3
     C1 --> E
     C2 --> E
+    C3 --> E
     D --> E
     E -.-> F
 ```
@@ -55,15 +63,17 @@ flowchart TD
 | Stage | Verification Status | Repository Artifacts |
 |---|---|---|
 | **1. Normal-Form Reduction** | Unconditional (`001`–`013`, `048`) | [013](erdos-364/notes/013.md) · [048](erdos-364/notes/048.md) |
-| **2A. Explicit Cutoff (MIT-Verified `abc`)** | Conditional on [`AbcInequalityRationals.Statement`](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) |
+| **2A. MIT-Verified Statements (`if/` Track 1)** | Conditional on MIT-verified statements (only #2/#20 FC-bridged) | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) · [P364FromAlpogeMordellAndFields.lean](erdos-364/if/P364FromAlpogeMordellAndFields.lean#L885) |
 | **2B. Analytic Bounds (`openai/math`)** | Conditional on unreviewed `openai/math` | [`erdos-364/if/`](erdos-364/if/README.md) (Core + A–G) |
-| **3. Sieves, Closures & Barriers** | Unconditional (`022`, `030`, `038`–`046`, `052`, `056`–`059`) | [030](erdos-364/notes/030.md) · [040](erdos-364/notes/040.md) · [043](erdos-364/notes/043.md) · [045](erdos-364/notes/045.md) · [057](erdos-364/notes/057.md) · [059](erdos-364/notes/059.md) |
-| **4. Closed-Loop Bridge** | Verified template; exponential-tower gap open | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L6128) · [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L820) |
+| **2C. Explicit-`abc` Calibration (Direction K)** | Conditional on small-$K$ `abc` (not MIT-verified, not `openai/math`; finite search not proved) | [P364ExplicitABCNonexistence.lean](erdos-364/if/P364ExplicitABCNonexistence.lean) |
+| **3. Sieves, Closures & Barriers** | Unconditional (`022`, `030`, `038`–`046`, `052`, `056`–`060`) | [030](erdos-364/notes/030.md) · [040](erdos-364/notes/040.md) · [043](erdos-364/notes/043.md) · [045](erdos-364/notes/045.md) · [057](erdos-364/notes/057.md) · [059](erdos-364/notes/059.md) · [060](erdos-364/notes/060.md) |
+| **4. Closed-Loop Bridge** | Verified template (coverage 3 and 4); exponential-tower gap open | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L9660) · [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L1186) |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
+| 2026-12-15 | `erdos-364` | 060 | [Generalized Class-Number-2 Quadratic Descent Engine and Unconditional Closure of Four $b = 29$ Endpoint Branches ($(29,3),(29,9),(29,19),(29,21)$)](erdos-364/notes/060.md) | [B29DescentBranches.lean](erdos-364/lean/pure/B29DescentBranches.lean) |
 | 2026-12-15 | `erdos-364` | 059 | [Unconditional Complete Solution of the $(b, s) = (5, 1)$ Endpoint Branch ($125 t^2 \neq a^3 + 2$) via Pure-Integer $\mathbb{Z}[\sqrt{10}]$ Class-Number-2 Descent](erdos-364/notes/059.md) | [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean) |
 | 2026-12-14 | `erdos-364` | 058 | [Alternate Conditional Route: $\mathbb{Z}[\sqrt{10}]$ Descent for $125t^2 = a^3 + 2$ with Unconditional Mod-9 Obstruction](erdos-364/notes/058.md) | [B5S1Alternate.lean](erdos-364/lean/pure/B5S1Alternate.lean) |
 | 2026-12-14 | `erdos-364` | 057 | [Runge-Type Square Squeezes for Odd Chebyshev Quotients: $W_{23}, W_{25}, W_{27}, W_{29}, W_{31}, W_{33}$ Are Never Squares for $\lvert y \rvert \ge 2$](erdos-364/notes/057.md) | [ChebyshevOddSquareGeneral2.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral2.lean) |
@@ -73,12 +83,11 @@ flowchart TD
 | 2026-12-14 | `erdos-364` | 053 | [Partial Structural Reduction for the $(b, s) = (1, 17)$ Branch: Self-Contained Descent, Cubic-Ring Norm Identities, and the Two Remaining Thue Equations](erdos-364/notes/053.md) | [B1S17Complete.lean](erdos-364/lean/pure/B1S17Complete.lean) |
 | 2026-12-14 | `erdos-364` | 052 | [Runge-Type Square Squeezes for Higher Odd Chebyshev Quotients: $W_{15}, W_{17}, W_{19}, W_{21}$ Are Never Squares for $\lvert y \rvert \ge 2$](erdos-364/notes/052.md) | [ChebyshevOddSquareGeneral.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral.lean) |
 | 2026-12-14 | `erdos-364` | 051 | [A Reusable Cubic-Ring / Norm / Cholesky-Certificate Template for the Pure-Integer Thue Engine](erdos-364/notes/051.md) | [CubicThueEngine.lean](erdos-364/lean/pure/CubicThueEngine.lean) |
-| 2026-12-14 | `erdos-364` | 050 | [General Split-Prime Descent Template, and Why the Whole `b = 1, 7 ∣ s` Family Cannot Be Empty](erdos-364/notes/050.md) | [B1SevenDividedFamily.lean](erdos-364/lean/pure/B1SevenDividedFamily.lean) |
 
 
 ## Conditional Proof Interfaces (`erdos-364/if/`)
 
-Strictly separated from the 100% unconditional entries `001`–`059`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **9 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, Truncated Vojta / Strong Bombieri–Lang, Minimal Four-Term Exception, and Effective Zilber–Pink; unreviewed) and the MIT-verified **Alpöge–Anonymous–Claude** `AbcInequalityRationals.Statement`:
+Strictly separated from the 100% unconditional entries `001`–`060`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **11 zero-dependency pure Lean 4.36.0 modules**: two external bridge tracks — MIT-verified **Alpöge–Anonymous–Claude** published statements (Directions I & J; only `AbcInequalityRationals` and `ExtendedRiemannHypothesis` are FC-bridged) and unreviewed `openai/math` hypotheses (Core + Directions A–H) — plus a standalone explicit small-constant `abc` calibration interface (Direction K; neither MIT-verified nor `openai/math`):
 
 | Track | Scope | Status | Module |
 |---|---|---|---|
@@ -89,8 +98,10 @@ Strictly separated from the 100% unconditional entries `001`–`059`, [`erdos-36
 | **Direction D** | `CubePairSolution` extra $1/(ab)$ discriminant savings (`(ab)^2 < C` at critical $\delta = 1/3$, `(ab)^3 X < C` at $\delta = 1/5$) | Verified | [P364EndpointCubePairFromOAI.lean](erdos-364/if/P364EndpointCubePairFromOAI.lean) |
 | **Direction E** | Erdős 1976 strong three-point power-gap (`x < (z - x)^(2e)`) & fixed-gap finiteness for all $g \ge 2$ | Verified | [P364StrongPowerGapFromOAI.lean](erdos-364/if/P364StrongPowerGapFromOAI.lean) |
 | **Direction G** | `openai/math` four-term exception and Effective Zilber–Pink statement interfaces (`OAI_MinimalFourTermException`, `OAI_EffectiveZilberPink`) with pure-Lean P364 bridge templates | Verified interface | [P364OAIZilberPinkInterface.lean](erdos-364/if/P364OAIZilberPinkInterface.lean) |
-| **Direction H** | OAI critical-bound `(ab)^2 < C` + unconditional Entry 030/040/041/043 sieve closed-loop template; Entry 040 and 043 proofs are embedded, and the new `SieveCoverage2 C` template removes the former `Entry040NoMordell` hypothesis | Verified | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean) |
-| **Direction I** | Direct alignment with Alpöge–Anonymous–Claude explicit rational `abc` (`tower 3 (12*n + 90)`, independently verified at [MIT](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) & bridged to Formal Conjectures via `ABCBridge.lean`): `x + 1 < (tower 3 126)^8`, finiteness, formal decidability, and `(ab)^2 < (tower 3 114)^3` | Verified | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean) |
+| **Direction H** | OAI critical-bound `(ab)^2 < C` + unconditional Entry 030/040/041/043/059/060 sieve closed-loop template; Entry 040, 043, 059 and 060 proofs are embedded, `SieveCoverage2 C` removes the former `Entry040NoMordell` hypothesis, `SieveCoverage3 C` (adding Entry 059) proves `no_powerful_triple_of_coverage3`, and `SieveCoverage4 C` (adding Entry 060) proves `no_powerful_triple_of_coverage4`; both triple loops use the in-file Entry 013 reduction with no `h013` or `Entry040NoMordell` hypothesis | Verified | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean) |
+| **Direction I** | Direct alignment with Alpöge–Anonymous–Claude explicit rational `abc` (`tower 3 (12*n + 90)`, independently verified at [MIT](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) & bridged to Formal Conjectures via `ABCBridge.lean`): `x + 1 < (tower 3 126)^8`, finiteness, formal decidability, `(ab)^2 < (tower 3 114)^3`, and the pure-`Int` Entry 013 forward reduction inside `if/` (`IsPowerfulTriple → CubePairSolution`, `(ab)^2 < (alpogeK 2)^3`) | Verified | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean) |
+| **Direction J** | MIT-verified `AbcInequalityFields.Statement` and `MordellPlaneCurves.Statement` (both **not** FC-bridged): degree-2 Fields `abc` → Direction B-style Chebyshev-Pell bounds (`y^(6k-16) ≤ C^2 * 16^8`); `K = ℚ` Mordell heights → explicit height bounds and finite-list finiteness for $W_n(y)=u^2$ (odd $n\ge7$) and $W_n(y)=v^3$ (odd $n\ge5$), **under explicit `MITMordellRationalHeight` and `HasMordellPlaneData` interface hypotheses (not standalone)**; the genus-1 $(1,17)/(1,23)$ curves are explicitly out of Mordell scope | Verified | [P364FromAlpogeMordellAndFields.lean](erdos-364/if/P364FromAlpogeMordellAndFields.lean) |
+| **Direction K** | Standalone explicit small-constant `abc` calibration (not MIT-verified, not `openai/math`): `ExplicitAbcAt p q K` gives `K ≤ 56`/`42` at $\varepsilon=1/4$ ⇒ $x+1<10^{14}$/$10^{13}$, `K ≤ 630`/`398` at $\varepsilon=1/5$, `K ≤ 9` at $\varepsilon=1/3$ ⇒ $(ab)^2<729$; `ExplicitAbcAt 1 4 8` and `1 5 7` alone ⇒ no triple; finite-search and `DiscSieveCoverage` templates keep their hypotheses explicit; coverage caveat: 030/041/040/043 do **not** cover $(ab)^2\le900$ (genuine non-powerful-middle solutions `(7,1,617,11427)` and `(3,5,715893,332717)`) | Conditional (small-$K$ `abc` unproved) | [P364ExplicitABCNonexistence.lean](erdos-364/if/P364ExplicitABCNonexistence.lean) |
 
 ## Repository Conventions
 
