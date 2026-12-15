@@ -12,12 +12,13 @@
 
 | 目录 | 问题 | 条目 | 形式化证明 | 状态 |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–059（+ 8 项 `if/`） | 无条件：Mathlib（`001`–`015`）+ 纯 Lean 4.36.0（`016`–`059`）；条件接口：[`if/`](erdos-364/if/README.zh-CN.md)（Core + A–H） | 进行中 |
+| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–059（+ 9 项 `if/`） | 无条件：Mathlib（`001`–`015`）+ 纯 Lean 4.36.0（`016`–`059`）；条件接口：[`if/`](erdos-364/if/README.zh-CN.md)（Core + A–I） | 进行中 |
 
 ## 阶段性核心成果
 
 | 日期 | 条目 / 轨道 | 阶段性成果 | 核心证明 |
 |---|---|---|---|
+| 2026-12-15 | `if/` 方向 I | **对接 MIT 独立核验的 Alpöge–Anonymous–Claude `abc`**：直接对齐 `AbcInequalityRationals.Statement`（`tower 3 (12*n+90)`，[MIT 复核页](https://math.mit.edu/~drew/alpoge-anon-claude/index.html)与 `ABCBridge.lean`），导出 `x + 1 < (tower 3 126)^8`、有限性、形式可判定性与 `(ab)^2 < (tower 3 114)^3` | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) |
 | 2026-12-15 | `059` | **首个无条件 $b = 5$ 端点分支清空（$(5, 1)$）**：用零理想乘法的纯整数 $\mathbb{Z}[\sqrt{10}]$ 类数 2 下降，无条件证得对任意整数 $a, t$ 均有 $125 t^2 \neq a^3 + 2$（等价于 $X^2 - 10 \neq 5 a^3$） | [059](erdos-364/notes/059.zh-CN.md) · [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean#L1179) |
 | 2026-12-14 | `044`、`046`、`052`、`056`–`057` | **奇次 Chebyshev 平方与立方核屏障**：证得全部奇数 $3 \le n \le 33$ 在 $\lvert y \rvert \ge 2$ 时 $W_n(y)$ 永不为平方数、合数奇指标平方降维，以及 $W_7$ 素因子律 $p \equiv \pm 1 \pmod{28}$ 与立方核下界 $v \ge 113$ | [044](erdos-364/notes/044.zh-CN.md) · [056](erdos-364/notes/056.zh-CN.md) · [057](erdos-364/notes/057.zh-CN.md) |
 | 2026-12-14 | `040`、`043` | **无条件清空两条 $b = 1$ 端点分支（$(1, 1)$ 与 $(1, 7)$）**：用纯整数 $\mathbb{Z}[\alpha]$ 单位群下降完整求解 Mordell 方程 $t^2 - 2 = a^3$（$\iff a = -1, t = \pm 1$），并证得对全体整数 $t^2 - 2 \neq 49 a^3$ | [040](erdos-364/notes/040.zh-CN.md) · [043](erdos-364/notes/043.zh-CN.md) |
@@ -45,7 +46,7 @@
 
 ## 条件证明接口进展（`erdos-364/if/`）
 
-与 100% 无条件的 `001`–`059` 项严格隔离，[`erdos-364/if/`](erdos-364/if/README.zh-CN.md) 现已包含 **8 个零依赖纯 Lean 4.36.0 模块**，显式以 `openai/math`（有效 `abc`、高维锐化 `abc`、截断 Vojta / 强 Bombieri–Lang、四项和例外轨与有效 Zilber–Pink；未经同行评审）作为条件前提展开推演：
+与 100% 无条件的 `001`–`059` 项严格隔离，[`erdos-364/if/`](erdos-364/if/README.zh-CN.md) 现已包含 **9 个零依赖纯 Lean 4.36.0 模块**，显式以 `openai/math`（有效 `abc`、高维锐化 `abc`、截断 Vojta / 强 Bombieri–Lang、四项和例外轨与有效 Zilber–Pink；未经同行评审）及 MIT 独立复核的 **Alpöge–Anonymous–Claude** `AbcInequalityRationals.Statement` 作为条件前提展开推演：
 
 | 方向 | 涵盖内容 | 状态 | 模块 |
 |---|---|---|---|
@@ -57,6 +58,7 @@
 | **方向 E** | Erdős 1976 强三点幂间距猜想（`x < (z - x)^(2e)`）与任意固定间距 $g \ge 2$ 有限性 | 已验证 | [P364StrongPowerGapFromOAI.lean](erdos-364/if/P364StrongPowerGapFromOAI.lean) |
 | **方向 G** | `openai/math` 的四项和例外轨与 Effective Zilber–Pink 陈述接口（`OAI_MinimalFourTermException`、`OAI_EffectiveZilberPink`）及纯 Lean 的 P364 桥接模板 | 接口已验证 | [P364OAIZilberPinkInterface.lean](erdos-364/if/P364OAIZilberPinkInterface.lean) |
 | **方向 H** | OAI 临界界 `(ab)^2 < C` + 无条件 Entry 030/040/041/043 筛法闭环模板；Entry 040 与 043 的证明已并入文件，新 `SieveCoverage2 C` 模板去掉了原先的 `Entry040NoMordell` 假设 | 已验证 | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean) |
+| **方向 I** | 直接对接 Alpöge–Anonymous–Claude 显式有理数 `abc`（`tower 3 (12*n + 90)`，[MIT 独立核验](https://math.mit.edu/~drew/alpoge-anon-claude/index.html)并通过 `ABCBridge.lean` 桥接至 Formal Conjectures）：`x + 1 < (tower 3 126)^8`、有限性、形式可判定性与 `(ab)^2 < (tower 3 114)^3` | 已验证 | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean) |
 
 ## 仓库结构约定
 

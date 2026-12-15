@@ -12,12 +12,13 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–059 (+ 8 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`059`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–H) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–059 (+ 9 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`059`); Conditional: [`if/`](erdos-364/if/README.md) (Core + A–I) | Active |
 
 ## Key Milestones
 
 | Date | Entries / Track | Milestone | Core Proofs |
 |---|---|---|---|
+| 2026-12-15 | `if/` Direction I | **MIT-verified Alpöge–Anonymous–Claude `abc` bridge**: aligned `erdos-364/if/` directly with `AbcInequalityRationals.Statement` (`tower 3 (12*n+90)`, verified at [MIT](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) & bridged to Formal Conjectures via `ABCBridge.lean`), proving `x + 1 < (tower 3 126)^8`, finiteness, formal decidability, and `(ab)^2 < (tower 3 114)^3` | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) |
 | 2026-12-15 | `059` | **First unconditional $b = 5$ endpoint closure ($(5, 1)$)**: proved $125 t^2 \neq a^3 + 2$ ($X^2 - 10 \neq 5 a^3$) for all integers $a, t$ via elementary pure-integer $\mathbb{Z}[\sqrt{10}]$ class-number-2 descent (zero ideal multiplication) | [059](erdos-364/notes/059.md) · [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean#L1179) |
 | 2026-12-14 | `044`, `046`, `052`, `056`–`057` | **Odd Chebyshev square & cube-kernel barriers**: proved $W_n(y)$ is never a square for all odd $3 \le n \le 33$ ($\lvert y \rvert \ge 2$), composite odd-index square reduction, and $W_7$ prime law $p \equiv \pm 1 \pmod{28}$ with cube-kernel bound $v \ge 113$ | [044](erdos-364/notes/044.md) · [056](erdos-364/notes/056.md) · [057](erdos-364/notes/057.md) |
 | 2026-12-14 | `040`, `043` | **Unconditional $b = 1$ endpoint closures ($(1, 1)$ & $(1, 7)$)**: solved Mordell's equation $t^2 - 2 = a^3$ ($\iff a = -1, t = \pm 1$) via pure-integer $\mathbb{Z}[\alpha]$ unit descent, and proved $t^2 - 2 \neq 49 a^3$ for all integers $a, t$ | [040](erdos-364/notes/040.md) · [043](erdos-364/notes/043.md) |
@@ -45,7 +46,7 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 ## Conditional Proof Interfaces (`erdos-364/if/`)
 
-Strictly separated from the 100% unconditional entries `001`–`059`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **8 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, Truncated Vojta / Strong Bombieri–Lang, Minimal Four-Term Exception, and Effective Zilber–Pink; unreviewed):
+Strictly separated from the 100% unconditional entries `001`–`059`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **9 zero-dependency pure Lean 4.36.0 modules** building conditionally on external hypotheses matching `openai/math` (Effective `abc`, Sharp Higher `abc`, Truncated Vojta / Strong Bombieri–Lang, Minimal Four-Term Exception, and Effective Zilber–Pink; unreviewed) and the MIT-verified **Alpöge–Anonymous–Claude** `AbcInequalityRationals.Statement`:
 
 | Track | Scope | Status | Module |
 |---|---|---|---|
@@ -57,6 +58,7 @@ Strictly separated from the 100% unconditional entries `001`–`059`, [`erdos-36
 | **Direction E** | Erdős 1976 strong three-point power-gap (`x < (z - x)^(2e)`) & fixed-gap finiteness for all $g \ge 2$ | Verified | [P364StrongPowerGapFromOAI.lean](erdos-364/if/P364StrongPowerGapFromOAI.lean) |
 | **Direction G** | `openai/math` four-term exception and Effective Zilber–Pink statement interfaces (`OAI_MinimalFourTermException`, `OAI_EffectiveZilberPink`) with pure-Lean P364 bridge templates | Verified interface | [P364OAIZilberPinkInterface.lean](erdos-364/if/P364OAIZilberPinkInterface.lean) |
 | **Direction H** | OAI critical-bound `(ab)^2 < C` + unconditional Entry 030/040/041/043 sieve closed-loop template; Entry 040 and 043 proofs are embedded, and the new `SieveCoverage2 C` template removes the former `Entry040NoMordell` hypothesis | Verified | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean) |
+| **Direction I** | Direct alignment with Alpöge–Anonymous–Claude explicit rational `abc` (`tower 3 (12*n + 90)`, independently verified at [MIT](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) & bridged to Formal Conjectures via `ABCBridge.lean`): `x + 1 < (tower 3 126)^8`, finiteness, formal decidability, and `(ab)^2 < (tower 3 114)^3` | Verified | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean) |
 
 ## Repository Conventions
 
