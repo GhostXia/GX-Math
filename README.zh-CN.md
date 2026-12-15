@@ -12,12 +12,13 @@
 
 | 目录 | 问题 | 条目 | 形式化证明 | 状态 |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–060（+ 11 项 `if/`） | 无条件：Mathlib（`001`–`015`）+ 纯 Lean 4.36.0（`016`–`060`）；条件接口：[`if/`](erdos-364/if/README.zh-CN.md)（轨道 1 MIT：方向 I–J；轨道 2 `openai/math`：Core + A–H；外加独立的方向 K 校准） | 进行中 |
+| [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数 | 001–061（+ 11 项 `if/`） | 无条件：Mathlib（`001`–`015`）+ 纯 Lean 4.36.0（`016`–`061`）；条件接口：[`if/`](erdos-364/if/README.zh-CN.md)（轨道 1 MIT：方向 I–J；轨道 2 `openai/math`：Core + A–H；外加独立的方向 K 校准） | 进行中 |
 
 ## 阶段性核心成果
 
 | 日期 | 条目 / 轨道 | 阶段性成果 | 核心证明 |
 |---|---|---|---|
+| 2026-12-15 | `061` | **素数下标 Chebyshev 商 $W_p(y)$ 的统一素因子律与立方核锁**：对每个奇素数 $p$，任意素数 $q \ne p$ 若整除 $W_p(y)$ 则 $q \equiv \pm 1 \pmod{4p}$；$p \mid y$ 时精确 $p$-进赋值为 $1$（非平方、非立方、非强幂），并给出模 $8$ 二分律与 $p \equiv 3,5 \pmod 8$、偶 $y$ 的非平方推论；条件立方核素因子律、$p\equiv1,7\pmod8$ 时 $v \equiv 1 \pmod{8p}$ 且 $v=1 \lor v\ge8p+1$、$p\equiv3,5\pmod8$ 且偶 $y$ 时 $v\equiv5\pmod8$ 与 $v\ge4p-1$；在 $p=7$ 处回收 Entry 044 的 $28/56$ 同余（不重新证明其更强界 $v\ge113$）；不关闭端点分支 | [061](erdos-364/notes/061.zh-CN.md) · [ChebyshevWpPrimeLaw.lean](erdos-364/lean/pure/ChebyshevWpPrimeLaw.lean#L1512) |
 | 2026-12-15 | `060` | **无条件清空四条 $b = 29$ 端点分支 $(29,3),(29,9),(29,19),(29,21)$**：推广的纯整数 $\mathbb{Z}[\sqrt{58}]$ 类数 2 下降（通用引擎 + 自包含分支模块）；下降形式模 9 全部被排除；其余 $b = 29$ 分支与 $b = 5, 13, 17$ 仍阻塞；$b = 17$ 没有 $D = 34$ 引擎 | [060](erdos-364/notes/060.zh-CN.md) · [B29DescentBranches.lean](erdos-364/lean/pure/B29DescentBranches.lean#L1823) |
 | 2026-12-15 | `if/` 方向 I + H | **Entry 013 前向归约进入 `if/`，覆盖三/四闭环**：纯整数归约 `IsPowerfulTriple → CubePairSolution`（附 $(ab)^2 < (\mathrm{alpogeK}\,2)^3$）；桥接文件嵌入 Entry 059 与 Entry 060，并在不需要 `h013`/`Entry040NoMordell` 假设的情况下证明 `no_powerful_triple_of_coverage3`/`no_powerful_triple_of_coverage4` | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L1186) · [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L7656) · [覆盖四](erdos-364/if/P364SieveClosureBridge.lean#L9660) |
 | 2026-12-15 | `if/` 方向 J | **MIT Fields-`abc` 与平面曲线 Mordell 桥接（均无 FC 桥接）**：次数 2 的 `AbcInequalityFields` 推出方向 B 型界 `y^(6k-16) ≤ C^2 * 16^8`；`MordellPlaneCurves` 给出 $W_n(y)=u^2$（奇 $n\ge7$）与 $W_n(y)=v^3$（奇 $n\ge5$）的显式高度界与有限列表有限性，条件于显式的 `MITMordellRationalHeight`/`HasMordellPlaneData` 接口假设；亏格 1 的 $(1,17)/(1,23)$ Thue/端点曲线明确不在 Mordell 范围内 | [P364FromAlpogeMordellAndFields.lean](erdos-364/if/P364FromAlpogeMordellAndFields.lean#L885) |
@@ -45,7 +46,7 @@ flowchart TD
     C1["阶段 2A · MIT 独立复核陈述（if/ 轨道 1：方向 I & J）\n有理 abc 与 Entry 013 归约 · Fields abc 的 Chebyshev-Pell 界\nMordell 高度/有限性（亏格 >= 2；仅 #2/#20 有 FC 桥接）"]
     C2["阶段 2B · openai/math 接口群 (if/ Core + A–G)\n显式门槛、k >= 3 一致 Chebyshev 界、奇素数 F_p Vojta 界、强间距"]
     C3["阶段 2C · 独立显式 abc 校准（if/ 方向 K；非 MIT/OAI）\neps=1/4 时 K <= 8 或 eps=1/5 时 K <= 7 => 无三连（小 K abc 未证）\neps=1/4 时 K <= 56 => X <= 1e14 · 有限搜索 / 覆盖假设均显式保留"]
-    D["阶段 3 · 无条件筛法、分支清空与屏障 (lean/ 016–060)\n93 属障碍 + 338 局部障碍 · (1,1), (1,7), (5,1), (29,3), (29,9), (29,19), (29,21) 已清空\nW_3/W_5 立方排除 · 奇 W_n 非平方 (n <= 33) · b=1 认证至 10^13"]
+    D["阶段 3 · 无条件筛法、分支清空与屏障 (lean/ 016–061)\n93 属障碍 + 338 局部障碍 · (1,1), (1,7), (5,1), (29,3), (29,9), (29,19), (29,21) 已清空\nW_3/W_5 立方排除 · 奇 W_n 非平方 (n <= 33) · b=1 认证至 10^13 · W_p 素数律"]
     E["阶段 4 · 闭环验证桥 (if/ 方向 H & I)\nEntry 013 前向归约 + SieveCoverage4 (030/041/040/043/059/060) => 全局不存在"]
     F["当前剩余缺口\n将指数塔常数压低至可枚举范围，或建立覆盖幸存分支的统一结构下降"]
 
@@ -66,13 +67,14 @@ flowchart TD
 | **2A. MIT 独立复核陈述（`if/` 轨道 1）** | 条件于 MIT 复核陈述（仅 #2/#20 有 FC 桥接） | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) · [P364FromAlpogeMordellAndFields.lean](erdos-364/if/P364FromAlpogeMordellAndFields.lean#L885) |
 | **2B. 解析上界（`openai/math`）** | 条件于未审 `openai/math` | [`erdos-364/if/`](erdos-364/if/README.zh-CN.md)（Core + A–G） |
 | **2C. 显式 `abc` 校准（方向 K）** | 条件于小 $K$ 的 `abc`（非 MIT 复核、非 `openai/math`；有限搜索未证） | [P364ExplicitABCNonexistence.lean](erdos-364/if/P364ExplicitABCNonexistence.lean) |
-| **3. 筛法、分支清空与屏障** | 100% 无条件（`022`、`030`、`038`–`046`、`052`、`056`–`060`） | [030](erdos-364/notes/030.zh-CN.md) · [040](erdos-364/notes/040.zh-CN.md) · [043](erdos-364/notes/043.zh-CN.md) · [045](erdos-364/notes/045.zh-CN.md) · [057](erdos-364/notes/057.zh-CN.md) · [059](erdos-364/notes/059.zh-CN.md) · [060](erdos-364/notes/060.zh-CN.md) |
+| **3. 筛法、分支清空与屏障** | 100% 无条件（`022`、`030`、`038`–`046`、`052`、`056`–`061`） | [030](erdos-364/notes/030.zh-CN.md) · [040](erdos-364/notes/040.zh-CN.md) · [043](erdos-364/notes/043.zh-CN.md) · [045](erdos-364/notes/045.zh-CN.md) · [057](erdos-364/notes/057.zh-CN.md) · [059](erdos-364/notes/059.zh-CN.md) · [060](erdos-364/notes/060.zh-CN.md) · [061](erdos-364/notes/061.zh-CN.md) |
 | **4. 闭环验证桥** | 模板已证（覆盖三/四）；指数塔缺口仍开放 | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L9660) · [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L1186) |
 
 ## 最新进展时间线（近 10 条）
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
 |---|---|---|---|---|
+| 2026-12-15 | `erdos-364` | 061 | [素数下标 Chebyshev 商 $W_p(y)$ 的统一素因子律与立方核锁](erdos-364/notes/061.zh-CN.md) | [ChebyshevWpPrimeLaw.lean](erdos-364/lean/pure/ChebyshevWpPrimeLaw.lean) |
 | 2026-12-15 | `erdos-364` | 060 | [广义类数 2 二次下降引擎与四条 $b = 29$ 端点分支 $(29,3),(29,9),(29,19),(29,21)$ 的无条件清空](erdos-364/notes/060.zh-CN.md) | [B29DescentBranches.lean](erdos-364/lean/pure/B29DescentBranches.lean) |
 | 2026-12-15 | `erdos-364` | 059 | [基于纯整数 $\mathbb{Z}[\sqrt{10}]$ 类数 2 下降的 $(b, s) = (5, 1)$ 端点分支（$125 t^2 \neq a^3 + 2$）无条件完整求解](erdos-364/notes/059.zh-CN.md) | [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean) |
 | 2026-12-14 | `erdos-364` | 058 | [备用条件路线：$125 t^2 = a^3 + 2$ 的 $\mathbb{Z}[\sqrt{10}]$ 下降与无条件模 9 障碍](erdos-364/notes/058.zh-CN.md) | [B5S1Alternate.lean](erdos-364/lean/pure/B5S1Alternate.lean) |
@@ -82,12 +84,11 @@ flowchart TD
 | 2026-12-14 | `erdos-364` | 054 | [端点分支 $(b, s) = (1, 23)$ 方程 $t^2 - 2 = 529 a^3$ 的自包含下降、三次域范数重述与剩余 Thue 缺口](erdos-364/notes/054.zh-CN.md) | [B1S23Complete.lean](erdos-364/lean/pure/B1S23Complete.lean) |
 | 2026-12-14 | `erdos-364` | 053 | [端点分支 $(b, s) = (1, 17)$ 的部分结构归约：自包含下降、三次环范数恒等式与两个剩余 Thue 方程](erdos-364/notes/053.zh-CN.md) | [B1S17Complete.lean](erdos-364/lean/pure/B1S17Complete.lean) |
 | 2026-12-14 | `erdos-364` | 052 | [更高次奇 Chebyshev 商的 Runge 型平方夹逼：$W_{15}, W_{17}, W_{19}, W_{21}$ 在 $\lvert y \rvert \ge 2$ 时永不为平方数](erdos-364/notes/052.zh-CN.md) | [ChebyshevOddSquareGeneral.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral.lean) |
-| 2026-12-14 | `erdos-364` | 051 | [纯整数 Thue 引擎的可复用三次整环 / 范数 / Cholesky 证书模板](erdos-364/notes/051.zh-CN.md) | [CubicThueEngine.lean](erdos-364/lean/pure/CubicThueEngine.lean) |
 
 
 ## 条件证明接口进展（`erdos-364/if/`）
 
-与 100% 无条件的 `001`–`060` 项严格隔离，[`erdos-364/if/`](erdos-364/if/README.zh-CN.md) 现已包含 **11 个零依赖纯 Lean 4.36.0 模块**：两条外部桥接轨道——MIT 独立复核的 **Alpöge–Anonymous–Claude** 已发布陈述（方向 I–J；仅 `AbcInequalityRationals` 与 `ExtendedRiemannHypothesis` 有 FC 桥接）与未经同行评审的 `openai/math` 假设（Core + 方向 A–H）——外加独立的显式小常数 `abc` 校准接口（方向 K；既非 MIT 复核也非 `openai/math`）：
+与 100% 无条件的 `001`–`061` 项严格隔离，[`erdos-364/if/`](erdos-364/if/README.zh-CN.md) 现已包含 **11 个零依赖纯 Lean 4.36.0 模块**：两条外部桥接轨道——MIT 独立复核的 **Alpöge–Anonymous–Claude** 已发布陈述（方向 I–J；仅 `AbcInequalityRationals` 与 `ExtendedRiemannHypothesis` 有 FC 桥接）与未经同行评审的 `openai/math` 假设（Core + 方向 A–H）——外加独立的显式小常数 `abc` 校准接口（方向 K；既非 MIT 复核也非 `openai/math`）：
 
 | 方向 | 涵盖内容 | 状态 | 模块 |
 |---|---|---|---|

@@ -8,17 +8,17 @@
 
 下表每一条都是 Lean 4 定理，零 `sorry`，公理足迹仅包含标准公理（`propext`、`Classical.choice`、`Quot.sound`）：
 - **001–015 项** 位于固定版本 Mathlib 的 Lake 工程中：[`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.zh-CN.md) 与 [`lean/pell-descent/`](lean/pell-descent/README.zh-CN.md)。
-- **016–060 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
+- **016–061 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
 
 这些条目是朝向猜想的部分结果——归约、正规形、障碍与认证界——而不是对猜想本身的证明。每篇笔记记录候选原创成果，学术优先权尚未核实。
 
 ## 目录结构
 
-- `notes/` — 双语研究笔记（`004`–`060`）
+- `notes/` — 双语研究笔记（`004`–`061`）
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
-- `lean/pure/` — 第 `016`–`060` 项的零依赖纯 Lean 4.36.0 模块
-- `if/` — 条件证明接口目录（11 个模块：MIT 复核 Alpöge–Claude 轨道 1、未审 `openai/math` 轨道 2 与独立显式 `abc` 校准；见 [`if/README.zh-CN.md`](if/README.zh-CN.md)，与无条件的 `001`–`060` 项严格隔离）
+- `lean/pure/` — 第 `016`–`061` 项的零依赖纯 Lean 4.36.0 模块
+- `if/` — 条件证明接口目录（11 个模块：MIT 复核 Alpöge–Claude 轨道 1、未审 `openai/math` 轨道 2 与独立显式 `abc` 校准；见 [`if/README.zh-CN.md`](if/README.zh-CN.md)，与无条件的 `001`–`061` 项严格隔离）
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
@@ -33,6 +33,7 @@
 
 - **奇数 $W_n$ 的一致单平移 Runge：NO-GO（2026-12-15）。** 精确整数探测（[`chebyshev_odd_runge_uniform_probe.py`](tools/chebyshev_odd_runge_uniform_probe.py)，未在 Lean 中形式化）对所有测试到的奇数 $n\le101$ 验证了闭式：最小缩放为 $m_n=2^{K(n)}$，其中 $K(n)=\max(0,4\lfloor k/2\rfloor-s_2(\lfloor k/2\rfloor)-k)\approx(n-1)/2$（$n=2k+1$）；无穷远处强制的平移为 $c_n=0$（$n\equiv1,7\pmod8$）与 $c_n=-1$（$n\equiv3,5\pmod8$）；正性阈值 $y_0(n)$ 关于 $n$ 指数增长（例如 $y_0(47)=43171$、$y_0(49)=118$、$y_0(99)\approx4\times10^{12}$）。在 $y=2$ 处所需平移 $\delta_2(n)$ 仅在 $n=3,5,7,9,11,13,17,21$ 时等于 $c_n$；50 个测试到的奇数 $n\le101$ 中有 42 个失败，且 $\lvert\delta_2(n)\rvert$ 指数增长。因此不存在对全部 $\lvert y\rvert\ge2$ 一致有效的单平移纯整数多项式夹逼，小 $y$ 例外集是指数级的。这只是对该方法的 NO-GO：有限范围结果 [046](notes/046.zh-CN.md)、[052](notes/052.zh-CN.md)、[057](notes/057.zh-CN.md)（$n\le33$）仍然有效，也不为非证明新增编号条目。详见 [057](notes/057.zh-CN.md)。
 - **ProofMesh 节点 `micro_e2a7a43c6d5f46f1957ffcb470daf200_1` 是分支引理，而非一致非平方定理。** 在 p364 结构假设下、对素数指标 $p=2n+1\mid x$，它排除 $v_p(W_p)=1$ 且余因子 $W_p/p$ 为平方的情形（等价于 $W_p=p\,m$，$m$ 为平方且 $p\nmid m$）。它对 $W_p$ 为平方、$p\nmid x$ 分支、合数奇指标或任意 $\lvert y\rvert\ge2$ 均无结论；其兄弟节点 `_2` 仍开放。因此它不能挽救一致 Runge 路线。
+- **通用素数 Chebyshev 律（Entry 061）不是平方/立方分类。** 对每个奇素数 $p$，[`chebW_prime_factor_mod4p`](lean/pure/ChebyshevWpPrimeLaw.lean#L1512) 迫使每个整除 $W_p(y)$ 的素数 $q\ne p$ 满足 $q\equiv\pm1\pmod{4p}$；当 $p\mid y$ 时该商非平方、非立方、非强幂；当 $p\nmid y$ 时，文件约束素因子，并在 $W_p(y)=u^2v^3$、$v>0$ 下约束立方核（$p\equiv1,7\pmod8$ 时 $v\equiv1\pmod{8p}$ 且 $v=1$ 或 $v\ge8p+1$；$p\equiv3,5\pmod8$ 且 $y$ 为偶时 $v\equiv5\pmod8$ 且 $v\ge4p-1$）。它不判定 $p\nmid y$ 分支中 $W_p(y)$ 的平方或立方值，不覆盖合数指标，也不能挽救一致 Runge 路线。在 $p=7$ 处，它回收 Entry 044 的 $28/56$ 同余，但不包含其更强的 $v\ge113$ 界；见 [061](notes/061.zh-CN.md)。
 - **`if/` 中 MIT/Formal Conjectures 桥接范围。** 41 条 MIT 陈述中只有 `AbcInequalityRationals.Statement`（#2）与 `ExtendedRiemannHypothesis.Statement`（#20）有 MIT Formal Conjectures 桥接（`ABCBridge.lean`、`ERHBridge.lean`）；`if/` 使用的另外五条 MIT 目标——`AbcInequalityFields`、`MordellPlaneCurves`、`EffectiveMordellSharp`、`SzpiroConjectureSharp`、`UniformMordellCountSharp`——**没有** FC 桥接。未解的 $(b,s)=(1,17)$ 与 $(1,23)$ 端点/Thue 曲线为亏格 1，不在 `MordellPlaneCurves` 范围（$2\le g$）内；亏格界只覆盖奇数 $n\ge7$ 的 $u^2=W_n(y)$ 与奇数 $n\ge5$ 的 $v^3=W_n(y)$。详见 [`if/README.zh-CN.md`](if/README.zh-CN.md)。
 
 - **小常数显式 `abc` 与有限搜索均未证明（方向 K）。** `if/P364ExplicitABCNonexistence.lean` 的显式 `abc` 校准条件于小常数幂形式假设 `ExplicitAbcAt p q K`；小 $K$ 未被证明，MIT 定理只给出指数塔常数（$\varepsilon=1/4$ 时为 `tower 3 126`），Baker (2004) 也达不到所需阈值。有限搜索 $X\le10^{14}$ 在本仓库中未被证明（只有 Entry 022 的 $b=1$、$X\le10^{13}$ 界）。Entry 030/041/040/043/059 本身——即使加上桥接中 `SieveCoverage4` 的 Entry 060——也**不能**给出 $(ab)^2\le900$ 甚至 $(ab)^2<225$ 的端点级覆盖：`(7,1,617,11427)`（$X=130{,}576{,}328$，见证 29）与 `(3,5,715893,332717)`（$X=13{,}837{,}575{,}261{,}124$，见证 19）都是真实 `CubePairData` 且中项非强幂；排除析取在 $C\le49$ 时空洞、对每个 $C>49$ 都失效，Entry 040 只排除 $(b,s)=(1,1)$。$(ab)^2<225$ 的关闭假设三个显式前提——`ExplicitAbcAt 1 3 6`、`ExplicitAbcAt 1 4 42` 与 Entry 022——而不是单独的 Entry 040。详见 [`if/README.zh-CN.md`](if/README.zh-CN.md)。
@@ -101,3 +102,4 @@
 | 058 | [备用条件路线：$125 t^2 = a^3 + 2$ 的 $\mathbb{Z}[\sqrt{10}]$ 下降与无条件模 9 障碍](notes/058.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b5_s1_no_solution_of_cubeDescent](lean/pure/B5S1Alternate.lean#L406) |
 | 059 | [基于纯整数 $\mathbb{Z}[\sqrt{10}]$ 类数 2 下降的 $(b, s) = (5, 1)$ 端点分支（$125 t^2 \neq a^3 + 2$）无条件完整求解](notes/059.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b5_s1_no_solution](lean/pure/B5S1Unconditional.lean#L1179) |
 | 060 | [广义类数 2 二次下降引擎与四条 $b = 29$ 端点分支 $(29,3),(29,9),(29,19),(29,21)$ 的无条件清空](notes/060.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b29_small_branches_no_solution](lean/pure/B29DescentBranches.lean#L1823) |
+| 061 | [素数下标 Chebyshev 商 $W_p(y)$ 的统一素因子律与立方核锁](notes/061.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebW_prime_factor_mod4p](lean/pure/ChebyshevWpPrimeLaw.lean#L1512) |
