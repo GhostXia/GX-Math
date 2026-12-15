@@ -3033,6 +3033,827 @@ theorem hgcd0_of_scalars {B w x0 A Bz C Dv a x0g c_r c0 : Int}
     exact ⟨⟨1, (Int.mul_one w).symm⟩, ⟨0, (Int.mul_zero w).symm⟩⟩
   exact hgcd_of_shortest hw ha0 hdet hzz hzu hc hg0 hLspan
 
+/-! ## Block E: Complete Unconditional Proof of Lemma 16.2 (`two_lattice_factorization`) -/
+
+private theorem gcd_w_2x0_c_r_general {d b M D E w x0 c_r : Int}
+    (hd : d = 1 ∨ d = 2)
+    (hDE : M = D * D * (E * E * E)) (hw : w = d * D * E)
+    (hbodd_d2 : d = 2 → ¬ (2 : Int) ∣ b) (hModd : ¬ (2 : Int) ∣ M)
+    (hx0even : d = 2 → (2 : Int) ∣ x0)
+    (hcop1 : ∀ g : Int, g ∣ x0 → g ∣ M → g = 1 ∨ g = -1)
+    (hc : x0 * x0 + d * b = w * c_r) :
+    ∀ g : Int, g ∣ w → g ∣ 2 * x0 → g ∣ c_r → g = 1 ∨ g = -1 := by
+  rcases hd with rfl | rfl
+  · intro g hgw hg2x _
+    have hw1 : w = D * E := by rw [hw]; grind
+    have hgDE : g ∣ D * E := by rwa [hw1] at hgw
+    have hgM : g ∣ M := by
+      rw [hDE]
+      have heq : D * D * (E * E * E) = (D * E) * (D * (E * E)) := by grind
+      rw [heq]; exact Int.dvd_mul_of_dvd_left hgDE
+    have hg_odd : ¬ (2 : Int) ∣ g := not_two_dvd_of_dvd_odd hgM hModd
+    have hgx0 : g ∣ x0 := odd_dvd_x0 hg_odd hg2x
+    exact hcop1 g hgx0 hgM
+  · exact gcd_w_2x0_c_r (Or.inr rfl) hDE hw (hbodd_d2 rfl) hModd hx0even hcop1 hc
+
+private theorem poly_d1_g3 (b D M w x0 q_M : Int)
+    (hb_eq : b = M * q_M - x0 * x0) (hDM : D * M = w * w * w) :
+    smul D (unitG b x0 * unitG b x0 * unitG b x0) =
+    smul (4 * x0 * x0) (smul D (unitG b x0)) -
+    smul (q_M * w) (ofInt (w * w) * unitG b x0) -
+    smul (2 * x0 * q_M) (ofInt (w * w * w)) := by
+  dsimp only [unitG]
+  apply QElem.ext <;> dsimp [QElem.sub, QElem.smul, QElem.ofInt, QElem.mul]
+  · change D * ((x0 * x0 - b * 1 * 1) * x0 - b * (x0 * 1 + 1 * x0) * 1) =
+      4 * x0 * x0 * (D * x0) - q_M * w * (w * w * x0 - b * 0 * 1) - 2 * x0 * q_M * (w * w * w)
+    rw [hb_eq, ← hDM]; grind
+  · change D * ((x0 * x0 - b * 1 * 1) * 1 + (x0 * 1 + 1 * x0) * x0) =
+      4 * x0 * x0 * (D * 1) - q_M * w * (w * w * 1 + 0 * x0) - 2 * x0 * q_M * 0
+    rw [hb_eq]; grind
+
+private theorem poly_d1_final (b D M w x0 h k : Int)
+    (hDM : D * M = w * w * w) (hx : h * x0 = 1 + k * M) :
+    smul D (⟨1, h⟩ : QElem b) =
+    smul (-k) (ofInt (w * w * w)) + smul 1 (smul (h * D) (unitG b x0)) := by
+  dsimp only [unitG]
+  apply QElem.ext <;> dsimp [QElem.add, QElem.smul, QElem.ofInt]
+  · change D * 1 = -k * (w * w * w) + 1 * (h * D * x0)
+    rw [← hDM]; grind
+  · change D * h = -k * 0 + 1 * (h * D * 1)
+    grind
+
+/-- Step B (d = 1): `D * β = D * ⟨1, h⟩` lies in `L^3` (`InLcube b w x0`). -/
+theorem D_beta_mem_L3_d1 {b h M D E w x0 k : Int}
+    (_hD : 0 < D) (_hE : 0 < E)
+    (_hM : M = b * h * h + 1) (hDE : M = D * D * (E * E * E))
+    (hw : w = D * E)
+    (hx : h * x0 = 1 + k * M)
+    (hM_dvd : M ∣ x0 * x0 + b)
+    (hModd : ¬ (2 : Int) ∣ M) :
+    InLcube b w x0 (smul D (⟨1, h⟩ : QElem b)) := by
+  have hw2_M : w * w ∣ M := ⟨E, by rw [hw, hDE]; grind⟩
+  have hM_odd_eq : M = 2 * (M / 2) + 1 := by
+    have h0 := Int.emod_nonneg M (by omega : (2 : Int) ≠ 0)
+    have hlt := Int.emod_lt_of_pos M (by omega : (0 : Int) < 2)
+    have hne : M % 2 ≠ 0 := fun hz => hModd ((Int.dvd_iff_emod_eq_zero).mpr hz)
+    omega
+  have hcop : Coprime (w * w) (4 * x0 * x0) := by
+    intro g hgw2 hg4x
+    have hgM : g ∣ M := Int.dvd_trans hgw2 hw2_M
+    rcases hgM with ⟨kgM, hkgM⟩
+    rcases hg4x with ⟨kg4, hkg4⟩
+    let inv2 : Int := M / 2 + 1
+    have h2inv : 2 * inv2 - 1 = M := by dsimp [inv2]; omega
+    have h1 : (4 * x0 * x0) * (h * h * inv2 * inv2) - 1 =
+        M * ((h * x0 + 1) * k * (4 * inv2 * inv2) + (2 * inv2 + 1)) := by
+      have hx' : h * x0 - 1 = k * M := by omega
+      grind
+    have hg1 : g ∣ 1 := by
+      refine ⟨kg4 * (h * h * inv2 * inv2) -
+              kgM * ((h * x0 + 1) * k * (4 * inv2 * inv2) + (2 * inv2 + 1)), ?_⟩
+      grind
+    exact int_dvd_one hg1
+  rcases coprime_bezout hcop with ⟨p_b, q_b, hpq_b⟩
+  rcases hM_dvd with ⟨q_M, hq_M⟩
+  have hDM : D * M = w * w * w := by rw [hw, hDE]; grind
+  let c0 : Int := -k + h * (2 * x0 * q_b * q_M)
+  let c1 : Int := h * (p_b * D + q_b * q_M * w)
+  let c3 : Int := h * (q_b * D)
+  refine ⟨c0, c1, 0, c3, ?_⟩
+  let gL : QElem b := unitG b x0
+  have hg3_id := poly_d1_g3 b D M w x0 q_M (by omega) hDM
+  have hRHS_eq :
+      smul c0 (ofInt (w * w * w)) +
+      smul c1 (mul (ofInt (w * w)) gL) +
+      smul 0 (mul (ofInt w) (mul gL gL)) +
+      smul c3 (mul (mul gL gL) gL) =
+      smul (-k + h * (2 * x0 * q_b * q_M)) (ofInt (w * w * w)) +
+      smul (h * (p_b * D + q_b * q_M * w)) (ofInt (w * w) * gL) +
+      smul (h * q_b) (smul D (gL * gL * gL)) := by
+    dsimp only [c0, c1, c3]; z_ring
+  rw [hRHS_eq, hg3_id]
+  have hcomb :
+      smul (-k + h * (2 * x0 * q_b * q_M)) (ofInt (w * w * w)) +
+      smul (h * (p_b * D + q_b * q_M * w)) (ofInt (w * w) * gL) +
+      smul (h * q_b) (smul (4 * x0 * x0) (smul D gL) -
+        smul (q_M * w) (ofInt (w * w) * gL) -
+        smul (2 * x0 * q_M) (ofInt (w * w * w))) =
+      smul (-k) (ofInt (w * w * w)) +
+      smul (p_b * (w * w) + q_b * (4 * x0 * x0)) (smul (h * D) gL) := by
+    z_ring
+  rw [hcomb, hpq_b]
+  exact poly_d1_final b D M w x0 h k hDM hx
+
+private theorem poly_d2_E1 (b b' D E M w : Int)
+    (hb_eq : b = 2 * b' + 1) (hw : w = 2 * D * E) (hDE : M = D * D * (E * E * E)) :
+    smul (-b') (ofInt (B := 2 * b) w * ofInt w * ofInt w) -
+      (⟨0, D * E⟩ : QElem (2 * b)) * ⟨0, D * E⟩ * ofInt w =
+    ofInt (4 * D * M) := by
+  rw [hw, hDE]
+  apply QElem.ext <;> dsimp [QElem.sub, QElem.smul, QElem.ofInt, QElem.mul]
+  · change (-b') * ((2 * D * E * (2 * D * E) - 2 * b * 0 * 0) * (2 * D * E) -
+        2 * b * (2 * D * E * 0 + 0 * (2 * D * E)) * 0) -
+      ((0 * 0 - 2 * b * (D * E) * (D * E)) * (2 * D * E) -
+        2 * b * (0 * (D * E) + D * E * 0) * 0) =
+      4 * D * (D * D * (E * E * E))
+    rw [hb_eq]; grind
+  · change (-b') * ((2 * D * E * (2 * D * E) - 2 * b * 0 * 0) * 0 +
+        (2 * D * E * 0 + 0 * (2 * D * E)) * (2 * D * E)) -
+      ((0 * 0 - 2 * b * (D * E) * (D * E)) * 0 +
+        (0 * (D * E) + D * E * 0) * (2 * D * E)) = 0
+    grind
+
+private theorem poly_d2_E2 (b b' D E w x0 : Int)
+    (hb_eq : b = 2 * b' + 1) (hw : w = 2 * D * E) :
+    smul (-b') (ofInt (B := 2 * b) w * ofInt w * unitG (2 * b) x0) -
+      (⟨0, D * E⟩ : QElem (2 * b)) * ⟨0, D * E⟩ * unitG (2 * b) x0 =
+    smul (2 * D * D * E * E) (unitG (2 * b) x0) := by
+  rw [hw]
+  dsimp only [unitG]
+  apply QElem.ext <;> dsimp [QElem.sub, QElem.smul, QElem.ofInt, QElem.mul]
+  · change (-b') * ((2 * D * E * (2 * D * E) - 2 * b * 0 * 0) * x0 -
+        2 * b * (2 * D * E * 0 + 0 * (2 * D * E)) * 1) -
+      ((0 * 0 - 2 * b * (D * E) * (D * E)) * x0 -
+        2 * b * (0 * (D * E) + D * E * 0) * 1) =
+      2 * D * D * E * E * x0
+    rw [hb_eq]; grind
+  · change (-b') * ((2 * D * E * (2 * D * E) - 2 * b * 0 * 0) * 1 +
+        (2 * D * E * 0 + 0 * (2 * D * E)) * x0) -
+      ((0 * 0 - 2 * b * (D * E) * (D * E)) * 1 +
+        (0 * (D * E) + D * E * 0) * x0) =
+      2 * D * D * E * E * 1
+    rw [hb_eq]; grind
+
+private theorem poly_d2_g3 (b D E M x0 mu q_M : Int)
+    (hmu : x0 = 2 * mu) (h2b_eq : 2 * b = 2 * M * q_M - 4 * mu * mu)
+    (hDE : M = D * D * (E * E * E)) :
+    smul D (unitG (2 * b) x0 * unitG (2 * b) x0 * unitG (2 * b) x0) =
+    smul (8 * mu * mu) (smul (2 * D) (unitG (2 * b) x0)) -
+    smul (q_M * D * E) (smul (2 * D * D * E * E) (unitG (2 * b) x0)) -
+    smul (2 * mu * q_M) (ofInt (4 * D * M)) := by
+  dsimp only [unitG]
+  apply QElem.ext <;> dsimp [QElem.sub, QElem.smul, QElem.ofInt, QElem.mul]
+  · change D * ((x0 * x0 - 2 * b * 1 * 1) * x0 - 2 * b * (x0 * 1 + 1 * x0) * 1) =
+      8 * mu * mu * (2 * D * x0) - q_M * D * E * (2 * D * D * E * E * x0) -
+      2 * mu * q_M * (4 * D * M)
+    rw [hmu, h2b_eq, hDE]; grind
+  · change D * ((x0 * x0 - 2 * b * 1 * 1) * 1 + (x0 * 1 + 1 * x0) * x0) =
+      8 * mu * mu * (2 * D * 1) - q_M * D * E * (2 * D * D * E * E * 1) -
+      2 * mu * q_M * 0
+    rw [hmu, h2b_eq, hDE]; grind
+
+private theorem poly_d2_final (b D M x0 mu h k' : Int)
+    (hmu : x0 = 2 * mu) (hmu_inv : h * mu - 1 = k' * M) :
+    smul D (⟨4, 2 * h⟩ : QElem (2 * b)) =
+    smul (-k') (ofInt (4 * D * M)) + smul 1 (smul (2 * D * h) (unitG (2 * b) x0)) := by
+  dsimp only [unitG]
+  apply QElem.ext <;> dsimp [QElem.add, QElem.smul, QElem.ofInt]
+  · change D * 4 = -k' * (4 * D * M) + 1 * (2 * D * h * x0)
+    rw [hmu]; grind
+  · change D * (2 * h) = -k' * 0 + 1 * (2 * D * h * 1)
+    grind
+
+/-- Step B (d = 2): `D * β = D * ⟨4, 2 * h⟩` lies in `L^3` (`InLcube (2 * b) w x0`). -/
+theorem D_beta_mem_L3_d2 {b h M D E w x0 k : Int}
+    (_hD : 0 < D) (_hE : 0 < E)
+    (_hM : M = b * h * h + 2) (hDE : M = D * D * (E * E * E))
+    (hw : w = 2 * D * E)
+    (hx : h * x0 = 2 + k * M)
+    (h2M_dvd : 2 * M ∣ x0 * x0 + 2 * b)
+    (hx0even : (2 : Int) ∣ x0)
+    (hbodd : ¬ (2 : Int) ∣ b)
+    (hModd : ¬ (2 : Int) ∣ M)
+    (hk_even : (2 : Int) ∣ k) :
+    InLcube (2 * b) w x0 (smul D (⟨4, 2 * h⟩ : QElem (2 * b))) := by
+  rcases hx0even with ⟨mu, hmu⟩
+  rcases hk_even with ⟨k', hk'⟩
+  rcases h2M_dvd with ⟨q_M, hq_M⟩
+  have hb_odd_eq : b = 2 * (b / 2) + 1 := by
+    have h0 := Int.emod_nonneg b (by omega : (2 : Int) ≠ 0)
+    have hlt := Int.emod_lt_of_pos b (by omega : (0 : Int) < 2)
+    have hne : b % 2 ≠ 0 := fun hz => hbodd ((Int.dvd_iff_emod_eq_zero).mpr hz)
+    omega
+  let b' : Int := b / 2
+  have hb_eq : b = 2 * b' + 1 := hb_odd_eq
+  have hmu_inv : h * mu - 1 = k' * M := by
+    have h1 : 2 * (h * mu - 1) = 2 * (k' * M) := by rw [hmu, hk'] at hx; grind
+    exact Int.eq_of_mul_eq_mul_left (by omega) h1
+  have hcop : Coprime (D * E * E) (8 * mu * mu) := by
+    intro g hgDE2 hg8mu2
+    have hgM : g ∣ M := by
+      rcases hgDE2 with ⟨t, ht⟩
+      exact ⟨D * E * t, by rw [hDE]; grind⟩
+    have hg_odd : ¬ (2 : Int) ∣ g := not_two_dvd_of_dvd_odd hgM hModd
+    rcases hgM with ⟨kgM, hkgM⟩
+    rcases hg8mu2 with ⟨kg8, hkg8⟩
+    have hg8 : g ∣ 8 := by
+      refine ⟨kg8 * (h * h) - 8 * kgM * k' * (h * mu + 1), ?_⟩
+      grind
+    have hg4 : g ∣ 4 := odd_dvd_x0 hg_odd (by rcases hg8 with ⟨t, ht⟩; exact ⟨t, by grind⟩)
+    have hg2 : g ∣ 2 := odd_dvd_x0 hg_odd (by rcases hg4 with ⟨t, ht⟩; exact ⟨t, by grind⟩)
+    have hg1 : g ∣ 1 := odd_dvd_x0 hg_odd (by rcases hg2 with ⟨t, ht⟩; exact ⟨t, by grind⟩)
+    exact int_dvd_one hg1
+  rcases coprime_bezout hcop with ⟨p_b, q_b, hpq_b⟩
+  let C_4DM : Int := -k' + h * (2 * q_b * mu * q_M)
+  let C_DE2 : Int := h * (p_b + q_b * q_M * D * E)
+  let C_g3  : Int := h * (q_b * D)
+  let c0 : Int := -C_4DM * b' - C_4DM * (mu * mu)
+  let c1 : Int := C_4DM * (2 * mu * D * E) - C_DE2 * b' - C_DE2 * (mu * mu)
+  let c2 : Int := -C_4DM * (D * E * D * E) + C_DE2 * (2 * mu * D * E)
+  let c3 : Int := -C_DE2 * (D * E * D * E) + C_g3
+  refine ⟨c0, c1, c2, c3, ?_⟩
+  have h2b_eq : 2 * b = 2 * M * q_M - 4 * mu * mu := by rw [hmu] at hq_M; grind
+  let uω : QElem (2 * b) := ⟨0, D * E⟩
+  let gL : QElem (2 * b) := unitG (2 * b) x0
+  have huω_eq : uω = smul (D * E) gL - smul mu (ofInt w) := by
+    dsimp only [uω, gL, unitG]
+    rw [hmu, hw]; z_ring
+  have hE1 := poly_d2_E1 b b' D E M w hb_eq hw hDE
+  have hE2 := poly_d2_E2 b b' D E w x0 hb_eq hw
+  have hg3_id := poly_d2_g3 b D E M x0 mu q_M hmu h2b_eq hDE
+  have hRHS_eq :
+      smul c0 (ofInt (w * w * w)) +
+      smul c1 (mul (ofInt (w * w)) gL) +
+      smul c2 (mul (ofInt w) (mul gL gL)) +
+      smul c3 (mul (mul gL gL) gL) =
+      smul C_4DM (smul (-b') (ofInt w * ofInt w * ofInt w) - uω * uω * ofInt w) +
+      smul C_DE2 (smul (-b') (ofInt w * ofInt w * gL) - uω * uω * gL) +
+      smul (h * q_b) (smul D (gL * gL * gL)) := by
+    rw [huω_eq]
+    dsimp only [c0, c1, c2, c3, C_g3]
+    z_ring
+  rw [hRHS_eq, hE1, hE2, hg3_id]
+  have hcomb :
+      smul C_4DM (ofInt (4 * D * M)) +
+      smul C_DE2 (smul (2 * D * D * E * E) gL) +
+      smul (h * q_b) (smul (8 * mu * mu) (smul (2 * D) gL) -
+        smul (q_M * D * E) (smul (2 * D * D * E * E) gL) -
+        smul (2 * mu * q_M) (ofInt (4 * D * M))) =
+      smul (-k') (ofInt (4 * D * M)) +
+      smul (p_b * (D * E * E) + q_b * (8 * mu * mu)) (smul (2 * D * h) gL) := by
+    dsimp only [C_4DM, C_DE2]
+    z_ring
+  rw [hcomb, hpq_b]
+  exact poly_d2_final b D M x0 mu h k' hmu hmu_inv
+
+private theorem inJbarSq_of_conj_mul {B a x c : Int} (hdisc : x * x + B = a * c)
+    {j1 j2 : QElem B} (h1 : InLat B a x j1) (h2 : InLat B a x j2) :
+    InJbarSq B a x (conj j1 * conj j2) := by
+  rcases h1 with ⟨k1, hk1⟩
+  rcases h2 with ⟨k2, hk2⟩
+  constructor
+  · refine ⟨a * k1 * k2 - c * j1.im * j2.im, ?_⟩
+    simp only [mul, conj, HMul.hMul, Mul.mul]; grind
+  · refine ⟨2 * x * k1 * k2 + c * (k1 * j2.im + k2 * j1.im), ?_⟩
+    simp only [mul, conj, HMul.hMul, Mul.mul]; grind
+
+private theorem inJcube_of_mul3 {B a x : Int}
+    {j1 j2 j3 : QElem B} (h1 : InLat B a x j1) (h2 : InLat B a x j2) (h3 : InLat B a x j3) :
+    InJcube B a x (j1 * j2 * j3) := by
+  rcases h1 with ⟨k1, hk1⟩
+  rcases h2 with ⟨k2, hk2⟩
+  rcases h3 with ⟨k3, hk3⟩
+  refine ⟨k1 * k2 * k3,
+          k1 * k2 * j3.im + k1 * j2.im * k3 + j1.im * k2 * k3,
+          k1 * j2.im * j3.im + j1.im * k2 * j3.im + j1.im * j2.im * k3,
+          j1.im * j2.im * j3.im, ?_⟩
+  dsimp only [unitG]
+  apply QElem.ext <;>
+    simp only [smul, ofInt, add, mul, HAdd.hAdd, Add.add, HMul.hMul, Mul.mul] <;>
+    grind
+
+private theorem mul_left_cancel_qelem {B : Int} (hB : 0 < B) {a z w : QElem B} (ha : a ≠ 0)
+    (h : a * z = a * w) : z = w := by
+  have hna : norm a ≠ 0 := fun h0 => ha ((norm_eq_zero_iff hB a).mp h0)
+  have h2 : conj a * (a * z) = conj a * (a * w) := congrArg (conj a * ·) h
+  rw [← mul_assoc, ← mul_assoc, mul_comm (conj a) a, mul_conj, ofInt_mul, ofInt_mul] at h2
+  exact smul_cancel hna h2
+
+/-- Helper: given `z' ∈ L'` with `norm z' = w * a` and `z' * conj u' = smul w (x + ω)` (so
+    every `l ∈ L'` lifts to `j ∈ J = Lat(a, x)` via `z' * conj l = smul w j`), lift
+    `β' ∈ L'^2` and `D * β' ∈ L'^3` to `t ∈ J^3`, `s ∈ J̄^2` satisfying `t^2 * s^3 = d * a^6 * α'`. -/
+private theorem assemble_two_lattice {d B a x c w D E : Int}
+    (hd : d = 1 ∨ d = 2) (hB : 0 < B) (hw : 0 < w) (hD : 0 < D) (hE : 0 < E)
+    (hred : ReducedQuadParam B a x c)
+    (hbodd_d2 : d = 2 → ∃ b : Int, B = 2 * b ∧ b = 2 * (b / 2) + 1)
+    (z' gL' α' β' : QElem B)
+    (hβ' : β' = smul d α')
+    (hnorm_z' : norm z' = w * a)
+    (hnorm_β' : norm β' = d * d * d * (D * D * (E * E * E)))
+    (hw_eq : w = d * D * E)
+    (hJ1 : ∃ j1 : QElem B, InLat B a x j1 ∧ z' * ofInt w = smul w j1)
+    (hJ2 : ∃ j2 : QElem B, InLat B a x j2 ∧ z' * conj gL' = smul w j2)
+    (hβ_L2 : ∃ A Bq C : Int, β' =
+      smul A (ofInt w * ofInt w) + smul Bq (ofInt w * gL') + smul C (gL' * gL'))
+    (hDβ_L3 : ∃ c0 c1 c2 c3 : Int, smul D β' =
+      smul c0 (ofInt (w * w * w)) +
+      smul c1 (mul (ofInt (w * w)) gL') +
+      smul c2 (mul (ofInt w) (mul gL' gL')) +
+      smul c3 (mul (mul gL' gL') gL')) :
+    ∃ t s : QElem B,
+      InJcube B a x t ∧
+      InIJbarSq B d a x s ∧
+      t * t * (s * s * s) = smul (d * a * a * a * a * a * a) α' ∧
+      norm t = a * a * a * D ∧
+      norm s = d * a * a * E := by
+  have hdisc : x * x + B = a * c := by have := hred.2.2.2.2.1; omega
+  have ha_pos : 0 < a := by have := hred.1; omega
+  have hd_pos : 0 < d := by rcases hd with rfl | rfl <;> omega
+  rcases hJ1 with ⟨j1, hj1, he1⟩
+  rcases hJ2 with ⟨j2, hj2, he2⟩
+  rcases hβ_L2 with ⟨A, Bq, C, hβ_eq⟩
+  rcases hDβ_L3 with ⟨c0, c1, c2, c3, hDβ_eq⟩
+  -- Construct t ∈ J^3 and s ∈ J̄^2
+  let t : QElem B :=
+    smul c0 (j1 * j1 * j1) + smul c1 (j1 * j1 * j2) +
+    smul c2 (j1 * j2 * j2) + smul c3 (j2 * j2 * j2)
+  let s : QElem B :=
+    smul A (conj j1 * conj j1) + smul Bq (conj j1 * conj j2) + smul C (conj j2 * conj j2)
+  have ht_in : InJcube B a x t := by
+    dsimp only [t]
+    exact inSpan4_add (inSpan4_add (inSpan4_add
+      (inSpan4_smul c0 (inJcube_of_mul3 hj1 hj1 hj1))
+      (inSpan4_smul c1 (inJcube_of_mul3 hj1 hj1 hj2)))
+      (inSpan4_smul c2 (inJcube_of_mul3 hj1 hj2 hj2)))
+      (inSpan4_smul c3 (inJcube_of_mul3 hj2 hj2 hj2))
+  have hs_jbar2 : InJbarSq B a x s := by
+    dsimp only [s]
+    exact inJbarSq_add (inJbarSq_add
+      (inJbarSq_smul (inJbarSq_of_conj_mul hdisc hj1 hj1))
+      (inJbarSq_smul (inJbarSq_of_conj_mul hdisc hj1 hj2)))
+      (inJbarSq_smul (inJbarSq_of_conj_mul hdisc hj2 hj2))
+  -- Verify smul (w^3) t = z'^3 * conj (smul D β')
+  have ht_eq : smul (w * w * w) t = z' * z' * z' * conj (smul D β') := by
+    have hL : smul (w * w * w) t =
+        smul c0 (smul w j1 * smul w j1 * smul w j1) +
+        smul c1 (smul w j1 * smul w j1 * smul w j2) +
+        smul c2 (smul w j1 * smul w j2 * smul w j2) +
+        smul c3 (smul w j2 * smul w j2 * smul w j2) := by
+      dsimp only [t]; z_ring
+    rw [hL, ← he1, ← he2, hDβ_eq]
+    z_ring
+  -- Verify smul (w^2) s = (conj z')^2 * β'
+  have hs_eq : smul (w * w) s = conj z' * conj z' * β' := by
+    have he1c : conj z' * ofInt w = smul w (conj j1) := by
+      have := congrArg conj he1
+      have h1 : conj (z' * ofInt w) = conj z' * ofInt w := by z_ring
+      have h2 : conj (smul w j1) = smul w (conj j1) := by z_ring
+      rw [h1, h2] at this; exact this
+    have he2c : conj z' * gL' = smul w (conj j2) := by
+      have := congrArg conj he2
+      have h1 : conj (z' * conj gL') = conj z' * gL' := by z_ring
+      have h2 : conj (smul w j2) = smul w (conj j2) := by z_ring
+      rw [h1, h2] at this; exact this
+    have hL : smul (w * w) s =
+        smul A (smul w (conj j1) * smul w (conj j1)) +
+        smul Bq (smul w (conj j1) * smul w (conj j2)) +
+        smul C (smul w (conj j2) * smul w (conj j2)) := by
+      dsimp only [s]; z_ring
+    rw [hL, ← he1c, ← he2c, hβ_eq]
+    z_ring
+  -- Derive β' * t = z'^3
+  have hβt : β' * t = z' * z' * z' := by
+    have hw3_ne : w * w * w ≠ 0 := by
+      have hw2 := Int.mul_pos hw hw; have := Int.mul_pos hw2 hw; omega
+    apply smul_cancel hw3_ne
+    have h1 : smul (w * w * w) (β' * t) = β' * smul (w * w * w) t := by z_ring
+    rw [h1, ht_eq]
+    have h2 : β' * (z' * z' * z' * conj (smul D β')) =
+        smul D (β' * conj β') * (z' * z' * z') := by z_ring
+    rw [h2, mul_conj, hnorm_β']
+    have hDw : D * (d * d * d * (D * D * (E * E * E))) = w * w * w := by rw [hw_eq]; grind
+    apply QElem.ext <;> simp only [smul, ofInt, mul, HMul.hMul, Mul.mul] <;> grind
+  -- Compute norm t = a^3 * D
+  have hnorm_t : norm t = a * a * a * D := by
+    have h1 := congrArg norm hβt
+    rw [norm_mul, norm_mul, norm_mul, hnorm_z', hnorm_β'] at h1
+    have hβ_ne : d * d * d * (D * D * (E * E * E)) ≠ 0 := by
+      have hM_pos : 0 < D * D * (E * E * E) :=
+        Int.mul_pos (Int.mul_pos hD hD) (Int.mul_pos (Int.mul_pos hE hE) hE)
+      have hd3 := Int.mul_pos (Int.mul_pos hd_pos hd_pos) hd_pos
+      have := Int.mul_pos hd3 hM_pos; omega
+    apply Int.eq_of_mul_eq_mul_left hβ_ne
+    rw [hw_eq] at h1; grind
+  -- Compute norm s = d * a^2 * E
+  have hnorm_s : norm s = d * a * a * E := by
+    have h1 := congrArg norm hs_eq
+    rw [norm_smul, norm_mul, norm_mul, norm_conj, hnorm_z', hnorm_β'] at h1
+    have hw4_ne : (w * w) * (w * w) ≠ 0 := by
+      have hw2 := Int.mul_pos hw hw; have := Int.mul_pos hw2 hw2; omega
+    apply Int.eq_of_mul_eq_mul_left hw4_ne
+    rw [hw_eq] at h1; grind
+  -- Upgrade s ∈ J̄^2 to s ∈ I · J̄^2 (trivial for d = 1; Lemma 16.3 for d = 2!)
+  have hs_in : InIJbarSq B d a x s := by
+    rcases hd with rfl | rfl
+    · refine ⟨s, 0, hs_jbar2, ⟨⟨0, by z_simp⟩, ⟨0, by z_simp⟩⟩, ?_⟩
+      z_ring
+    · rcases hbodd_d2 rfl with ⟨b, rfl, hbodd⟩
+      have hdiv_norm : 2 ∣ norm s / (a * a) := by
+        rw [hnorm_s]
+        have ha2_ne : a * a ≠ 0 := by have := Int.mul_pos ha_pos ha_pos; omega
+        have heq : 2 * a * a * E = (a * a) * (2 * E) := by grind
+        rw [heq, Int.mul_ediv_cancel_left (2 * E) ha2_ne]
+        exact ⟨E, rfl⟩
+      exact (step2_I_Jbar2_iff_even_norm hred hbodd s).mpr ⟨hs_jbar2, hdiv_norm⟩
+  -- Compute t^2 * s^3 = smul (d * a^6) α'
+  have hmain : t * t * (s * s * s) = smul (d * a * a * a * a * a * a) α' := by
+    have hβ_ne : β' ≠ 0 := by
+      intro h0
+      have h0n : norm β' = 0 := by rw [h0]; z_simp
+      rw [hnorm_β'] at h0n
+      have hM_pos : 0 < D * D * (E * E * E) :=
+        Int.mul_pos (Int.mul_pos hD hD) (Int.mul_pos (Int.mul_pos hE hE) hE)
+      have hd3 := Int.mul_pos (Int.mul_pos hd_pos hd_pos) hd_pos
+      have : 0 < d * d * d * (D * D * (E * E * E)) := Int.mul_pos hd3 hM_pos
+      omega
+    have hβ2_ne : β' * β' ≠ 0 := by
+      intro h0
+      have h0n : norm (β' * β') = 0 := by rw [h0]; z_simp
+      rw [norm_mul] at h0n
+      have hbp : 0 < norm β' := norm_pos_of_ne_zero hB hβ_ne
+      have : 0 < norm β' * norm β' := Int.mul_pos hbp hbp
+      omega
+    have hw6_ne : w * w * w * w * w * w ≠ 0 := by
+      have hw2 := Int.mul_pos hw hw; have hw4 := Int.mul_pos hw2 hw2
+      have hpos := Int.mul_pos hw4 hw2
+      have heq : w * w * w * w * w * w = (w * w * (w * w)) * (w * w) := by grind
+      rw [heq]; omega
+    apply mul_left_cancel_qelem hB hβ2_ne
+    apply smul_cancel hw6_ne
+    have hL : smul (w * w * w * w * w * w) (β' * β' * (t * t * (s * s * s))) =
+        (β' * t) * (β' * t) * (smul (w * w) s * smul (w * w) s * smul (w * w) s) := by
+      z_ring
+    rw [hL, hβt, hs_eq]
+    have hzz : z' * conj z' = ofInt (w * a) := by rw [mul_conj, hnorm_z']
+    have hR : (z' * z' * z') * (z' * z' * z') *
+        (conj z' * conj z' * β' * (conj z' * conj z' * β') * (conj z' * conj z' * β')) =
+        (z' * conj z') * (z' * conj z') * (z' * conj z') *
+        (z' * conj z') * (z' * conj z') * (z' * conj z') * (β' * β' * β') := by
+      z_ring
+    rw [hR, hzz, hβ']
+    z_ring
+  exact ⟨t, s, ht_in, hs_in, hmain, hnorm_t, hnorm_s⟩
+
+private theorem two_dvd_of_two_dvd_mul_odd {a m : Int}
+    (hodd : ¬ (2 : Int) ∣ m) (h2 : (2 : Int) ∣ m * a) : (2 : Int) ∣ a := by
+  by_cases ha : (2 : Int) ∣ a
+  · exact ha
+  · exfalso
+    have ha_odd : a = 2 * (a / 2) + 1 := by
+      have h0 := Int.emod_nonneg a (by omega : (2 : Int) ≠ 0)
+      have hlt := Int.emod_lt_of_pos a (by omega : (0 : Int) < 2)
+      have hne : a % 2 ≠ 0 := fun hz => ha ((Int.dvd_iff_emod_eq_zero).mpr hz)
+      omega
+    have hm_odd : m = 2 * (m / 2) + 1 := by
+      have h0 := Int.emod_nonneg m (by omega : (2 : Int) ≠ 0)
+      have hlt := Int.emod_lt_of_pos m (by omega : (0 : Int) < 2)
+      have hne : m % 2 ≠ 0 := fun hz => hodd ((Int.dvd_iff_emod_eq_zero).mpr hz)
+      omega
+    rcases h2 with ⟨t, ht⟩
+    have : m * a = 2 * (2 * (m / 2) * (a / 2) + m / 2 + a / 2) + 1 := by
+      rw [hm_odd, ha_odd]; grind
+    omega
+
+private theorem lift_one_mul_L2 {b w x0 h A Bq C : Int}
+    (h1 : (⟨1, h⟩ : QElem b) =
+      smul A (ofInt w * ofInt w) + smul Bq (ofInt w * unitG b x0) +
+        smul C (unitG b x0 * unitG b x0)) :
+    smul 1 (⟨1, h⟩ : QElem (1 * b)) =
+      smul A (ofInt w * ofInt w) + smul Bq (ofInt w * unitG (1 * b) x0) +
+        smul C (unitG (1 * b) x0 * unitG (1 * b) x0) := by
+  have hre := congrArg QElem.re h1
+  have him := congrArg QElem.im h1
+  apply QElem.ext
+  · change 1 * 1 = A * (w * w - 1 * b * 0 * 0) + Bq * (w * x0 - 1 * b * 0 * 1) + C * (x0 * x0 - 1 * b * 1 * 1)
+    change 1 = A * (w * w - b * 0 * 0) + Bq * (w * x0 - b * 0 * 1) + C * (x0 * x0 - b * 1 * 1) at hre
+    grind
+  · change 1 * h = A * (w * 0 + 0 * w) + Bq * (w * 1 + 0 * x0) + C * (x0 * 1 + 1 * x0)
+    change h = A * (w * 0 + 0 * w) + Bq * (w * 1 + 0 * x0) + C * (x0 * 1 + 1 * x0) at him
+    grind
+
+private theorem lift_one_mul_L3 {b D w x0 h c0 c1 c2 c3 : Int}
+    (h1 : smul D (⟨1, h⟩ : QElem b) =
+      smul c0 (ofInt (w * w * w)) +
+      smul c1 (mul (ofInt (w * w)) (unitG b x0)) +
+      smul c2 (mul (ofInt w) (mul (unitG b x0) (unitG b x0))) +
+      smul c3 (mul (mul (unitG b x0) (unitG b x0)) (unitG b x0))) :
+    smul D (smul 1 (⟨1, h⟩ : QElem (1 * b))) =
+      smul c0 (ofInt (w * w * w)) +
+      smul c1 (mul (ofInt (w * w)) (unitG (1 * b) x0)) +
+      smul c2 (mul (ofInt w) (mul (unitG (1 * b) x0) (unitG (1 * b) x0))) +
+      smul c3 (mul (mul (unitG (1 * b) x0) (unitG (1 * b) x0)) (unitG (1 * b) x0)) := by
+  have hre := congrArg QElem.re h1
+  have him := congrArg QElem.im h1
+  apply QElem.ext
+  · change D * (1 * 1) = c0 * (w * w * w) + c1 * (w * w * x0 - 1 * b * 0 * 1) +
+      c2 * (w * (x0 * x0 - 1 * b * 1 * 1) - 1 * b * 0 * (x0 * 1 + 1 * x0)) +
+      c3 * ((x0 * x0 - 1 * b * 1 * 1) * x0 - 1 * b * (x0 * 1 + 1 * x0) * 1)
+    change D * 1 = c0 * (w * w * w) + c1 * (w * w * x0 - b * 0 * 1) +
+      c2 * (w * (x0 * x0 - b * 1 * 1) - b * 0 * (x0 * 1 + 1 * x0)) +
+      c3 * ((x0 * x0 - b * 1 * 1) * x0 - b * (x0 * 1 + 1 * x0) * 1) at hre
+    grind
+  · change D * (1 * h) = c0 * 0 + c1 * (w * w * 1 + 0 * x0) +
+      c2 * (w * (x0 * 1 + 1 * x0) + 0 * (x0 * x0 - 1 * b * 1 * 1)) +
+      c3 * ((x0 * x0 - 1 * b * 1 * 1) * 1 + (x0 * 1 + 1 * x0) * x0)
+    change D * h = c0 * 0 + c1 * (w * w * 1 + 0 * x0) +
+      c2 * (w * (x0 * 1 + 1 * x0) + 0 * (x0 * x0 - b * 1 * 1)) +
+      c3 * ((x0 * x0 - b * 1 * 1) * 1 + (x0 * 1 + 1 * x0) * x0) at him
+    grind
+
+private theorem hv_eq_branch1_g {B w x0 A_z Bz C_u Dv q : Int}
+    (hdet : A_z * Dv - Bz * C_u = -1) :
+    unitG B x0 =
+    smul (C_u + q * (-A_z)) ⟨A_z * w + Bz * x0, Bz⟩ +
+    smul (-A_z) (⟨C_u * w + Dv * x0, Dv⟩ - smul q ⟨A_z * w + Bz * x0, Bz⟩) := by
+  dsimp only [unitG]; z_ring
+
+private theorem hv_eq_branch2_g {B w x0 A_z Bz C_u Dv q : Int}
+    (hdet : A_z * Dv - Bz * C_u = -1) :
+    unitG B x0 =
+    smul (C_u - A_z * (q + 1)) ⟨A_z * w + Bz * x0, Bz⟩ +
+    smul A_z (smul (q + 1) ⟨A_z * w + Bz * x0, Bz⟩ - ⟨C_u * w + Dv * x0, Dv⟩) := by
+  dsimp only [unitG]; z_ring
+
+private theorem norm_beta_sigma_helper {d b h n D E σ : Int}
+    (hn : n = b * h * h) (hM_eq : n + d = D * D * (E * E * E))
+    (hσ : σ = 1 ∨ σ = -1) :
+    norm (smul d (⟨d, σ * h⟩ : QElem (d * b))) = d * d * d * (D * D * (E * E * E)) := by
+  rw [norm_smul]; dsimp [norm]
+  rcases hσ with rfl | rfl <;> (rw [← hM_eq, hn]; grind)
+
+/-- **Lemma 16.2 (`two_lattice_factorization`)** — Complete 100% Unconditional,
+    Class-Number-Independent Two-Lattice Ideal Factorization.
+
+    For `d ∈ {1, 2}`, `b > 0`, `h ≠ 0`, `n = b h^2` (`4 ∣ n` if `d = 1`, `n` odd if `d = 2`),
+    and `n + d = D^2 E^3` (`D, E > 0`), there exist reduced binary quadratic form parameters
+    `(a, x, c)` for `B = d * b`, a sign `σ ∈ {1, -1}`, and elements `t ∈ J^3`, `s ∈ I · J̄^2`
+    (with `J = Z a + Z(x + ω)`) satisfying:
+      - `t^2 * s^3 = d * a^6 * (d + σ h ω)`
+      - `N(t) = a^3 * D`
+      - `N(s) = d * a^2 * E`. -/
+theorem two_lattice_factorization {d b h n D E : Int}
+    (hd : d = 1 ∨ d = 2) (hb : 0 < b) (_hh : h ≠ 0)
+    (hn : n = b * h * h)
+    (hpar : (d = 1 → 4 ∣ n) ∧ (d = 2 → ¬ (2 : Int) ∣ n))
+    (hD : 0 < D) (hE : 0 < E)
+    (hM_eq : n + d = D * D * (E * E * E)) :
+    ∃ (a x c σ : Int) (t s : QElem (d * b)),
+      (σ = 1 ∨ σ = -1) ∧
+      ReducedQuadParam (d * b) a x c ∧
+      InJcube (d * b) a x t ∧
+      InIJbarSq (d * b) d a x s ∧
+      t * t * (s * s * s) = smul (d * a * a * a * a * a * a) ⟨d, σ * h⟩ ∧
+      norm t = a * a * a * D ∧
+      norm s = d * a * a * E := by
+  let B : Int := d * b
+  let M : Int := n + d
+  have hM_DE : M = D * D * (E * E * E) := hM_eq
+  let w : Int := d * D * E
+  have hB : 0 < B := by rcases hd with rfl | rfl <;> dsimp [B] <;> omega
+  have hd_pos : 0 < d := by rcases hd with rfl | rfl <;> omega
+  have hw_pos : 0 < w := by
+    have hDE := Int.mul_pos hD hE
+    dsimp [w]; rw [Int.mul_assoc]; exact Int.mul_pos hd_pos hDE
+  have hM_def : M = b * h * h + d := by dsimp [M]; rw [hn]
+  have hModd : ¬ (2 : Int) ∣ M := by
+    intro h2M
+    rcases hd with rfl | rfl
+    · rcases hpar.1 rfl with ⟨k1, hk1⟩
+      rcases h2M with ⟨k2, hk2⟩
+      dsimp [M] at hk2; omega
+    · rcases h2M with ⟨k2, hk2⟩
+      apply hpar.2 rfl
+      refine ⟨k2 - 1, ?_⟩
+      dsimp [M] at hk2; omega
+  have hbodd_d2 : d = 2 → ¬ (2 : Int) ∣ b := by
+    intro hd2 ⟨kb, hkb⟩
+    apply hpar.2 hd2
+    exact ⟨kb * h * h, by rw [hn, hkb]; grind⟩
+  have hcop_hM : Coprime h M := by
+    intro g hgh hgM
+    have hgn : g ∣ n := by rcases hgh with ⟨k, hk⟩; exact ⟨b * k * h, by rw [hn, hk]; grind⟩
+    have hgd : g ∣ d := by
+      rcases hgM with ⟨k1, hk1⟩; rcases hgn with ⟨k2, hk2⟩
+      exact ⟨k1 - k2, by dsimp [M] at hk1; grind⟩
+    have hg_odd : ¬ (2 : Int) ∣ g := not_two_dvd_of_dvd_odd hgM hModd
+    rcases hd with rfl | rfl
+    · exact int_dvd_one hgd
+    · exact int_dvd_one (odd_dvd_x0 hg_odd (by rcases hgd with ⟨t, ht⟩; exact ⟨t, by grind⟩))
+  -- Step 1: exists_x0 and w ∣ x0^2 + B
+  rcases exists_x0 hd hb hM_def hModd hcop_hM with
+    ⟨x0, hx0_cong, hM_dvd_x0, hcop_x0M, _, _, hx0even⟩
+  have hw_dvd_x0 : w ∣ x0 * x0 + B :=
+    w_dvd_x0_sq hd hM_DE hModd hM_dvd_x0 hx0even
+  -- Step 2: shortest_data + gcd_w_2x0_c_r_general + hgcd0_of_scalars + reduce_shortest
+  rcases shortest_data hB hw_pos hw_dvd_x0 with
+    ⟨z, u, A_z, Bz, C_u, Dv, c_r, a, x0g, c0,
+     hz_eq, hu_eq, hzL, huL, hz_ne, hdet_w, hc_r, hzu, hNz, hNu, hg0, ha_pos, _, hmin⟩
+  have hdet : A_z * Dv - Bz * C_u = -1 := by
+    have : w * (A_z * Dv - Bz * C_u) = w * (-1) := by grind
+    exact Int.eq_of_mul_eq_mul_left (by omega) this
+  have hzz_s : (A_z * w + Bz * x0) * (A_z * w + Bz * x0) + B * Bz * Bz = w * a := by
+    rw [hz_eq] at hNz; dsimp [norm] at hNz; exact hNz
+  have hzu_s : (A_z * w + Bz * x0) * (C_u * w + Dv * x0) + B * Bz * Dv = w * x0g := by
+    have := congrArg QElem.re hzu
+    rw [hz_eq, hu_eq] at this
+    simp only [mul, conj, smul, HMul.hMul, Mul.mul] at this
+    grind
+  have hgcdL := gcd_w_2x0_c_r_general hd hM_eq rfl hbodd_d2 hModd hx0even hcop_x0M hc_r
+  have hgcd0 := hgcd0_of_scalars hw_pos hdet hzz_s hzu_s hc_r hg0 ha_pos hgcdL
+  -- Step 3: Get β ∈ L^2 and D * β ∈ L^3
+  rcases hx0_cong with ⟨k, hk⟩
+  have hx_eq : h * x0 = d + k * M := by grind
+  have hβ_L2_d12 : ∃ A Bq C : Int, smul d (⟨d, h⟩ : QElem B) =
+      smul A (ofInt w * ofInt w) + smul Bq (ofInt w * unitG B x0) +
+        smul C (unitG B x0 * unitG B x0) := by
+    rcases hd with rfl | rfl
+    · have hw1 : w = D * E := by dsimp [w]; rw [Int.one_mul]
+      have h1 := beta_mem_L2_d1 hD hE hM_def hM_DE hw1 hx_eq
+        (by dsimp [B] at hc_r; rw [Int.one_mul] at hc_r; exact hc_r) hModd
+      rcases h1 with ⟨A, Bq, C, h1⟩
+      exact ⟨A, Bq, C, lift_one_mul_L2 h1⟩
+    · have hk_even : (2 : Int) ∣ k := by
+        rcases hx0even rfl with ⟨mu, hmu⟩
+        have h2kM : (2 : Int) ∣ k * M := ⟨h * mu - 1, by rw [hmu] at hx_eq; grind⟩
+        by_cases hk2 : (2 : Int) ∣ k
+        · exact hk2
+        · exfalso
+          have hk_odd : k = 2 * (k / 2) + 1 := by
+            have h0 := Int.emod_nonneg k (by omega : (2 : Int) ≠ 0)
+            have hlt := Int.emod_lt_of_pos k (by omega : (0 : Int) < 2)
+            have hne : k % 2 ≠ 0 := fun hz => hk2 ((Int.dvd_iff_emod_eq_zero).mpr hz)
+            omega
+          have hM_odd : M = 2 * (M / 2) + 1 := by
+            have h0 := Int.emod_nonneg M (by omega : (2 : Int) ≠ 0)
+            have hlt := Int.emod_lt_of_pos M (by omega : (0 : Int) < 2)
+            have hne : M % 2 ≠ 0 := fun hz => hModd ((Int.dvd_iff_emod_eq_zero).mpr hz)
+            omega
+          rcases h2kM with ⟨t, ht⟩
+          have : k * M = 2 * (2 * (k / 2) * (M / 2) + k / 2 + M / 2) + 1 := by
+            rw [hk_odd, hM_odd]; grind
+          omega
+      have h2 := beta_mem_L2_d2 hD hE hM_def hM_DE rfl hx_eq hc_r (hx0even rfl) hModd hcop_hM hk_even
+      rcases h2 with ⟨A, Bq, C, h2⟩
+      refine ⟨A, Bq, C, ?_⟩
+      have hsm : smul 2 (⟨2, h⟩ : QElem (2 * b)) = ⟨4, 2 * h⟩ := by z_ring
+      rw [hsm]; exact h2
+  have hDβ_L3_d12 : InLcube B w x0 (smul D (smul d (⟨d, h⟩ : QElem B))) := by
+    rcases hd with rfl | rfl
+    · have hw1 : w = D * E := by dsimp [w]; rw [Int.one_mul]
+      have h1 := D_beta_mem_L3_d1 hD hE hM_def hM_DE hw1 hx_eq
+        (by rw [Int.one_mul] at hM_dvd_x0; exact hM_dvd_x0) hModd
+      rcases h1 with ⟨c0, c1, c2, c3, h1⟩
+      exact ⟨c0, c1, c2, c3, lift_one_mul_L3 h1⟩
+    · have hk_even : (2 : Int) ∣ k := by
+        rcases hx0even rfl with ⟨mu, hmu⟩
+        exact two_dvd_of_two_dvd_mul_odd hModd ⟨h * mu - 1, by rw [hmu] at hx_eq; grind⟩
+      have h2M_dvd : 2 * M ∣ x0 * x0 + 2 * b := by
+        rcases hM_dvd_x0 with ⟨k1, hk1⟩
+        rcases hx0even rfl with ⟨mu, hmu⟩
+        have h2_dvd : (2 : Int) ∣ M * k1 := ⟨2 * mu * mu + b, by rw [← hk1, hmu]; grind⟩
+        rcases two_dvd_of_two_dvd_mul_odd hModd h2_dvd with ⟨k2, hk2⟩
+        exact ⟨k2, by rw [hk1, hk2]; grind⟩
+      have h2 := D_beta_mem_L3_d2 hD hE hM_def hM_DE rfl hx_eq h2M_dvd (hx0even rfl)
+        (hbodd_d2 rfl) hModd hk_even
+      have hsm : smul 2 (⟨2, h⟩ : QElem (2 * b)) = ⟨4, 2 * h⟩ := by z_ring
+      rw [hsm]; exact h2
+  -- Helper: norm of smul d ⟨d, σ * h⟩
+  have hnorm_β_σ : ∀ σ : Int, σ = 1 ∨ σ = -1 →
+      norm (smul d (⟨d, σ * h⟩ : QElem B)) = d * d * d * (D * D * (E * E * E)) :=
+    fun σ hσ => norm_beta_sigma_helper hn hM_eq hσ
+  have hbodd_pack : d = 2 → ∃ b' : Int, B = 2 * b' ∧ b' = 2 * (b' / 2) + 1 := by
+    intro hd2
+    refine ⟨b, by dsimp [B]; rw [hd2], ?_⟩
+    have hnb := hbodd_d2 hd2
+    have h0 := Int.emod_nonneg b (by omega : (2 : Int) ≠ 0)
+    have hlt := Int.emod_lt_of_pos b (by omega : (0 : Int) < 2)
+    have hne : b % 2 ≠ 0 := fun hz => hnb ((Int.dvd_iff_emod_eq_zero).mpr hz)
+    omega
+  -- Step 4: Dispatch on the two branches of reduce_shortest!
+  have hred_cases := reduce_shortest hw_pos ha_pos z u hzL huL hzu hNz hg0 hgcd0 hmin
+  rcases hred_cases with ⟨x, c, hx_eq_r, _, _, hzu_red, _, _, hred⟩ |
+                         ⟨x, c, hx_eq_r, _, hzu_red, _, _, hred⟩
+  · -- Branch 1 (no flip, σ = 1, z' = z, gL' = unitG B x0)
+    have hInA : InLat B a x (ofInt a) := ⟨1, by dsimp [ofInt]; grind⟩
+    have hInG : InLat B a x (unitG B x) := ⟨0, by dsimp [unitG]; grind⟩
+    have hJ1 : ∃ j1 : QElem B, InLat B a x j1 ∧ z * ofInt w = smul w j1 := by
+      let q : Int := x0g / a
+      let u' : QElem B := u - smul q z
+      let pv : Int := -Dv + q * Bz
+      let qv : Int := Bz
+      have hv_eq : ofInt (B := B) w = smul pv z + smul qv u' := by
+        dsimp only [pv, qv, u']
+        rw [hz_eq, hu_eq]
+        apply QElem.ext <;> simp only [add, sub, smul, ofInt, HAdd.hAdd, Add.add, HSub.hSub, Sub.sub] <;> grind
+      refine ⟨smul pv (ofInt a) + smul qv (unitG B x),
+              inLat_add (inLat_smul pv hInA) (inLat_smul qv hInG), ?_⟩
+      have hconj_w : conj (ofInt (B := B) w) = ofInt w := by z_ring
+      rw [← hconj_w, hv_eq]
+      have hzz : z * conj z = smul w (ofInt a) := by
+        rw [mul_conj, hNz]; apply QElem.ext <;> dsimp [smul, ofInt] <;> grind
+      have hzu' : z * conj u' = smul w (unitG B x) := by
+        have : conj u' = conj u - smul q (conj z) := by dsimp only [u']; z_ring
+        rw [this]; exact hzu_red
+      have hL : z * conj (smul pv z + smul qv u') =
+          smul pv (z * conj z) + smul qv (z * conj u') := by z_ring
+      rw [hL, hzz, hzu']
+      z_ring
+    have hJ2 : ∃ j2 : QElem B, InLat B a x j2 ∧ z * conj (unitG B x0) = smul w j2 := by
+      let q : Int := x0g / a
+      let u' : QElem B := u - smul q z
+      let pv : Int := C_u + q * (-A_z)
+      let qv : Int := -A_z
+      have hv_eq : unitG B x0 = smul pv z + smul qv u' := by
+        dsimp only [pv, qv, u']
+        rw [hz_eq, hu_eq]
+        exact hv_eq_branch1_g hdet
+      refine ⟨smul pv (ofInt a) + smul qv (unitG B x),
+              inLat_add (inLat_smul pv hInA) (inLat_smul qv hInG), ?_⟩
+      rw [hv_eq]
+      have hzz : z * conj z = smul w (ofInt a) := by
+        rw [mul_conj, hNz]; apply QElem.ext <;> dsimp [smul, ofInt] <;> grind
+      have hzu' : z * conj u' = smul w (unitG B x) := by
+        have : conj u' = conj u - smul q (conj z) := by dsimp only [u']; z_ring
+        rw [this]; exact hzu_red
+      have hL : z * conj (smul pv z + smul qv u') =
+          smul pv (z * conj z) + smul qv (z * conj u') := by z_ring
+      rw [hL, hzz, hzu']
+      z_ring
+    have hβ_L2_1 : ∃ A Bq C : Int, smul d (⟨d, 1 * h⟩ : QElem B) =
+        smul A (ofInt w * ofInt w) + smul Bq (ofInt w * unitG B x0) +
+          smul C (unitG B x0 * unitG B x0) := by
+      have : (1 : Int) * h = h := Int.one_mul h
+      rw [this]; exact hβ_L2_d12
+    have hDβ_L3_1 : InLcube B w x0 (smul D (smul d (⟨d, 1 * h⟩ : QElem B))) := by
+      have : (1 : Int) * h = h := Int.one_mul h
+      rw [this]; exact hDβ_L3_d12
+    rcases assemble_two_lattice hd hB hw_pos hD hE hred hbodd_pack
+      z (unitG B x0) ⟨d, 1 * h⟩ (smul d ⟨d, 1 * h⟩) rfl hNz
+      (hnorm_β_σ 1 (Or.inl rfl)) rfl hJ1 hJ2 hβ_L2_1 hDβ_L3_1 with
+      ⟨t, s, ht, hs, hmain, hnt, hns⟩
+    exact ⟨a, x, c, 1, t, s, Or.inl rfl, hred, ht, hs, hmain, hnt, hns⟩
+  · -- Branch 2 (flip, σ = -1, z' = conj z, gL' = conj (unitG B x0))
+    have hInA : InLat B a x (ofInt a) := ⟨1, by dsimp [ofInt]; grind⟩
+    have hInG : InLat B a x (unitG B x) := ⟨0, by dsimp [unitG]; grind⟩
+    let q : Int := x0g / a
+    let u' : QElem B := smul (q + 1) z - u
+    have hzu_red' : conj z * u' = smul w (unitG B x) := hzu_red
+    have hzz : conj z * z = smul w (ofInt a) := by
+      rw [mul_comm, mul_conj, hNz]; apply QElem.ext <;> dsimp [smul, ofInt] <;> grind
+    have hJ1 : ∃ j1 : QElem B, InLat B a x j1 ∧ conj z * ofInt w = smul w j1 := by
+      let pv : Int := -Dv + Bz * (q + 1)
+      let qv : Int := -Bz
+      have hv_eq : ofInt (B := B) w = smul pv z + smul qv u' := by
+        dsimp only [pv, qv, u']
+        rw [hz_eq, hu_eq]
+        apply QElem.ext <;> simp only [add, sub, smul, ofInt, HAdd.hAdd, Add.add, HSub.hSub, Sub.sub] <;> grind
+      refine ⟨smul pv (ofInt a) + smul qv (unitG B x),
+              inLat_add (inLat_smul pv hInA) (inLat_smul qv hInG), ?_⟩
+      rw [hv_eq]
+      have hL : conj z * (smul pv z + smul qv u') = smul pv (conj z * z) + smul qv (conj z * u') := by z_ring
+      rw [hL, hzz, hzu_red']
+      z_ring
+    have hJ2 : ∃ j2 : QElem B, InLat B a x j2 ∧ conj z * conj (conj (unitG B x0)) = smul w j2 := by
+      rw [conj_conj]
+      let pv : Int := C_u - A_z * (q + 1)
+      let qv : Int := A_z
+      have hv_eq : unitG B x0 = smul pv z + smul qv u' := by
+        dsimp only [pv, qv, u']
+        rw [hz_eq, hu_eq]
+        exact hv_eq_branch2_g hdet
+      refine ⟨smul pv (ofInt a) + smul qv (unitG B x),
+              inLat_add (inLat_smul pv hInA) (inLat_smul qv hInG), ?_⟩
+      rw [hv_eq]
+      have hL : conj z * (smul pv z + smul qv u') = smul pv (conj z * z) + smul qv (conj z * u') := by z_ring
+      rw [hL, hzz, hzu_red']
+      z_ring
+    -- Conjugate hβ_L2_d12 and hDβ_L3_d12!
+    have hβ_L2_conj : ∃ A Bq C : Int, smul d (⟨d, -1 * h⟩ : QElem B) =
+        smul A (ofInt w * ofInt w) + smul Bq (ofInt w * conj (unitG B x0)) +
+          smul C (conj (unitG B x0) * conj (unitG B x0)) := by
+      rcases hβ_L2_d12 with ⟨A, Bq, C, h1⟩
+      refine ⟨A, Bq, C, ?_⟩
+      have h2 := congrArg conj h1
+      have hL : conj (smul d (⟨d, h⟩ : QElem B)) = smul d ⟨d, -1 * h⟩ := by z_ring
+      rw [hL] at h2
+      rw [h2]; z_ring
+    have hDβ_L3_conj : ∃ c0 c1 c2 c3 : Int, smul D (smul d (⟨d, -1 * h⟩ : QElem B)) =
+        smul c0 (ofInt (w * w * w)) +
+        smul c1 (mul (ofInt (w * w)) (conj (unitG B x0))) +
+        smul c2 (mul (ofInt w) (mul (conj (unitG B x0)) (conj (unitG B x0)))) +
+        smul c3 (mul (mul (conj (unitG B x0)) (conj (unitG B x0))) (conj (unitG B x0))) := by
+      rcases hDβ_L3_d12 with ⟨c0, c1, c2, c3, h1⟩
+      refine ⟨c0, c1, c2, c3, ?_⟩
+      have h2 := congrArg conj h1
+      have hL : conj (smul D (smul d (⟨d, h⟩ : QElem B))) = smul D (smul d ⟨d, -1 * h⟩) := by z_ring
+      rw [hL] at h2
+      rw [h2]; z_ring
+    rcases assemble_two_lattice hd hB hw_pos hD hE hred hbodd_pack
+      (conj z) (conj (unitG B x0)) ⟨d, -1 * h⟩ (smul d ⟨d, -1 * h⟩) rfl (by rw [norm_conj]; exact hNz)
+      (hnorm_β_σ (-1) (Or.inr rfl)) rfl hJ1 hJ2 hβ_L2_conj hDβ_L3_conj with
+      ⟨t, s, ht, hs, hmain, hnt, hns⟩
+    exact ⟨a, x, c, -1, t, s, Or.inr rfl, hred, ht, hs, hmain, hnt, hns⟩
+
 end TwoLatticeIdealDescent
 #print axioms TwoLatticeIdealDescent.QElem.norm_mul
 #print axioms TwoLatticeIdealDescent.reduced_param_bound
@@ -3053,3 +3874,6 @@ end TwoLatticeIdealDescent
 #print axioms TwoLatticeIdealDescent.J0Jbar_iff
 #print axioms TwoLatticeIdealDescent.hgcd_of_shortest
 #print axioms TwoLatticeIdealDescent.hgcd0_of_scalars
+#print axioms TwoLatticeIdealDescent.D_beta_mem_L3_d1
+#print axioms TwoLatticeIdealDescent.D_beta_mem_L3_d2
+#print axioms TwoLatticeIdealDescent.two_lattice_factorization
