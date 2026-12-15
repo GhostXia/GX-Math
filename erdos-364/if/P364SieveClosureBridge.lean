@@ -11711,4 +11711,135 @@ theorem no_powerful_triple_of_coverage5 {C : Nat}
 #print axioms no_powerfulMiddle_cubePairSolution_of_coverage5
 #print axioms no_powerful_triple_of_coverage5
 
+/-! ### Section J: Extended Sieve Coverage 6 — Entry 071 Infinite Cube-Scaling Families
+
+    By Entry 071 (`endpoint_cube_scaling`), if `(b, s0)` has no positive endpoint
+    solutions `b^3 t^2 = s0^2 a^3 + 2`, then for EVERY `k ≥ 1`, `(b, s0 * k^3)` also
+    has no positive endpoint solutions (via `a ↦ k^2 * a`).
+
+    In particular, this unconditionally lifts all five embedded closure engines inside
+    this file (Entry 040 `(1,1)`, Entry 043 `(1,7)`, Entry 059 `(5,1)`, Entry 060
+    `(29, {3,9,19,21})`, and Entry 062 `(17,1)`) to infinite cube-scaling families
+    `(b, s0 * k^3)`, immediately closing `(5, 27)` and `(17, 27)` among Entry 065's
+    small-endpoint pairs (reducing the open `1 ≤ b, s ≤ 30` pairs from 21 to 19). -/
+
+/-- Entry 071 infinite cube-scaling kill predicate: `s = s0 * k^3` with `k ≥ 1` and
+    `(b, s0)` killed by one of the five unconditional endpoint closure engines
+    embedded in this file (Entries 040, 043, 059, 060, 062). -/
+def Entry071CubeScaleKills (b s : Nat) : Prop :=
+  ∃ s0 k : Nat, 0 < k ∧ s = s0 * k ^ 3 ∧
+    (Entry040Kills b s0 ∨ Entry043Kills b s0 ∨ Entry059Kills b s0 ∨
+     Entry060Kills b s0 ∨ Entry062Kills b s0)
+
+/-- **Soundness of `Entry071CubeScaleKills`** (100% unconditional inside this file). -/
+theorem entry071CubeScaleKills_sound {b s : Nat} (hk : Entry071CubeScaleKills b s)
+    {a t : Nat} (ha : 0 < a) (heq : b ^ 3 * t ^ 2 = a ^ 3 * s ^ 2 + 2) : False := by
+  rcases hk with ⟨s0, k, hkpos, hs, hbase⟩
+  have ha' : 0 < k ^ 2 * a := Nat.mul_pos (Nat.pow_pos hkpos) ha
+  have heq' : b ^ 3 * t ^ 2 = (k ^ 2 * a) ^ 3 * s0 ^ 2 + 2 := by
+    rw [hs] at heq
+    have hident : a ^ 3 * (s0 * k ^ 3) ^ 2 = (k ^ 2 * a) ^ 3 * s0 ^ 2 := by grind
+    rw [← hident]
+    exact heq
+  rcases hbase with h40 | h43 | h59 | h60 | h62
+  · exact entry040Kills_sound_proved h40 ha' heq'
+  · exact entry043Kills_sound h43 (k ^ 2 * a) t heq'
+  · exact entry059Kills_sound h59 (k ^ 2 * a) t heq'
+  · exact entry060Kills_sound h60 (k ^ 2 * a) t heq'
+  · exact entry062Kills_sound h62 (k ^ 2 * a) t heq'
+
+/-- Explicit small-endpoint witnesses: `(5, 27)` and `(17, 27)` are killed by `Entry071CubeScaleKills`. -/
+theorem entry071CubeScaleKills_b5_s27 : Entry071CubeScaleKills 5 27 :=
+  ⟨1, 3, by decide, by decide, Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))⟩
+
+theorem entry071CubeScaleKills_b17_s27 : Entry071CubeScaleKills 17 27 :=
+  ⟨1, 3, by decide, by decide, Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)))⟩
+
+/-- **Extended sieve coverage 6**: the eight unconditional sieve disjuncts
+    (Entries 030, 041, 040, 043, 059, 060, 062, plus Entry 071 infinite cube-scaling
+    families `(b, s0 * k^3)` covering `(5, 27)`, `(17, 27)`, and all `k^3`-multiples). -/
+def SieveCoverage6 (C : Nat) : Prop :=
+  ∀ a b s t : Nat,
+    CubePairData a b s t →
+    PowerfulMiddle a s →
+    (a * b) ^ 2 < C →
+    Entry030Kills a b ∨ Entry041Kills b s ∨ Entry040Kills b s ∨ Entry043Kills b s ∨
+      Entry059Kills b s ∨ Entry060Kills b s ∨ Entry062Kills b s ∨
+      Entry071CubeScaleKills b s
+
+/-- Compatibility: coverage 5 implies coverage 6. -/
+theorem sieveCoverage6_of_coverage5 {C : Nat} (hcov : SieveCoverage5 C) :
+    SieveCoverage6 C := by
+  intro a b s t hcp hmid hdisc
+  rcases hcov a b s t hcp hmid hdisc with h30 | h41 | h40k | h43 | h59 | h60 | h62
+  · exact Or.inl h30
+  · exact Or.inr (Or.inl h41)
+  · exact Or.inr (Or.inr (Or.inl h40k))
+  · exact Or.inr (Or.inr (Or.inr (Or.inl h43)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h59))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h60)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h62))))))
+
+/-- Unconditional sieve closure below `C` with coverage 6. -/
+theorem no_powerfulMiddle_cubePair_below_coverage6 {C : Nat}
+    (hcov : SieveCoverage6 C) :
+    ∀ a b s t : Nat, CubePairData a b s t → PowerfulMiddle a s →
+      (a * b) ^ 2 < C → False := by
+  intro a b s t hcp hmid hdisc
+  rcases hcp with ⟨ha, hb, hs, ht, heq⟩
+  rcases hcov a b s t ⟨ha, hb, hs, ht, heq⟩ hmid hdisc with
+    h30 | h41 | h40k | h43 | h59 | h60 | h62 | h71
+  · exact entry030Kills_sound h30 s t heq
+  · exact entry041Kills_sound h41 a t heq
+  · exact entry040Kills_sound_proved h40k ha heq
+  · exact entry043Kills_sound h43 a t heq
+  · exact entry059Kills_sound h59 a t heq
+  · exact entry060Kills_sound h60 a t heq
+  · exact entry062Kills_sound h62 a t heq
+  · exact entry071CubeScaleKills_sound h71 ha heq
+
+/-- **Main closed-loop template with coverage 6**: only `OpenAIExplicitABCBound 1 3 C`
+    and `SieveCoverage6 C` are assumed. -/
+theorem no_powerfulMiddle_cubePair_of_coverage6 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage6 C) :
+    ∀ a b s t : Nat, CubePairData a b s t → ¬ PowerfulMiddle a s := by
+  intro a b s t hcp hmid
+  rcases hcp with ⟨ha, hb, hs, ht, heq⟩
+  have hdisc : (a * b) ^ 2 < C :=
+    P364EndpointCubePairFromOAI.p364_cubePair_critical_exponent_disc_bound
+      ha hb hs ht heq hmid habc
+  exact no_powerfulMiddle_cubePair_below_coverage6 hcov a b s t
+    ⟨ha, hb, hs, ht, heq⟩ hmid hdisc
+
+/-- `CubePairSolution` corollary of coverage 6. -/
+theorem no_powerfulMiddle_cubePairSolution_of_coverage6 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage6 C) :
+    ∀ a b s t : Nat, CubePairSolution a b s t → ¬ PowerfulMiddle a s := by
+  intro a b s t hsol hmid
+  exact no_powerfulMiddle_cubePair_of_coverage6 habc hcov a b s t
+    (cubePairSolution_to_data hsol) hmid
+
+/-- **Triple-level closed-loop theorem with coverage 6**: under the OAI critical
+    bound `OpenAIExplicitABCBound 1 3 C` and `SieveCoverage6 C` alone, there is no
+    triple of consecutive powerful numbers above `1`. -/
+theorem no_powerful_triple_of_coverage6 {C : Nat}
+    (habc : P364EndpointCubePairFromOAI.OpenAIExplicitABCBound 1 3 C)
+    (hcov : SieveCoverage6 C) :
+    ∀ X : Nat, ¬ (1 < X ∧ Triple X) := by
+  intro X hX
+  rcases Entry013Pure.entry013_triple_to_cubePair hX.1 hX.2 with
+    ⟨a, b, s, t, hsol, hmid⟩
+  exact no_powerfulMiddle_cubePairSolution_of_coverage6 habc hcov a b s t hsol hmid
+
+#print axioms entry071CubeScaleKills_sound
+#print axioms entry071CubeScaleKills_b5_s27
+#print axioms entry071CubeScaleKills_b17_s27
+#print axioms sieveCoverage6_of_coverage5
+#print axioms no_powerfulMiddle_cubePair_below_coverage6
+#print axioms no_powerfulMiddle_cubePair_of_coverage6
+#print axioms no_powerfulMiddle_cubePairSolution_of_coverage6
+#print axioms no_powerful_triple_of_coverage6
+
 end P364SieveClosureBridge
