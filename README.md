@@ -28,6 +28,38 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | 2026-12-14 | `012`–`013`, `022`–`023` | **Endpoint-equation packaging & $10^{13}$ $b = 1$ certification**: reduced Erdős #364 to $b^3 t^2 = a^3 s^2 + 2$ (`CubePairSolution`) and kernel-certified no $b = 1$ triple up to $X \le 10^{13}$ | [013](erdos-364/notes/013.md) · [022](erdos-364/notes/022.md) · [023](erdos-364/notes/023.md) |
 | 2026-12-13 | `001`–`007` | **Pell descent & normal-form foundation**: formalized Pell index divisibility, two-step & cross-curve Pell descent, bounded-height lifting, and discriminant divisibility in Lean 4 + Mathlib | [001](erdos-364/lean/pell-index-divisibility/README.md) · [002–003](erdos-364/lean/pell-descent/README.md) · [004](erdos-364/notes/004.md) |
 
+## Verification Pipeline Showcase (One Potential Verification Direction for Erdős #364)
+
+> [!NOTE]
+> The workflow below illustrates **one potential verification direction for Erdős Problem #364** built strictly from the machine-checked modules currently in this repository. It separates **100% unconditional Lean 4 theorems** (`erdos-364/lean/`), **conditional analytic cutoffs** (`erdos-364/if/`), and the **remaining open gap**.
+
+```mermaid
+flowchart TD
+    A["Erdős #364: Do 3 consecutive powerful numbers (x, x+1, x+2) exist?"]
+    B["Stage 1 · Unconditional Normal Form (lean/ 001–013, 048)\nCubePairSolution: b^3 t^2 = a^3 s^2 + 2, b ≡ 1, 5 (mod 8)\nPell-Chebyshev middle term X = T_n(y)"]
+    C1["Stage 2A · MIT-Verified Alpöge–Claude abc (if/ Direction I)\nx + 1 < (tower 3 126)^8 · Decidable · (ab)^2 < (tower 3 114)^3"]
+    C2["Stage 2B · openai/math Interfaces (if/ Core + A–G)\nExplicit cutoffs, uniform k >= 3 Chebyshev bounds, F_p Vojta, power-gap"]
+    D["Stage 3 · Unconditional Eliminations (lean/ 016–059)\n93 genus + 338 local pairs · (1,1), (1,7), (5,1) closed\nW_3/W_5 cubes · W_n non-square (n <= 33) · b=1 certified to 10^13"]
+    E["Stage 4 · Closed-Loop Bridge (if/ Direction H & I)\nAnalytic Cutoff + Sieve Coverage / Finite Search => Nonexistence"]
+    F["Remaining Open Gap\nShrink exponential-tower cutoff to enumerable range, or prove uniform descent"]
+
+    A --> B
+    B --> C1
+    B --> C2
+    C1 --> E
+    C2 --> E
+    D --> E
+    E -.-> F
+```
+
+| Stage | Verification Status | Repository Artifacts |
+|---|---|---|
+| **1. Normal-Form Reduction** | Unconditional (`001`–`013`, `048`) | [013](erdos-364/notes/013.md) · [048](erdos-364/notes/048.md) |
+| **2A. Explicit Cutoff (MIT-Verified `abc`)** | Conditional on [`AbcInequalityRationals.Statement`](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) |
+| **2B. Analytic Bounds (`openai/math`)** | Conditional on unreviewed `openai/math` | [`erdos-364/if/`](erdos-364/if/README.md) (Core + A–G) |
+| **3. Sieves, Closures & Barriers** | Unconditional (`022`, `030`, `038`–`046`, `052`, `056`–`059`) | [030](erdos-364/notes/030.md) · [040](erdos-364/notes/040.md) · [043](erdos-364/notes/043.md) · [045](erdos-364/notes/045.md) · [057](erdos-364/notes/057.md) · [059](erdos-364/notes/059.md) |
+| **4. Closed-Loop Bridge** | Verified template; exponential-tower gap open | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L6128) · [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L820) |
+
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |

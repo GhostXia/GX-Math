@@ -28,6 +28,38 @@
 | 2026-12-14 | `012`–`013`、`022`–`023` | **单一方程归约与 $10^{13}$ 内核认证**：将 Erdős 第 364 题打包为单一端点方程 $b^3 t^2 = a^3 s^2 + 2$（`CubePairSolution`），并在纯 Lean 4 内核中认证 $b = 1$ 分支在 $X \le 10^{13}$ 下无解 | [013](erdos-364/notes/013.zh-CN.md) · [022](erdos-364/notes/022.zh-CN.md) · [023](erdos-364/notes/023.zh-CN.md) |
 | 2026-12-13 | `001`–`007` | **Pell 下降与正规形底座**：在 Lean 4 + Mathlib 中形式化 Pell 步数整除、两步与跨曲线 Pell 下降、有界高度提升与判别式整除定理 | [001](erdos-364/lean/pell-index-divisibility/README.zh-CN.md) · [002–003](erdos-364/lean/pell-descent/README.zh-CN.md) · [004](erdos-364/notes/004.zh-CN.md) |
 
+## Erdős #364 完整验证流程展示（潜在验证方向之一）
+
+> [!NOTE]
+> 以下流程基于本仓库当前已通过 Lean 4 内核验证的模块整理，展示 **Erdős 第 364 题的潜在验证方向之一**。图中严格区分了 **100% 无条件定理**（`erdos-364/lean/`）、**外部条件门槛接口**（`erdos-364/if/`）以及**尚未闭合的剩余缺口**。
+
+```mermaid
+flowchart TD
+    A["Erdős #364：是否存在三个连续强幂数 (x, x+1, x+2)？"]
+    B["阶段 1 · 无条件正规形归约 (lean/ 001–013, 048)\nCubePairSolution: b^3 t^2 = a^3 s^2 + 2，且 b ≡ 1, 5 (mod 8)\n中项落于 Pell-Chebyshev 轨道 X = T_n(y)"]
+    C1["阶段 2A · MIT 复核 Alpöge–Claude abc (if/ 方向 I)\nx + 1 < (tower 3 126)^8 · 形式可判定 · (ab)^2 < (tower 3 114)^3"]
+    C2["阶段 2B · openai/math 接口群 (if/ Core + A–G)\n显式门槛、k >= 3 一致 Chebyshev 界、奇素数 F_p Vojta 界、强间距"]
+    D["阶段 3 · 无条件筛法、分支清空与屏障 (lean/ 016–059)\n93 属障碍 + 338 局部障碍 · (1,1), (1,7), (5,1) 已清空\nW_3/W_5 立方排除 · 奇 W_n 非平方 (n <= 33) · b=1 认证至 10^13"]
+    E["阶段 4 · 闭环验证桥 (if/ 方向 H & I)\n解析门槛 + 筛法覆盖 / 有限搜索 => 全局不存在"]
+    F["当前剩余缺口\n将指数塔常数压低至可枚举范围，或建立覆盖幸存分支的统一结构下降"]
+
+    A --> B
+    B --> C1
+    B --> C2
+    C1 --> E
+    C2 --> E
+    D --> E
+    E -.-> F
+```
+
+| 阶段 | 验证状态 | 仓库对应产物 |
+|---|---|---|
+| **1. 正规形归约** | 100% 无条件（`001`–`013`、`048`） | [013](erdos-364/notes/013.zh-CN.md) · [048](erdos-364/notes/048.zh-CN.md) |
+| **2A. 显式门槛（MIT 复核 `abc`）** | 条件于 [`AbcInequalityRationals.Statement`](https://math.mit.edu/~drew/alpoge-anon-claude/index.html) | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) |
+| **2B. 解析上界（`openai/math`）** | 条件于未审 `openai/math` | [`erdos-364/if/`](erdos-364/if/README.zh-CN.md)（Core + A–G） |
+| **3. 筛法、分支清空与屏障** | 100% 无条件（`022`、`030`、`038`–`046`、`052`、`056`–`059`） | [030](erdos-364/notes/030.zh-CN.md) · [040](erdos-364/notes/040.zh-CN.md) · [043](erdos-364/notes/043.zh-CN.md) · [045](erdos-364/notes/045.zh-CN.md) · [057](erdos-364/notes/057.zh-CN.md) · [059](erdos-364/notes/059.zh-CN.md) |
+| **4. 闭环验证桥** | 模板已证；指数塔缺口仍开放 | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L6128) · [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L820) |
+
 ## 最新进展时间线（近 10 条）
 
 | 日期 | 专题 | 编号 | 进展 | 证明 |
