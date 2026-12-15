@@ -8,11 +8,11 @@
 
 下表每一条都是 Lean 4 定理，零 `sorry`，公理足迹仅包含标准公理（`propext`、`Classical.choice`、`Quot.sound`）：
 - **001–015 项** 位于固定版本 Mathlib 的 Lake 工程中：[`lean/pell-index-divisibility/`](lean/pell-index-divisibility/README.zh-CN.md) 与 [`lean/pell-descent/`](lean/pell-descent/README.zh-CN.md)。
-- **016–067 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
+- **016–069 项** 位于 [`lean/pure/`](lean/pure/)，为零依赖纯 Lean 4.36.0 模块，无需 Mathlib，可直接运行 `lean <file>.lean` 完成内核验证。
 
 这些条目是朝向猜想的部分结果——归约、正规形、障碍与认证界——而不是对猜想本身的证明。每篇笔记记录候选原创成果，学术优先权尚未核实。
 
-## 五大主题总览（条目 001–067）
+## 五大主题总览（条目 001–069）
 
 条目按主要角色归组；不少条目跨越两个主题。
 
@@ -20,19 +20,19 @@
 |---|---|---|
 | 正规形与下降底座 | 001–015, 019–023, 025–028, 037, 047–051, 053–055, 058 | 端点正规形（[013](notes/013.zh-CN.md)）、Pell/二次/三次下降、有限搜索接口与可复用的三次 Thue 引擎。 |
 | 筛法 | 029, 030, 041 | Euler–Legendre 属障碍、93 对可计算属筛与 338 对局部障碍筛。 |
-| 端点闭合 | 040, 043, 059, 060, 062, 063, 065, 067 | 所列小端点分支的无条件闭合、统一的 $1\le b,s\le30$ 分类、062/063 对 $(37,1)$ 与 $(61,1)$ 的独立互证，以及首个类数 4 的 $(337,1)$ 闭合。 |
-| Chebyshev 屏障 | 016–018, 024, 031–036, 038, 039, 042, 044–046, 052, 056, 057, 061, 064, 066 | 素数/合数指标的平方与立方屏障、强幂累积，以及 Entry 066 的统一平方/塔耦合。 |
+| 端点闭合 | 040, 043, 059, 060, 062, 063, 065, 067, 069 | 所列小端点分支的无条件闭合、统一的 $1\le b,s\le30$ 分类、062/063 对 $(37,1)$ 与 $(61,1)$ 的独立互证、首个类数 4 的 $(337,1)$ 闭合，以及 $(b,3)$ 端点 $(29,3)$ 与 $(101,3)$ 的闭合。 |
+| Chebyshev 屏障 | 016–018, 024, 031–036, 038, 039, 042, 044–046, 052, 056, 057, 061, 064, 066, 068 | 素数/合数指标的平方与立方屏障、强幂累积、Entry 066 的统一平方/塔耦合，以及 Entry 068 的模 $p^2$ Chebyshev–Frobenius 刚性。 |
 | 条件接口 | [`if/`](if/README.zh-CN.md)（11 个模块） | MIT 轨道 1、未审 `openai/math` 轨道 2、独立显式 `abc` 校准与 `SieveCoverage5` 闭环模板；与无条件条目严格隔离。 |
 
-Entry 062 与 Entry 063 独立闭合 $(37,1)$ 与 $(61,1)$；Entry 065 使用 Entry 062 的 $(17,1)$ 闭合结果，并把八条闭合分支打包进单一分类。Entry 066 打包 Chebyshev 屏障，但不闭合新端点。Entry 067 把下降从类数 2 推进到 $D=674$ 的 4 阶循环类群，无条件闭合 $(337,1)$；其基例表与范数排除阈值都只针对该环。
+Entry 062 与 Entry 063 独立闭合 $(37,1)$ 与 $(61,1)$；Entry 065 使用 Entry 062 的 $(17,1)$ 闭合结果，并把八条闭合分支打包进单一分类。Entry 066 打包 Chebyshev 屏障，但不闭合新端点。Entry 067 把下降从类数 2 推进到 $D=674$ 的 4 阶循环类群，无条件闭合 $(337,1)$；其基例表与范数排除阈值都只针对该环。Entry 068 是自包含的模 $p^2$ Chebyshev–Frobenius 与非 Wieferich Pell 轨道刚性模块，不闭合端点。Entry 069 将 $(b,1)$ 无穷族方法推广到 $(b,3)$ 端点，认证 48/216 个模 9 剩余类，并无条件闭合 $(29,3)$ 与 $(101,3)$。
 
 ## 目录结构
 
-- `notes/` — 双语研究笔记（`004`–`067`）
+- `notes/` — 双语研究笔记（`004`–`069`）
 - `lean/pell-index-divisibility/` — 第 `001` 项的 Lake/Mathlib 工程
 - `lean/pell-descent/` — 第 `002`–`015` 项的 Lake/Mathlib 工程
-- `lean/pure/` — 第 `016`–`067` 项的零依赖纯 Lean 4.36.0 模块
-- `if/` — 条件证明接口目录（11 个模块：MIT 复核 Alpöge–Claude 轨道 1、未审 `openai/math` 轨道 2 与独立显式 `abc` 校准；见 [`if/README.zh-CN.md`](if/README.zh-CN.md)，与无条件的 `001`–`067` 项严格隔离）
+- `lean/pure/` — 第 `016`–`069` 项的零依赖纯 Lean 4.36.0 模块
+- `if/` — 条件证明接口目录（11 个模块：MIT 复核 Alpöge–Claude 轨道 1、未审 `openai/math` 轨道 2 与独立显式 `abc` 校准；见 [`if/README.zh-CN.md`](if/README.zh-CN.md)，与无条件的 `001`–`069` 项严格隔离）
 - `tools/` — 本地 Python 探测与交叉验证脚本
 
 ### 相关工作
@@ -54,6 +54,8 @@ Entry 062 与 Entry 063 独立闭合 $(37,1)$ 与 $(61,1)$；Entry 065 使用 En
 - **小端点统一分类（Entry 065）：`1 ≤ b,s ≤ 30` 恰剩 21 个未闭合核对，八条闭合分支全部无条件证明。** [`legal_small_endpoint_mem_openKernelsLe30`](lean/pure/SmallEndpointsLe30Complete.lean#L9238) 把 Entry 013 的强制剩余类、Entry 041 的 338 对局部筛，以及 Entry 040、043、059、060、062 的闭合结果合成单一定理：每个 $b,s\le30$ 的合法端点都有 $(b,s)$ 属于 `openKernelsLe30` 且不属于 `closedKernelsLe30`。`if/` 桥接模块现已提供含 Entry 062 分支的 `SieveCoverage5`；全局 OAI 界与覆盖假设仍开放。见 [065](notes/065.zh-CN.md)。
 - **统一 Chebyshev 屏障与素数幂塔耦合（Entry 066）：合数指标平方屏障与统一的强幂二分法（以强幂性为条件）。** [`chebW_square_barrier_infinite`](lean/pure/ChebyshevBarrierUnified.lean#L13317) 对奇数 $3\le b\le33$、偶 $|y|\ge2$ 以及素因子全为 $3\pmod4$ 的 $q$，无条件证明无穷族 $W_{qb}(y)\ne v^2$。[`chebT_powerful_composite_barrier`](lean/pure/ChebyshevBarrierUnified.lean#L13431) 在显式假设 $T_{pb}(y)$ 为强幂之下，把 $T_{pb}(y)$ 的两分支强幂屏障打包；[`chebT_prime_power_tower_strong_barrier`](lean/pure/ChebyshevBarrierUnified.lean#L13696) 将它在素数幂塔的每一层级上耦合起来。合数指标平方下降对 $p\equiv3\pmod8$ 无条件成立，对 $p\equiv7\pmod8$ 在内层商非平方时成立，但不覆盖 $p\equiv5\pmod8$；在合数可整除分支，假设是 $p\mid T_b(y)$，而不仅是 $p\mid y$。本条目不证明任何具体中项为强幂，也不解决 Erdős 364。见 [066](notes/066.zh-CN.md)。
 - **类数 4 三分支下降（Entry 067）无条件闭合 $(337, 1)$。** 对 $b=337$，$D=674$，$\mathrm{Cl}(\mathbb{Z}[\sqrt{674}])\cong C_4$，分支为 $L\in\{1,5,7\}$，Minkowski 界 $A_0=26$。[`b337_s1_no_solution`](lean/pure/B337ClassNumber4Unconditional.lean#L3064) 证明对一切整数 $a,t$ 有 $337^3t^2\ne a^3+2$。主属 2 阶类由单位乘法范数下降 [`d674_norm_ne_pm_343`](lean/pure/B337ClassNumber4Unconditional.lean#L2182)（阈值 $B_0=14$）排除，而不是由局部同余排除；通用三分支引擎为 [`inIdeal_gen_3`](lean/pure/B337ClassNumber4Unconditional.lean#L2328)。$137,257,313,353$ 等其余 $h=4$ 素数需要各自的基例表与阈值；Erdős 364 整体仍开放。见 [067](notes/067.zh-CN.md)。
+- **模 $p^2$ Chebyshev–Frobenius 刚性（Entry 068）是局部同余与 Pell 轨道定理，不是端点闭合。** [`chebT_shift_mod_sq`](lean/pure/ChebyshevFrobeniusNonWieferich.lean#L2469) 证明 $T_p(x+pk)\equiv T_p(x)\pmod{p^2}$，[`chebT_mod_prime`](lean/pure/ChebyshevFrobeniusNonWieferich.lean#L2487) 给出 Chebyshev–Fermat 律，[`pell_non_wieferich_of_chebT_mod_sq`](lean/pure/ChebyshevFrobeniusNonWieferich.lean#L2684) 在 $p^2\nmid(T_p(x)-x)$ 假设下推出沿 $n=p\pm1$ 的非 Wieferich 刚性。[`p364_split_lift_classes_unified`](lean/pure/ChebyshevFrobeniusNonWieferich.lean#L3857) 打包了 $4q\mid(p-1)$、$q\ge2$ 时的分裂提升类下界 $\lvert B(p)\rvert\ge p-1$。它不证明任何具体 Pell 轨道的非 Wieferich 性，不覆盖 $q=1$ 或非分裂类，也不解决 Erdős 364。见 [068](notes/068.zh-CN.md)。
+- **端点 $(b,3)$ 无穷族判据（Entry 069）只闭合 $(29,3)$ 与 $(101,3)$。** [`b3_mod9_killed_48_of_216`](lean/pure/B3InfiniteFamily.lean#L2429) 内核认证 216 个合法模 9 剩余类中有 48 个杀死全部六个单位陪集，[`b3_infinite_family_no_solution`](lean/pure/B3InfiniteFamily.lean#L2256) 给出参数化判据。具体无条件闭合是 [`b29_s3_no_solution`](lean/pure/B3InfiniteFamily.lean#L2286) 与 [`b101_s3_no_solution`](lean/pure/B3InfiniteFamily.lean#L2333)；其余 $(b,3)$、未命中类与其他 $s$ 均仍开放。$b=101$ 的单位 $3141+221\sqrt{202}$ 是唯一实例化的新大单位情形，文件不宣称对任意 $D$ 的一般类群证明。见 [069](notes/069.zh-CN.md)。
 - **`if/` 中 MIT/Formal Conjectures 桥接范围。** 41 条 MIT 陈述中只有 `AbcInequalityRationals.Statement`（#2）与 `ExtendedRiemannHypothesis.Statement`（#20）有 MIT Formal Conjectures 桥接（`ABCBridge.lean`、`ERHBridge.lean`）；`if/` 使用的另外五条 MIT 目标——`AbcInequalityFields`、`MordellPlaneCurves`、`EffectiveMordellSharp`、`SzpiroConjectureSharp`、`UniformMordellCountSharp`——**没有** FC 桥接。未解的 $(b,s)=(1,17)$ 与 $(1,23)$ 端点/Thue 曲线为亏格 1，不在 `MordellPlaneCurves` 范围（$2\le g$）内；亏格界只覆盖奇数 $n\ge7$ 的 $u^2=W_n(y)$ 与奇数 $n\ge5$ 的 $v^3=W_n(y)$。详见 [`if/README.zh-CN.md`](if/README.zh-CN.md)。
 
 - **小常数显式 `abc` 与有限搜索均未证明（方向 K）。** `if/P364ExplicitABCNonexistence.lean` 的显式 `abc` 校准条件于小常数幂形式假设 `ExplicitAbcAt p q K`；小 $K$ 未被证明，MIT 定理只给出指数塔常数（$\varepsilon=1/4$ 时为 `tower 3 126`），Baker (2004) 也达不到所需阈值。有限搜索 $X\le10^{14}$ 在本仓库中未被证明（只有 Entry 022 的 $b=1$、$X\le10^{13}$ 界）。Entry 030/041/040/043/059 本身——即使加上桥接中 `SieveCoverage5` 的 Entry 060 与 Entry 062——也**不能**给出 $(ab)^2\le900$ 甚至 $(ab)^2<225$ 的端点级覆盖：`(7,1,617,11427)`（$X=130{,}576{,}328$，见证 29）与 `(3,5,715893,332717)`（$X=13{,}837{,}575{,}261{,}124$，见证 19）都是真实 `CubePairData` 且中项非强幂；排除析取在 $C\le49$ 时空洞、对每个 $C>49$ 都失效，Entry 040 只排除 $(b,s)=(1,1)$。$(ab)^2<225$ 的关闭假设三个显式前提——`ExplicitAbcAt 1 3 6`、`ExplicitAbcAt 1 4 42` 与 Entry 022——而不是单独的 Entry 040。详见 [`if/README.zh-CN.md`](if/README.zh-CN.md)。
@@ -129,3 +131,5 @@ Entry 062 与 Entry 063 独立闭合 $(37,1)$ 与 $(61,1)$；Entry 065 使用 En
 | 065 | [小端点核的统一分类（$b,s \le 30$）：21 个未闭合核对与 8 个无条件闭合分支](notes/065.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · legal_small_endpoint_mem_openKernelsLe30](lean/pure/SmallEndpointsLe30Complete.lean#L9238) |
 | 066 | [统一 Chebyshev 屏障与素数幂塔耦合](notes/066.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · chebT_prime_power_tower_strong_barrier](lean/pure/ChebyshevBarrierUnified.lean#L13696) |
 | 067 | [类数 4 三分支下降与 $(337,1)$ 的无条件闭合](notes/067.zh-CN.md) | 数论 · 强幂数 | [Lean 4 · b337_s1_no_solution](lean/pure/B337ClassNumber4Unconditional.lean#L3064) |
+| 068 | [模 $p^2$ Chebyshev–Frobenius 刚性与非 Wieferich Pell 轨道](notes/068.zh-CN.md) | 数论 · Pell–Chebyshev 刚性 | [Lean 4 · p364_split_lift_classes_unified](lean/pure/ChebyshevFrobeniusNonWieferich.lean#L3857) |
+| 069 | [端点 $(b,3)$ 的模 9 无穷族与 $(29,3)$、$(101,3)$ 的无条件闭合](notes/069.zh-CN.md) | 数论 · 端点闭合 | [Lean 4 · b101_s3_no_solution](lean/pure/B3InfiniteFamily.lean#L2333) |
