@@ -12,12 +12,13 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
-| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–061 (+ 11 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`061`); Conditional: [`if/`](erdos-364/if/README.md) (Track 1 MIT: Directions I–J; Track 2 `openai/math`: Core + A–H; standalone Direction K calibration) | Active |
+| [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers | 001–062 (+ 11 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`062`); Conditional: [`if/`](erdos-364/if/README.md) (Track 1 MIT: Directions I–J; Track 2 `openai/math`: Core + A–H; standalone Direction K calibration) | Active |
 
 ## Key Milestones
 
 | Date | Entries / Track | Milestone | Core Proofs |
 |---|---|---|---|
+| 2026-12-15 | `062` | **Unified infinite-family $(b, 1)$ closure criterion & unconditional closures of $(17, 1)$, $(37, 1)$, $(61, 1)$**: generalized pure-`Int` class-number-2 descent (`inIdeal_gen_L`, supporting both $L = 2$ and $L = 3$), universal $j = 0$ positivity elimination ($3m^2 n + 2bn^3 \ne b$ for all $b \ge 1$), and symbolic mod-$9$ criteria covering $48/108$ residue classes ($N(\varepsilon) = \pm 1$); **first unconditional $b \equiv 1 \pmod 8$ ($b > 1$) endpoint closure** `(17, 1)` (previously marked locally blocked in `PAIRS29`), plus unconditional `(37, 1)`, `(61, 1)`, and recovery of `(5, 1)` | [062](erdos-364/notes/062.md) · [B1InfiniteFamily.lean](erdos-364/lean/pure/B1InfiniteFamily.lean#L1693) |
 | 2026-12-15 | `061` | **Uniform prime-factor law and cube-kernel locks for prime-index Chebyshev quotients $W_p(y)$**: for every odd prime $p$, every prime $q \ne p$ dividing $W_p(y)$ satisfies $q \equiv \pm 1 \pmod{4p}$; exact $p$-adic valuation $1$ when $p \mid y$ (non-square, non-cube, non-powerful), mod-$8$ dichotomy and even-$y$ non-square for $p \equiv 3,5 \pmod 8$; conditional cube-kernel prime law, $v \equiv 1 \pmod{8p}$ with $v=1 \lor v\ge8p+1$ for $p\equiv1,7\pmod8$, and $v\equiv5\pmod8$ with $v\ge4p-1$ for even $y$, $p\equiv3,5\pmod8$; at $p=7$ recovers Entry 044's $28/56$ congruences (its stronger $v\ge113$ is not reproved); no endpoint closure | [061](erdos-364/notes/061.md) · [ChebyshevWpPrimeLaw.lean](erdos-364/lean/pure/ChebyshevWpPrimeLaw.lean#L1512) |
 | 2026-12-15 | `060` | **Unconditional closure of four $b = 29$ endpoint branches $(29,3),(29,9),(29,19),(29,21)$**: generalized pure-integer $\mathbb{Z}[\sqrt{58}]$ class-number-2 descent (engine + self-contained branch module); descent forms excluded modulo $9$; other $b = 29$ branches and $b = 5, 13, 17$ remain blocked; $b = 17$ has no $D = 34$ engine | [060](erdos-364/notes/060.md) · [B29DescentBranches.lean](erdos-364/lean/pure/B29DescentBranches.lean#L1823) |
 | 2026-12-15 | `if/` Directions I + H | **Entry 013 forward reduction inside `if/` and closed-loop coverage 3/4**: pure-`Int` reduction from `IsPowerfulTriple` to `CubePairSolution` (plus $(ab)^2 < (\mathrm{alpogeK}\,2)^3$); the bridge embeds Entries 059 and 060 and proves `no_powerful_triple_of_coverage3`/`no_powerful_triple_of_coverage4` with no `h013`/`Entry040NoMordell` hypothesis | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L1186) · [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L7656) · [coverage4](erdos-364/if/P364SieveClosureBridge.lean#L9660) |
@@ -46,7 +47,7 @@ flowchart TD
     C1["Stage 2A · MIT-Verified Statements (if/ Track 1: Directions I & J)\nRational abc & Entry 013 reduction · Fields abc Chebyshev-Pell bounds\nMordell heights/finiteness (genus >= 2; only #2/#20 FC-bridged)"]
     C2["Stage 2B · openai/math Interfaces (if/ Core + A–G)\nExplicit cutoffs, uniform k >= 3 Chebyshev bounds, F_p Vojta, power-gap"]
     C3["Stage 2C · Standalone Explicit-abc Calibration (if/ Direction K; not MIT/OAI)\nK <= 8 at eps=1/4 or K <= 7 at eps=1/5 => no triple (small-K abc unproved)\nK <= 56 at eps=1/4 => X <= 1e14 · finite search / coverage hypotheses explicit"]
-    D["Stage 3 · Unconditional Eliminations (lean/ 016–061)\n93 genus + 338 local pairs · (1,1), (1,7), (5,1), (29,3), (29,9), (29,19), (29,21) closed\nW_3/W_5 cubes · W_n non-square (n <= 33) · b=1 certified to 10^13 · W_p prime law"]
+    D["Stage 3 · Unconditional Eliminations (lean/ 016–062)\n93 genus + 338 local pairs · (1,1), (1,7), (5,1), (17,1), (37,1), (61,1), (29,3/9/19/21) closed\nW_3/W_5 cubes · W_n non-square (n <= 33) · b=1 certified to 10^13 · W_p prime law"]
     E["Stage 4 · Closed-Loop Bridge (if/ Directions H & I)\nEntry 013 forward reduction + SieveCoverage4 (030/041/040/043/059/060) => Nonexistence"]
     F["Remaining Open Gap\nShrink exponential-tower cutoff to enumerable range, or prove uniform descent"]
 
@@ -67,13 +68,14 @@ flowchart TD
 | **2A. MIT-Verified Statements (`if/` Track 1)** | Conditional on MIT-verified statements (only #2/#20 FC-bridged) | [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L800) · [P364FromAlpogeMordellAndFields.lean](erdos-364/if/P364FromAlpogeMordellAndFields.lean#L885) |
 | **2B. Analytic Bounds (`openai/math`)** | Conditional on unreviewed `openai/math` | [`erdos-364/if/`](erdos-364/if/README.md) (Core + A–G) |
 | **2C. Explicit-`abc` Calibration (Direction K)** | Conditional on small-$K$ `abc` (not MIT-verified, not `openai/math`; finite search not proved) | [P364ExplicitABCNonexistence.lean](erdos-364/if/P364ExplicitABCNonexistence.lean) |
-| **3. Sieves, Closures & Barriers** | Unconditional (`022`, `030`, `038`–`046`, `052`, `056`–`061`) | [030](erdos-364/notes/030.md) · [040](erdos-364/notes/040.md) · [043](erdos-364/notes/043.md) · [045](erdos-364/notes/045.md) · [057](erdos-364/notes/057.md) · [059](erdos-364/notes/059.md) · [060](erdos-364/notes/060.md) · [061](erdos-364/notes/061.md) |
+| **3. Sieves, Closures & Barriers** | Unconditional (`022`, `030`, `038`–`046`, `052`, `056`–`062`) | [030](erdos-364/notes/030.md) · [040](erdos-364/notes/040.md) · [043](erdos-364/notes/043.md) · [045](erdos-364/notes/045.md) · [057](erdos-364/notes/057.md) · [059](erdos-364/notes/059.md) · [060](erdos-364/notes/060.md) · [061](erdos-364/notes/061.md) · [062](erdos-364/notes/062.md) |
 | **4. Closed-Loop Bridge** | Verified template (coverage 3 and 4); exponential-tower gap open | [P364SieveClosureBridge.lean](erdos-364/if/P364SieveClosureBridge.lean#L9660) · [P364FromAlpogeClaudeABC.lean](erdos-364/if/P364FromAlpogeClaudeABC.lean#L1186) |
 
 ## Recent Timeline (Latest 10 Entries)
 
 | Date | Problem | # | Milestone | Proof |
 |---|---|---|---|---|
+| 2026-12-15 | `erdos-364` | 062 | [Unified Infinite-Family Closure Criterion for Endpoint $(b, 1)$ and Unconditional Closures of $(17, 1)$, $(37, 1)$, $(61, 1)$](erdos-364/notes/062.md) | [B1InfiniteFamily.lean](erdos-364/lean/pure/B1InfiniteFamily.lean) |
 | 2026-12-15 | `erdos-364` | 061 | [A Uniform Prime-Factor Law and Cube-Kernel Locks for the Prime-Index Chebyshev Quotient $W_p(y)$](erdos-364/notes/061.md) | [ChebyshevWpPrimeLaw.lean](erdos-364/lean/pure/ChebyshevWpPrimeLaw.lean) |
 | 2026-12-15 | `erdos-364` | 060 | [Generalized Class-Number-2 Quadratic Descent Engine and Unconditional Closure of Four $b = 29$ Endpoint Branches ($(29,3),(29,9),(29,19),(29,21)$)](erdos-364/notes/060.md) | [B29DescentBranches.lean](erdos-364/lean/pure/B29DescentBranches.lean) |
 | 2026-12-15 | `erdos-364` | 059 | [Unconditional Complete Solution of the $(b, s) = (5, 1)$ Endpoint Branch ($125 t^2 \neq a^3 + 2$) via Pure-Integer $\mathbb{Z}[\sqrt{10}]$ Class-Number-2 Descent](erdos-364/notes/059.md) | [B5S1Unconditional.lean](erdos-364/lean/pure/B5S1Unconditional.lean) |
@@ -83,12 +85,11 @@ flowchart TD
 | 2026-12-14 | `erdos-364` | 055 | [The $(b, s) = (5, 1)$ Endpoint Branch $125 t^2 = a^3 + 2$: Mordell Transform, Congruences, Explicit $\mathbb{Z}[\sqrt[3]{2}]$ Descent, and the Square-Extraction Gap](erdos-364/notes/055.md) | [B5S1Complete.lean](erdos-364/lean/pure/B5S1Complete.lean) |
 | 2026-12-14 | `erdos-364` | 054 | [The $(b, s) = (1, 23)$ Branch $t^2 - 2 = 529 a^3$: Self-Contained Descent, Cubic-Field Norm Reformulation, and the Remaining Thue Gap](erdos-364/notes/054.md) | [B1S23Complete.lean](erdos-364/lean/pure/B1S23Complete.lean) |
 | 2026-12-14 | `erdos-364` | 053 | [Partial Structural Reduction for the $(b, s) = (1, 17)$ Branch: Self-Contained Descent, Cubic-Ring Norm Identities, and the Two Remaining Thue Equations](erdos-364/notes/053.md) | [B1S17Complete.lean](erdos-364/lean/pure/B1S17Complete.lean) |
-| 2026-12-14 | `erdos-364` | 052 | [Runge-Type Square Squeezes for Higher Odd Chebyshev Quotients: $W_{15}, W_{17}, W_{19}, W_{21}$ Are Never Squares for $\lvert y \rvert \ge 2$](erdos-364/notes/052.md) | [ChebyshevOddSquareGeneral.lean](erdos-364/lean/pure/ChebyshevOddSquareGeneral.lean) |
 
 
 ## Conditional Proof Interfaces (`erdos-364/if/`)
 
-Strictly separated from the 100% unconditional entries `001`–`061`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **11 zero-dependency pure Lean 4.36.0 modules**: two external bridge tracks — MIT-verified **Alpöge–Anonymous–Claude** published statements (Directions I & J; only `AbcInequalityRationals` and `ExtendedRiemannHypothesis` are FC-bridged) and unreviewed `openai/math` hypotheses (Core + Directions A–H) — plus a standalone explicit small-constant `abc` calibration interface (Direction K; neither MIT-verified nor `openai/math`):
+Strictly separated from the 100% unconditional entries `001`–`062`, [`erdos-364/if/`](erdos-364/if/README.md) hosts **11 zero-dependency pure Lean 4.36.0 modules**: two external bridge tracks — MIT-verified **Alpöge–Anonymous–Claude** published statements (Directions I & J; only `AbcInequalityRationals` and `ExtendedRiemannHypothesis` are FC-bridged) and unreviewed `openai/math` hypotheses (Core + Directions A–H) — plus a standalone explicit small-constant `abc` calibration interface (Direction K; neither MIT-verified nor `openai/math`):
 
 | Track | Scope | Status | Module |
 |---|---|---|---|
