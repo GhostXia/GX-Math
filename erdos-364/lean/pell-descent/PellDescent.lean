@@ -178,7 +178,8 @@ private lemma oddPowerMod (D A B j : ℕ) :
         _ ≡ q*(A*B*q^j) [MOD A*A] := ih.2.mul_left q
         _ = A*B*(D*B^2)^(j+1) := by unfold q; ring
 
-theorem middleIndex {D A B k X Y : ℕ} (unit : A^2 = D*B^2+1)
+private theorem middleIndexSigned {D A B k X Y : ℕ}
+    (unit : A^2 = D*B^2+1 ∨ A^2+1 = D*B^2)
     (ho : Odd k) (hk : pellPower D A B k = (X,Y)) (hx : 0 < X) (h : Powerful X) :
     A ∣ X ∧ ∀ p : ℕ, Nat.Prime p → p ∣ A → ¬ p^2 ∣ A → p ∣ k := by
   obtain ⟨j,rfl⟩ := ho
@@ -192,8 +193,11 @@ theorem middleIndex {D A B k X Y : ℕ} (unit : A^2 = D*B^2+1)
   have hq : ¬ p ∣ D*B^2 := by
     intro bad
     have hpow : p ∣ A^2 := dvd_pow hd (by decide)
-    rw [unit] at hpow
-    exact hp.not_dvd_one ((Nat.dvd_add_right bad).mp hpow)
+    rcases unit with u|u
+    · rw [u] at hpow
+      exact hp.not_dvd_one ((Nat.dvd_add_right bad).mp hpow)
+    · rw [← u] at bad
+      exact hp.not_dvd_one ((Nat.dvd_add_right hpow).mp bad)
   have hm' : p^2 ∣ A*A := by rw [sq]; exact Nat.mul_dvd_mul hd hd
   obtain ⟨m, em⟩ := hd
   have hc := (hm.dvd_iff hm').mp hp2
@@ -206,6 +210,11 @@ theorem middleIndex {D A B k X Y : ℕ} (unit : A^2 = D*B^2+1)
   have hh := (Nat.dvd_of_mul_dvd_mul_left hp.pos hc)
   exact (hp.dvd_mul.mp ((hp.dvd_mul.mp hh).resolve_right
     (fun e => hq (hp.dvd_of_dvd_pow e)))).resolve_right hm0
+
+theorem middleIndex {D A B k X Y : ℕ} (unit : A^2 = D*B^2+1)
+    (ho : Odd k) (hk : pellPower D A B k = (X,Y)) (hx : 0 < X) (h : Powerful X) :
+    A ∣ X ∧ ∀ p : ℕ, Nat.Prime p → p ∣ A → ¬ p^2 ∣ A → p ∣ k :=
+  middleIndexSigned (.inl unit) ho hk hx h
 
 private lemma powerGrowth (D A B k : ℕ) : A^k ≤ (pellPower D A B k).1 := by
   induction k with
@@ -224,44 +233,46 @@ lemma pullPower {m q k : ℕ} (hm : 0 < m) (hq : 0 < q) (h : Powerful (m*q))
   exact ((pr.coprime_iff_not_dvd.mpr e).pow_left 2).dvd_of_dvd_mul_right
     (h p (Nat.mem_primeFactors.mpr ⟨pr, dvd_mul_of_dvd_left d q, (Nat.mul_pos hm hq).ne'⟩))
 
+lemma powerfulPairIff {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : Nat.Coprime a b) :
+    Powerful (a*b) ↔ Powerful a ∧ Powerful b := by
+  have left {x y : ℕ} (hx : 0 < x) (hy : 0 < y) (c : Nat.Coprime x y)
+      (h : Powerful (x*y)) : Powerful x := by
+    refine pullPower (k := 1) hx hy h ?_ ?_
+    · exact fun p _ d e => (Nat.Coprime.of_dvd_left d c).gcd_eq_one ▸ Nat.dvd_gcd (dvd_refl p) e
+    · exact fun p pr e _ => (pr.not_dvd_one e).elim
+  constructor
+  · intro h
+    exact ⟨left ha hb hc h, left hb ha hc.symm (by rwa [mul_comm])⟩
+  · rintro ⟨u,v⟩ p hp
+    rw [Nat.primeFactors_mul ha.ne' hb.ne', Finset.mem_union] at hp
+    exact hp.elim (fun d => dvd_mul_of_dvd_left (u p d) b)
+      (fun d => dvd_mul_of_dvd_right (v p d) a)
+
 lemma productTriple {z : ℕ} (hz : 1 < z) (h4 : 4 ∣ z) :
     Powerful ((z-1)*z*(z+1)) ↔ Powerful (z-1) ∧ Powerful z ∧ Powerful (z+1) := by
-  have pair {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hc : Nat.Coprime a b) :
-      Powerful (a*b) ↔ Powerful a ∧ Powerful b := by
-    have left {x y : ℕ} (hx : 0 < x) (hy : 0 < y) (c : Nat.Coprime x y)
-        (h : Powerful (x*y)) : Powerful x := by
-      refine pullPower (k := 1) hx hy h ?_ ?_
-      · exact fun p _ d e => (Nat.Coprime.of_dvd_left d c).gcd_eq_one ▸ Nat.dvd_gcd (dvd_refl p) e
-      · exact fun p pr e _ => (pr.not_dvd_one e).elim
-    constructor
-    · intro h
-      exact ⟨left ha hb hc h, left hb ha hc.symm (by rwa [mul_comm])⟩
-    · rintro ⟨u,v⟩ p hp
-      rw [Nat.primeFactors_mul ha.ne' hb.ne', Finset.mem_union] at hp
-      exact hp.elim (fun d => dvd_mul_of_dvd_left (u p d) b)
-        (fun d => dvd_mul_of_dvd_right (v p d) a)
   have c : Nat.Coprime (z-1) z := by
     exact (show Nat.Coprime (z-1) (z-1+1) by simp) |>.of_dvd_right (by rw [Nat.sub_add_cancel (by omega)])
   have e : Nat.Coprime (z-1) (z+1) := by
     rw [show z+1 = z-1+2 by omega, Nat.coprime_self_add_right]
     exact Nat.coprime_two_right.mpr ⟨(z-1)/2, by omega⟩
-  rw [pair (Nat.mul_pos (by omega) (by omega)) (by omega) (e.mul_left (by simp)),
-    pair (by omega) (by omega) c, and_assoc]
+  rw [powerfulPairIff (Nat.mul_pos (by omega) (by omega)) (by omega) (e.mul_left (by simp)),
+    powerfulPairIff (by omega) (by omega) c, and_assoc]
+
+lemma pellPowerAdd (D A B n k : ℕ) : pellPower D A B (n+k) =
+    let x := pellPower D A B k
+    let y := pellPower D A B n
+    (x.1*y.1+D*x.2*y.2, x.2*y.1+x.1*y.2) := by
+  induction k with
+  | zero => simp [pellPower]
+  | succ k ih =>
+    rw [← Nat.add_assoc, pellPower, ih]; simp only [pellPower]
+    apply Prod.ext <;> dsimp <;> ring
 
 lemma powerCompose (D A B j m : ℕ) : pellPower D A B (j*m) =
     pellPower D (pellPower D A B j).1 (pellPower D A B j).2 m := by
-  have add (n k : ℕ) : pellPower D A B (n+k) =
-      let x := pellPower D A B k
-      let y := pellPower D A B n
-      (x.1*y.1+D*x.2*y.2, x.2*y.1+x.1*y.2) := by
-    induction k with
-    | zero => simp [pellPower]
-    | succ k ih =>
-      rw [← Nat.add_assoc, pellPower, ih]; simp only [pellPower]
-      apply Prod.ext <;> dsimp <;> ring
   induction m with
   | zero => simp [pellPower]
-  | succ m ih => rw [Nat.mul_succ, add, ih]; rfl
+  | succ m ih => rw [Nat.mul_succ, pellPowerAdd, ih]; rfl
 
 lemma normPower {D A B : ℕ} (unit : A^2 = D*B^2+1) (j : ℕ) :
     (pellPower D A B j).1^2 = D*(pellPower D A B j).2^2+1 := by
@@ -332,32 +343,17 @@ private lemma conicProduct {D x y : ℕ} (hx : 1 < x) (he : x^2 = D*y^2+1) :
   rw [← e]
   ring
 
--- Only primes dividing the covering degree need to be checked downstairs.
-theorem conicDescent {D z v X Y m : ℕ} (unit : z^2 = D*v^2+1)
-    (hk : pellPower D z v m = (X,Y)) (hz : 1 < z) (h4 : 4 ∣ X)
-    (hm : 1 < m) (hX : Triple X) :
-    z < X ∧ (Triple z ↔ ∀ p : ℕ, Nat.Prime p → p ∣ m →
-      p ∣ z*(D*v^2) → p^2 ∣ z*(D*v^2)) := by
-  have growth : z^m ≤ X := (powerGrowth D z v m).trans (le_of_eq (congrArg Prod.fst hk))
-  have lt : z < X := lt_of_lt_of_le (by simpa using Nat.pow_lt_pow_right hz hm) growth
-  have hx := hz.trans lt
-  obtain ⟨ho,hz4⟩ := axisParity unit hk h4
+/-- A prime occurring exactly once in the base product must divide
+every index giving a powerful triple on this Pell orbit. -/
+theorem defectForcesIndex {D z v X Y m p : ℕ} (unit : z^2 = D*v^2+1)
+    (hk : pellPower D z v m = (X,Y)) (hx : 1 < X) (h4 : 4 ∣ X) (hX : Triple X)
+    (hp : Nat.Prime p) (d : p ∣ z*(D*v^2)) (bad : ¬p^2 ∣ z*(D*v^2)) : p ∣ m := by
+  have ho := (axisParity unit hk h4).1
   have he := normPower unit m
   rw [hk] at he
   change X^2 = D*Y^2+1 at he
   have big := (productTriple hx h4).mpr hX
   rw [conicProduct hx he] at big
-  have small := productTriple hz hz4
-  rw [conicProduct hz unit] at small
-  refine ⟨lt, small.symm.trans ?_⟩
-  constructor
-  · intro h p hp _ d
-    exact h p (Nat.mem_primeFactors.mpr ⟨hp,d,(Nat.mul_pos (by omega) (by nlinarith)).ne'⟩)
-  intro good p h
-  obtain ⟨hp,d,_⟩ := Nat.mem_primeFactors.mp h
-  by_contra bad
-  apply bad
-  apply good p hp _ d
   rcases hp.dvd_mul.mp d with a|a
   · exact (middleIndex unit ho hk (by omega) hX.2.1).2 p hp a
       (fun e => bad (dvd_mul_of_dvd_left e _))
@@ -377,6 +373,254 @@ theorem conicDescent {D z v X Y m : ℕ} (unit : z^2 = D*v^2+1)
   by_contra nt
   exact bad (dvd_mul_of_dvd_right
     (((hp.coprime_iff_not_dvd.mpr nt).pow_left 2).pow_right 2 |>.dvd_of_dvd_mul_right w) z)
+
+-- Only primes dividing the covering degree need to be checked downstairs.
+theorem conicDescent {D z v X Y m : ℕ} (unit : z^2 = D*v^2+1)
+    (hk : pellPower D z v m = (X,Y)) (hz : 1 < z) (h4 : 4 ∣ X)
+    (hm : 1 < m) (hX : Triple X) :
+    z < X ∧ (Triple z ↔ ∀ p : ℕ, Nat.Prime p → p ∣ m →
+      p ∣ z*(D*v^2) → p^2 ∣ z*(D*v^2)) := by
+  have growth : z^m ≤ X := (powerGrowth D z v m).trans (le_of_eq (congrArg Prod.fst hk))
+  have lt : z < X := lt_of_lt_of_le (by simpa using Nat.pow_lt_pow_right hz hm) growth
+  have hx := hz.trans lt
+  obtain ⟨_,hz4⟩ := axisParity unit hk h4
+  have small := productTriple hz hz4
+  rw [conicProduct hz unit] at small
+  refine ⟨lt, small.symm.trans ?_⟩
+  constructor
+  · intro h p hp _ d
+    exact h p (Nat.mem_primeFactors.mpr ⟨hp,d,(Nat.mul_pos (by omega) (by nlinarith)).ne'⟩)
+  intro good p h
+  obtain ⟨hp,d,_⟩ := Nat.mem_primeFactors.mp h
+  by_contra bad
+  apply bad
+  apply good p hp _ d
+  exact defectForcesIndex unit hk hx h4 hX hp d bad
+
+/-- Successful positive indices on one fixed Pell orbit are gcd-closed. -/
+theorem tripleGcd {D A B i j : ℕ} (unit : A^2 = D*B^2+1)
+    (ha : 1 < A) (hb : 0 < B) (hi : 0 < i) (hj : 0 < j)
+    (si : 4 ∣ (pellPower D A B i).1 ∧ Triple (pellPower D A B i).1)
+    (sj : 4 ∣ (pellPower D A B j).1 ∧ Triple (pellPower D A B j).1) :
+    4 ∣ (pellPower D A B (i.gcd j)).1 ∧ Triple (pellPower D A B (i.gcd j)).1 := by
+  let g := i.gcd j
+  have hg : 0 < g := Nat.gcd_pos_of_pos_left j hi
+  have step (k : ℕ) (h : g ∣ k) :
+      pellPower D (pellPower D A B g).1 (pellPower D A B g).2 (k/g) =
+      pellPower D A B k := by
+    rw [← powerCompose, Nat.mul_div_cancel' h]
+  have ei := step i (Nat.gcd_dvd_left i j)
+  have ej := step j (Nat.gcd_dvd_right i j)
+  have u := normPower unit g
+  have hz := (positivePower (D := D) ha hb hg).1
+  have h4 := (axisParity u ei si.1).2
+  refine ⟨h4, (productTriple hz h4).mp ?_⟩
+  rw [conicProduct hz u]
+  intro p h
+  obtain ⟨hp,d,_⟩ := Nat.mem_primeFactors.mp h
+  by_contra bad
+  have pi := defectForcesIndex u ei (positivePower (D := D) ha hb hi).1 si.1 si.2 hp d bad
+  have pj := defectForcesIndex u ej (positivePower (D := D) ha hb hj).1 sj.1 sj.2 hp d bad
+  have h1 : (i/g).gcd (j/g) = 1 := Nat.gcd_div_gcd_div_gcd_of_pos_left hi
+  exact hp.not_dvd_one (h1 ▸ Nat.dvd_gcd pi pj)
+
+/-- Only minimality within this orbit is required. -/
+theorem leastTripleDivides {D A B i j : ℕ} (unit : A^2 = D*B^2+1)
+    (ha : 1 < A) (hb : 0 < B) (hi : 0 < i) (hj : 0 < j)
+    (si : 4 ∣ (pellPower D A B i).1 ∧ Triple (pellPower D A B i).1)
+    (sj : 4 ∣ (pellPower D A B j).1 ∧ Triple (pellPower D A B j).1)
+    (least : ∀ k, 0 < k → 4 ∣ (pellPower D A B k).1 ∧
+      Triple (pellPower D A B k).1 → i ≤ k) : i ∣ j := by
+  have lo := least _ (Nat.gcd_pos_of_pos_left j hi) (tripleGcd unit ha hb hi hj si sj)
+  have e := le_antisymm lo (Nat.le_of_dvd hi (Nat.gcd_dvd_left i j))
+  exact e.symm ▸ Nat.gcd_dvd_right i j
+
+#print axioms defectForcesIndex
+#print axioms tripleGcd
+#print axioms leastTripleDivides
+
+/-- A single occurrence at any divisor d of a successful index k forces d*q | k. -/
+theorem forceAtDivisor {D A B k d q : ℕ} (unit : A^2 = D*B^2+1)
+    (ha : 1 < A) (hb : 0 < B) (hk : 0 < k)
+    (sk : 4 ∣ (pellPower D A B k).1 ∧ Triple (pellPower D A B k).1)
+    (hd : d ∣ k) (hq : Nat.Prime q)
+    (h : q ∣ (pellPower D A B d).1 * ((pellPower D A B d).1^2 - 1))
+    (once : ¬q^2 ∣ (pellPower D A B d).1 * ((pellPower D A B d).1^2 - 1)) :
+    d*q ∣ k := by
+  obtain ⟨m, rfl⟩ := hd
+  have step := (powerCompose D A B d m).symm
+  have u := normPower unit d
+  rw [u, Nat.add_sub_cancel] at h once
+  exact Nat.mul_dvd_mul_left d
+    (defectForcesIndex u step (positivePower (D := D) ha hb hk).1 sk.1 sk.2 hq h once)
+
+/-- A successful index has a largest prime P. At every divisor of the
+index, every prime above P dividing the triple product occurs repeatedly. -/
+theorem terminalBarrier {D A B k : ℕ} (unit : A^2 = D*B^2+1)
+    (ha : 1 < A) (hb : 0 < B) (hk : 1 < k)
+    (sk : 4 ∣ (pellPower D A B k).1 ∧ Triple (pellPower D A B k).1) :
+    ∃ P : ℕ, Nat.Prime P ∧ P ∣ k ∧ (∀ q : ℕ, Nat.Prime q → q ∣ k → q ≤ P) ∧
+      ∀ d : ℕ, d ∣ k → ∀ q : ℕ, Nat.Prime q → P < q →
+      q ∣ (pellPower D A B d).1 * ((pellPower D A B d).1^2 - 1) →
+      q^2 ∣ (pellPower D A B d).1 * ((pellPower D A B d).1^2 - 1) := by
+  let f := fun q : ℕ => Nat.Prime q ∧ q ∣ k
+  let P := Nat.findGreatest f k
+  have maximal : ∀ q : ℕ, Nat.Prime q → q ∣ k → q ≤ P :=
+    fun q prime dv => Nat.le_findGreatest (Nat.le_of_dvd (by omega) dv) ⟨prime, dv⟩
+  obtain ⟨p, hp, dp⟩ := Nat.exists_prime_and_dvd (show k ≠ 1 by omega)
+  have nz : P ≠ 0 := (hp.pos.trans_le (maximal p hp dp)).ne'
+  have hP : f P := Nat.findGreatest_of_ne_zero rfl nz
+  refine ⟨P, hP.1, hP.2, maximal, ?_⟩
+  intro d hd q hq gt v
+  by_contra once
+  have h := forceAtDivisor unit ha hb (by omega : 0 < k) sk hd hq v once
+  exact (not_le_of_gt gt) (maximal q hq (dvd_trans (dvd_mul_left q d) h))
+
+#print axioms forceAtDivisor
+#print axioms terminalBarrier
+
+/-- One expanding branch per possible largest prime suffices. The uniform
+existence of that branch is an explicit hypothesis, not a primality claim. -/
+theorem noTripleOfBranchCover {D A B R p0 k : ℕ} (unit : A^2 = D*B^2+1)
+    (ha : 1 < A) (hb : 0 < B) (hk : 0 < k)
+    (hp0 : Nat.Prime p0) (base : p0 ∣ k) (block : R ∣ k)
+    (cover : ∀ P : ℕ, Nat.Prime P → p0 ≤ P →
+      ∃ e q : ℕ, e ∣ R ∧ ¬P ∣ e ∧ Nat.Prime q ∧ P < q ∧
+        q ∣ (pellPower D A B (e*P)).1 * ((pellPower D A B (e*P)).1^2 - 1) ∧
+        ¬q^2 ∣ (pellPower D A B (e*P)).1 * ((pellPower D A B (e*P)).1^2 - 1)) :
+    ¬(4 ∣ (pellPower D A B k).1 ∧ Triple (pellPower D A B k).1) := by
+  intro sk
+  have big := hp0.one_lt.trans_le (Nat.le_of_dvd hk base)
+  obtain ⟨P, hp, pd, largest, barrier⟩ := terminalBarrier unit ha hb big sk
+  obtain ⟨e, q, er, pe, hq, gt, dv, once⟩ := cover P hp (largest p0 hp0 base)
+  have ed := dvd_trans er block
+  have ep := (hp.coprime_iff_not_dvd.mpr pe).symm.mul_dvd_of_dvd_of_dvd ed pd
+  exact once (barrier _ ep q hq gt dv)
+
+#print axioms noTripleOfBranchCover
+
+/-- If the three homogeneous squared coordinates with common step delta
+are powerful, only primes of the step can cause loss on normalization. -/
+theorem normalizeRay {m delta : ℕ} (hm : 1 < m) (h4 : 4 ∣ m) (hd : 0 < delta)
+    (hl : Powerful (delta*(m-1))) (hc : Powerful (delta*m)) (hr : Powerful (delta*(m+1))) :
+    Triple m ↔ ∀ p : ℕ, Nat.Prime p → p ∣ delta → p ∣ (m-1)*m*(m+1) →
+      p^2 ∣ (m-1)*m*(m+1) := by
+  rw [show Triple m ↔ Powerful ((m-1)*m*(m+1)) from (productTriple hm h4).symm]
+  have pos : 0 < (m-1)*m*(m+1) := by
+    have : 0 < m-1 := by omega
+    positivity
+  constructor
+  · intro h p hp _ d
+    exact h p (Nat.mem_primeFactors.mpr ⟨hp,d,pos.ne'⟩)
+  intro good p hp
+  obtain ⟨pr,d,_⟩ := Nat.mem_primeFactors.mp hp
+  by_cases dv : p ∣ delta
+  · exact good p pr dv d
+  have keep {b : ℕ} (hb : 0 < b) (h : Powerful (delta*b)) (e : p ∣ b) : p^2 ∣ b :=
+    ((pr.coprime_iff_not_dvd.mpr dv).pow_left 2).dvd_of_dvd_mul_left
+      (h p (Nat.mem_primeFactors.mpr ⟨pr,dvd_mul_of_dvd_right e _,(Nat.mul_pos hd hb).ne'⟩))
+  rcases pr.dvd_mul.mp d with l|r
+  · rcases pr.dvd_mul.mp l with a|b
+    · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (keep (by omega) hl a) _) _
+    · exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (keep (by omega) hc b) _) _
+  · exact dvd_mul_of_dvd_right (keep (by omega) hr r) _
+
+/-- A projective descent with a shared Pell trace power. U is the decoded
+pair product, V the missing entry. Only primes of the index need testing in U. -/
+theorem projectiveTraceIff {D y v X W k m U V c : ℕ}
+    (unit : y^2 = D*v^2+1) (hk : pellPower D y v k = (X,W))
+    (source : Powerful (D*W^2)) (hw : 0 < W)
+    (hm : 1 < m) (h4 : 4 ∣ m)
+    (split : (m-1)*m*(m+1) = U*V) (cop : Nat.Coprime U V)
+    (pair : D*v^2 = c*U) (scale : c = 1 ∨ c = 4 ∧ 4 ∣ U) :
+    Triple m ↔ Powerful V ∧ ∀ p : ℕ, Nat.Prime p → p ∣ k → p ∣ U → p^2 ∣ U := by
+  have pos : 0 < U*V := by
+    rw [← split]
+    have : 0 < m-1 := by omega
+    positivity
+  have hu := Nat.pos_of_mul_pos_right pos
+  have hv := Nat.pos_of_mul_pos_left pos
+  rw [show Triple m ↔ Powerful ((m-1)*m*(m+1)) from (productTriple hm h4).symm,
+    split, powerfulPairIff hu hv cop]
+  constructor
+  · rintro ⟨u,b⟩
+    exact ⟨b, fun p hp _ d => u p (Nat.mem_primeFactors.mpr ⟨hp,d,hu.ne'⟩)⟩
+  rintro ⟨b,good⟩
+  refine ⟨?_,b⟩
+  obtain ⟨t,ht,prop⟩ := endpointFactor unit hk
+  have ht0 : 0 < t := by by_contra! e; rw [show t = 0 by omega, mul_zero] at ht; omega
+  have hc : 0 < c := by omega
+  rw [ht,mul_pow,← mul_assoc,pair,mul_comm c U,mul_assoc] at source
+  apply pullPower (k := c*k) hu (by positivity) source
+  · intro p hp pu pt
+    rcases hp.dvd_mul.mp pt with h|h
+    · exact dvd_mul_of_dvd_left h _
+    exact dvd_mul_of_dvd_right ((prop p hp (by rw [pair]; exact dvd_mul_of_dvd_right pu _)).mp
+      (hp.dvd_of_dvd_pow h)) _
+  intro p hp pk pu
+  rcases hp.dvd_mul.mp pk with d|d
+  · rcases scale with e|⟨e,h⟩
+    · exact (hp.not_dvd_one (e ▸ d)).elim
+    rw [e] at d
+    have two := hp.dvd_of_dvd_pow (show p ∣ 2^2 from d)
+    rw [(Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp two]
+    exact h
+  exact good p hp d pu
+
+#print axioms normalizeRay
+#print axioms projectiveTraceIff
+
+/-- Entry 080. On a progression whose step trace is 1 modulo M, the
+trace is affine modulo M. In applications M = p² and b is a multiple of p. -/
+theorem traceProgression {D A B h r M a b : ℕ} (unit : A^2 = D*B^2+1)
+    (step : (pellPower D A B h).1 ≡ 1 [MOD M])
+    (first : (pellPower D A B r).1 ≡ a [MOD M])
+    (second : (pellPower D A B (r+h)).1 ≡ a+b [MOD M]) (t : ℕ) :
+    (pellPower D A B (r+h*t)).1 ≡ a+b*t [MOD M] := by
+  let X := fun i => (pellPower D A B i).1
+  have recX (i : ℕ) : X (i+h+h) + X i = 2 * (X h * X (i+h)) := by
+    unfold X
+    rw [pellPowerAdd D A B (i+h) h, pellPowerAdd D A B i h]
+    dsimp only
+    symm
+    linear_combination (pellPower D A B i).1 * normPower unit h
+  have aux (i : ℕ) : X (r+h*i) ≡ a+b*i [MOD M] ∧ X (r+h*i+h) ≡ a+b*i+b [MOD M] := by
+    induction i with
+    | zero => simpa [X] using And.intro first second
+    | succ i ih =>
+      rw [Nat.mul_succ, Nat.mul_succ, ← Nat.add_assoc, ← Nat.add_assoc]
+      refine ⟨ih.2, Nat.ModEq.add_right_cancel ih.1 ?_⟩
+      rw [recX]
+      have e := (step.mul ih.2).mul_left 2
+      rw [show 2*(1*(a+b*i+b)) = a+b*i+b+b+(a+b*i) by ring] at e
+      exact e
+  exact (aux t).1
+
+/-- The third coordinate m-1 in the trace-17 family is hit exactly once
+by 7 outside the surviving classes. No bound on k is assumed. -/
+theorem thirdSeven {k m : ℕ} (eq : (pellPower 288 17 1 k).1 = 2*m+1)
+    (hm : 1 ≤ m) :
+    (7 ∣ m-1 → 49 ∣ m-1) ↔ (3 ∣ k ∨ k%21 = 10 ∨ k%21 = 11) := by
+  have prog (r a b : ℕ) (f : (pellPower 288 17 1 r).1 ≡ a [MOD 49])
+      (s : (pellPower 288 17 1 (r+3)).1 ≡ a+b [MOD 49]) :=
+    traceProgression (D := 288) (A := 17) (B := 1) (h := 3) (by decide) (by decide) f s (k/3)
+  have alt : k = 0+3*(k/3) ∨ k = 1+3*(k/3) ∨ k = 2+3*(k/3) := by omega
+  rcases alt with e|e|e
+  · have h := prog 0 1 0 (by decide) (by decide)
+    rw [← e, eq] at h
+    unfold Nat.ModEq at h
+    omega
+  · have h := prog 1 17 28 (by decide) (by decide)
+    rw [← e, eq] at h
+    unfold Nat.ModEq at h
+    omega
+  · have h := prog 2 38 21 (by decide) (by decide)
+    rw [← e, eq] at h
+    unfold Nat.ModEq at h
+    omega
+
+#print axioms traceProgression
+#print axioms thirdSeven
 
 private lemma repair {D z v X Y p : ℕ} (unit : z^2 = D*v^2+1)
     (hk : pellPower D z v p = (X,Y)) (hp : Nat.Prime p) (ho : Odd p)
@@ -2723,6 +2967,185 @@ theorem powerful_mul {a b : ℕ} (ha0 : 0 < a) (hb0 : 0 < b) (ha : Powerful a) (
 theorem powerful_cube_mul_sq {a s : ℕ} (ha0 : 0 < a) (hs0 : 0 < s) : Powerful (a^3*s^2) :=
   powerful_mul (pow_pos ha0 3) (pow_pos hs0 2)
     (powerIsPowerful a 3 (by decide)) (powerIsPowerful s 2 le_rfl)
+
+/- Entry 080. Q_i is the real coefficient of (1 + √2)^i. -/
+def halfLucas (i : ℕ) := (pellPower 2 1 1 i).1
+
+def adjacentCenter (i : ℕ) := halfLucas i * halfLucas (i+2) + 1
+
+private lemma halfPos (i : ℕ) : 0 < halfLucas i := by
+  have h : 1 ≤ halfLucas i := by simpa [halfLucas] using powerGrowth 2 1 1 i
+  exact h
+
+private lemma halfOdd {i : ℕ} (hi : Odd i) :
+    let a := pellPower 2 1 1 i
+    a.1^2 + 1 = 2*a.2^2 ∧ Odd a.1 ∧ Odd a.2 := by
+  obtain ⟨j,rfl⟩ := hi
+  induction j with
+  | zero => exact ⟨rfl, ⟨0,rfl⟩, ⟨0,rfl⟩⟩
+  | succ j ih =>
+    rw [show 2*(j+1)+1 = 2*j+1+1+1 by omega, pellPower, pellPower]
+    dsimp only at *
+    obtain ⟨e,⟨x,hx⟩,⟨y,hy⟩⟩ := ih
+    refine ⟨by nlinarith, ⟨3*x+4*y+3, by omega⟩, ⟨2*x+3*y+2, by omega⟩⟩
+
+theorem adjacentIff {i : ℕ} (hi : Odd i) :
+    Triple (adjacentCenter i) ↔ Powerful (halfLucas i) ∧ Powerful (halfLucas (i+2)) := by
+  let a := (pellPower 2 1 1 i).1
+  let b := (pellPower 2 1 1 i).2
+  obtain ⟨e,oa,ob⟩ := halfOdd hi
+  change a^2 + 1 = 2*b^2 at e
+  have next : halfLucas (i+2) = 3*a+4*b := by
+    unfold halfLucas a b
+    rw [pellPower, pellPower]
+    dsimp only
+    ring
+  have cp : Nat.Coprime (halfLucas i) (halfLucas (i+2)) := by
+    rw [next]
+    apply Nat.coprime_of_dvd'
+    intro p hp pa pc
+    change p ∣ a at pa
+    have pb := (Nat.dvd_add_right (dvd_mul_of_dvd_right pa 3)).mp pc
+    have nb : ¬ p ∣ 4 := by
+      intro h
+      have h2 := hp.dvd_of_dvd_pow (show p ∣ 2^2 from h)
+      rw [(Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2] at pa
+      obtain ⟨v,hv⟩ := oa
+      change a = _ at hv
+      omega
+    have db := (hp.dvd_mul.mp pb).resolve_left nb
+    have h := dvd_mul_of_dvd_right (dvd_pow db (by decide : 2 ≠ 0)) 2
+    rw [← e] at h
+    exact (Nat.dvd_add_right (dvd_pow pa (by decide : 2 ≠ 0))).mp h
+  have mid : adjacentCenter i = 2*(a+b)^2 := by
+    unfold adjacentCenter
+    rw [next]
+    change a*(3*a+4*b)+1 = _
+    nlinarith
+  have top : adjacentCenter i + 1 = (a+2*b)^2 := by rw [mid]; nlinarith
+  have midPower : Powerful (adjacentCenter i) := by
+    obtain ⟨x,hx⟩ := oa
+    obtain ⟨y,hy⟩ := ob
+    change a = _ at hx
+    change b = _ at hy
+    rw [mid, hx, hy, show 2*(2*x+1+(2*y+1))^2 = 2^3*(x+y+1)^2 by ring]
+    exact powerful_cube_mul_sq (by decide) (by omega)
+  have topPower : Powerful (adjacentCenter i + 1) := by
+    rw [top]; exact powerIsPowerful _ _ le_rfl
+  unfold Triple
+  rw [and_iff_left (And.intro midPower topPower)]
+  unfold adjacentCenter
+  rw [Nat.add_sub_cancel, powerfulPairIff (halfPos _) (halfPos _) cp]
+
+theorem halfForce {i j u : ℕ} (hi : Odd i) (hu : Odd u) (eq : j = i*u)
+    (big : Powerful (halfLucas j)) :
+    ∀ p : ℕ, Nat.Prime p → p ∣ halfLucas i → ¬ p^2 ∣ halfLucas i → p ∣ u := by
+  have link := powerCompose 2 1 1 i u
+  rw [← eq] at link
+  exact (middleIndexSigned (Or.inr (halfOdd hi).1) hu link.symm (halfPos j) big).2
+
+private lemma halfPull {i j u : ℕ} (hi : Odd i) (hu : Odd u) (eq : j = i*u)
+    (cop : Nat.Coprime (halfLucas i) u) (big : Powerful (halfLucas j)) :
+    Powerful (halfLucas i) := by
+  intro p h
+  obtain ⟨hp,d,_⟩ := Nat.mem_primeFactors.mp h
+  by_contra bad
+  exact hp.not_dvd_one ((Nat.Coprime.of_dvd_left d cop).gcd_eq_one ▸
+    Nat.dvd_gcd (dvd_refl p) (halfForce hi hu eq big p hp d bad))
+
+/-- On the subfamily k = 2 + 15*r, the two simple divisors of 287
+force a single residue class. This is only a necessary condition. -/
+theorem pair287Restriction {r : ℕ} (src : Triple (adjacentCenter (3+30*r))) :
+    r % 287 = 198 := by
+  obtain ⟨l,h⟩ := (adjacentIff (i := 3+30*r) ⟨1+15*r, by omega⟩).mp src
+  obtain ⟨a,ha⟩ := halfForce (i := 3) (u := 1+10*r) ⟨1,rfl⟩ ⟨5*r, by omega⟩
+    (by omega) l 7 (by decide) (by decide) (by decide)
+  obtain ⟨b,hb⟩ := halfForce (i := 5) (u := 1+6*r) ⟨2,rfl⟩ ⟨3*r, by omega⟩
+    (by omega) h 41 (by decide) (by decide) (by decide)
+  have he : 89 + r + 287*(3*r) = 287*(2*a+b) := by omega
+  omega
+
+#print axioms halfForce
+#print axioms pair287Restriction
+
+/-- Synchronized pullback of the two factors of the missing entry.
+Neither the target triple nor the powerfulness of any target entry is assumed. -/
+theorem synchronizedPullback {i j u v : ℕ} (hi : Odd i) (hj : Odd j)
+    (hu : Odd u) (hv : Odd v) (left : j = i*u) (right : j+2 = (i+2)*v)
+    (cl : Nat.Coprime (halfLucas i) u) (cr : Nat.Coprime (halfLucas (i+2)) v)
+    (source : Triple (adjacentCenter j)) : Triple (adjacentCenter i) := by
+  obtain ⟨l,r⟩ := (adjacentIff hj).mp source
+  apply (adjacentIff hi).mpr
+  exact ⟨halfPull hi hu left cl l, halfPull (hi.add_even (by decide : Even 2)) hv right cr r⟩
+
+#print axioms adjacentIff
+#print axioms synchronizedPullback
+
+theorem trace17Center (k : ℕ) :
+    (pellPower 288 17 1 (k+1)).1 = 2*adjacentCenter (2*k+1)+1 := by
+  have scale (t : ℕ) :
+      (pellPower 2 17 12 t).1 = (pellPower 288 17 1 t).1 ∧
+      (pellPower 2 17 12 t).2 = 12*(pellPower 288 17 1 t).2 := by
+    induction t with
+    | zero => simp [pellPower]
+    | succ t ih => simp only [pellPower, ih.1, ih.2]; constructor <;> ring
+  rw [← (scale (k+1)).1]
+  have eq : pellPower 2 1 1 (4*(k+1)) = pellPower 2 17 12 (k+1) :=
+    powerCompose 2 1 1 4 (k+1)
+  rw [← eq, show 4*(k+1) = (2*k+1+2)+(2*k+1) by omega]
+  rw [pellPowerAdd 2 1 1 (2*k+1+2) (2*k+1)]
+  unfold adjacentCenter halfLucas
+  have h := (halfOdd (i := 2*k+1) ⟨k,rfl⟩).1
+  generalize 2*k+1 = r at h ⊢
+  rw [pellPower, pellPower]
+  dsimp only
+  nlinarith
+
+theorem synchronizedFamily {i t : ℕ} (hi : Odd i) (ht : 0 < t) :
+    let j := i + 2*i*(i+2)*(halfLucas i * halfLucas (i+2))*t
+    adjacentCenter i < adjacentCenter j ∧
+      (Triple (adjacentCenter j) → Triple (adjacentCenter i)) := by
+  intro j
+  have pi := halfPos i
+  have pn := halfPos (i+2)
+  have ip : 0 < i := by obtain ⟨a,ha⟩ := hi; omega
+  have ij : i < j := by unfold j; exact Nat.lt_add_of_pos_right (by positivity)
+  have rise (r : ℕ) : halfLucas r < halfLucas (r+2) := by
+    have h := halfPos r
+    unfold halfLucas at *
+    rw [pellPower, pellPower]
+    dsimp only
+    omega
+  have hj : Odd j := by
+    obtain ⟨a,ha⟩ := hi
+    exact ⟨a+i*(i+2)*(halfLucas i * halfLucas (i+2))*t, by unfold j; nlinarith⟩
+  constructor
+  · have grow (r s : ℕ) (lt : r < s) (o : Odd r) (o' : Odd s) :
+        halfLucas r < halfLucas s := by
+      obtain ⟨a,rfl⟩ := o
+      obtain ⟨b,rfl⟩ := o'
+      apply (strictMono_nat_of_lt_succ (f := fun z => halfLucas (2*z+1)) ?_)
+        (show a < b by omega)
+      intro z
+      rw [show 2*(z+1)+1 = 2*z+1+2 by omega]
+      exact rise _
+    unfold adjacentCenter
+    exact Nat.add_lt_add_right (Nat.mul_lt_mul_of_lt_of_lt (grow _ _ ij hi hj)
+      (grow _ _ (show i+2 < j+2 by omega) (hi.add_even (by decide : Even 2))
+        (hj.add_even (by decide : Even 2)))) _
+  · let a := (i+2)*(halfLucas i * halfLucas (i+2))*t
+    let b := i*(halfLucas i * halfLucas (i+2))*t
+    apply synchronizedPullback hi hj (show Odd (2*a+1) from ⟨a,rfl⟩)
+      (show Odd (2*b+1) from ⟨b,rfl⟩)
+    · unfold j a; ring
+    · unfold j b; ring
+    · rw [show 2*a+1 = 1 + halfLucas i * (2*(i+2)*halfLucas (i+2)*t) by unfold a; ring]
+      simp
+    · rw [show 2*b+1 = 1 + halfLucas (i+2) * (2*i*halfLucas i*t) by unfold b; ring]
+      simp
+
+#print axioms trace17Center
+#print axioms synchronizedFamily
 
 theorem notPowerful_of_witness {n p : ℕ} (hp : p.Prime) (hd : p ∣ n) (hn : ¬ p^2 ∣ n) :
     ¬ Powerful n := by
