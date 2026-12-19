@@ -1,8 +1,8 @@
 # Divisibility dynamics and simultaneous fixed divisors
 
-[中文完整推导](README.zh-CN.md) · [Dynamics](DivisorDynamics.lean) · [Local obstruction](FixedDivisor.lean) · [Example checks](check.py)
+[中文完整推导](README.zh-CN.md) · [Dynamics](DivisorDynamics.lean) · [Simultaneous tests](FixedDivisor.lean) · [Example checks](check.py)
 
-This is an independent research note. Priority has not been established.
+This is an independent research note. The [literature comparison](LITERATURE.md) identifies the prescribed-base criterion and threshold as candidates. Priority remains open.
 
 ## Which starting values reach a given endpoint?
 
@@ -38,6 +38,18 @@ No fixed finite set works globally. Pick a prime $p\equiv1\bmod 8\prod_{a\in A}a
 
 ## Verification scope
 
-The first Lean file proves propagation, the fixed-point test, the growth bound, abstract prime-count inequalities, comparison and local agreement. The second proves the collision obstruction and the incompatibility of the targets 30 and 69870 at indices 4 and 136. The applications, CRT sufficiency and global result are paper arguments. See the [full note](README.zh-CN.md) for proofs and references.
+[DivisorDynamics](DivisorDynamics.lean) proves the propagation, basin, interval, counting, growth and comparison results. [FixedDivisor](FixedDivisor.lean) proves the Bernoulli denominator identity, the simultaneous criterion, both prefix thresholds, the three-input upper bound and global failure. [Primitive](Primitive.lean) proves the even-base case of the classical primitive divisor theorem. [Intersection](Intersection.lean) proves the trigger property, singleton growth, finite simulation and the stopping equivalence. The explicit 903 orbit and decimal examples are checked in Python.
 
-Use Lean 4.36.0 with Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Run `lake env lean` on each file from a project with that Mathlib checkout. Run `python -B check.py` in this directory for the examples.
+From this directory, in a Lean 4.36.0 environment with Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, run the following in PowerShell.
+
+```powershell
+$build = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid()))
+$env:LEAN_PATH = "$build;$env:LEAN_PATH"
+foreach ($name in 'DivisorDynamics','FixedDivisor','Primitive') {
+    lean -o "$build/$name.olean" "$name.lean"
+    if ($LASTEXITCODE) { throw "$name failed" }
+}
+lean Intersection.lean
+if ($LASTEXITCODE) { throw "Intersection failed" }
+python -B check.py
+```

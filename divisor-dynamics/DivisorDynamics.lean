@@ -1,3 +1,4 @@
+import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.NumberTheory.Divisors
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Nat.Squarefree
@@ -242,4 +243,67 @@ theorem localAgreement {E : ℕ → ℕ} (hm : 0 < M) (fixed : D M ∣ M)
 
 #print axioms compare
 #print axioms localAgreement
+
+open Finset
+
+/-- The full prime powers of M not supplied by its output. -/
+def seedCore (D : ℕ → ℕ) (M : ℕ) :=
+  (M.primeFactors.filter fun p => ¬p^M.factorization p ∣ D M).lcm
+    (fun p => p^M.factorization p)
+
+lemma coreDvd (D : ℕ → ℕ) (M : ℕ) : seedCore D M ∣ M := by
+  apply Finset.lcm_dvd
+  exact fun p _ => Nat.ordProj_dvd M p
+
+include pos tr hn in
+theorem interval (hm : 0 < M) (fixed : D M ∣ M) :
+    (∃ t, orbit D n t = M) ↔ seedCore D M ∣ n ∧ n ∣ M := by
+  rw [basin pos tr hn hm fixed]
+  constructor
+  · intro e
+    refine ⟨Finset.lcm_dvd (fun p h => ?_), (Nat.dvd_lcm_left _ _).trans (dvd_of_eq e)⟩
+    obtain ⟨m,no⟩ := mem_filter.mp h
+    exact (splitPower (Nat.prime_of_mem_primeFactors m) hn (pos M hm)
+      ((Nat.ordProj_dvd M p).trans (dvd_of_eq e.symm))).resolve_right no
+  rintro ⟨c,d⟩
+  refine Nat.dvd_antisymm (Nat.lcm_dvd d fixed) ((Nat.dvd_iff_prime_pow_dvd_dvd ..).mpr ?_)
+  intro p k hp h
+  by_cases z : k = 0
+  · simp [z]
+  have le := (hp.pow_dvd_iff_le_factorization hm.ne').mp h
+  apply (pow_dvd_pow p le).trans
+  by_cases out : p^M.factorization p ∣ D M
+  · exact Nat.dvd_lcm_of_dvd_right out _
+  have m := Nat.mem_primeFactors.mpr ⟨hp,(dvd_pow_self _ z).trans h,hm.ne'⟩
+  exact Nat.dvd_lcm_of_dvd_left ((Finset.dvd_lcm (f := fun p => p^M.factorization p)
+    (mem_filter.mpr ⟨m,out⟩)).trans c) _
+
+open scoped Classical in
+include pos tr in
+theorem basinCount (hm : 0 < M) (fixed : D M ∣ M) :
+    (M.divisors.filter fun n => ∃ t, orbit D n t = M).card =
+      (M / seedCore D M).divisors.card := by
+  classical
+  let c := seedCore D M
+  have d : c ∣ M := coreDvd D M
+  have cp := Nat.pos_of_dvd_of_pos d hm
+  have nz := (Nat.div_pos (Nat.le_of_dvd hm d) cp).ne'
+  symm
+  apply card_bij (fun k _ => c*k)
+  · intro k h
+    have a := (Nat.mem_divisors.mp h).1
+    have b : c*k ∣ M := (mul_dvd_mul_left c a).trans (dvd_of_eq (Nat.mul_div_cancel' d))
+    exact mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨b,hm.ne'⟩,
+      (interval pos tr (Nat.pos_of_dvd_of_pos b hm) hm fixed).mpr ⟨dvd_mul_right _ _,b⟩⟩
+  · exact fun _ _ _ _ e => Nat.eq_of_mul_eq_mul_left cp e
+  intro x h
+  obtain ⟨m,w⟩ := mem_filter.mp h
+  have a := (Nat.mem_divisors.mp m).1
+  obtain ⟨k,rfl⟩ := ((interval pos tr (Nat.pos_of_dvd_of_pos a hm) hm fixed).mp w).1
+  refine ⟨k,Nat.mem_divisors.mpr ⟨?_,nz⟩,rfl⟩
+  apply Nat.dvd_of_mul_dvd_mul_left cp
+  rwa [Nat.mul_div_cancel' d]
+
+#print axioms interval
+#print axioms basinCount
 end DivisorDynamics

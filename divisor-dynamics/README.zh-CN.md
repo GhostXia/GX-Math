@@ -1,10 +1,10 @@
 # 整除动力系统与伯努利数分母
 
-[English](README.md) · [一般定理](DivisorDynamics.lean) · [两点检验的障碍](FixedDivisor.lean) · [实例复核](check.py)
+[English](README.md) · [一般定理](DivisorDynamics.lean) · [同时检验](FixedDivisor.lean) · [实例复核](check.py)
 
 **研究问题。** 单个算术规则可以让不同素因子的数量逐轮呈指数增长。两个这样的规则只保留共同要求时，轨道能否停住？答案是肯定的。更一般地，对任意一个给定的起点，所有底数共同作用下的轨道能停住，当且仅当某两个底数已经足够让它停住。可是没有任何固定的有限底数集能对所有输入都给出正确规则。
 
-本专题不以任何特定猜想为前提。以下是候选研究结果，尚未确认原创优先权。文末逐项标明 Lean、纸笔证明和程序复核的范围。
+本专题不以任何特定猜想为前提。[查重记录](LITERATURE.md)逐项对照已有文献。指定底数的冲突判据和精确分界为候选贡献，尚不能断言首创。
 
 ## 一、从终点读出所有起点
 
@@ -83,7 +83,22 @@ $$
 
 ## 复核和边界
 
-* `DivisorDynamics.lean` 形式化第一节的传播、终点等式和增长下界，以及带原始素因子假设的计数引理、逐项比较和局部一致性。终点区间公式是等式的纸笔推论。
-* `FixedDivisor.lean` 形式化冲突的必要障碍和 $4,136$ 两点不能兼容的数值等式。分母认定、充分性、中国剩余构造、无穷情形及具体数列应用均为纸笔证明。形式化文件不导入其他研究项目。
-* 使用 Lean 4.36.0 和 Mathlib 提交 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。在配置好该版本的环境中分别执行 `lake env lean DivisorDynamics.lean` 和 `lake env lean FixedDivisor.lean`。执行 `python -B check.py` 可复核实例。
-* 相关背景可见[固定除数综述](https://numdam.org/item/10.5802/cml.54.pdf)和 [Kalmynin 关于 Novák 数的研究](https://www.mathnet.ru/links/df7607bb56595e2f5d61660cfc0dff1d/sm8848_eng.pdf)。尚未完成系统的首发性检索。
+* [DivisorDynamics.lean](DivisorDynamics.lean) 证明传播、终点判据、起点区间与计数、增长和比较。最小起点用整组互素素数幂的最小公倍数表示。
+* [FixedDivisor.lean](FixedDivisor.lean) 证明固定除数与伯努利分母相等、自由二点、指定底数充要条件、初始区间上单点与指定 2 的二点分界、三点上界及全局失败。形式化允许重复取值点，因此所求的是至多给定点数的可行性。结合下界即得最小点数。
+* [Primitive.lean](Primitive.lean) 证明这里所需的经典原始素因子定理特例。若 $\Phi_d(a^2)$ 的素因子全都整除 $d$，则由等比和的整除性，每个素因子只出现一次，且均为奇数。于是 $|\Phi_d(a^2)|\le\varphi(d)^2\le3^{\varphi(d)}$，与分圆多项式的下界矛盾。
+* [Intersection.lean](Intersection.lean) 证明任意底数集合（另有一个指定底数）的触发条件、单偶底数增长、全底数的素因子判据、有限模拟与终止等价。形式化用 $\gcd(n,(p-1)/2)$ 作充分条件。全体自然数中额外的 0 与 1 对固定除数没有影响。
+* 903 的具体轨道、136 处的十进制分母等数例由 [check.py](check.py) 复核。一般分界的 Lean 证明只对 $p<17$ 的剩余类做有限检验。未扩大任何轨道搜索范围。
+
+使用 Lean 4.36.0，Mathlib 固定在 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。在已配置该版本的环境中从本目录执行以下 PowerShell 命令。三个中间文件写入临时目录。
+
+```powershell
+$build = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid()))
+$env:LEAN_PATH = "$build;$env:LEAN_PATH"
+foreach ($name in 'DivisorDynamics','FixedDivisor','Primitive') {
+    lean -o "$build/$name.olean" "$name.lean"
+    if ($LASTEXITCODE) { throw "$name failed" }
+}
+lean Intersection.lean
+if ($LASTEXITCODE) { throw "Intersection failed" }
+python -B check.py
+```
