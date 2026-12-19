@@ -20,6 +20,10 @@ W(G^k(n))\ge W(n)2^{k(k+1)}.
 $$
 If each prime exponent in $x=G^k(n)$ is at most $r$, then $x^{r+1}\ge W(x)$. The choice $D(m)=2^{v_2(m)+1}$ with seed 1 attains the weighted bound for every $k$, while $G^k(1)=2^k$. These results apply to $k$ consecutive strict updates and do not imply that an orbit must keep growing.
 
+## Scaling, branching and exponent caps
+
+Replace 2 in the trigger inequality by $C>1$. If at least $B$ different primes gain exponent each round and the final exponents are at most $R$, then $x_k^{R+1}\ge W(n)C^{Bk(k+1)}$. For three rounds from 1 with $R=2$, [ThreeRounds.lean](ThreeRounds.lean) proves $x_3\ge C^{\lceil9B/2\rceil}$ and the exact minimum 36 for $C=2,B=1$. The [classification note](Growth.zh-CN.md) proves on paper that the exponent is sharp as $C\to\infty$ and gives a finite linear programming characterization for fixed horizons. Lean covers integer scales, the lower bounds, finite restriction and extension, and the exact example.
+
 ## Intersecting rapidly growing rules
 
 For a nonempty set of bases $A\subseteq\{2,3,\ldots\}$, let $D_A(n)$ be the product of odd primes dividing $F_n(a)=a^{2n+1}-a$ for every $a\in A$. The witness for a prime $p$ is the lcm of the orders of $a^2\bmod p$ for $a\in A$ coprime to $p$, with empty lcm 1. It divides $(p-1)/2$.
@@ -55,6 +59,8 @@ foreach ($name in 'DivisorDynamics','FixedDivisor','Primitive') {
     lean -o "$build/$name.olean" "$name.lean"
     if ($LASTEXITCODE) { throw "$name failed" }
 }
+lean ThreeRounds.lean
+if ($LASTEXITCODE) { throw "ThreeRounds failed" }
 lean Intersection.lean
 if ($LASTEXITCODE) { throw "Intersection failed" }
 python -B check.py

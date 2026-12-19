@@ -39,6 +39,10 @@ $$
 
 这不保证轨道永不停住。大小条件不能无条件去掉。例如 $D(m)=\gcd(m,3)$，从 1 永远到不了固定点 3，但终点等式成立。
 
+### 不同触发比例和分支数
+
+[增长分类与最优界](Growth.zh-CN.md) 将上面的 2 换成比例 $C>1$。若每轮至少有 $B$ 个不同素数增加指数，终值重数至多为 $R$，就有 $x_k^{R+1}\ge W(n)C^{Bk(k+1)}$。从 1 出发、只看三轮、$R=2$ 时，[更强的下界](ThreeRounds.lean) 为 $C^{\lceil9B/2\rceil}$。取 $C=2,B=1$，精确最小值是 36。一般最优指数与渐近构造的证明范围见该文末节。
+
 ## 二、两条分别增长的规则，取交后可以停住
 
 令 $F_n(a)=a^{2n+1}-a$，底数为整数 $a\ge2$。对非空底数集 $A$ 定义
@@ -109,6 +113,8 @@ foreach ($name in 'DivisorDynamics','FixedDivisor','Primitive') {
     lean -o "$build/$name.olean" "$name.lean"
     if ($LASTEXITCODE) { throw "$name failed" }
 }
+lean ThreeRounds.lean
+if ($LASTEXITCODE) { throw "ThreeRounds failed" }
 lean Intersection.lean
 if ($LASTEXITCODE) { throw "Intersection failed" }
 python -B check.py

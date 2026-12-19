@@ -25,3 +25,7 @@
 追加检索词为 “product of prime power divisors”, “triangular exponents”, “iteration lcm growth prime powers” 与 “divisibility monotone closure”。区分了统计量本身与轨道不等式。例如 [A347284](https://oeis.org/A347284) 按递减约束为不同素数各取一个幂，本处对同一素数的每层幂都计入。在本轮公开检索中没有定位到同样的触发条件、加权增长界和逐时取等构造。该不等式可由传播引理和乘法计数推出，其首创性仍待核对。
 
 限制：未穷尽付费全文、非英文文献、未索引稿件及不同符号下的等价命题。没有检索命中不能证明首次发现。Lean 核验的是命题与证明，不判定署名或优先权。
+
+## 分支与重数的增长分类
+
+以 “divisibility dynamics lcm iteration prime powers”, “divisor lattice linear programming prime powers”, “monotone closure branching growth” 和 “scheduling batch costs” 检索。比较对象为每轮不同素数的指数增量、重数上限与按比例缩小的触发约数。批调度中的任务可共享一次处理，在这里同一素数还要满足各低层的触发规则，单凭计数无法判定可实现性。线性规划的顶点原理及[素数定理](https://dlmf.nist.gov/27.12)是已有工具。暂未定位到[本节](Growth.zh-CN.md)三轮公式或整套有限表约化与最优指数构造的同述结果。该轮为公开检索，尚未确认优先权。

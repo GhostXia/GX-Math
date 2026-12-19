@@ -10,10 +10,12 @@ import Mathlib.Tactic.Linarith
 namespace DivisorDynamics
 
 /-- Each prime power in the output has a sufficient input divisor
-at most half its size. Different inputs may have different witnesses. -/
-def SmallTriggers (D : ℕ → ℕ) : Prop :=
+smaller by a factor of C. Different inputs may have different witnesses. -/
+def ScaledTriggers (C : ℕ) (D : ℕ → ℕ) : Prop :=
   ∀ m > 0, ∀ p k : ℕ, p.Prime → 0 < k → p^k ∣ D m →
-    ∃ r, r ∣ m ∧ 2*r ≤ p^k ∧ ∀ x > 0, r ∣ x → p^k ∣ D x
+    ∃ r, r ∣ m ∧ C*r ≤ p^k ∧ ∀ x > 0, r ∣ x → p^k ∣ D x
+
+def SmallTriggers (D : ℕ → ℕ) := ScaledTriggers 2 D
 
 def orbit (D : ℕ → ℕ) (n : ℕ) : ℕ → ℕ
   | 0 => n
@@ -50,16 +52,31 @@ lemma orbitPos (t : ℕ) : 0 < orbit D n t := by
   | zero => exact hn
   | succ t ih => exact Nat.lcm_pos ih (pos _ ih)
 
-include pos tr hn in
-theorem propagation_lt (hm : 0 < M) (supported : M ∣ Nat.lcm n (D M)) (t : ℕ) :
-    ∀ d, d ∣ M → d < 2^(t+1) → d ∣ orbit D n t := by
+variable {C : ℕ}
+
+lemma ScaledTriggers.small (h : ScaledTriggers C D) (hc : 2 ≤ C) : SmallTriggers D := by
+  intro m hm p e hp he d
+  obtain ⟨r,u,l,f⟩ := h m hm p e hp he d
+  exact ⟨r,u,(Nat.mul_le_mul_right r hc).trans l,f⟩
+
+include pos hn in
+theorem scaledPropagation (scale : ScaledTriggers C D) (hm : 0 < M)
+    (supported : M ∣ Nat.lcm n (D M)) (t : ℕ) :
+    ∀ d, d ∣ M → d < C^(t+1) → d ∣ orbit D n t := by
   induction t with
   | zero =>
     intro d hd le
-    have := Nat.pos_of_dvd_of_pos hd hm
-    norm_num at le
-    rw [show d = 1 by omega]
-    exact one_dvd _
+    rw [pow_one] at le
+    apply (Nat.dvd_iff_prime_pow_dvd_dvd ..).mpr
+    intro p k hp h
+    by_cases z : k = 0
+    · simp [z]
+    rcases splitPower hp hn (pos M hm) (h.trans (hd.trans supported)) with a|b
+    · exact a
+    obtain ⟨r,dr,small,_⟩ := scale M hm p k hp (by omega) b
+    have l := Nat.le_of_dvd (Nat.pos_of_dvd_of_pos hd hm) h
+    have := Nat.le_mul_of_pos_right C (Nat.pos_of_dvd_of_pos dr hm)
+    omega
   | succ t ih =>
     intro d hd le
     apply (Nat.dvd_iff_prime_pow_dvd_dvd ..).mpr
@@ -68,10 +85,16 @@ theorem propagation_lt (hm : 0 < M) (supported : M ∣ Nat.lcm n (D M)) (t : ℕ
     · simp [z]
     rcases splitPower hp hn (pos M hm) (h.trans (hd.trans supported)) with a|b
     · exact a.trans (seedDvd _ _ _)
-    obtain ⟨r,dr,small,force⟩ := tr M hm p k hp (by omega) b
+    obtain ⟨r,dr,small,force⟩ := scale M hm p k hp (by omega) b
     have l := Nat.le_of_dvd (Nat.pos_of_dvd_of_pos hd hm) h
-    rw [pow_succ] at le
-    exact Nat.dvd_lcm_of_dvd_right (force _ (orbitPos pos hn t) (ih r dr (by omega))) _
+    rw [pow_succ'] at le
+    have lt := Nat.lt_of_mul_lt_mul_left (small.trans_lt (l.trans_lt le))
+    exact Nat.dvd_lcm_of_dvd_right (force _ (orbitPos pos hn t) (ih r dr lt)) _
+
+include pos tr hn in
+theorem propagation_lt (hm : 0 < M) (supported : M ∣ Nat.lcm n (D M)) (t : ℕ) :
+    ∀ d, d ∣ M → d < 2^(t+1) → d ∣ orbit D n t :=
+  scaledPropagation pos hn tr hm supported t
 
 include pos tr hn in
 theorem propagation (hm : 0 < M) (supported : M ∣ Nat.lcm n (D M)) (t : ℕ) :
@@ -333,12 +356,20 @@ theorem basinCount (hm : 0 < M) (fixed : D M ∣ M) :
 def powerWeight (x : ℕ) :=
   ∏ p ∈ x.primeFactors, p^(x.factorization p * (x.factorization p + 1))
 
-private lemma weightStep {x y p e : ℕ} (hx : 0 < x) (hy : 0 < y) (d : x ∣ y)
-    (hp : p.Prime) (hit : p^e ∣ y) (miss : ¬p^e ∣ x) :
-    powerWeight x * (p^e)^2 ≤ powerWeight y := by
-  have l := (hp.pow_dvd_iff_le_factorization hy.ne').mp hit
-  have u := lt_of_not_ge (mt (hp.pow_dvd_iff_le_factorization hx.ne').mpr miss)
-  have pm := Nat.mem_primeFactors.mpr ⟨hp,(dvd_pow_self p (by omega : e ≠ 0)).trans hit,hy.ne'⟩
+/-- Count changing primes once, or count every new exponent level. -/
+def branches (x y : ℕ) := (y.primeFactors.filter fun p => x.factorization p < y.factorization p).card
+def levels (x y : ℕ) := ∑ p ∈ y.primeFactors, (y.factorization p - x.factorization p)
+
+lemma branches_le_levels (x y : ℕ) : branches x y ≤ levels x y := by
+  unfold branches levels
+  rw [card_eq_sum_ones, sum_filter]
+  apply sum_le_sum
+  intro p _
+  split <;> omega
+
+private lemma weightStep {x y L : ℕ} (hx : 0 < x) (hy : 0 < y) (d : x ∣ y)
+    (late : ∀ p e : ℕ, p.Prime → p^e ∣ y → ¬p^e ∣ x → L ≤ p^e) :
+    powerWeight x * L^(2 * levels x y) ≤ powerWeight y := by
   let f := fun (a q : ℕ) => q^(a.factorization q * (a.factorization q + 1))
   have eq : powerWeight x = ∏ q ∈ y.primeFactors, f x q := by
     apply Finset.prod_subset (Nat.primeFactors_mono d hy.ne')
@@ -347,49 +378,97 @@ private lemma weightStep {x y p e : ℕ} (hx : 0 < x) (hy : 0 < y) (d : x ∣ y)
       Nat.factorization_eq_zero_of_not_dvd (fun hq => no (Nat.mem_primeFactors.mpr
         ⟨Nat.prime_of_mem_primeFactors h,hq,hx.ne'⟩))
     simp [z]
-  have rest : (∏ q ∈ y.primeFactors.erase p, f x q) ≤
-      ∏ q ∈ y.primeFactors.erase p, f y q := by
-    apply Finset.prod_le_prod
-    intro q h
-    have v := (Nat.factorization_le_iff_dvd hx.ne' hy.ne').mpr d q
-    exact Nat.pow_le_pow_right (Nat.prime_of_mem_primeFactors (mem_erase.mp h).2).pos
-      (Nat.mul_le_mul v (Nat.succ_le_succ v))
-  change powerWeight x * (p^e)^2 ≤ ∏ q ∈ y.primeFactors, f y q
-  rw [eq,← prod_erase_mul _ (f x) pm,← prod_erase_mul _ (f y) pm,mul_assoc]
-  apply Nat.mul_le_mul rest
-  unfold f
+  rw [eq,levels,Finset.mul_sum,← Finset.prod_pow_eq_pow_sum,← Finset.prod_mul_distrib]
+  apply Finset.prod_le_prod
+  intro p h
+  have hp := Nat.prime_of_mem_primeFactors h
+  let a := x.factorization p
+  let b := y.factorization p
+  have ab : a ≤ b := (Nat.factorization_le_iff_dvd hx.ne' hy.ne').mpr d p
+  change p^(a*(a+1)) * L^(2*(b-a)) ≤ p^(b*(b+1))
+  rcases ab.eq_or_lt with e|lt
+  · simp [e]
+  have l := late p (a+1) hp ((hp.pow_dvd_iff_le_factorization hy.ne').mpr lt)
+    (mt (hp.pow_dvd_iff_le_factorization hx.ne').mp (Nat.not_succ_le_self a))
+  apply (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left l (2*(b-a)))).trans
   rw [← pow_mul,← pow_add]
   apply Nat.pow_le_pow_right hp.pos
-  nlinarith [Nat.mul_le_mul (show x.factorization p + 1 ≤ y.factorization p by omega)
-    (show x.factorization p ≤ y.factorization p by omega)]
+  have u : b = a + (b-a) := by omega
+  nlinarith [Nat.mul_le_mul_left (b-a) (show 1 ≤ b-a by omega),
+    congrArg (fun z : ℕ => z * (z+1)) u]
+
+include pos hn in
+theorem levelGrowth (hc : 2 ≤ C) (scale : ScaledTriggers C D) (k : ℕ) :
+    powerWeight n * C^(∑ t ∈ range k, 2*(t+1)*levels (orbit D n t) (orbit D n (t+1))) ≤
+      powerWeight (orbit D n k) := by
+  induction k with
+  | zero => simp [orbit]
+  | succ k ih =>
+    have hy := orbitPos pos hn (k+1)
+    have late := scaledPropagation pos hn scale hy (supportedAt pos (scale.small hc) hn (k+1)) k
+    have step := weightStep (L := C^(k+1)) (orbitPos pos hn k) hy (Nat.dvd_lcm_left _ _)
+      (fun _ _ _ h no => le_of_not_gt fun lt => no (late _ h lt))
+    rw [sum_range_succ,pow_add,← mul_assoc,mul_comm 2 (k+1),mul_assoc (k+1),pow_mul C (k+1)]
+    exact (Nat.mul_le_mul_right _ ih).trans step
+
+include pos hn in
+theorem branchGrowth (hc : 2 ≤ C) (scale : ScaledTriggers C D) (k : ℕ) (b : ℕ → ℕ)
+    (width : ∀ t < k, b t ≤ branches (orbit D n t) (orbit D n (t+1))) :
+    powerWeight n * C^(∑ t ∈ range k, 2*(t+1)*b t) ≤ powerWeight (orbit D n k) := by
+  apply le_trans _ (levelGrowth pos hn hc scale k)
+  apply Nat.mul_le_mul_left
+  apply Nat.pow_le_pow_right (by omega)
+  exact sum_le_sum fun t h =>
+    Nat.mul_le_mul_left _ ((width t (mem_range.mp h)).trans (branches_le_levels _ _))
+
+#print axioms levelGrowth
+#print axioms branchGrowth
 
 include pos tr hn in
 theorem weightedGrowth (k : ℕ) (moving : ∀ t < k, orbit D n (t+1) ≠ orbit D n t) :
     powerWeight n * 2^(k*(k+1)) ≤ powerWeight (orbit D n k) := by
-  induction k with
-  | zero => simp [orbit]
-  | succ k ih =>
-    obtain ⟨p,e,hp,l,hit,miss⟩ := newPower pos tr hn k (moving k (by omega))
-    have w := weightStep (orbitPos pos hn k) (orbitPos pos hn (k+1))
-      (Nat.dvd_lcm_left _ _) hp (Nat.dvd_lcm_of_dvd_right hit _) miss
-    rw [show (k+1)*(k+1+1) = k*(k+1) + (k+1)*2 by ring,pow_add,pow_mul 2 (k+1),← mul_assoc]
-    exact (Nat.mul_le_mul (ih fun t h => moving t (by omega)) (Nat.pow_le_pow_left l 2)).trans w
+  have e : ∑ t ∈ range k, 2*(t+1)*1 = k*(k+1) := by
+    clear moving
+    induction k with
+    | zero => simp
+    | succ k ih => rw [sum_range_succ,ih]; ring
+  rw [← e]
+  apply branchGrowth pos hn (by decide) tr k (fun _ => 1)
+  intro t ht
+  obtain ⟨p,k,hp,_,hit,miss⟩ := newPower pos tr hn t (moving t ht)
+  have hy := (orbitPos pos hn (t+1)).ne'
+  have d : p^k ∣ orbit D n (t+1) := Nat.dvd_lcm_of_dvd_right hit _
+  have u := lt_of_not_ge (mt (hp.pow_dvd_iff_le_factorization (orbitPos pos hn t).ne').mpr miss)
+  exact Finset.card_pos.mpr ⟨p,mem_filter.mpr
+    ⟨Nat.mem_primeFactors.mpr ⟨hp,(dvd_pow_self p (by omega : k ≠ 0)).trans d,hy⟩,
+      u.trans_le ((hp.pow_dvd_iff_le_factorization hy).mp d)⟩⟩
 
-include pos tr hn in
-theorem boundedMultiplicity (k r : ℕ) (moving : ∀ t < k, orbit D n (t+1) ≠ orbit D n t)
-    (cap : ∀ p ∈ (orbit D n k).primeFactors, (orbit D n k).factorization p ≤ r) :
-    powerWeight n * 2^(k*(k+1)) ≤ (orbit D n k)^(r+1) := by
-  apply (weightedGrowth pos tr hn k moving).trans
-  let x := orbit D n k
+lemma weightCap {x r : ℕ} (hx : 0 < x) (cap : ∀ p ∈ x.primeFactors, x.factorization p ≤ r) :
+    powerWeight x ≤ x^(r+1) := by
   have e : (∏ p ∈ x.primeFactors, p^x.factorization p) = x :=
-    Nat.prod_factorization_pow_eq_self (orbitPos pos hn k).ne'
-  change powerWeight x ≤ x^(r+1)
+    Nat.prod_factorization_pow_eq_self hx.ne'
   conv_rhs => rw [← e,← Finset.prod_pow]
   apply Finset.prod_le_prod
   intro p h
   rw [← pow_mul]
   exact Nat.pow_le_pow_right (Nat.prime_of_mem_primeFactors h).pos
     (Nat.mul_le_mul_left _ (Nat.succ_le_succ (cap p h)))
+
+include pos hn in
+theorem classifiedGrowth (hc : 2 ≤ C) (scale : ScaledTriggers C D) (k r : ℕ) (b : ℕ → ℕ)
+    (width : ∀ t < k, b t ≤ branches (orbit D n t) (orbit D n (t+1)))
+    (cap : ∀ p ∈ (orbit D n k).primeFactors, (orbit D n k).factorization p ≤ r) :
+    powerWeight n * C^(∑ t ∈ range k, 2*(t+1)*b t) ≤ (orbit D n k)^(r+1) :=
+  (branchGrowth pos hn hc scale k b width).trans (weightCap (orbitPos pos hn k) cap)
+
+#print axioms classifiedGrowth
+
+include pos tr hn in
+theorem boundedMultiplicity (k r : ℕ) (moving : ∀ t < k, orbit D n (t+1) ≠ orbit D n t)
+    (cap : ∀ p ∈ (orbit D n k).primeFactors, (orbit D n k).factorization p ≤ r) :
+    powerWeight n * 2^(k*(k+1)) ≤ (orbit D n k)^(r+1) := by
+  apply (weightedGrowth pos tr hn k moving).trans
+  exact weightCap (orbitPos pos hn k) cap
 
 #print axioms weightedGrowth
 #print axioms boundedMultiplicity
@@ -430,4 +509,47 @@ theorem weightSharp :
       Nat.prime_two.factorization_self]
 
 #print axioms weightSharp
+
+/-- A table needs entries only at divisors of M. -/
+def FiniteRule (C M : ℕ) (F : ℕ → ℕ) : Prop :=
+  (∀ m, m ∣ M → F m ∣ M) ∧
+  ∀ m, m ∣ M → ∀ p e : ℕ, p.Prime → 0 < e → p^e ∣ F m →
+    ∃ r, r ∣ m ∧ C*r ≤ p^e ∧ ∀ x, x ∣ M → r ∣ x → p^e ∣ F x
+
+theorem extendTable {F : ℕ → ℕ} (hm : 0 < M) (tab : FiniteRule C M F) :
+    (∀ x > 0, 0 < F (Nat.gcd x M)) ∧ ScaledTriggers C (fun x => F (Nat.gcd x M)) := by
+  refine ⟨fun x _ => Nat.pos_of_dvd_of_pos (tab.1 _ (Nat.gcd_dvd_right _ _)) hm,?_⟩
+  intro x _ p e hp he h
+  obtain ⟨r,d,l,w⟩ := tab.2 _ (Nat.gcd_dvd_right x M) p e hp he h
+  exact ⟨r,d.trans (Nat.gcd_dvd_left _ _),l,fun y _ a =>
+    w _ (Nat.gcd_dvd_right y M) (Nat.dvd_gcd a (d.trans (Nat.gcd_dvd_right _ _)))⟩
+
+include pos hn in
+theorem finiteReduction (scale : ScaledTriggers C D) (k : ℕ) :
+    ∃ F, FiniteRule C (orbit D n k) F ∧ ∀ t ≤ k,
+      orbit (fun x => F (Nat.gcd x (orbit D n k))) n t = orbit D n t := by
+  let m := orbit D n k
+  have hm : 0 < m := orbitPos pos hn k
+  have below : ∀ t ≤ k, orbit D n t ∣ m := by
+    intro t ht
+    clear hm
+    unfold m
+    induction ht with
+    | refl => exact dvd_refl _
+    | step _ ih => exact ih.trans (Nat.dvd_lcm_left _ _)
+  refine ⟨fun x => Nat.gcd (D x) m, ⟨fun _ _ => Nat.gcd_dvd_right _ _,?_⟩,?_⟩
+  · intro x dx p e hp he hit
+    obtain ⟨u,v⟩ := Nat.dvd_gcd_iff.mp hit
+    obtain ⟨r,d,l,w⟩ := scale x (Nat.pos_of_dvd_of_pos dx hm) p e hp he u
+    exact ⟨r,d,l,fun y dy a => Nat.dvd_gcd (w y (Nat.pos_of_dvd_of_pos dy hm) a) v⟩
+  intro t ht
+  induction t with
+  | zero => rfl
+  | succ t ih =>
+    have d : D (orbit D n t) ∣ m := (Nat.dvd_lcm_right _ _).trans (below (t+1) ht)
+    rw [orbit,ih (by omega),Nat.gcd_eq_left_iff_dvd.mpr (below t (by omega))]
+    exact congrArg (Nat.lcm _) (Nat.gcd_eq_left_iff_dvd.mpr d)
+
+#print axioms extendTable
+#print axioms finiteReduction
 end DivisorDynamics
