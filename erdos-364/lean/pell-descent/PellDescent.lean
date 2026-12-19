@@ -147,7 +147,7 @@ private lemma axisParity {D A B k x y : ℕ} (unit : A^2 = D*B^2+1)
     omega
   rw [← h, hx] at ho
   exact ⟨⟨k/2, h⟩, by omega⟩
-private lemma oddPowerMod (D A B j : ℕ) :
+lemma oddPowerMod (D A B j : ℕ) :
     let z := pellPower D A B (2*j+1)
     let q := D*B^2
     z.1 ≡ (2*j+1)*A*q^j [MOD A*A] ∧ A*z.2 ≡ A*B*q^j [MOD A*A] := by
@@ -2973,11 +2973,11 @@ def halfLucas (i : ℕ) := (pellPower 2 1 1 i).1
 
 def adjacentCenter (i : ℕ) := halfLucas i * halfLucas (i+2) + 1
 
-private lemma halfPos (i : ℕ) : 0 < halfLucas i := by
+lemma halfPos (i : ℕ) : 0 < halfLucas i := by
   have h : 1 ≤ halfLucas i := by simpa [halfLucas] using powerGrowth 2 1 1 i
   exact h
 
-private lemma halfOdd {i : ℕ} (hi : Odd i) :
+lemma halfOdd {i : ℕ} (hi : Odd i) :
     let a := pellPower 2 1 1 i
     a.1^2 + 1 = 2*a.2^2 ∧ Odd a.1 ∧ Odd a.2 := by
   obtain ⟨j,rfl⟩ := hi
