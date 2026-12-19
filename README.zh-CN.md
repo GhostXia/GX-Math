@@ -13,6 +13,7 @@
 | 目录 | 问题 | 条目 | 形式化证明 | 状态 |
 |---|---|---|---|---|
 | [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数（[体系架构总览](erdos-364/ARCHITECTURE.zh-CN.md)） | 001–072（+ 12 项 `if/`） | 无条件：Mathlib（`001`–`015`）+ 纯 Lean 4.36.0（`016`–`072`）；条件接口：[`if/`](erdos-364/if/README.zh-CN.md)（轨道 1 MIT：方向 I–J；轨道 2 `openai/math`：Core + A–H `SieveCoverage6`、L；外加独立的方向 K 校准） | 进行中 |
+| [整除动力系统](divisor-dynamics/README.zh-CN.md) | 终点判据、轨道增长与固定除数的同时检验 | 独立专题 | 两份 Lean 证明及纸笔应用 | 进行中 |
 
 ## 阶段性核心成果
 

@@ -1,0 +1,43 @@
+# Divisibility dynamics and simultaneous fixed divisors
+
+[中文完整推导](README.zh-CN.md) · [Dynamics](DivisorDynamics.lean) · [Local obstruction](FixedDivisor.lean) · [Example checks](check.py)
+
+This is an independent research note. Priority has not been established.
+
+## Which starting values reach a given endpoint?
+
+Let $D$ map positive integers to positive integers and put $G(n)=\operatorname{lcm}(n,D(n))$. Suppose every prime power $p^e\mid D(m)$, $e\ge1$, has a witness $r\mid m$ with $2r\le p^e$ such that $p^e\mid D(x)$ for all multiples $x$ of $r$.
+
+For any fixed point $M$, the orbit of $n$ reaches $M$ exactly when
+$$
+\operatorname{lcm}(n,D(M))=M.
+$$
+Indeed, if $M$ divides this lcm, all divisors of $M$ up to $2^t$ divide $G^t(n)$ by induction on $t$. Conversely, every input on a path to $M$ divides $M$, and the witness condition implies monotonicity for divisibility. When $D$ is squarefree-valued, each strict step from time $t$ introduces a prime exceeding $2^t$. Consequently $k$ strict steps give $G^k(n)\ge n2^{k(k-1)/2}$.
+
+## Intersecting rapidly growing rules
+
+For a nonempty set of bases $A\subseteq\{2,3,\ldots\}$, let $D_A(n)$ be the product of odd primes dividing $F_n(a)=a^{2n+1}-a$ for every $a\in A$. The witness for a prime $p$ is the lcm of the orders of $a^2\bmod p$ for $a\in A$ coprime to $p$, with empty lcm 1. It divides $(p-1)/2$.
+
+For each even base alone, [Zsigmondy's theorem](https://mathworld.wolfram.com/ZsigmondyTheorem.html) applied to $a^2$ provides distinct primes of order $d$ for all $d\mid n$, using any prime of $a^2-1$ for $d=1$. Thus the next distinct-prime count is at least $\tau(n)\ge 2^{\omega(n)}$. Yet $A=\{2,22\}$ gives $1\to3\to21\to903\to903$.
+
+With all bases, the rule is the odd part of the denominator of $B_{2n}$ by [von Staudt–Clausen](https://encyclopediaofmath.org/wiki/Von_Staudt-Clausen_theorem). For a given seed this orbit stops iff some pair $\{2,b\}$ with even $b$ stops. One direction follows from divisibility. If the all-base endpoint is $M$, choose $b$ even and primitive modulo every odd prime dividing $F_M(2)$ by CRT. This pair reproduces the all-base rule on every divisor of $M$.
+
+## Exact denominators and a two-input obstruction
+
+Write $U_n=\operatorname{den}(B_{2n})$. The gcd of all $F_n(a)$ is $U_n$: the common primes satisfy $p-1\mid2n$, and $F_n(p)$ has valuation one. For any finite set of indices two bases suffice simultaneously. Take the first to be the product of all primes up to twice the largest index plus one. Choose the second primitive modulo all primes dividing any first value. This retains all required primes exactly once.
+
+With the first base $a$ prescribed, a second base exists iff **no** odd prime $p$ and indices $i,j$ in the set satisfy
+$$
+p\mid F_i(a),\quad p\nmid U_i,\qquad p(p-1)\mid 2j,\quad p^2\mid F_j(a).
+$$
+An extra prime at $i$ forces the second base to be a unit modulo $p$, so Euler's theorem forces a repeated prime at $j$. Conversely, at primes with no extra occurrences choose the second base congruent to $p\bmod p^2$. At other primes choose a primitive root modulo $p^2$ and combine by CRT. The displayed condition is precisely the obstruction to keeping the required multiplicity one.
+
+For $a=2$ the first collision occurs at $p=17$, $i=4$, $j=136$. Smaller odd primes have $\operatorname{ord}_p(4)=(p-1)/2$. Hence the minimum total number of inputs including 2 on $1\le n\le N$ is 1 through 2, 2 from 3 through 135, and 3 thereafter.
+
+No fixed finite set works globally. Pick a prime $p\equiv1\bmod 8\prod_{a\in A}a$, for example by Zsigmondy's theorem. Quadratic reciprocity makes every base a square modulo $p$. At every odd multiple of $(p-1)/4$, the gcd contains $p$ and $U_n$ does not.
+
+## Verification scope
+
+The first Lean file proves propagation, the fixed-point test, the growth bound, abstract prime-count inequalities, comparison and local agreement. The second proves the collision obstruction and the incompatibility of the targets 30 and 69870 at indices 4 and 136. The applications, CRT sufficiency and global result are paper arguments. See the [full note](README.zh-CN.md) for proofs and references.
+
+Use Lean 4.36.0 with Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Run `lake env lean` on each file from a project with that Mathlib checkout. Run `python -B check.py` in this directory for the examples.

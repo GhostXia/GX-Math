@@ -13,6 +13,7 @@ All published theorems are type-checked in Lean 4 with zero `sorry` and standard
 | Directory | Problem | Entries | Formalization | Status |
 |---|---|---|---|---|
 | [`erdos-364/`](erdos-364/README.md) | [Erdős problem 364](https://www.erdosproblems.com/364) — Three consecutive powerful numbers ([Architecture Map](erdos-364/ARCHITECTURE.md)) | 001–072 (+ 12 `if/`) | Unconditional: Mathlib (`001`–`015`) + pure Lean 4.36.0 (`016`–`072`); Conditional: [`if/`](erdos-364/if/README.md) (Track 1 MIT: Directions I–J; Track 2 `openai/math`: Core + A–H `SieveCoverage6`, L; standalone Direction K calibration) | Active |
+| [Divisibility dynamics](divisor-dynamics/README.md) | Inverse orbits, growth and simultaneous fixed divisors | Independent topic | Two Lean files and paper applications | Active |
 
 ## Key Milestones
 
