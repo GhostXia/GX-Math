@@ -349,4 +349,121 @@ theorem rankCover (unbounded : ∀ N, ∃ B, N < h B) {j : ℕ} (lt : 1 < j) (o 
     exact ⟨d,a,.inl b⟩
 
 #print axioms rankCover
+
+/- Restrict the divisibility graph to primes congruent to three modulo four. -/
+private lemma factorThree {n : ℕ} (e : n % 4 = 3) :
+    ∃ p : ℕ, p.Prime ∧ p % 4 = 3 ∧ p ∣ n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    obtain ⟨p,hp,dp⟩ := Nat.exists_prime_and_dvd (show n ≠ 1 by omega)
+    by_cases h : p % 4 = 3
+    · exact ⟨p,hp,h,dp⟩
+    obtain ⟨k,rfl⟩ := dp
+    have op := (Nat.odd_iff.mpr (show p*k % 2 = 1 by omega)).of_dvd_nat (dvd_mul_right p k)
+    rw [Nat.odd_iff] at op
+    have l : k < p*k := by
+      have kp : 0 < k := Nat.pos_of_ne_zero (fun ez => by simp [ez] at e)
+      nlinarith [hp.two_le]
+    rw [Nat.mul_mod,show p % 4 = 1 by omega,one_mul,Nat.mod_mod] at e
+    obtain ⟨q,hq,m,dq⟩ := ih k l e
+    exact ⟨q,hq,m,dvd_mul_of_dvd_right dq _⟩
+
+private lemma cubeThree {n : ℕ} (e : n % 4 = 3)
+    (sq : ∀ q : ℕ, q.Prime → q % 4 = 3 → q ∣ n → q^2 ∣ n) :
+    ∃ q : ℕ, q.Prime ∧ q % 4 = 3 ∧ q^3 ∣ n := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    obtain ⟨p,hp,mp,dp⟩ := factorThree e
+    obtain ⟨k,ek⟩ := sq p hp mp dp
+    by_cases pk : p ∣ k
+    · exact ⟨p,hp,mp,by rw [ek,pow_succ]; exact Nat.mul_dvd_mul (dvd_refl _) pk⟩
+    have mk := e
+    rw [ek,Nat.mul_mod,Nat.pow_mod,mp,show (3:ℕ)^2 % 4 = 1 by decide,one_mul,Nat.mod_mod] at mk
+    have lt : k < n := by
+      have a : 1 < p^2 := by nlinarith [hp.two_le]
+      rw [ek]; exact lt_mul_of_one_lt_left (by omega) a
+    have sub : k ∣ n := by rw [ek]; exact dvd_mul_left _ _
+    have sk : ∀ q : ℕ, q.Prime → q % 4 = 3 → q ∣ k → q^2 ∣ k := by
+      intro q hq mq dq
+      have cp : q.Coprime p := hq.coprime_iff_not_dvd.mpr fun d =>
+        pk ((Nat.prime_dvd_prime_iff_eq hq hp).mp d ▸ dq)
+      have big := sq q hq mq (dq.trans sub)
+      rw [ek] at big
+      exact ((cp.pow_left 2).pow_right 2).dvd_of_dvd_mul_left big
+    obtain ⟨q,hq,mq,dq⟩ := ih k lt mk sk
+    exact ⟨q,hq,mq,dq.trans sub⟩
+
+private lemma oddTraceModFour {n : ℕ} (o : Odd n) : Q n % 4 = n % 4 := by
+  obtain ⟨k,rfl⟩ := o
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [show 2*(k+1)+1 = 2*k+1+1+1 by omega, (step (2*k+1+1)).1,
+      (step (2*k+1)).1, (step (2*k+1)).2]
+    omega
+
+private theorem classTerminal {n : ℕ} (o : Odd n) (big : Powerful (Q n))
+    (start : ∃ p : ℕ, p.Prime ∧ p % 4 = 3 ∧ p ∣ n) :
+    ∃ p : ℕ, p.Prime ∧ p % 4 = 3 ∧ p ∣ n ∧
+      ∀ q : ℕ, q.Prime → q % 4 = 3 → q ∣ Q p → q^2 ∣ Q p := by
+  let s := n.primeFactors.filter fun p => p % 4 = 3
+  obtain ⟨r,hr,mr,dr⟩ := start
+  have nz : n ≠ 0 := by rw [Nat.odd_iff] at o; omega
+  have ne : s.Nonempty := ⟨r,Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hr,dr,nz⟩,mr⟩⟩
+  let p := s.max' ne
+  obtain ⟨mem,mp⟩ := Finset.mem_filter.mp (s.max'_mem ne)
+  obtain ⟨hp,dp,_⟩ := Nat.mem_primeFactors.mp mem
+  have op := o.of_dvd_nat dp
+  have sq : ∀ q : ℕ, q.Prime → q % 4 = 3 → q ∣ Q p → q^2 ∣ Q p := by
+    intro q hq mq dq
+    by_contra bad
+    obtain ⟨u,hu⟩ := dp
+    have ou := o.of_dvd_nat (show u ∣ n by rw [hu]; exact dvd_mul_left _ _)
+    have du := halfForce op ou hu big q hq dq bad
+    have dn : q ∣ n := by rw [hu]; exact dvd_mul_of_dvd_right du _
+    have le : q ≤ p := Finset.le_max' s q (Finset.mem_filter.mpr
+      ⟨Nat.mem_primeFactors.mpr ⟨hq,dn,nz⟩,mq⟩)
+    have l := hq.two_le
+    have := Nat.le_of_dvd (by omega : 0 < q-1) (primeRank hp op hq dq).1
+    omega
+  exact ⟨p,hp,mp,dp,sq⟩
+
+theorem restrictedLift {n : ℕ} (o : Odd n) (big : Powerful (Q n))
+    (start : ∃ p : ℕ, p.Prime ∧ p % 4 = 3 ∧ p ∣ n) :
+    ∃ p q : ℕ, p.Prime ∧ p ∣ n ∧ p % 4 = 3 ∧ q % 4 = 3 ∧ Lift p q := by
+  obtain ⟨p,hp,mp,dp,sq⟩ := classTerminal o big start
+  have op := o.of_dvd_nat dp
+  obtain ⟨q,hq,mq,dq⟩ := cubeThree ((oddTraceModFour op).trans mp) sq
+  have d := (primeRank hp op hq ((dvd_pow_self _ (by decide : 3 ≠ 0)).trans dq)).1
+  exact ⟨p,q,hp,dp,mp,mq,hq,dq,d,cubeUnit op dq d⟩
+
+theorem adjacentRestrictedLift {j : ℕ} (o : Odd j) (tr : Triple (adjacentCenter j)) :
+    ∃ p q : ℕ, p.Prime ∧ p % 4 = 3 ∧ q % 4 = 3 ∧ Lift p q := by
+  obtain ⟨a,b⟩ := (adjacentIff o).mp tr
+  by_cases e : j % 4 = 3
+  · obtain ⟨p,q,hp,_,mp,mq,l⟩ := restrictedLift o a (factorThree e)
+    exact ⟨p,q,hp,mp,mq,l⟩
+  · have m : (j+2) % 4 = 3 := by rw [Nat.odd_iff] at o; omega
+    obtain ⟨p,q,hp,_,mp,mq,l⟩ := restrictedLift (o.add_even (by decide : Even 2)) b (factorThree m)
+    exact ⟨p,q,hp,mp,mq,l⟩
+
+/-- It suffices to continue just the 3 mod 4 branch at every prime of this class. -/
+theorem escapeOfClassWitness
+    (next : ∀ p : ℕ, p.Prime → p % 4 = 3 →
+      ∃ q : ℕ, q.Prime ∧ q % 4 = 3 ∧ q ∣ Q p ∧ ¬ q^2 ∣ Q p)
+    (B : ℕ) : threshold B < h B := by
+  apply (dichotomy B).resolve_right
+  intro st
+  obtain ⟨a,b⟩ := (adjacentIff (spec B).2.1).mp st.1
+  have impossible {n : ℕ} (o : Odd n) (big : Powerful (Q n)) (m : n % 4 = 3) : False := by
+    obtain ⟨p,hp,mp,dp,sq⟩ := classTerminal o big (factorThree m)
+    obtain ⟨q,hq,mq,dq,bad⟩ := next p hp mp
+    exact bad (sq q hq mq dq)
+  have o := (spec B).2.1
+  by_cases e : h B % 4 = 3
+  · exact impossible o a e
+  · exact impossible (o.add_even (by decide : Even 2)) b (by rw [Nat.odd_iff] at o; omega)
+
+#print axioms escapeOfClassWitness
+#print axioms adjacentRestrictedLift
 end PellDescent.Escape

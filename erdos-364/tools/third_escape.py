@@ -22,6 +22,11 @@ Q = [1, 1]
 while len(Q) <= 1278:
     Q.append(2*Q[-1] + Q[-2])
 
+# A path in the 3 mod 4 subgraph from section 5.
+for p, q in ((3, 7), (7, 239), (239, 479)):
+    assert prime(p) and prime(q) and p % 4 == q % 4 == 3
+    assert Q[p] % q == 0 and Q[p] % (q*q) != 0
+
 # Sieve the small witnesses. The five exceptions are checked separately.
 limit = 424577
 sieve = bytearray([1]) * (limit + 1)
