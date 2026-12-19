@@ -648,4 +648,259 @@ theorem coveredGap {p q Y a G : ℕ} (hp : p.Prime) (op : Odd p)
   exact Nat.lt_succ_of_le (Nat.mul_le_mul_left p gk)
 
 #print axioms coveredGap
+
+/- Finite forward closure on the full graph, including both odd residue classes. -/
+def Edge (p q : ℕ) :=
+  p.Prime ∧ Odd p ∧ q.Prime ∧ q ∣ Q p ∧ ¬ q^2 ∣ Q p
+
+def ForwardClosed (S : Finset ℕ) := ∀ ⦃p q⦄, p ∈ S → Edge p q → q ∈ S
+def Trapped (p : ℕ) := ∃ S : Finset ℕ, p ∈ S ∧ ForwardClosed S
+def NoTrap := ∀ p : ℕ, p.Prime → p % 4 = 3 → ¬ Trapped p
+
+theorem Edge.lt {p q : ℕ} (e : Edge p q) : p < q := by
+  obtain ⟨hp,op,hq,dq,_⟩ := e
+  have := hq.two_le
+  have := Nat.le_of_dvd (by omega : 0 < q-1) (primeRank hp op hq dq).1
+  omega
+
+theorem Edge.uniqueParent {p r q : ℕ} (a : Edge p q) (b : Edge r q) : p = r := by
+  obtain ⟨hp,op,hq,d,_⟩ := a
+  obtain ⟨hr,orr,_,e,_⟩ := b
+  obtain ⟨t,ht⟩ := root op d
+  exact ((primeRank hp op hq d).2 t ht).symm.trans ((primeRank hr orr hq e).2 t ht)
+
+theorem singletonClosed {p : ℕ} (hp : p.Prime) (op : Odd p) :
+    ForwardClosed {p} ↔ Powerful (Q p) := by
+  constructor
+  · intro cl q mem
+    obtain ⟨hq,dq,_⟩ := Nat.mem_primeFactors.mp mem
+    by_contra bad
+    have e : Edge p q := ⟨hp,op,hq,dq,bad⟩
+    exact e.lt.ne' (Finset.mem_singleton.mp (cl (Finset.mem_singleton_self p) e))
+  · intro big r q mem e
+    obtain rfl := Finset.mem_singleton.mp mem
+    obtain ⟨_,_,hq,dq,bad⟩ := e
+    exact (bad (big q (Nat.mem_primeFactors.mpr ⟨hq,dq,(halfPos _).ne'⟩))).elim
+
+/-- The finite union of the traps of all children, together with the parent,
+is a trap. This uses finite branching, not a uniform bound on the children. -/
+theorem trappedIff (p : ℕ) : Trapped p ↔ ∀ q, Edge p q → Trapped q := by
+  classical
+  constructor
+  · rintro ⟨S,m,c⟩ q e
+    exact ⟨S,c m e,c⟩
+  · intro all
+    have aux : ∀ q, ∃ S : Finset ℕ, ForwardClosed S ∧ (Edge p q → q ∈ S) := by
+      intro q
+      by_cases e : Edge p q
+      · obtain ⟨S,m,c⟩ := all q e
+        exact ⟨S,c,fun _ => m⟩
+      · exact ⟨∅,fun _ _ h _ => by simp at h,fun h => (e h).elim⟩
+    choose S hs using aux
+    refine ⟨insert p ((Q p).primeFactors.biUnion S),Finset.mem_insert_self _ _,?_⟩
+    intro a b ha ab
+    apply Finset.mem_insert_of_mem
+    rcases Finset.mem_insert.mp ha with rfl|m
+    · exact Finset.mem_biUnion.mpr ⟨b,Nat.mem_primeFactors.mpr
+        ⟨ab.2.2.1,ab.2.2.2.1,(halfPos _).ne'⟩,(hs b).2 ab⟩
+    · obtain ⟨i,mi,ai⟩ := Finset.mem_biUnion.mp m
+      exact Finset.mem_biUnion.mpr ⟨i,mi,(hs i).1 ai ab⟩
+
+def Ray (p : ℕ) (f : ℕ → ℕ) := f 0 = p ∧ ∀ i, Edge (f i) (f (i+1))
+
+theorem rayIff (p : ℕ) : ¬ Trapped p ↔ ∃ f, Ray p f := by
+  classical
+  constructor
+  · intro start
+    have stepFree : ∀ a : {x // ¬ Trapped x}, ∃ b : {x // ¬ Trapped x}, Edge a.val b.val := by
+      intro a
+      have h := a.property
+      rw [trappedIff] at h
+      push Not at h
+      obtain ⟨q,e,nq⟩ := h
+      exact ⟨⟨q,nq⟩,e⟩
+    choose step hs using stepFree
+    let f : ℕ → {x // ¬ Trapped x} := Nat.rec ⟨p,start⟩ (fun _ a => step a)
+    exact ⟨fun i => (f i).val,rfl,fun i => hs (f i)⟩
+  · rintro ⟨f,e,edges⟩ ⟨S,m,c⟩
+    have ne : S.Nonempty := ⟨p,m⟩
+    have aux (i : ℕ) : f i ∈ S ∧ i ≤ f i := by
+      induction i with
+      | zero => exact ⟨e.symm ▸ m,Nat.zero_le _⟩
+      | succ i ih => exact ⟨c ih.1 (edges i),Nat.succ_le_of_lt (ih.2.trans_lt (edges i).lt)⟩
+    obtain ⟨mem,le⟩ := aux (S.max' ne + 1)
+    exact (Nat.not_succ_le_self _) (le.trans (Finset.le_max' _ _ mem))
+
+theorem indexClosed {n : ℕ} (o : Odd n) (big : Powerful (Q n)) :
+    ForwardClosed n.primeFactors := by
+  intro p q mem e
+  obtain ⟨_,⟨u,hu⟩,nz⟩ := Nat.mem_primeFactors.mp mem
+  obtain ⟨_,op,hq,dq,bad⟩ := e
+  have ou := o.of_dvd_nat (show u ∣ n by rw [hu]; exact dvd_mul_left _ _)
+  have du := halfForce op ou hu big q hq dq bad
+  exact Nat.mem_primeFactors.mpr ⟨hq,by rw [hu]; exact dvd_mul_of_dvd_right du _,nz⟩
+
+theorem escapeOfNoTrap (nt : NoTrap) (B : ℕ) : threshold B < h B := by
+  apply (dichotomy B).resolve_right
+  intro st
+  have no {n : ℕ} (o : Odd n) (big : Powerful (Q n)) (m : n % 4 = 3) : False := by
+    obtain ⟨p,hp,mp,d⟩ := factorThree m
+    exact nt p hp mp ⟨n.primeFactors,Nat.mem_primeFactors.mpr ⟨hp,d,by omega⟩,indexClosed o big⟩
+  have o := (spec B).2.1
+  obtain ⟨a,b⟩ := (adjacentIff o).mp st.1
+  by_cases m : h B % 4 = 3
+  · exact no o a m
+  · exact no (o.add_even (by decide : Even 2)) b (by rw [Nat.odd_iff] at o; omega)
+
+#print axioms rayIff
+#print axioms escapeOfNoTrap
+
+/-- Any obstruction reduces to one class-three prime and a closed set
+of class-one primes. The latter can be empty (a singleton obstruction). -/
+def Obstruction (p q : ℕ) (T : Finset ℕ) :=
+  p.Prime ∧ p % 4 = 3 ∧ q % 4 = 3 ∧ Lift p q ∧ ForwardClosed T ∧
+    (∀ r ∈ T, r.Prime ∧ r % 4 = 1 ∧ 4*p < r) ∧ (∀ r, Edge p r → r ∈ T)
+
+theorem obstructionIff : ¬ NoTrap ↔ ∃ p q T, Obstruction p q T := by
+  classical
+  constructor
+  · intro bad
+    unfold NoTrap at bad
+    push Not at bad
+    obtain ⟨a,ha,ma,S,mem,cl⟩ := bad
+    let U := S.filter fun i => Nat.Prime i ∧ i % 4 = 3
+    have ne : U.Nonempty := ⟨a,Finset.mem_filter.mpr ⟨mem,ha,ma⟩⟩
+    let p := U.max' ne
+    obtain ⟨ps,hp,mp⟩ := Finset.mem_filter.mp (U.max'_mem ne)
+    have op : Odd p := Nat.odd_iff.mpr (by omega)
+    have one {r : ℕ} (rs : r ∈ S) (hr : r.Prime) (orr : Odd r) (lt : p < r) : r % 4 = 1 := by
+      by_contra h
+      rw [Nat.odd_iff] at orr
+      exact lt.not_ge (Finset.le_max' U r (Finset.mem_filter.mpr ⟨rs,hr,by omega⟩))
+    have sq : ∀ r : ℕ, r.Prime → r % 4 = 3 → r ∣ Q p → r^2 ∣ Q p := by
+      intro r hr mr d
+      by_contra notSq
+      have e : Edge p r := ⟨hp,op,hr,d,notSq⟩
+      have := one (cl ps e) hr ((halfOdd op).2.1.of_dvd_nat d) e.lt
+      omega
+    obtain ⟨q,hq,mq,dq⟩ := cubeThree ((oddTraceModFour op).trans mp) sq
+    have dp := (primeRank hp op hq ((dvd_pow_self _ (by decide : 3 ≠ 0)).trans dq)).1
+    let T := S.filter fun r => Nat.Prime r ∧ r % 4 = 1 ∧ 4*p < r
+    refine ⟨p,q,T,hp,mp,mq,⟨hq,dq,dp,cubeUnit op dq dp⟩,?_,fun _ h =>
+      (Finset.mem_filter.mp h).2,?_⟩
+    · intro r s m e
+      obtain ⟨rs,_,_,l⟩ := Finset.mem_filter.mp m
+      have ss := cl rs e
+      have os := (halfOdd e.2.1).2.1.of_dvd_nat e.2.2.2.1
+      have lt := l.trans e.lt
+      exact Finset.mem_filter.mpr ⟨ss,e.2.2.1,one ss e.2.2.1 os (by omega),lt⟩
+    · intro r e
+      have rs := cl ps e
+      have mr := one rs e.2.2.1 ((halfOdd op).2.1.of_dvd_nat e.2.2.2.1) e.lt
+      refine Finset.mem_filter.mpr ⟨rs,e.2.2.1,mr,?_⟩
+      have dr := (primeRank hp op e.2.2.1 e.2.2.2.1).1
+      have cp : Nat.Coprime 4 p := (Nat.coprime_two_left.mpr op).pow_left 2
+      have div := cp.mul_dvd_of_dvd_of_dvd (by omega : 4 ∣ r-1) dr
+      have := e.2.2.1.two_le
+      have := Nat.le_of_dvd (by omega : 0 < r-1) div
+      omega
+  · rintro ⟨p,q,T,hp,mp,_,_,cl,_,out⟩ nt
+    apply nt p hp mp
+    refine ⟨insert p T,Finset.mem_insert_self _ _,?_⟩
+    intro a b m e
+    apply Finset.mem_insert_of_mem
+    rcases Finset.mem_insert.mp m with rfl|h
+    · exact out b e
+    · exact cl h e
+
+theorem obstructionEnd {p q : ℕ} {T : Finset ℕ} (h : Obstruction p q T) :
+    Powerful (Q p) ∨ ∃ r s, r.Prime ∧ r % 4 = 1 ∧ 4*p < r ∧ Powerful (Q r) ∧
+      Lift r s ∧ q ≠ s := by
+  obtain ⟨hp,mp,_,l,cl,types,out⟩ := h
+  have op : Odd p := Nat.odd_iff.mpr (by omega)
+  rcases T.eq_empty_or_nonempty with empty|ne
+  · left
+    apply (singletonClosed hp op).mp
+    intro a b m e
+    obtain rfl := Finset.mem_singleton.mp m
+    have := out b e
+    simp [empty] at this
+  let r := T.max' ne
+  have mem : r ∈ T := T.max'_mem ne
+  obtain ⟨hr,mr,lt⟩ := types r mem
+  have o : Odd r := Nat.odd_iff.mpr (by omega)
+  have big : Powerful (Q r) := by
+    intro s ms
+    obtain ⟨hs,ds,_⟩ := Nat.mem_primeFactors.mp ms
+    by_contra bad
+    have e : Edge r s := ⟨hr,o,hs,ds,bad⟩
+    exact e.lt.not_ge (Finset.le_max' T s (cl mem e))
+  obtain ⟨s,k⟩ := liftExists hr o big
+  refine .inr ⟨r,s,hr,mr,lt,big,k,?_⟩
+  rintro rfl
+  have dp := (dvd_pow_self _ (by decide : 3 ≠ 0)).trans l.2.1
+  have dr := (dvd_pow_self _ (by decide : 3 ≠ 0)).trans k.2.1
+  obtain ⟨t,ht⟩ := root op dp
+  have := ((primeRank hp op l.1 dp).2 t ht).symm.trans ((primeRank hr o k.1 dr).2 t ht)
+  omega
+
+#print axioms Edge.uniqueParent
+#print axioms singletonClosed
+#print axioms obstructionIff
+#print axioms obstructionEnd
+
+open Classical in
+/-- Branches cannot merge: every immediate child costs a separate powerful
+prime index in the class-one part of an obstruction. -/
+theorem obstructionWidth {p q : ℕ} {T : Finset ℕ} (h : Obstruction p q T) :
+    ((Q p).primeFactors.filter (fun r => ¬ r^2 ∣ Q p)).card ≤
+      (T.filter (fun r => Powerful (Q r))).card := by
+  classical
+  obtain ⟨hp,mp,_,_,cl,types,out⟩ := h
+  have op : Odd p := Nat.odd_iff.mpr (by omega)
+  let D := (Q p).primeFactors.filter (fun r => ¬ r^2 ∣ Q p)
+  let I := T.filter (fun r => ¬ Powerful (Q r))
+  have child : ∀ r ∈ D, Edge p r := by
+    intro r m
+    obtain ⟨mem,bad⟩ := Finset.mem_filter.mp m
+    obtain ⟨hr,d,_⟩ := Nat.mem_primeFactors.mp mem
+    exact ⟨hp,op,hr,d,bad⟩
+  have pick : ∀ r : ℕ, ∃ s, r ∈ I → Edge r s := by
+    intro r
+    by_cases mem : r ∈ I
+    · obtain ⟨m,bad⟩ := Finset.mem_filter.mp mem
+      obtain ⟨hr,mr,_⟩ := types r m
+      unfold Powerful at bad
+      push Not at bad
+      obtain ⟨s,ms,ns⟩ := bad
+      obtain ⟨hs,d,_⟩ := Nat.mem_primeFactors.mp ms
+      exact ⟨s,fun _ => ⟨hr,Nat.odd_iff.mpr (by omega),hs,d,ns⟩⟩
+    · exact ⟨0,fun m => (mem m).elim⟩
+  choose f hf using pick
+  have inj : Set.InjOn f I := by
+    intro a ma b mb e
+    have ha := hf a ma
+    rw [e] at ha
+    exact ha.uniqueParent (hf b mb)
+  have dis : Disjoint D (I.image f) := by
+    apply Finset.disjoint_left.mpr
+    intro r mr m
+    obtain ⟨a,ma,rfl⟩ := Finset.mem_image.mp m
+    have eq := (child _ mr).uniqueParent (hf a ma)
+    have := (types a (Finset.mem_filter.mp ma).1).2.1
+    omega
+  have sub : D ∪ I.image f ⊆ T := by
+    intro r m
+    rcases Finset.mem_union.mp m with md|mi
+    · exact out r (child r md)
+    obtain ⟨a,ma,rfl⟩ := Finset.mem_image.mp mi
+    exact cl (Finset.mem_filter.mp ma).1 (hf a ma)
+  have le := Finset.card_le_card sub
+  rw [Finset.card_union_of_disjoint dis,Finset.card_image_of_injOn inj] at le
+  have eq : (T.filter (fun r => Powerful (Q r))).card + I.card = T.card :=
+    Finset.card_filter_add_card_filter_not (fun r => Powerful (Q r))
+  change D.card ≤ _
+  omega
+
+#print axioms obstructionWidth
 end PellDescent.Escape
