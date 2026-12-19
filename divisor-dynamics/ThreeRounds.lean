@@ -33,16 +33,6 @@ private lemma cost {a b c p C : ℕ} (hp : p.Prime) (ab : a ≤ b) (bc : b ≤ c
         exact (first (by omega)).trans (Nat.le_self_pow (by omega) _)
   · split_ifs <;> omega
 
-private lemma count {x y z : ℕ} (hz : 0 < z) (d : y ∣ z) :
-    branches x y = ∑ p ∈ z.primeFactors, if x.factorization p < y.factorization p then 1 else 0 := by
-  rw [branches,card_eq_sum_ones,sum_filter]
-  apply sum_subset (Nat.primeFactors_mono d hz.ne')
-  intro p h no
-  have e := Nat.factorization_eq_zero_of_not_dvd (n := y) (p := p)
-    (fun u => no (Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors h,u,
-      (Nat.pos_of_dvd_of_pos d hz).ne'⟩))
-  simp [e]
-
 theorem threeRound {C B : ℕ} {D : ℕ → ℕ} (pos : ∀ m > 0, 0 < D m)
     (hc : 2 ≤ C) (scale : ScaledTriggers C D)
     (width : ∀ t < 3, B ≤ branches (orbit D 1 t) (orbit D 1 (t+1)))
@@ -78,9 +68,9 @@ theorem threeRound {C B : ℕ} {D : ℕ → ℕ} (pos : ∀ m > 0, 0 < D m)
     have a : B ≤ branches (x 0) (x 1) := width 0 (by decide)
     have b : B ≤ branches (x 1) (x 2) := width 1 (by decide)
     have c : B ≤ branches (x 2) (x 3) := width 2 (by decide)
-    rw [count (hx 3) ((step 1).trans (step 2))] at a
-    rw [count (hx 3) (step 2)] at b
-    rw [count (hx 3) (dvd_refl _)] at c
+    rw [branches_eq_sum (hx 3) ((step 1).trans (step 2))] at a
+    rw [branches_eq_sum (hx 3) (step 2)] at b
+    rw [branches_eq_sum (hx 3) (dvd_refl _)] at c
     simp only [show x 0 = 1 by rfl,Nat.factorization_one,Finsupp.zero_apply] at a
     apply le_trans _ h
     exact (show 9*B = B + 3*B + 5*B by ring).le.trans

@@ -43,6 +43,8 @@ $$
 
 [增长分类与最优界](Growth.zh-CN.md) 将上面的 2 换成比例 $C>1$。若每轮至少有 $B$ 个不同素数增加指数，终值重数至多为 $R$，就有 $x_k^{R+1}\ge W(n)C^{Bk(k+1)}$。从 1 出发、只看三轮、$R=2$ 时，[更强的下界](ThreeRounds.lean) 为 $C^{\lceil9B/2\rceil}$。取 $C=2,B=1$，精确最小值是 36。一般最优指数与渐近构造的证明范围见该文末节。
 
+**固定比例，增加轮数。** 取起点 1，每轮至少有 $B$ 个不同素数增加指数，终值重数至多为 $R$。令 $M_k$ 表示第 $k$ 轮可能的最小终值。当 $R=2$ 时，$\log_C M_k/k^2\to B/2$。当 $R\ge3$ 且 $B\ge2$ 时，上极限严格低于 $B/2$。详见[最优增长常数](Asymptotic.zh-CN.md)和[配对引理的形式化](Asymptotic.lean)。一般收敛问题仍然开放。
+
 ## 二、两条分别增长的规则，取交后可以停住
 
 令 $F_n(a)=a^{2n+1}-a$，底数为整数 $a\ge2$。对非空底数集 $A$ 定义
@@ -113,6 +115,8 @@ foreach ($name in 'DivisorDynamics','FixedDivisor','Primitive') {
     lean -o "$build/$name.olean" "$name.lean"
     if ($LASTEXITCODE) { throw "$name failed" }
 }
+lean Asymptotic.lean
+if ($LASTEXITCODE) { throw "Asymptotic failed" }
 lean ThreeRounds.lean
 if ($LASTEXITCODE) { throw "ThreeRounds failed" }
 lean Intersection.lean

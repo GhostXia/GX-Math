@@ -24,6 +24,8 @@ If each prime exponent in $x=G^k(n)$ is at most $r$, then $x^{r+1}\ge W(x)$. The
 
 Replace 2 in the trigger inequality by $C>1$. If at least $B$ different primes gain exponent each round and the final exponents are at most $R$, then $x_k^{R+1}\ge W(n)C^{Bk(k+1)}$. For three rounds from 1 with $R=2$, [ThreeRounds.lean](ThreeRounds.lean) proves $x_3\ge C^{\lceil9B/2\rceil}$ and the exact minimum 36 for $C=2,B=1$. The [classification note](Growth.zh-CN.md) proves on paper that the exponent is sharp as $C\to\infty$ and gives a finite linear programming characterization for fixed horizons. Lean covers integer scales, the lower bounds, finite restriction and extension, and the exact example.
 
+For fixed $C>1$ and seed 1, let $M_k$ be the minimum after $k$ rounds. The [asymptotic analysis](Asymptotic.zh-CN.md) gives $\log_C M_k/k^2\to B/2$ at $R=2$. For $R\ge3$ and $B\ge2$ the limsup is strictly smaller. All fixed ratios have the same set of subsequential limits. Convergence for $R\ge3$ remains open. [Asymptotic.lean](Asymptotic.lean) covers the finite cube-free bound at integer ratios and arithmetic estimates used in the paper proofs.
+
 ## Intersecting rapidly growing rules
 
 For a nonempty set of bases $A\subseteq\{2,3,\ldots\}$, let $D_A(n)$ be the product of odd primes dividing $F_n(a)=a^{2n+1}-a$ for every $a\in A$. The witness for a prime $p$ is the lcm of the orders of $a^2\bmod p$ for $a\in A$ coprime to $p$, with empty lcm 1. It divides $(p-1)/2$.
@@ -59,6 +61,8 @@ foreach ($name in 'DivisorDynamics','FixedDivisor','Primitive') {
     lean -o "$build/$name.olean" "$name.lean"
     if ($LASTEXITCODE) { throw "$name failed" }
 }
+lean Asymptotic.lean
+if ($LASTEXITCODE) { throw "Asymptotic failed" }
 lean ThreeRounds.lean
 if ($LASTEXITCODE) { throw "ThreeRounds failed" }
 lean Intersection.lean

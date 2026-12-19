@@ -360,6 +360,16 @@ def powerWeight (x : ℕ) :=
 def branches (x y : ℕ) := (y.primeFactors.filter fun p => x.factorization p < y.factorization p).card
 def levels (x y : ℕ) := ∑ p ∈ y.primeFactors, (y.factorization p - x.factorization p)
 
+lemma branches_eq_sum {x y z : ℕ} (hz : 0 < z) (d : y ∣ z) :
+    branches x y = ∑ p ∈ z.primeFactors, if x.factorization p < y.factorization p then 1 else 0 := by
+  rw [branches,card_eq_sum_ones,sum_filter]
+  apply sum_subset (Nat.primeFactors_mono d hz.ne')
+  intro p h no
+  have e := Nat.factorization_eq_zero_of_not_dvd (n := y) (p := p)
+    (fun u => no (Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors h,u,
+      (Nat.pos_of_dvd_of_pos d hz).ne'⟩))
+  simp [e]
+
 lemma branches_le_levels (x y : ℕ) : branches x y ≤ levels x y := by
   unfold branches levels
   rw [card_eq_sum_ones, sum_filter]

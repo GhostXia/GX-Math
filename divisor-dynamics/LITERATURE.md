@@ -29,3 +29,7 @@
 ## 分支与重数的增长分类
 
 以 “divisibility dynamics lcm iteration prime powers”, “divisor lattice linear programming prime powers”, “monotone closure branching growth” 和 “scheduling batch costs” 检索。比较对象为每轮不同素数的指数增量、重数上限与按比例缩小的触发约数。批调度中的任务可共享一次处理，在这里同一素数还要满足各低层的触发规则，单凭计数无法判定可实现性。线性规划的顶点原理及[素数定理](https://dlmf.nist.gov/27.12)是已有工具。暂未定位到[本节](Growth.zh-CN.md)三轮公式或整套有限表约化与最优指数构造的同述结果。该轮为公开检索，尚未确认优先权。
+
+## 固定触发比例下的渐近常数
+
+检索词包括 “divisibility dynamics lcm iteration prime powers”, “cube-free multiplicity optimal growth”, “harmonic scheduling” 与 “fractional matching”。单独限制各层到达时刻的调度模型没有表达触发约数之间的嵌套要求。公开检索尚未发现相同的配对引理或增长常数结论，首发性未确认。[新笔记](Asymptotic.zh-CN.md)中固定比例的素数还原用到相对长度趋零的区间，依据为 [DLMF 27.12.6](https://dlmf.nist.gov/27.12.E6)。仅使用固定相对长度区间的渐近式不能直接保证这一步。
