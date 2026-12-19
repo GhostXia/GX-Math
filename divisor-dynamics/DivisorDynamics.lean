@@ -51,13 +51,13 @@ lemma orbitPos (t : ℕ) : 0 < orbit D n t := by
   | succ t ih => exact Nat.lcm_pos ih (pos _ ih)
 
 include pos tr hn in
-theorem propagation (hm : 0 < M) (supported : M ∣ Nat.lcm n (D M)) (t : ℕ) :
-    ∀ d, d ∣ M → d ≤ 2^t → d ∣ orbit D n t := by
+theorem propagation_lt (hm : 0 < M) (supported : M ∣ Nat.lcm n (D M)) (t : ℕ) :
+    ∀ d, d ∣ M → d < 2^(t+1) → d ∣ orbit D n t := by
   induction t with
   | zero =>
     intro d hd le
     have := Nat.pos_of_dvd_of_pos hd hm
-    rw [pow_zero] at le
+    norm_num at le
     rw [show d = 1 by omega]
     exact one_dvd _
   | succ t ih =>
@@ -72,6 +72,12 @@ theorem propagation (hm : 0 < M) (supported : M ∣ Nat.lcm n (D M)) (t : ℕ) :
     have l := Nat.le_of_dvd (Nat.pos_of_dvd_of_pos hd hm) h
     rw [pow_succ] at le
     exact Nat.dvd_lcm_of_dvd_right (force _ (orbitPos pos hn t) (ih r dr (by omega))) _
+
+include pos tr hn in
+theorem propagation (hm : 0 < M) (supported : M ∣ Nat.lcm n (D M)) (t : ℕ) :
+    ∀ d, d ∣ M → d ≤ 2^t → d ∣ orbit D n t :=
+  fun d hd le => propagation_lt pos tr hn hm supported t d hd
+    (le.trans_lt (Nat.pow_lt_pow_right (by decide) (by omega)))
 
 include pos tr hn in
 lemma staysBelow (hm : 0 < M) (fixed : D M ∣ M) (seed : n ∣ M) (t : ℕ) :
@@ -108,53 +114,69 @@ theorem basin (hm : 0 < M) (fixed : D M ∣ M) :
 
 
 include pos tr hn in
-/-- No prime at most 2^t can first enter after t rounds. -/
-theorem strictStep (sf : ∀ m > 0, Squarefree (D m)) (t : ℕ)
-    (change : orbit D n (t+1) ≠ orbit D n t) :
-    ∃ p : ℕ, p.Prime ∧ 2^t < p ∧ p * orbit D n t ∣ orbit D n (t+1) := by
+theorem newPower (t : ℕ) (change : orbit D n (t+1) ≠ orbit D n t) :
+    ∃ p k : ℕ, p.Prime ∧ 2^(t+1) ≤ p^k ∧ p^k ∣ D (orbit D n t) ∧ ¬p^k ∣ orbit D n t := by
   let x := orbit D n t
-  have hx : 0 < x := orbitPos pos hn t
-  have next : orbit D n (t+1) = Nat.lcm x (D x) := rfl
   have bad : ¬ D x ∣ x := by
     intro d
     exact change (Nat.dvd_antisymm (Nat.lcm_dvd (dvd_refl _) d) (Nat.dvd_lcm_left _ _))
   rw [Nat.dvd_iff_prime_pow_dvd_dvd] at bad
   push Not at bad
   obtain ⟨p,k,hp,dk,nk⟩ := bad
+  refine ⟨p,k,hp,?_,dk,nk⟩
+  by_contra! lt
+  exact nk (propagation_lt pos tr hn (orbitPos pos hn (t+1))
+    (supportedAt pos tr hn (t+1)) t _ (Nat.dvd_lcm_of_dvd_right dk _) lt)
+
+include pos tr hn in
+theorem sharpStep (sf : ∀ m > 0, Squarefree (D m)) (t : ℕ)
+    (change : orbit D n (t+1) ≠ orbit D n t) :
+    ∃ p : ℕ, p.Prime ∧ 2^(t+1) ≤ p ∧ p * orbit D n t ∣ orbit D n (t+1) := by
+  obtain ⟨p,k,hp,lt,dk,nk⟩ := newPower pos tr hn t change
   have one : k = 1 := by
     by_cases z : k = 0
     · simp [z] at nk
     by_contra ne
     have two := (pow_dvd_pow p (show 2 ≤ k by omega)).trans dk
     rw [sq] at two
-    exact Nat.squarefree_iff_prime_squarefree.mp (sf x hx) p hp two
-  rw [one,pow_one] at dk nk
+    exact Nat.squarefree_iff_prime_squarefree.mp (sf _ (orbitPos pos hn t)) p hp two
+  rw [one,pow_one] at dk nk lt
   have d : p ∣ orbit D n (t+1) := Nat.dvd_lcm_of_dvd_right dk _
-  have lt : 2^t < p := by
-    by_contra! le
-    exact nk (propagation pos tr hn (orbitPos pos hn (t+1))
-      (supportedAt pos tr hn (t+1)) t p d le)
   exact ⟨p,hp,lt,(hp.coprime_iff_not_dvd.mpr nk).mul_dvd_of_dvd_of_dvd d
     (Nat.dvd_lcm_left _ _)⟩
+
+include pos tr hn in
+theorem strictStep (sf : ∀ m > 0, Squarefree (D m)) (t : ℕ)
+    (change : orbit D n (t+1) ≠ orbit D n t) :
+    ∃ p : ℕ, p.Prime ∧ 2^t < p ∧ p * orbit D n t ∣ orbit D n (t+1) := by
+  obtain ⟨p,hp,l,d⟩ := sharpStep pos tr hn sf t change
+  exact ⟨p,hp,(Nat.pow_lt_pow_right (by decide) (by omega)).trans_le l,d⟩
+
+include pos tr hn in
+theorem sharpGrowth (sf : ∀ m > 0, Squarefree (D m)) (k : ℕ)
+    (moving : ∀ t < k, orbit D n (t+1) ≠ orbit D n t) :
+    n * 2^(k*(k+1)/2) ≤ orbit D n k := by
+  induction k with
+  | zero => simp [orbit]
+  | succ k ih =>
+    obtain ⟨p,_,lt,d⟩ := sharpStep pos tr hn sf k (moving k (by omega))
+    have b := ih (fun t h => moving t (by omega))
+    have e : (k+1)*(k+1+1)/2 = k*(k+1)/2 + (k+1) := by
+      have : (k+1)*(k+1+1) = k*(k+1) + 2*(k+1) := by ring
+      omega
+    rw [e,pow_add,← mul_assoc,mul_comm _ (2^(k+1))]
+    exact (Nat.mul_le_mul lt b).trans (Nat.le_of_dvd (orbitPos pos hn (k+1)) d)
 
 include pos tr hn in
 theorem growth (sf : ∀ m > 0, Squarefree (D m)) (k : ℕ)
     (moving : ∀ t < k, orbit D n (t+1) ≠ orbit D n t) :
     n * 2^(k*(k-1)/2) ≤ orbit D n k := by
-  induction k with
-  | zero => simp [orbit]
-  | succ k ih =>
-    obtain ⟨p,_,lt,d⟩ := strictStep pos tr hn sf k (moving k (by omega))
-    have b := ih (fun t h => moving t (by omega))
-    have e : (k+1)*(k+1-1)/2 = k*(k-1)/2 + k := by
-      have : (k+1)*(k+1-1) = k*(k-1) + 2*k := by
-        cases k with
-        | zero => rfl
-        | succ l => simp only [Nat.add_sub_cancel]; ring
-      omega
-    rw [e,pow_add,← mul_assoc,mul_comm _ (2^k)]
-    exact (Nat.mul_le_mul lt.le b).trans (Nat.le_of_dvd (orbitPos pos hn (k+1)) d)
+  apply le_trans _ (sharpGrowth pos tr hn sf k moving)
+  exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide)
+    (Nat.div_le_div_right (Nat.mul_le_mul_left k (by omega))))
 
+#print axioms newPower
+#print axioms sharpGrowth
 #print axioms strictStep
 #print axioms growth
 
@@ -306,4 +328,106 @@ theorem basinCount (hm : 0 < M) (fixed : D M ∣ M) :
 
 #print axioms interval
 #print axioms basinCount
+
+/-- Square of the product of all prime powers dividing x, each counted once. -/
+def powerWeight (x : ℕ) :=
+  ∏ p ∈ x.primeFactors, p^(x.factorization p * (x.factorization p + 1))
+
+private lemma weightStep {x y p e : ℕ} (hx : 0 < x) (hy : 0 < y) (d : x ∣ y)
+    (hp : p.Prime) (hit : p^e ∣ y) (miss : ¬p^e ∣ x) :
+    powerWeight x * (p^e)^2 ≤ powerWeight y := by
+  have l := (hp.pow_dvd_iff_le_factorization hy.ne').mp hit
+  have u := lt_of_not_ge (mt (hp.pow_dvd_iff_le_factorization hx.ne').mpr miss)
+  have pm := Nat.mem_primeFactors.mpr ⟨hp,(dvd_pow_self p (by omega : e ≠ 0)).trans hit,hy.ne'⟩
+  let f := fun (a q : ℕ) => q^(a.factorization q * (a.factorization q + 1))
+  have eq : powerWeight x = ∏ q ∈ y.primeFactors, f x q := by
+    apply Finset.prod_subset (Nat.primeFactors_mono d hy.ne')
+    intro q h no
+    have z : x.factorization q = 0 :=
+      Nat.factorization_eq_zero_of_not_dvd (fun hq => no (Nat.mem_primeFactors.mpr
+        ⟨Nat.prime_of_mem_primeFactors h,hq,hx.ne'⟩))
+    simp [z]
+  have rest : (∏ q ∈ y.primeFactors.erase p, f x q) ≤
+      ∏ q ∈ y.primeFactors.erase p, f y q := by
+    apply Finset.prod_le_prod
+    intro q h
+    have v := (Nat.factorization_le_iff_dvd hx.ne' hy.ne').mpr d q
+    exact Nat.pow_le_pow_right (Nat.prime_of_mem_primeFactors (mem_erase.mp h).2).pos
+      (Nat.mul_le_mul v (Nat.succ_le_succ v))
+  change powerWeight x * (p^e)^2 ≤ ∏ q ∈ y.primeFactors, f y q
+  rw [eq,← prod_erase_mul _ (f x) pm,← prod_erase_mul _ (f y) pm,mul_assoc]
+  apply Nat.mul_le_mul rest
+  unfold f
+  rw [← pow_mul,← pow_add]
+  apply Nat.pow_le_pow_right hp.pos
+  nlinarith [Nat.mul_le_mul (show x.factorization p + 1 ≤ y.factorization p by omega)
+    (show x.factorization p ≤ y.factorization p by omega)]
+
+include pos tr hn in
+theorem weightedGrowth (k : ℕ) (moving : ∀ t < k, orbit D n (t+1) ≠ orbit D n t) :
+    powerWeight n * 2^(k*(k+1)) ≤ powerWeight (orbit D n k) := by
+  induction k with
+  | zero => simp [orbit]
+  | succ k ih =>
+    obtain ⟨p,e,hp,l,hit,miss⟩ := newPower pos tr hn k (moving k (by omega))
+    have w := weightStep (orbitPos pos hn k) (orbitPos pos hn (k+1))
+      (Nat.dvd_lcm_left _ _) hp (Nat.dvd_lcm_of_dvd_right hit _) miss
+    rw [show (k+1)*(k+1+1) = k*(k+1) + (k+1)*2 by ring,pow_add,pow_mul 2 (k+1),← mul_assoc]
+    exact (Nat.mul_le_mul (ih fun t h => moving t (by omega)) (Nat.pow_le_pow_left l 2)).trans w
+
+include pos tr hn in
+theorem boundedMultiplicity (k r : ℕ) (moving : ∀ t < k, orbit D n (t+1) ≠ orbit D n t)
+    (cap : ∀ p ∈ (orbit D n k).primeFactors, (orbit D n k).factorization p ≤ r) :
+    powerWeight n * 2^(k*(k+1)) ≤ (orbit D n k)^(r+1) := by
+  apply (weightedGrowth pos tr hn k moving).trans
+  let x := orbit D n k
+  have e : (∏ p ∈ x.primeFactors, p^x.factorization p) = x :=
+    Nat.prod_factorization_pow_eq_self (orbitPos pos hn k).ne'
+  change powerWeight x ≤ x^(r+1)
+  conv_rhs => rw [← e,← Finset.prod_pow]
+  apply Finset.prod_le_prod
+  intro p h
+  rw [← pow_mul]
+  exact Nat.pow_le_pow_right (Nat.prime_of_mem_primeFactors h).pos
+    (Nat.mul_le_mul_left _ (Nat.succ_le_succ (cap p h)))
+
+#print axioms weightedGrowth
+#print axioms boundedMultiplicity
+
+/-- Equality in weightedGrowth is attained simultaneously at every time. -/
+theorem weightSharp :
+    ∃ F : ℕ → ℕ, (∀ x > 0, 0 < F x) ∧ SmallTriggers F ∧
+      ∀ t, orbit F 1 t = 2^t ∧ powerWeight (orbit F 1 t) = powerWeight 1 * 2^(t*(t+1)) := by
+  let F := fun x : ℕ => 2^(x.factorization 2 + 1)
+  refine ⟨F,fun x _ => pow_pos (by decide) _,?_,?_⟩
+  · intro m hm p k hp hk hit
+    have ep : p = 2 :=
+      ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp
+        (hp.dvd_of_dvd_pow ((dvd_pow_self p hk.ne').trans hit))).symm
+    subst p
+    have le : k ≤ m.factorization 2 + 1 :=
+      (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp
+        (Nat.le_of_dvd (pow_pos (by decide) _) hit)
+    refine ⟨2^(k-1),(Nat.prime_two.pow_dvd_iff_le_factorization hm.ne').mpr (by omega),
+      ?_,fun x hx d => ?_⟩
+    · rw [← pow_succ', Nat.sub_add_cancel hk]
+    have := (Nat.prime_two.pow_dvd_iff_le_factorization hx.ne').mp d
+    exact pow_dvd_pow 2 (show k ≤ x.factorization 2 + 1 by omega)
+  intro t
+  have eq : orbit F 1 t = 2^t := by
+    induction t with
+    | zero => rfl
+    | succ t ih =>
+      rw [orbit,ih,show F (2^t) = 2^(t+1) by simp [F,Nat.prime_two.factorization_self]]
+      exact Nat.dvd_antisymm (Nat.lcm_dvd (pow_dvd_pow _ (by omega)) (dvd_refl _))
+        (Nat.dvd_lcm_right _ _)
+  refine ⟨eq,?_⟩
+  rw [eq]
+  cases t with
+  | zero => simp
+  | succ t =>
+    simp [powerWeight,Nat.primeFactors_prime_pow (Nat.succ_ne_zero t) Nat.prime_two,
+      Nat.prime_two.factorization_self]
+
+#print axioms weightSharp
 end DivisorDynamics

@@ -12,7 +12,13 @@ For any fixed point $M$, the orbit of $n$ reaches $M$ exactly when
 $$
 \operatorname{lcm}(n,D(M))=M.
 $$
-Indeed, if $M$ divides this lcm, all divisors of $M$ up to $2^t$ divide $G^t(n)$ by induction on $t$. Conversely, every input on a path to $M$ divides $M$, and the witness condition implies monotonicity for divisibility. When $D$ is squarefree-valued, each strict step from time $t$ introduces a prime exceeding $2^t$. Consequently $k$ strict steps give $G^k(n)\ge n2^{k(k-1)/2}$.
+Indeed, if $M$ divides this lcm, all divisors of $M$ strictly below $2^{t+1}$ divide $G^t(n)$ by induction on $t$. Conversely, every input on a path to $M$ divides $M$, and the witness condition implies monotonicity for divisibility. When $D$ is squarefree-valued, each strict step from time $t$ introduces a prime at least $2^{t+1}$. Consequently $k$ strict steps give $G^k(n)\ge n2^{k(k+1)/2}$.
+
+Allowing arbitrary multiplicities, let $W(m)=\prod_{p\mid m}p^{v_p(m)(v_p(m)+1)}$, the square of the product of all positive prime powers dividing $m$. Each strict step introduces at least one prime power at least $2^{t+1}$. Consequently
+$$
+W(G^k(n))\ge W(n)2^{k(k+1)}.
+$$
+If each prime exponent in $x=G^k(n)$ is at most $r$, then $x^{r+1}\ge W(x)$. The choice $D(m)=2^{v_2(m)+1}$ with seed 1 attains the weighted bound for every $k$, while $G^k(1)=2^k$. These results apply to $k$ consecutive strict updates and do not imply that an orbit must keep growing.
 
 ## Intersecting rapidly growing rules
 
