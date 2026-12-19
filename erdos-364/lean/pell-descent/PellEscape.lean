@@ -1,6 +1,7 @@
 import PellDescent
 import FourthDifference
 import Mathlib.Data.Nat.Totient
+import Mathlib.NumberTheory.Primorial
 import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
@@ -466,4 +467,185 @@ theorem escapeOfClassWitness
 
 #print axioms escapeOfClassWitness
 #print axioms adjacentRestrictedLift
+
+/- Each prime-power layer has its own first occurrence. -/
+private lemma layerQuotient {m p : ℕ} (om : Odd m) (op : Odd p) :
+    ∃ w, Q (m*p) = Q m * w ∧ w ≡ p [MOD Q m] := by
+  obtain ⟨k,rfl⟩ := op
+  have h : Q (m*(2*k+1)) ≡ (2*k+1)*Q m*(2*R m^2)^k [MOD Q m*Q m] := by
+    unfold halfLucas R
+    rw [powerCompose]
+    exact (oddPowerMod 2 (Q m) (R m) k).1
+  obtain ⟨w,hw⟩ := (h.dvd_iff (dvd_mul_right (Q m) (Q m))).mpr
+    (dvd_mul_of_dvd_left (dvd_mul_left _ _) _)
+  rw [hw, mul_comm (2*k+1) (Q m), mul_assoc] at h
+  have t : 2*R m^2 ≡ 1 [MOD Q m] := by
+    rw [← norm om]
+    exact (Nat.modEq_zero_iff_dvd.mpr (dvd_pow_self _ (by decide : 2 ≠ 0))).add_right 1
+  refine ⟨w,hw,(Nat.ModEq.mul_left_cancel' (halfPos m).ne' h).trans ?_⟩
+  simpa using (t.pow k).mul_left (2*k+1)
+
+/-- A prime dividing a new layer cannot be inherited from its predecessor. -/
+private lemma layerRank {p k q w : ℕ} (hp : p.Prime) (op : Odd p)
+    (e : Q (p^k*p) = Q (p^k)*w) (c : w ≡ p [MOD Q (p^k)])
+    (hq : q.Prime) (dw : q ∣ w) :
+    q ∣ Q (p^(k+1)) ∧ p^(k+1) ∣ q-1 ∧
+    (∀ m, Odd m → (q ∣ Q m ↔ p^(k+1) ∣ m)) ∧
+    (q^2 ∣ Q (p^(k+1)) → q^2 ∣ w) := by
+  have prev : ¬ q ∣ Q (p^k) := by
+    intro old
+    have qp := (Nat.prime_dvd_prime_iff_eq hq hp).mp ((c.dvd_iff old).mp dw)
+    obtain ⟨t,ht⟩ := root op.pow old
+    obtain ⟨l,d,b⟩ := rank op.pow hq old ht
+    obtain ⟨a,_,ha⟩ := (Nat.dvd_prime_pow hp).mp d
+    rw [ha] at l b
+    have pa : a ≠ 0 := fun z => by simp [z] at l
+    have le := Nat.le_of_dvd (by have := hq.two_le; omega : 0 < q-1)
+      ((dvd_pow_self p pa).trans b)
+    have := hp.two_le
+    omega
+  have hitNext : q ∣ Q (p^(k+1)) := by
+    rw [pow_succ p k,e]; exact dvd_mul_of_dvd_right dw _
+  obtain ⟨t,ht⟩ := root op.pow hitNext
+  obtain ⟨_,dn,dp⟩ := rank op.pow hq hitNext ht
+  have oq := (halfOdd (op.pow : Odd (p^(k+1)))).2.1.of_dvd_nat hitNext
+  obtain ⟨a,le,ha⟩ := (Nat.dvd_prime_pow hp).mp dn
+  have al : a = k+1 := by
+    by_contra bad
+    apply prev
+    rw [hit op.pow oq ht, ← orderOf_dvd_iff_pow_eq_one, ha]
+    exact pow_dvd_pow _ (by omega)
+  rw [al] at ha
+  rw [ha] at dp
+  refine ⟨hitNext,dp,?_,?_⟩
+  · intro m om
+    rw [hit om oq ht, ← orderOf_dvd_iff_pow_eq_one, ha]
+  · rw [pow_succ p k,e]
+    exact ((hq.coprime_iff_not_dvd.mpr prev).pow_left 2).dvd_of_dvd_mul_left
+
+/-- At every positive power of a class-three prime, a new class-three prime
+occurs either once or at least three times. -/
+theorem layerAlternative {p : ℕ} (hp : p.Prime) (mp : p % 4 = 3) (k : ℕ) :
+    ∃ q : ℕ, q.Prime ∧ q % 4 = 3 ∧ p^(k+1) ∣ q-1 ∧
+      (∀ m, Odd m → (q ∣ Q m ↔ p^(k+1) ∣ m)) ∧
+      (¬ q^2 ∣ Q (p^(k+1)) ∨ Lift (p^(k+1)) q) := by
+  have op : Odd p := Nat.odd_iff.mpr (by omega)
+  have om : Odd (p^k) := op.pow
+  obtain ⟨w,e,c⟩ := layerQuotient om op
+  have mw : w % 4 = 3 := by
+    have h : Q (p^k)*w ≡ Q (p^k)*p [MOD 4] := by
+      rw [← e]
+      exact (show Q (p^k*p) ≡ p^k*p [MOD 4] from oddTraceModFour (om.mul op)).trans
+        ((show Q (p^k) ≡ p^k [MOD 4] from oddTraceModFour om).symm.mul_right p)
+    have cp : Nat.Coprime 4 (Q (p^k)) := (Nat.coprime_two_left.mpr (halfOdd om).2.1).pow_left 2
+    exact Eq.trans (Nat.ModEq.cancel_left_of_coprime cp h : w%4 = p%4) mp
+  by_cases all : ∀ q : ℕ, q.Prime → q % 4 = 3 → q ∣ w → q^2 ∣ w
+  · obtain ⟨q,hq,mq,cube⟩ := cubeThree mw all
+    obtain ⟨_,dp,r,_⟩ := layerRank hp op e c hq ((dvd_pow_self _ (by decide : 3 ≠ 0)).trans cube)
+    have d : q^3 ∣ Q (p^(k+1)) := by rw [pow_succ p k,e]; exact dvd_mul_of_dvd_right cube _
+    exact ⟨q,hq,mq,dp,r,.inr ⟨hq,d,dp,cubeUnit op.pow d dp⟩⟩
+  · push Not at all
+    obtain ⟨q,hq,mq,dq,simple⟩ := all
+    obtain ⟨_,dp,r,pull⟩ := layerRank hp op e c hq dq
+    exact ⟨q,hq,mq,dp,r,.inl (fun h => simple (pull h))⟩
+
+#print axioms layerAlternative
+
+/-- Distinct layers require distinct primes. A simple factor has to be
+paid for by a larger prime divisor of the index. -/
+theorem layerInjection {n : ℕ} (o : Odd n) (big : Powerful (Q n))
+    (S : Finset ℕ) (layers : ∀ d ∈ S, d ∣ n ∧ ∃ p k : ℕ, p.Prime ∧ p % 4 = 3 ∧ d = p^(k+1)) :
+    ∃ f : ℕ → ℕ, Set.InjOn f S ∧ ∀ d ∈ S, (f d).Prime ∧ f d % 4 = 3 ∧
+      (∀ m, Odd m → (f d ∣ Q m ↔ d ∣ m)) ∧
+      ((d < f d ∧ f d ∣ n) ∨ Lift d (f d)) := by
+  classical
+  have aux : ∀ d : ℕ, ∃ q : ℕ, d ∈ S → q.Prime ∧ q % 4 = 3 ∧
+      (∀ m, Odd m → (q ∣ Q m ↔ d ∣ m)) ∧ ((d < q ∧ q ∣ n) ∨ Lift d q) := by
+    intro d
+    by_cases mem : d ∈ S
+    · obtain ⟨dn,p,k,hp,mp,rfl⟩ := layers d mem
+      obtain ⟨q,hq,mq,dp,r,alt⟩ := layerAlternative hp mp k
+      refine ⟨q,fun _ => ⟨hq,mq,r,alt.imp_left fun simple => ?_⟩⟩
+      have od := o.of_dvd_nat dn
+      obtain ⟨u,e⟩ := dn
+      have ou := o.of_dvd_nat (show u ∣ n by rw [e]; exact dvd_mul_left _ _)
+      have du := halfForce od ou e big q hq ((r _ od).mpr (dvd_refl _)) simple
+      have l := hq.two_le
+      have := Nat.le_of_dvd (by omega : 0 < q-1) dp
+      exact ⟨by omega,by rw [e]; exact dvd_mul_of_dvd_right du _⟩
+    · exact ⟨0,fun h => (mem h).elim⟩
+  choose f hf using aux
+  refine ⟨f,?_,hf⟩
+  intro a ha b hb eq
+  have ra := (hf a ha).2.2.1
+  have rb := (hf b hb).2.2.1
+  rw [eq] at ra
+  have oa := o.of_dvd_nat (layers a ha).1
+  have ob := o.of_dvd_nat (layers b hb).1
+  exact Nat.dvd_antisymm ((ra b ob).mp ((rb b ob).mpr (dvd_refl _)))
+    ((rb a oa).mp ((ra a oa).mpr (dvd_refl _)))
+
+#print axioms layerInjection
+
+/-- At a cutoff L, each layer at or above L needs either a distinct
+class-three prime of n above L, or a distinct cubic lift. -/
+theorem layerCount {n L : ℕ} (o : Odd n) (big : Powerful (Q n))
+    (S : Finset ℕ) (layers : ∀ d ∈ S, d ∣ n ∧ ∃ p k : ℕ, p.Prime ∧ p % 4 = 3 ∧ d = p^(k+1))
+    (cut : ∀ d ∈ S, L ≤ d) :
+    ∃ C : Finset ℕ,
+      S.card ≤ (n.primeFactors.filter (fun q => q % 4 = 3 ∧ L < q)).card + C.card ∧
+      ∀ q ∈ C, q % 4 = 3 ∧ ¬ q ∣ n ∧ ∃ d ∈ S, Lift d q ∧
+        ∀ m, Odd m → (q ∣ Q m ↔ d ∣ m) := by
+  obtain ⟨f,inj,hf⟩ := layerInjection o big S layers
+  let T := n.primeFactors.filter fun q => q % 4 = 3 ∧ L < q
+  refine ⟨S.image f \ T,?_,?_⟩
+  · have sub : S.image f ⊆ T ∪ (S.image f \ T) := by
+      intro q hq
+      by_cases mem : q ∈ T
+      · exact Finset.mem_union.mpr (.inl mem)
+      · exact Finset.mem_union.mpr (.inr (Finset.mem_sdiff.mpr ⟨hq,mem⟩))
+    have le := (Finset.card_le_card sub).trans (Finset.card_union_le _ _)
+    rwa [Finset.card_image_of_injOn inj] at le
+  · intro q hq
+    obtain ⟨im,notT⟩ := Finset.mem_sdiff.mp hq
+    obtain ⟨d,hd,rfl⟩ := Finset.mem_image.mp im
+    obtain ⟨prime,mq,r,alt⟩ := hf d hd
+    have lt : d < f d := by
+      rcases alt with h|h
+      · exact h.1
+      · have := prime.two_le
+        have := Nat.le_of_dvd (by omega : 0 < f d-1) h.2.2.1
+        omega
+    have nd : ¬ f d ∣ n := fun dn => notT (Finset.mem_filter.mpr
+      ⟨Nat.mem_primeFactors.mpr ⟨prime,dn,by rw [Nat.odd_iff] at o; omega⟩,mq,(cut d hd).trans_lt lt⟩)
+    exact ⟨mq,nd,d,hd,alt.resolve_left (fun h => nd h.2),r⟩
+
+#print axioms layerCount
+
+/-- Transfer a covered interval to a lower bound for *every* prime factor.
+Pick p in the inverse class of the integer just before the interval. -/
+theorem coveredGap {p q Y a G : ℕ} (hp : p.Prime) (op : Odd p)
+    (res : p*a ≡ 1 [MOD primorial Y])
+    (cover : ∀ k : ℕ, 0 < k → k ≤ G → ∃ r : ℕ, r.Prime ∧ r ≤ Y ∧ r ∣ k+a)
+    (hq : q.Prime) (dq : q ∣ Q p) : (G+1)*p < q := by
+  obtain ⟨k,e⟩ := (primeRank hp op hq dq).1
+  have qp := hq.two_le
+  have eq : q = p*k + 1 := by omega
+  have kp : 0 < k := Nat.pos_of_ne_zero (fun z => by simp [z] at eq; omega)
+  have yp : Y < p := by
+    by_contra! bad
+    exact hp.not_dvd_one ((res.dvd_iff (hp.dvd_primorial_iff.mpr bad)).mp (dvd_mul_right p a))
+  have gk : G < k := by
+    by_contra! bad
+    obtain ⟨r,hr,le,d⟩ := cover k kp bad
+    have h := (res.of_dvd (hr.dvd_primorial_iff.mpr le)).add_left (p*k)
+    rw [← mul_add,← eq] at h
+    have rq := (h.dvd_iff (dvd_refl r)).mp (dvd_mul_of_dvd_right d p)
+    have := (Nat.prime_dvd_prime_iff_eq hr hq).mp rq
+    have := Nat.le_mul_of_pos_right p kp
+    omega
+  rw [eq,mul_comm (G+1)]
+  exact Nat.lt_succ_of_le (Nat.mul_le_mul_left p gk)
+
+#print axioms coveredGap
 end PellDescent.Escape
