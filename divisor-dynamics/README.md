@@ -24,7 +24,11 @@ If each prime exponent in $x=G^k(n)$ is at most $r$, then $x^{r+1}\ge W(x)$. The
 
 Replace 2 in the trigger inequality by $C>1$. If at least $B$ different primes gain exponent each round and the final exponents are at most $R$, then $x_k^{R+1}\ge W(n)C^{Bk(k+1)}$. For three rounds from 1 with $R=2$, [ThreeRounds.lean](ThreeRounds.lean) proves $x_3\ge C^{\lceil9B/2\rceil}$ and the exact minimum 36 for $C=2,B=1$. The [classification note](Growth.zh-CN.md) proves on paper that the exponent is sharp as $C\to\infty$ and gives a finite linear programming characterization for fixed horizons. Lean covers integer scales, the lower bounds, finite restriction and extension, and the exact example.
 
-For fixed $C>1$ and seed 1, let $M_k$ be the minimum after $k$ rounds. The [asymptotic analysis](Asymptotic.zh-CN.md) gives $\log_C M_k/k^2\to B/2$ at $R=2$. For $R\ge3$ and $B\ge2$ the limsup is strictly smaller. All fixed ratios have the same set of subsequential limits. Convergence for $R\ge3$ remains open. [Asymptotic.lean](Asymptotic.lean) covers the finite cube-free bound at integer ratios and arithmetic estimates used in the paper proofs.
+For fixed $C>1$ and seed 1, let $M_k$ be the minimum after $k$ rounds. When $B\ge\lfloor(R+1)/2\rfloor$, [Section 6](Asymptotic.zh-CN.md) proves
+$$
+\log_C M_k=\frac{BR}{2\lfloor(R+1)^2/4\rfloor}k^2+O_{C,R,B}(k).
+$$
+For smaller $B$, all fixed ratios still have the same set of subsequential limits. General convergence there remains open. [Asymptotic.lean](Asymptotic.lean) verifies the finite cube-free bound at integer ratios and key steps of the grouping and timing arguments.
 
 ## Intersecting rapidly growing rules
 

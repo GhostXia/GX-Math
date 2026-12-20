@@ -259,4 +259,118 @@ theorem tailEstimate {k h R : ℕ} {B : ℚ} {S : ℕ → ℚ}
       mul_le_mul_of_nonneg_left (step d d1 l) (Nat.cast_nonneg (α := ℚ) h)]
 
 #print axioms tailEstimate
+
+/-- A group of g positions spends y units and releases g units for later groups.
+Only the first occurrence of a group spends any of the available budget. -/
+inductive GroupBudget : ℚ → ℕ → ℚ → Prop
+  | nil (u : ℚ) : GroupBudget u 0 0
+  | step {u y v : ℚ} {g n : ℕ} (hy : 0 ≤ y) (hu : y ≤ u)
+      (tail : GroupBudget (u - y + g) n v) : GroupBudget u (g+n) (g*y+v)
+
+private theorem budgetSplit {u v : ℚ} {n : ℕ} (h : GroupBudget u n v) :
+    ∃ x z : ℕ, x + z = n ∧ v ≤ x * (u + z) := by
+  induction h with
+  | nil => exact ⟨0, 0, rfl, by simp⟩
+  | @step u y v g n hy hu _ ih =>
+    obtain ⟨x,z,rfl,hv⟩ := ih
+    rcases le_total g x with le|le
+    · refine ⟨x,z+g,by omega,?_⟩
+      push_cast
+      linarith only [hv, mul_le_mul_of_nonneg_right
+        (show (g:ℚ) ≤ x by exact_mod_cast le) hy]
+    · refine ⟨z+g,x,by omega,?_⟩
+      push_cast
+      have hx : (x:ℚ) ≤ g := by exact_mod_cast le
+      nlinarith only [hv, mul_nonneg (sub_nonneg.mpr hx) (sub_nonneg.mpr hu),
+        mul_nonneg (Nat.cast_nonneg (α := ℚ) z) (hy.trans hu)]
+
+/-- Sharp value for the prefix budgets 1,...,n. -/
+theorem groupBudgetBound {n : ℕ} {v : ℚ} (h : GroupBudget 1 n v) :
+    v ≤ (↑((n+1)^2 / 4 : ℕ) : ℚ) := by
+  obtain ⟨x,z,rfl,hv⟩ := budgetSplit h
+  apply hv.trans
+  have hnat : x*(1+z) ≤ (x+z+1)^2 / 4 := by
+    apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
+    have hsq := sq_nonneg ((x : ℤ) - (1 + z))
+    zify
+    nlinarith only [hsq]
+  exact_mod_cast hnat
+
+#print axioms groupBudgetBound
+
+/-- Preloading j-1 layers and then spending j on the remaining d is optimal
+when the two factors are balanced. -/
+theorem groupBudgetAttained (j d : ℕ) (hj : 1 ≤ j) (bal : j = d ∨ j = d+1) :
+    GroupBudget 1 (j-1+d) (↑(((j-1+d)+1)^2 / 4 : ℕ) : ℚ) := by
+  have eq : ((j-1+d)+1)^2 / 4 = d*j := by
+    rw [show j-1+d+1 = j+d by omega]
+    rcases bal with rfl|rfl <;> apply Nat.div_eq_of_lt_le <;> nlinarith
+  rw [eq]
+  have h : GroupBudget (1 - 0 + ↑(j-1 : ℕ)) d (d*(j:ℚ)) := by
+    have hy : (j:ℚ) ≤ 1 - 0 + ↑(j-1 : ℕ) := by
+      rw [Nat.cast_sub hj]
+      norm_num
+    simpa using (GroupBudget.step (g := d) (Nat.cast_nonneg _) hy
+      (GroupBudget.nil _))
+  simpa using (GroupBudget.step (g := j-1) (by norm_num : (0:ℚ) ≤ 0) zero_le_one h)
+
+#print axioms groupBudgetAttained
+
+/-- One-source step in the simultaneous induction. In a tight transition
+the rank bonus either pays for the time shift or the first budget does. -/
+theorem sourceShift {H G w y ρ a n b b' : ℚ}
+    (hg : 0 ≤ G) (ha : 0 < a)
+    (scale : y ≤ ρ*w)
+    (dom : ρ*G ≤ H)
+    (tight : ρ*G = H → b' + n ≤ b ∨ (a*y + 1 ≤ a*ρ*w ∧ n*a ≤ G ∧ b' ≤ b))
+    (loose : ρ*G < H → n + b' ≤ (H-ρ*G)*w + b) :
+    G*y + b' + n ≤ H*w + b := by
+  have hcost : G*y ≤ ρ*G*w := by
+    linarith only [mul_le_mul_of_nonneg_left scale hg]
+  rcases dom.eq_or_lt with h|h
+  · have eq : ρ*G*w = H*w := congrArg (fun x => x*w) h
+    rcases tight h with bonus|⟨step,width,bonus⟩
+    · linarith only [hcost, eq, bonus]
+    have gap : G*y + n ≤ ρ*G*w := by
+      apply le_of_mul_le_mul_left _ ha
+      linarith only [width, mul_le_mul_of_nonneg_left step hg]
+    linarith only [gap, eq, bonus]
+  · linarith only [hcost, loose h]
+
+#print axioms sourceShift
+
+/-- The initial column advances one layer per round. Later columns copy
+the same level from the preceding column. The indices start at zero. -/
+def diagonalHit (t i r : ℕ) : Prop :=
+  match t, i, r with
+  | 0, _, _ => False
+  | _+1, 0, 0 => True
+  | t+1, 0, r+1 => diagonalHit t 0 r
+  | t+1, i+1, r => diagonalHit t i r
+
+theorem diagonalHit_iff (t i r : ℕ) : diagonalHit t i r ↔ i + r < t := by
+  induction t generalizing i r with
+  | zero => simp [diagonalHit]
+  | succ t ih =>
+    cases i <;> cases r <;> simp [diagonalHit, ih]
+    omega
+
+/-- For copies of level j+r, after multiplication by j, the required log-price increment is j. -/
+theorem diagonalPrice (i j r : ℕ) :
+    (j+r)*(j+i) + j ≤ (j+r)*(j+(i+1)) := by nlinarith
+
+#print axioms diagonalHit_iff
+#print axioms diagonalPrice
+
+/-- Round t (zero-based) receives exactly min (t+1) d pulses along the
+diagonals i+r=t with 0 ≤ r < d. -/
+theorem diagonalCount (t d : ℕ) :
+    ((range d).filter (fun r => r ≤ t)).card = min (t+1) d := by
+  have h : (range d).filter (fun r => r ≤ t) = range (min (t+1) d) := by
+    ext r
+    simp only [mem_filter, mem_range, lt_min_iff]
+    omega
+  rw [h,card_range]
+
+#print axioms diagonalCount
 end DivisorDynamics

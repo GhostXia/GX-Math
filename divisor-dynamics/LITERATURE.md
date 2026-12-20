@@ -33,3 +33,13 @@
 ## 固定触发比例下的渐近常数
 
 检索词包括 “divisibility dynamics lcm iteration prime powers”, “cube-free multiplicity optimal growth”, “harmonic scheduling” 与 “fractional matching”。单独限制各层到达时刻的调度模型没有表达触发约数之间的嵌套要求。公开检索尚未发现相同的配对引理或增长常数结论，首发性未确认。[新笔记](Asymptotic.zh-CN.md)中固定比例的素数还原用到相对长度趋零的区间，依据为 [DLMF 27.12.6](https://dlmf.nist.gov/27.12.E6)。仅使用固定相对长度区间的渐近式不能直接保证这一步。
+
+## 多层联合计价与错层传播
+
+对[第 6 节](Asymptotic.zh-CN.md)补检 “divisor lattice monotone growth lcm iteration”, “prime powers branching”, “batch scheduling cumulative capacities”, “max-plus timed event graphs” 及 “Motzkin Straus simplex edge products”。逐项对照如下。
+
+* [并行批调度的下界](https://link.springer.com/article/10.1007/s10951-026-00887-y)也会放松批次分配。这里组价只在首次出现时扣除，预算由嵌套素数幂触发约数给出。
+* [离散事件系统的 max-plus 方法](https://link.springer.com/article/10.1007/s10626-019-00294-w)提供了用递推描述到达时刻的背景。第 6.3 节的时间平移本身很初等，额外要求是同一坐标各层共享一个价格，而且高层规则在任意输入上都要兼容全部低层。
+* [Motzkin–Straus 型二次极值](https://www2.math.upenn.edu/~wilf/website/SpectralBoundsForTheCliqueAndIndependence.pdf#page=2)已有经典理论。两整数和固定时乘积的最大值不主张原创。候选贡献是把嵌套触发归入前缀预算、消去同长递推的累计损失，并在足够多分支下给出匹配的素数构造。
+
+本轮公开检索未定位到同一组假设下的增长常数公式，不能据此确认原创性。
