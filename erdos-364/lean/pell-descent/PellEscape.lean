@@ -506,6 +506,154 @@ private lemma layerQuotient {m p : ℕ} (om : Odd m) (op : Odd p) :
   refine ⟨w,hw,(Nat.ModEq.mul_left_cancel' (halfPos m).ne' h).trans ?_⟩
   simpa using (t.pow k).mul_left (2*k+1)
 
+private lemma traceShiftThree (m k : ℕ) :
+    Q (m+4*k) ≡ 2^k * Q m [MOD 3] := by
+  induction k with
+  | zero => simp [Nat.ModEq]
+  | succ k ih =>
+    rw [Nat.mul_succ, ← Nat.add_assoc, pow_succ', mul_assoc]
+    apply Nat.ModEq.trans _ (ih.mul_left 2)
+    generalize m + 4*k = n
+    unfold halfLucas
+    rw [pellPowerAdd, show pellPower 2 1 1 4 = (17,12) by decide]
+    simp only [Nat.ModEq]
+    omega
+
+/-- Modulo 4 detects multipliers 3 and 7 modulo 8. Modulo 3 detects 5. -/
+private lemma quotientNotSquare {m l w : ℕ} (om : Odd m) (ol : Odd l)
+    (res : l % 8 ≠ 1) (eq : Q (m*l) = Q m*w) (z : ℕ) (hz : w = z^2) : False := by
+  have ml := Nat.odd_iff.mp ol
+  by_cases case5 : l % 8 = 5
+  · obtain ⟨a,ha⟩ : ∃ a, l = 1+4*(2*a+1) := ⟨l/8,by omega⟩
+    obtain ⟨b,hb⟩ := om.mul (show Odd (2*a+1) from ⟨a,rfl⟩)
+    have e : m*l = m+4*(2*b+1) := by rw [← hb,ha]; ring
+    have c := traceShiftThree m (2*b+1)
+    rw [← e, eq, pow_succ, pow_mul] at c
+    have h : (2:ℕ)^2 ≡ 1 [MOD 3] := by decide
+    have r : Q m*w ≡ 2*Q m [MOD 3] :=
+      c.trans (by simpa using ((h.pow b).mul_right 2).mul_right (Q m))
+    have cp : Nat.Coprime 3 (Q m) := by
+      apply Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 3) |>.mpr
+      intro dv
+      have hn := norm om
+      have a1 := congrArg (fun v : ℕ => v % 3) hn
+      have md := Nat.mod_eq_zero_of_dvd dv
+      rw [Nat.add_mod, Nat.pow_mod, md, Nat.mul_mod 2, Nat.pow_mod (R m)] at a1
+      have small := Nat.mod_lt (R m) (by decide : 0 < 3)
+      interval_cases R m % 3 <;> norm_num at a1
+    rw [mul_comm 2 (Q m)] at r
+    have a2 := Nat.ModEq.cancel_left_of_coprime cp r
+    rw [hz] at a2
+    change z^2 % 3 = 2 at a2
+    rw [Nat.pow_mod] at a2
+    have sm := Nat.mod_lt z (by decide : 0 < 3)
+    interval_cases z % 3 <;> norm_num at a2
+  have h : Q m*w ≡ Q m*l [MOD 4] := by
+    rw [← eq]
+    exact (show Q (m*l) ≡ m*l [MOD 4] from oddTraceModFour (om.mul ol)).trans
+      ((show Q m ≡ m [MOD 4] from oddTraceModFour om).symm.mul_right l)
+  have cp : Nat.Coprime 4 (Q m) := (Nat.coprime_two_left.mpr (halfOdd om).2.1).pow_left 2
+  have e : w % 4 = l % 4 := Nat.ModEq.cancel_left_of_coprime cp h
+  rw [hz,Nat.pow_mod] at e
+  have sm := Nat.mod_lt z (by decide : 0 < 4)
+  interval_cases z % 4 <;> norm_num at e <;> omega
+
+/-- In a sorted descent, a multiplier outside 1 mod 8 forces a new cube.
+The new prime need not have full rank m*l. -/
+theorem freshLayerCube {m l : ℕ} (om : Odd m) (ol : Odd l) (pl : l.Prime)
+    (small : ∀ r ∈ m.primeFactors, l ≤ r) (res : l % 8 ≠ 1)
+    (big : Powerful (Q (m*l))) :
+    ∃ q : ℕ, q.Prime ∧ ¬ q ∣ Q m ∧ q^3 ∣ Q (m*l) ∧ l ∣ q-1 ∧
+      (¬ q ∣ m → Q (q-1) ≡ 1 [MOD q^3] ∧ q^3 ∣ R (q-1)) := by
+  obtain ⟨w,e,c⟩ := layerQuotient om ol
+  have wp : 0 < w := by have h := halfPos (m*l); rw [e] at h; exact Nat.pos_of_mul_pos_left h
+  have fresh (q : ℕ) (hq : q.Prime) (dw : q ∣ w) : ¬ q ∣ Q m := by
+    intro old
+    have same := (Nat.prime_dvd_prime_iff_eq hq pl).mp ((c.dvd_iff old).mp dw)
+    obtain ⟨t,ht⟩ := root om old
+    obtain ⟨lt,dm,dq⟩ := rank om hq old ht
+    obtain ⟨r,hr,dr⟩ := Nat.exists_prime_and_dvd lt.ne'
+    have le := small r (Nat.mem_primeFactors.mpr ⟨hr,dr.trans dm,by obtain ⟨k,hk⟩ := om; omega⟩)
+    have := Nat.le_of_dvd (by have := hq.two_le; omega : 0 < q-1) (dr.trans dq)
+    have := hq.two_le
+    omega
+  have bw : Powerful w := by
+    intro q h
+    obtain ⟨hq,dw,_⟩ := Nat.mem_primeFactors.mp h
+    have sq := big q (Nat.mem_primeFactors.mpr ⟨hq,by rw [e]; exact dvd_mul_of_dvd_right dw _,
+      (halfPos _).ne'⟩)
+    rw [e] at sq
+    exact ((hq.coprime_iff_not_dvd.mpr (fresh q hq dw)).pow_left 2).dvd_of_dvd_mul_left sq
+  obtain ⟨a,z,_,_,_,ha⟩ := squareCubeSquarefree wp bw
+  have ne : a ≠ 1 := by
+    intro one
+    exact quotientNotSquare om ol res e z (by simpa [one] using ha)
+  obtain ⟨q,hq,dq⟩ := Nat.exists_prime_and_dvd ne
+  have cube : q^3 ∣ w := by rw [ha]; exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd dq 3) _
+  have dw := (dvd_pow_self q (by decide : 3 ≠ 0)).trans cube
+  have dn : q ∣ Q (m*l) := by rw [e]; exact dvd_mul_of_dvd_right dw _
+  have cc : q^3 ∣ Q (m*l) := by rw [e]; exact dvd_mul_of_dvd_right cube _
+  obtain ⟨t,ht⟩ := root (om.mul ol) dn
+  let r := orderOf (unit t ht ^ 2)
+  obtain ⟨_,dr,dp⟩ := rank (om.mul ol) hq dn ht
+  have oq := (halfOdd (om.mul ol)).2.1.of_dvd_nat dn
+  have nd : ¬ r ∣ m := fun h => fresh q hq dw
+    ((hit om oq ht).mpr (orderOf_dvd_iff_pow_eq_one.mp h))
+  have lr : l ∣ r := by
+    by_contra no
+    exact nd ((pl.coprime_iff_not_dvd.mpr no).symm.dvd_of_dvd_mul_right dr)
+  have rd : q ∣ Q r := (hit ((om.mul ol).of_dvd_nat dr) oq ht).mpr (pow_orderOf_eq_one _)
+  refine ⟨q,hq,fresh q hq dw,cc,lr.trans dp,?_⟩
+  intro outside
+  have orank : Odd r := (om.mul ol).of_dvd_nat dr
+  obtain ⟨s,hs⟩ := dr
+  have su : Odd s := (om.mul ol).of_dvd_nat (show s ∣ m*l by rw [hs]; exact dvd_mul_left _ _)
+  obtain ⟨v,ev,cv⟩ := layerQuotient orank su
+  have cop : ¬ q ∣ v := by
+    intro div
+    have qs := (cv.dvd_iff rd).mp div
+    have qm := (hq.dvd_mul.mp (show q ∣ m*l by rw [hs]; exact dvd_mul_of_dvd_right qs _))
+    rcases qm with h|h
+    · exact outside h
+    have same := (Nat.prime_dvd_prime_iff_eq hq pl).mp h
+    have le := Nat.le_of_dvd (by have := hq.two_le; omega : 0 < q-1) (lr.trans dp)
+    have := hq.two_le
+    omega
+  rw [hs,ev] at cc
+  exact cubeUnit orank
+    (((hq.coprime_iff_not_dvd.mpr cop).pow_left 3).dvd_of_dvd_mul_right cc) dp
+
+#print axioms freshLayerCube
+
+/-- A two-prime index needs distinct cubes, even when the primes are equal. -/
+theorem twoLayerCubes {p l : ℕ} (pp : p.Prime) (op : Odd p) (pl : l.Prime)
+    (ol : Odd l) (le : l ≤ p) (res : l % 8 ≠ 1) (big : Powerful (Q (p*l))) :
+    ∃ a q : ℕ, a ≠ q ∧ Lift p a ∧ q.Prime ∧ l ∣ q-1 ∧
+      ¬ q ∣ Q p ∧ (a*q)^3 ∣ Q (p*l) := by
+  have small : ∀ r ∈ p.primeFactors, l ≤ r := by
+    intro r hr
+    obtain ⟨pr,dv,_⟩ := Nat.mem_primeFactors.mp hr
+    exact le.trans_eq ((Nat.prime_dvd_prime_iff_eq pr pp).mp dv).symm
+  have old := peelSmall op ol (fun t ht => by
+    obtain ⟨pt,dv,_⟩ := Nat.mem_primeFactors.mp ht
+    rw [(Nat.prime_dvd_prime_iff_eq pt pl).mp dv]
+    exact small) big
+  obtain ⟨a,ha⟩ := liftExists pp op old
+  obtain ⟨q,hq,no,cube,dq,_⟩ := freshLayerCube op ol pl small res big
+  have ne : a ≠ q := by
+    intro eq
+    apply no
+    rw [← eq]
+    exact (dvd_pow_self _ (by decide : 3 ≠ 0)).trans ha.2.1
+  obtain ⟨w,e,_⟩ := layerQuotient op ol
+  refine ⟨a,q,ne,ha,hq,dq,no,?_⟩
+  rw [mul_pow]
+  apply (Nat.Coprime.pow 3 3 ((Nat.coprime_primes ha.1 hq).mpr ne)).mul_dvd_of_dvd_of_dvd _ cube
+  rw [e]
+  exact dvd_mul_of_dvd_left ha.2.1 _
+
+#print axioms twoLayerCubes
+
 /-- A prime dividing a new layer cannot be inherited from its predecessor. -/
 private lemma layerRank {p k q w : ℕ} (hp : p.Prime) (op : Odd p)
     (e : Q (p^k*p) = Q (p^k)*w) (c : w ≡ p [MOD Q (p^k)])
