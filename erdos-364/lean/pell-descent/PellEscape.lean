@@ -1,3 +1,4 @@
+import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 import PellDescent
 import FourthDifference
 import Mathlib.Data.Nat.Totient
@@ -506,62 +507,159 @@ private lemma layerQuotient {m p : ℕ} (om : Odd m) (op : Odd p) :
   refine ⟨w,hw,(Nat.ModEq.mul_left_cancel' (halfPos m).ne' h).trans ?_⟩
   simpa using (t.pow k).mul_left (2*k+1)
 
-private lemma traceShiftThree (m k : ℕ) :
-    Q (m+4*k) ≡ 2^k * Q m [MOD 3] := by
-  induction k with
-  | zero => simp [Nat.ModEq]
-  | succ k ih =>
-    rw [Nat.mul_succ, ← Nat.add_assoc, pow_succ', mul_assoc]
-    apply Nat.ModEq.trans _ (ih.mul_left 2)
-    generalize m + 4*k = n
-    unfold halfLucas
-    rw [pellPowerAdd, show pellPower 2 1 1 4 = (17,12) by decide]
-    simp only [Nat.ModEq]
+open scoped NumberTheorySymbols
+
+def layer (m i : ℕ) := Q (m*i) / Q m
+
+private lemma layerEq {m i : ℕ} (om : Odd m) (oi : Odd i) :
+    Q (m*i) = Q m * layer m i := by
+  obtain ⟨w,e,_⟩ := layerQuotient om oi
+  unfold layer
+  rw [e, Nat.mul_div_cancel_left _ (halfPos m)]
+
+private lemma layerFour {m i : ℕ} (om : Odd m) (oi : Odd i) :
+    layer m i % 4 = i % 4 := by
+  have h : Q m * layer m i ≡ Q m*i [MOD 4] := by
+    rw [← layerEq om oi]
+    exact (show Q (m*i) ≡ m*i [MOD 4] from oddTraceModFour (om.mul oi)).trans
+      ((show Q m ≡ m [MOD 4] from oddTraceModFour om).symm.mul_right i)
+  exact Nat.ModEq.cancel_left_of_coprime
+    ((Nat.coprime_two_left.mpr (halfOdd om).2.1).pow_left 2) h
+
+private lemma layerOdd {m i : ℕ} (om : Odd m) (oi : Odd i) : Odd (layer m i) := by
+  have := layerFour om oi
+  rw [Nat.odd_iff] at oi ⊢
+  omega
+
+private lemma traceDouble (b c : ℕ) (ob : Odd b) :
+    Q (2*b+c) = 2*Q b*Q (b+c) + Q c := by
+  have h := norm ob
+  rw [two_mul,add_assoc]
+  unfold halfLucas R at *
+  rw [pellPowerAdd 2 1 1 b (b+c),pellPowerAdd 2 1 1 b c]
+  dsimp only
+  linear_combination (pellPower 2 1 1 c).1 * h.symm
+
+private lemma traceReflect (c d : ℕ) (ed : Even d) :
+    Q (c+d+d) + Q c = 2*Q (c+d)*Q d := by
+  have h : Q d^2 = 2*R d^2+1 := by
+    obtain ⟨k,hk⟩ := ed
+    rw [← two_mul] at hk
+    unfold halfLucas R
+    rw [hk,powerCompose]
+    exact normPower (D := 2) (A := 3) (B := 2) (by decide) k
+  unfold halfLucas R at *
+  rw [pellPowerAdd 2 1 1 (c+d) d,pellPowerAdd 2 1 1 c d]
+  dsimp only
+  linear_combination (pellPower 2 1 1 c).1 * h.symm
+
+private lemma jadd {x y z : ℕ} (h : z ∣ x+y) :
+    J(x | z) = J(-(y:ℤ) | z) := by
+  apply jacobiSym.mod_left'
+  apply Int.modEq_iff_dvd.mpr
+  rw [show -(y:ℤ)-x = -↑(x+y : ℕ) by push_cast; ring, Int.dvd_neg]
+  exact_mod_cast h
+
+private lemma jstep {x y z : ℕ} (h : ∃ k, x = z*k + y) :
+    J(x | z) = J(y | z) := by
+  obtain ⟨k,rfl⟩ := h
+  apply jacobiSym.mod_left'
+  apply Int.modEq_iff_dvd.mpr
+  exact ⟨-(k:ℤ),by push_cast; ring⟩
+
+
+/-- Jacobi symbols of odd trace quotients reproduce those of their indices. -/
+theorem layerJacobi {m : ℕ} (om : Odd m) (a b : ℕ) (oa : Odd a) (ob : Odd b) :
+    J(layer m a | layer m b) = J(a | b) := by
+  suffices main : ∀ N x y : ℕ, x+y = N → Odd x → Odd y →
+      J(layer m x | layer m y) = J(x | y) from main _ a b rfl oa ob
+  intro N
+  induction N using Nat.strong_induction_on with
+  | ind N ih =>
+    have reduce (x y : ℕ) (sum : x+y = N) (ox : Odd x) (oy : Odd y) (le : y ≤ x) :
+        J(layer m x | layer m y) = J(x | y) := by
+      have px := Nat.odd_iff.mp ox
+      have py := Nat.odd_iff.mp oy
+      by_cases eq : x = y
+      · subst x
+        by_cases one : y = 1
+        · rw [one,show layer m 1 = 1 by unfold layer; rw [mul_one,Nat.div_self (halfPos m)]]
+        have lt : 1 < layer m y := by
+          have pm := Nat.odd_iff.mp om
+          have mm : m+1 ≤ m*y := by nlinarith [show 2 ≤ y by omega, show 1 ≤ m by omega]
+          have h := monotoneQ mm
+          rw [(step m).1,layerEq om oy] at h
+          have pos : 0 < R m := by nlinarith [norm om]
+          by_contra! bad
+          have := Nat.mul_le_mul_left (Q m) bad
+          omega
+        have diag (t : ℕ) (ht : 1 < t) : J(t | t) = 0 :=
+          (jstep (x:=t) (y:=0) (z:=t) ⟨1,by ring⟩).trans (jacobiSym.zero_left ht)
+        rw [diag _ lt,diag y (by omega)]
+      by_cases large : 2*y < x
+      · let c := x-2*y
+        have oc : Odd c := Nat.odd_iff.mpr (by omega)
+        have shift : layer m x = layer m y*(2*Q (m*y+m*c))+layer m c := by
+          apply Nat.eq_of_mul_eq_mul_left (halfPos m)
+          rw [mul_add,← mul_assoc,← layerEq om ox,← layerEq om oy,← layerEq om oc,
+            show m*x=2*(m*y)+m*c by rw [show x=2*y+c by omega]; ring,
+            traceDouble _ _ (om.mul oy)]
+          ring
+        exact (jstep ⟨_,shift⟩).trans ((ih (c+y) (by omega) c y rfl oc oy).trans
+          (jstep (x:=x) (z:=y) (y:=c) ⟨2,by omega⟩).symm)
+      let c := 2*y-x
+      let d := x-y
+      have oc : Odd c := Nat.odd_iff.mpr (by omega)
+      have ed : Even d := Nat.even_iff.mpr (by omega)
+      have shift : layer m y ∣ layer m x + layer m c := by
+        refine ⟨2*Q (m*d),?_⟩
+        apply Nat.eq_of_mul_eq_mul_left (halfPos m)
+        rw [mul_add,← mul_assoc,← layerEq om ox,← layerEq om oy,← layerEq om oc]
+        have h := traceReflect (m*c) (m*d) (ed.mul_left m)
+        rw [show m*c+m*d=m*y by rw [← mul_add,show c+d=y by omega],
+            show m*y+m*d=m*x by rw [← mul_add,show y+d=x by omega]] at h
+        rw [h]
+        ring
+      have dv : y ∣ x+c := ⟨2,by omega⟩
+      rw [jadd shift,jadd dv,jacobiSym.neg _ (layerOdd om oy),jacobiSym.neg _ oy,
+        ih (c+y) (by omega) c y rfl oc oy,ZMod.χ₄_nat_mod_four (layer m y),
+        layerFour om oy,← ZMod.χ₄_nat_mod_four y]
+    intro x y sum ox oy
+    rcases le_total y x with h|h
+    · exact reduce x y sum ox oy h
+    rw [← jacobiSym.quadratic_reciprocity_if (Nat.odd_iff.mp (layerOdd om ox))
+          (Nat.odd_iff.mp (layerOdd om oy)),
+        ← jacobiSym.quadratic_reciprocity_if (Nat.odd_iff.mp ox) (Nat.odd_iff.mp oy),
+        layerFour om ox,layerFour om oy,reduce y x (by omega) oy ox h]
+
+theorem layerNotSquare {m l : ℕ} (om : Odd m) (ol : Odd l) (pl : l.Prime) :
+    ¬ IsSquare (layer m l) := by
+  let : Fact l.Prime := ⟨pl⟩
+  have char : ringChar (ZMod l) ≠ 2 := by
+    rw [ZMod.ringChar_zmod_n]
+    have := Nat.odd_iff.mp ol
     omega
+  obtain ⟨v,hv⟩ := FiniteField.exists_nonsquare char
+  obtain ⟨a,oa,cv⟩ : ∃ a : ℕ, Odd a ∧ (a : ZMod l) = v := by
+    by_cases h : Odd v.val
+    · exact ⟨_,h,ZMod.natCast_zmod_val _⟩
+    refine ⟨v.val+l,?_,by simp⟩
+    rw [Nat.odd_iff] at h ol ⊢
+    omega
+  have h : J(a | l) = -1 := by
+    rw [ZMod.nonsquare_iff_jacobiSym_eq_neg_one,Int.cast_natCast,cv]
+    exact hv
+  rintro ⟨z,hz⟩
+  rw [← layerJacobi om a l oa ol,hz,← sq,jacobiSym.pow_right] at h
+  exact (sq_nonneg _).not_gt (h.trans_lt (by decide))
 
-/-- Modulo 4 detects multipliers 3 and 7 modulo 8. Modulo 3 detects 5. -/
-private lemma quotientNotSquare {m l w : ℕ} (om : Odd m) (ol : Odd l)
-    (res : l % 8 ≠ 1) (eq : Q (m*l) = Q m*w) (z : ℕ) (hz : w = z^2) : False := by
-  have ml := Nat.odd_iff.mp ol
-  by_cases case5 : l % 8 = 5
-  · obtain ⟨a,ha⟩ : ∃ a, l = 1+4*(2*a+1) := ⟨l/8,by omega⟩
-    obtain ⟨b,hb⟩ := om.mul (show Odd (2*a+1) from ⟨a,rfl⟩)
-    have e : m*l = m+4*(2*b+1) := by rw [← hb,ha]; ring
-    have c := traceShiftThree m (2*b+1)
-    rw [← e, eq, pow_succ, pow_mul] at c
-    have h : (2:ℕ)^2 ≡ 1 [MOD 3] := by decide
-    have r : Q m*w ≡ 2*Q m [MOD 3] :=
-      c.trans (by simpa using ((h.pow b).mul_right 2).mul_right (Q m))
-    have cp : Nat.Coprime 3 (Q m) := by
-      apply Nat.Prime.coprime_iff_not_dvd (by decide : Nat.Prime 3) |>.mpr
-      intro dv
-      have hn := norm om
-      have a1 := congrArg (fun v : ℕ => v % 3) hn
-      have md := Nat.mod_eq_zero_of_dvd dv
-      rw [Nat.add_mod, Nat.pow_mod, md, Nat.mul_mod 2, Nat.pow_mod (R m)] at a1
-      have small := Nat.mod_lt (R m) (by decide : 0 < 3)
-      interval_cases R m % 3 <;> norm_num at a1
-    rw [mul_comm 2 (Q m)] at r
-    have a2 := Nat.ModEq.cancel_left_of_coprime cp r
-    rw [hz] at a2
-    change z^2 % 3 = 2 at a2
-    rw [Nat.pow_mod] at a2
-    have sm := Nat.mod_lt z (by decide : 0 < 3)
-    interval_cases z % 3 <;> norm_num at a2
-  have h : Q m*w ≡ Q m*l [MOD 4] := by
-    rw [← eq]
-    exact (show Q (m*l) ≡ m*l [MOD 4] from oddTraceModFour (om.mul ol)).trans
-      ((show Q m ≡ m [MOD 4] from oddTraceModFour om).symm.mul_right l)
-  have cp : Nat.Coprime 4 (Q m) := (Nat.coprime_two_left.mpr (halfOdd om).2.1).pow_left 2
-  have e : w % 4 = l % 4 := Nat.ModEq.cancel_left_of_coprime cp h
-  rw [hz,Nat.pow_mod] at e
-  have sm := Nat.mod_lt z (by decide : 0 < 4)
-  interval_cases z % 4 <;> norm_num at e <;> omega
+#print axioms layerJacobi
+#print axioms layerNotSquare
 
-/-- In a sorted descent, a multiplier outside 1 mod 8 forces a new cube.
+/-- In a sorted descent, every odd prime multiplier forces a new cube.
 The new prime need not have full rank m*l. -/
 theorem freshLayerCube {m l : ℕ} (om : Odd m) (ol : Odd l) (pl : l.Prime)
-    (small : ∀ r ∈ m.primeFactors, l ≤ r) (res : l % 8 ≠ 1)
+    (small : ∀ r ∈ m.primeFactors, l ≤ r)
     (big : Powerful (Q (m*l))) :
     ∃ q : ℕ, q.Prime ∧ ¬ q ∣ Q m ∧ q^3 ∣ Q (m*l) ∧ l ∣ q-1 ∧
       (¬ q ∣ m → Q (q-1) ≡ 1 [MOD q^3] ∧ q^3 ∣ R (q-1)) := by
@@ -587,7 +685,10 @@ theorem freshLayerCube {m l : ℕ} (om : Odd m) (ol : Odd l) (pl : l.Prime)
   obtain ⟨a,z,_,_,_,ha⟩ := squareCubeSquarefree wp bw
   have ne : a ≠ 1 := by
     intro one
-    exact quotientNotSquare om ol res e z (by simpa [one] using ha)
+    apply layerNotSquare om ol pl
+    refine ⟨z,?_⟩
+    rw [Nat.eq_of_mul_eq_mul_left (halfPos m) ((layerEq om ol).symm.trans e)]
+    simpa [one,sq] using ha
   obtain ⟨q,hq,dq⟩ := Nat.exists_prime_and_dvd ne
   have cube : q^3 ∣ w := by rw [ha]; exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd dq 3) _
   have dw := (dvd_pow_self q (by decide : 3 ≠ 0)).trans cube
@@ -625,9 +726,56 @@ theorem freshLayerCube {m l : ℕ} (om : Odd m) (ol : Odd l) (pl : l.Prime)
 
 #print axioms freshLayerCube
 
+/-- Each prime factor of the odd index, counted with multiplicity, costs a
+distinct prime cube in the powerful trace. -/
+theorem cubeCount {n : ℕ} (on' : Odd n) (big : Powerful (Q n)) :
+    n.primeFactorsList.length ≤ ((Q n).primeFactors.filter (fun q => q^3 ∣ Q n)).card := by
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    by_cases one : n = 1
+    · simp [one]
+    let l := n.minFac
+    let m := n / l
+    have pl : l.Prime := Nat.minFac_prime one
+    have eq : m*l = n := Nat.div_mul_cancel (Nat.minFac_dvd n)
+    have dm : m ∣ n := ⟨l,eq.symm⟩
+    have om := on'.of_dvd_nat dm
+    have ol := on'.of_dvd_nat (Nat.minFac_dvd n)
+    have small : ∀ r ∈ m.primeFactors, l ≤ r := by
+      intro r hr
+      obtain ⟨pr,dr,_⟩ := Nat.mem_primeFactors.mp hr
+      exact Nat.minFac_le_of_dvd pr.two_le (dr.trans dm)
+    rw [← eq] at big ⊢
+    have old := peelSmall om ol (fun t ht => by
+      obtain ⟨pt,dv,_⟩ := Nat.mem_primeFactors.mp ht
+      rw [(Nat.prime_dvd_prime_iff_eq pt pl).mp dv]
+      exact small) big
+    obtain ⟨q,hq,no,cube,_⟩ := freshLayerCube om ol pl small big
+    have lower := ih m (Nat.div_lt_self (by have := Nat.odd_iff.mp on'; omega) pl.one_lt) om old
+    let S := (Q m).primeFactors.filter (fun r => r^3 ∣ Q m)
+    have fresh : q ∉ S := fun h => no (Nat.mem_primeFactors.mp (Finset.mem_filter.mp h).1).2.1
+    have sub : insert q S ⊆ (Q (m*l)).primeFactors.filter (fun r => r^3 ∣ Q (m*l)) := by
+      intro r hr
+      have pair : r.Prime ∧ r^3 ∣ Q (m*l) := by
+        rcases Finset.mem_insert.mp hr with rfl|h
+        · exact ⟨hq,cube⟩
+        obtain ⟨mem,d⟩ := Finset.mem_filter.mp h
+        exact ⟨(Nat.mem_primeFactors.mp mem).1,d.trans ⟨_,layerEq om ol⟩⟩
+      exact Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr
+        ⟨pair.1,(dvd_pow_self r (by decide : 3 ≠ 0)).trans pair.2,(halfPos _).ne'⟩,pair.2⟩
+    have len := (Nat.perm_primeFactorsList_mul (show m ≠ 0 by
+      have := Nat.odd_iff.mp om; omega) pl.ne_zero).length_eq
+    rw [List.length_append,Nat.primeFactorsList_prime pl,List.length_singleton] at len
+    apply le_trans _ (Finset.card_le_card sub)
+    rw [len,Finset.card_insert_of_notMem fresh]
+    exact Nat.add_le_add_right lower 1
+
+#print axioms cubeCount
+
+
 /-- A two-prime index needs distinct cubes, even when the primes are equal. -/
 theorem twoLayerCubes {p l : ℕ} (pp : p.Prime) (op : Odd p) (pl : l.Prime)
-    (ol : Odd l) (le : l ≤ p) (res : l % 8 ≠ 1) (big : Powerful (Q (p*l))) :
+    (ol : Odd l) (le : l ≤ p) (big : Powerful (Q (p*l))) :
     ∃ a q : ℕ, a ≠ q ∧ Lift p a ∧ q.Prime ∧ l ∣ q-1 ∧
       ¬ q ∣ Q p ∧ (a*q)^3 ∣ Q (p*l) := by
   have small : ∀ r ∈ p.primeFactors, l ≤ r := by
@@ -639,7 +787,7 @@ theorem twoLayerCubes {p l : ℕ} (pp : p.Prime) (op : Odd p) (pl : l.Prime)
     rw [(Nat.prime_dvd_prime_iff_eq pt pl).mp dv]
     exact small) big
   obtain ⟨a,ha⟩ := liftExists pp op old
-  obtain ⟨q,hq,no,cube,dq,_⟩ := freshLayerCube op ol pl small res big
+  obtain ⟨q,hq,no,cube,dq,_⟩ := freshLayerCube op ol pl small big
   have ne : a ≠ q := by
     intro eq
     apply no
