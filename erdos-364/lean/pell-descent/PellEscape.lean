@@ -81,6 +81,27 @@ theorem primeRank {p q : ℕ} (hp : p.Prime) (op : Odd p) (hq : q.Prime) (d : q 
   obtain ⟨t,ht⟩ := root op d
   exact ⟨eq t ht ▸ (rank op hq d ht).2.2, eq⟩
 
+/-- Removing a block of the smallest prime factors preserves powerfulness.
+A missing square would require a prime in the removed block larger than
+a prime still present in d. -/
+theorem peelSmall {d u : ℕ} (od : Odd d) (ou : Odd u)
+    (order : ∀ p ∈ u.primeFactors, ∀ r ∈ d.primeFactors, p ≤ r)
+    (big : Powerful (Q (d*u))) : Powerful (Q d) := by
+  intro q hq
+  obtain ⟨pr,dv,_⟩ := Nat.mem_primeFactors.mp hq
+  by_contra bad
+  have du := halfForce od ou rfl big q pr dv bad
+  obtain ⟨t,ht⟩ := root od dv
+  obtain ⟨lt,dd,dq⟩ := rank od pr dv ht
+  obtain ⟨r,hr,dr⟩ := Nat.exists_prime_and_dvd lt.ne'
+  have le := order q (Nat.mem_primeFactors.mpr ⟨pr,du,by obtain ⟨k,hk⟩ := ou; omega⟩) r
+    (Nat.mem_primeFactors.mpr ⟨hr,dr.trans dd,by obtain ⟨k,hk⟩ := od; omega⟩)
+  have := Nat.le_of_dvd (by have := pr.two_le; omega : 0 < q-1) (dr.trans dq)
+  have := pr.two_le
+  omega
+
+#print axioms peelSmall
+
 def Pass (B n : ℕ) := ∀ q : ℕ, q.Prime → q ≤ B → q ∣ Q n → q^2 ∣ Q n
 def Candidate (B j : ℕ) := 1 < j ∧ Odd j ∧ Pass B j ∧ Pass B (j+2)
 
