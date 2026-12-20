@@ -28,7 +28,7 @@ For fixed $C>1$ and seed 1, let $M_k$ be the minimum after $k$ rounds. When $B\g
 $$
 \log_C M_k=\frac{BR}{2\lfloor(R+1)^2/4\rfloor}k^2+O_{C,R,B}(k).
 $$
-For smaller $B$, all fixed ratios still have the same set of subsequential limits. General convergence there remains open. [Asymptotic.lean](Asymptotic.lean) verifies the finite cube-free bound at integer ratios and key steps of the grouping and timing arguments.
+For smaller $B$, all fixed ratios still have the same set of subsequential limits. General convergence there remains open. [JointTime.lean](JointTime.lean) verifies the joint arrival estimate and both finite and asymptotic lower bounds for arbitrary finite multiplicities and real trigger ratios. [Asymptotic.lean](Asymptotic.lean) verifies the diagonal timing recurrence. The matching upper bound and the limit equality are still paper proofs.
 
 ## Intersecting rapidly growing rules
 
@@ -65,8 +65,10 @@ foreach ($name in 'DivisorDynamics','FixedDivisor','Primitive') {
     lean -o "$build/$name.olean" "$name.lean"
     if ($LASTEXITCODE) { throw "$name failed" }
 }
-lean Asymptotic.lean
+lean -o "$build/Asymptotic.olean" Asymptotic.lean
 if ($LASTEXITCODE) { throw "Asymptotic failed" }
+lean JointTime.lean
+if ($LASTEXITCODE) { throw "JointTime failed" }
 lean ThreeRounds.lean
 if ($LASTEXITCODE) { throw "ThreeRounds failed" }
 lean Intersection.lean

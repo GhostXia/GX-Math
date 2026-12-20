@@ -1,6 +1,6 @@
 # 固定比例下的最优增长常数
 
-[模型与有限规划](Growth.zh-CN.md) · [Lean 证明](Asymptotic.lean) · [专题首页](README.zh-CN.md)
+[模型与有限规划](Growth.zh-CN.md) · [预算与时刻](Asymptotic.lean) · [联合计价与下界](JointTime.lean) · [专题首页](README.zh-CN.md)
 
 固定实数 $C>1$ 和正整数 $R,B$。从 $x_0=1$ 出发，令 $x_t=\operatorname{lcm}(x_{t-1},D(x_{t-1}))$。如果 $p^e\mid D(m)$，$e\ge1$，要求存在 $d\mid m$ 使 $Cd\le p^e$，且每个正倍数 $y$ 都满足 $p^e\mid D(y)$。在每轮至少有 $B$ 个**不同**素数增加指数、终值各素因子重数至多 $R$ 的约束下，记第 $k$ 轮最小终值为 $M_k(C,R,B)$。各轮数的极小化可使用不同规则。记
 
@@ -292,6 +292,29 @@ $$
 $$
 这就证明了一般下界，没有小误差参数。
 
+### 6.2.1 Lean 核验的显式误差
+
+[JointTime.lean](JointTime.lean) 从实数比例条件出发。§6.2 的排序论证在形式化中换成了有界修正项。设 $n$ 为列长，$S_I=\sum i_r$，$z$ 为某组可行价格的总得分，$t_r=s_r-1$ 为已经完成的轮数。使用的归纳命题为存在可行价格使
+$$
+ z\ge n\min_r i_r,\qquad
+ \sum_r t_r \le z\left(w-\frac{R^6}{S_I}\right)+(2R^6+R+1)n^2.
+$$
+这里 $n>0$。归纳参数是严格大于 $n+\max_r t_r$ 的自然数。删掉一个零时刻或把全部正时刻减一都会降低参数。
+
+* §6.1 的组用每个位置的价格表示。价格相等的组可合并，得分不变，任何前缀的支出都不会增加。证明只需构造一组可行价格，无须在 Lean 中先证明最优解存在。
+* 多个来源分开处理时，直接用 $q$ 在 $d_r$ 中的完整指数。各组的前缀支出由 $\log_C d_r$ 控制。若各子列长度为 $n_a<n$，则 $\sum_a n_a^2\le n(n-1)$。省下的误差足以支付减一和恢复修正项的开销。
+* 单一来源时，取 $\rho=\min i_r/a_r$，将子列价格乘 $\rho$。若 $I=\rho J$，用 $z_J\ge n\min a_r$ 抵消时刻平移。否则 $S_I-\rho S_J\ge 1/R$，因为 $\rho$ 的分母至多为 $R$。由 $S_I,S_J\le R^2$ 和 $z_J\ge1$，
+$$
+ R^6 z_J(1/S_J-\rho/S_I)\ge R\ge n.
+$$
+* 若转移后得分低于 $n\min i_r$，可改用一个覆盖全部位置的组。当 $w\ge R^6/S_I$ 时，提高得分不会削弱不等式。否则由单层传播有 $\sum t_r\le w S_I<R^6$，修正项的绝对值也至多为 $R^6$，公共误差已经足够。
+
+记 $E_R=(2R^6+R+1)R^2$。`jointTime` 对 $e$ 层给出 $\sum_{i=1}^e(T_i-1)\le F_e\log_C p+E_R$。在第 $t+1$ 轮，给每个增加指数的素数计 $\max(0,t-E_R)$ 分。用轮前指数加一标明对应层，故跳过多层也只计一次。只要某素数得分为正，总计就至少扣掉一次 $E_R$。`jointGrowth` 得到
+$$
+ RB\left(\frac{k(k-1)}2-kE_R\right)\le F_R\log_C x_k .
+$$
+误差常数便于归纳，未做最优化。`jointGrowthEventually` 进一步证明，对每个 $\epsilon>0$，存在只依赖于 $R,B,\epsilon$ 的 $N$，使 $k\ge N$ 时所有满足条件的轨道都有 $\log_C x_k/k^2\ge BR/(2F_R)-\epsilon$。因此即使每个 $k$ 重新选择规则，下界仍然成立。
+
 ### 6.3 让不同层错开传播
 
 在第 2 节的权重模型中，令 $j=R+1-d$。关键在于允许首轮预置许多低层，并让同一列坐标的不同层分别传递时间。先取 $k$ 为 $d$ 的倍数。以下规则的输出取所有命中层的逐坐标最大。
@@ -335,5 +358,5 @@ $$
 ## 证明范围与剩余问题
 
 * [Asymptotic.lean](Asymptotic.lean) 的 `pairedTime`、`cubeFreeGrowth` 证明整数比例下的配对引理和 $C^{Bk^2}\le x_k^2$。`extraCost_eq` 核对第 3 节构造的求和。`tailEstimate` 在给定末段递推不等式后核验相应幂不等式。
-* 第 6 节中，`groupBudgetBound`、`groupBudgetAttained` 验证有理数预算过程的精确最优值，`sourceShift` 验证单一来源的归纳不等式。`diagonalHit_iff`、`diagonalPrice`、`diagonalCount` 核验主列的时间递推、复制层所需价差和每轮计数。
-* 从整除轨道提取分组的归纳证明、各规则在完整约数格上的实现、素数还原和极限推导仍为纸笔证明。尚需解决 $B<\lfloor(R+1)/2\rfloor$ 时的收敛问题。
+* 第 6 节中，`groupBudgetBound`、`groupBudgetAttained` 验证实数预算过程的精确最优值，`sourceShift` 验证单一来源的归纳不等式。`diagonalHit_iff`、`diagonalPrice`、`diagonalCount` 核验主列的时间递推、复制层所需价差和每轮计数。
+* [JointTime.lean](JointTime.lean) 核验第 6.2.1 节的联合计价和一般下界。第 6.3 节在完整约数格上的实现、第 6.4 节的素数还原和最终的极限等式仍为纸笔证明。尚需解决 $B<\lfloor(R+1)/2\rfloor$ 时的收敛问题。

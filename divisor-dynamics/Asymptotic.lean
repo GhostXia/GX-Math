@@ -1,4 +1,5 @@
 import DivisorDynamics
+import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.Order.Ring.Pow
 
 /-! Time charges, shared triggers and the cost of replacing a short tail. -/
@@ -262,12 +263,12 @@ theorem tailEstimate {k h R : ℕ} {B : ℚ} {S : ℕ → ℚ}
 
 /-- A group of g positions spends y units and releases g units for later groups.
 Only the first occurrence of a group spends any of the available budget. -/
-inductive GroupBudget : ℚ → ℕ → ℚ → Prop
-  | nil (u : ℚ) : GroupBudget u 0 0
-  | step {u y v : ℚ} {g n : ℕ} (hy : 0 ≤ y) (hu : y ≤ u)
+inductive GroupBudget : ℝ → ℕ → ℝ → Prop
+  | nil (u : ℝ) : GroupBudget u 0 0
+  | step {u y v : ℝ} {g n : ℕ} (hy : 0 ≤ y) (hu : y ≤ u)
       (tail : GroupBudget (u - y + g) n v) : GroupBudget u (g+n) (g*y+v)
 
-private theorem budgetSplit {u v : ℚ} {n : ℕ} (h : GroupBudget u n v) :
+private theorem budgetSplit {u v : ℝ} {n : ℕ} (h : GroupBudget u n v) :
     ∃ x z : ℕ, x + z = n ∧ v ≤ x * (u + z) := by
   induction h with
   | nil => exact ⟨0, 0, rfl, by simp⟩
@@ -277,16 +278,16 @@ private theorem budgetSplit {u v : ℚ} {n : ℕ} (h : GroupBudget u n v) :
     · refine ⟨x,z+g,by omega,?_⟩
       push_cast
       linarith only [hv, mul_le_mul_of_nonneg_right
-        (show (g:ℚ) ≤ x by exact_mod_cast le) hy]
+        (show (g:ℝ) ≤ x by exact_mod_cast le) hy]
     · refine ⟨z+g,x,by omega,?_⟩
       push_cast
-      have hx : (x:ℚ) ≤ g := by exact_mod_cast le
+      have hx : (x:ℝ) ≤ g := by exact_mod_cast le
       nlinarith only [hv, mul_nonneg (sub_nonneg.mpr hx) (sub_nonneg.mpr hu),
-        mul_nonneg (Nat.cast_nonneg (α := ℚ) z) (hy.trans hu)]
+        mul_nonneg (Nat.cast_nonneg (α := ℝ) z) (hy.trans hu)]
 
 /-- Sharp value for the prefix budgets 1,...,n. -/
-theorem groupBudgetBound {n : ℕ} {v : ℚ} (h : GroupBudget 1 n v) :
-    v ≤ (↑((n+1)^2 / 4 : ℕ) : ℚ) := by
+theorem groupBudgetBound {n : ℕ} {v : ℝ} (h : GroupBudget 1 n v) :
+    v ≤ (↑((n+1)^2 / 4 : ℕ) : ℝ) := by
   obtain ⟨x,z,rfl,hv⟩ := budgetSplit h
   apply hv.trans
   have hnat : x*(1+z) ≤ (x+z+1)^2 / 4 := by
@@ -301,18 +302,18 @@ theorem groupBudgetBound {n : ℕ} {v : ℚ} (h : GroupBudget 1 n v) :
 /-- Preloading j-1 layers and then spending j on the remaining d is optimal
 when the two factors are balanced. -/
 theorem groupBudgetAttained (j d : ℕ) (hj : 1 ≤ j) (bal : j = d ∨ j = d+1) :
-    GroupBudget 1 (j-1+d) (↑(((j-1+d)+1)^2 / 4 : ℕ) : ℚ) := by
+    GroupBudget 1 (j-1+d) (↑(((j-1+d)+1)^2 / 4 : ℕ) : ℝ) := by
   have eq : ((j-1+d)+1)^2 / 4 = d*j := by
     rw [show j-1+d+1 = j+d by omega]
     rcases bal with rfl|rfl <;> apply Nat.div_eq_of_lt_le <;> nlinarith
   rw [eq]
-  have h : GroupBudget (1 - 0 + ↑(j-1 : ℕ)) d (d*(j:ℚ)) := by
-    have hy : (j:ℚ) ≤ 1 - 0 + ↑(j-1 : ℕ) := by
+  have h : GroupBudget (1 - 0 + ↑(j-1 : ℕ)) d (d*(j:ℝ)) := by
+    have hy : (j:ℝ) ≤ 1 - 0 + ↑(j-1 : ℕ) := by
       rw [Nat.cast_sub hj]
       norm_num
     simpa using (GroupBudget.step (g := d) (Nat.cast_nonneg _) hy
       (GroupBudget.nil _))
-  simpa using (GroupBudget.step (g := j-1) (by norm_num : (0:ℚ) ≤ 0) zero_le_one h)
+  simpa using (GroupBudget.step (g := j-1) (by norm_num : (0:ℝ) ≤ 0) zero_le_one h)
 
 #print axioms groupBudgetAttained
 

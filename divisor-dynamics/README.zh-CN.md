@@ -47,7 +47,7 @@ $$
 $$
 \log_C M_k=\frac{BR}{2\lfloor(R+1)^2/4\rfloor}k^2+O_{C,R,B}(k).
 $$
-更少分支下的一般收敛问题仍开放。[Lean 证明](Asymptotic.lean)覆盖重数二的有限下界及一般分组、时间递推的关键步骤。
+更少分支下的一般收敛问题仍开放。[JointTime.lean](JointTime.lean) 已核验任意有限重数下的联合计价、有限轮下界和渐近下界。[Asymptotic.lean](Asymptotic.lean) 核验了上界构造中的错层时间递推。完整上界与极限等式仍为纸笔证明。
 
 ## 二、两条分别增长的规则，取交后可以停住
 
@@ -110,7 +110,7 @@ $$
 * [Intersection.lean](Intersection.lean) 证明任意底数集合（另有一个指定底数）的触发条件、单偶底数增长、全底数的素因子判据、有限模拟与终止等价。形式化用 $\gcd(n,(p-1)/2)$ 作充分条件。全体自然数中额外的 0 与 1 对固定除数没有影响。
 * 903 的具体轨道、136 处的十进制分母等数例由 [check.py](check.py) 复核。一般分界的 Lean 证明只对 $p<17$ 的剩余类做有限检验。未扩大任何轨道搜索范围。
 
-使用 Lean 4.36.0，Mathlib 固定在 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。在已配置该版本的环境中从本目录执行以下 PowerShell 命令。三个中间文件写入临时目录。
+使用 Lean 4.36.0，Mathlib 固定在 `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`。在已配置该版本的环境中从本目录执行以下 PowerShell 命令。中间文件写入临时目录。
 
 ```powershell
 $build = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid()))
@@ -119,8 +119,10 @@ foreach ($name in 'DivisorDynamics','FixedDivisor','Primitive') {
     lean -o "$build/$name.olean" "$name.lean"
     if ($LASTEXITCODE) { throw "$name failed" }
 }
-lean Asymptotic.lean
+lean -o "$build/Asymptotic.olean" Asymptotic.lean
 if ($LASTEXITCODE) { throw "Asymptotic failed" }
+lean JointTime.lean
+if ($LASTEXITCODE) { throw "JointTime failed" }
 lean ThreeRounds.lean
 if ($LASTEXITCODE) { throw "ThreeRounds failed" }
 lean Intersection.lean
