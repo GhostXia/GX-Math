@@ -1220,4 +1220,85 @@ theorem obstructionWidth {p q : ℕ} {T : Finset ℕ} (h : Obstruction p q T) :
   omega
 
 #print axioms obstructionWidth
+
+/-! A small Diophantine-geometric certificate for the adjacent orbit. -/
+
+def SquareAreaTriangle (k : ℕ) : Prop :=
+  ∃ x y z s : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧ 0 < s ∧
+    x^2 + y^2 = z^2 ∧ x*y = 2*k*s^2
+
+theorem squareAreaFromNorm {A U X S : ℕ} (hU : 0 < U)
+    (hX : X = A*U^2) (hbig : 1 < X) (hN : X^2 + 1 = 2*S^2) :
+    SquareAreaTriangle A := by
+  have hp : 1 ≤ X^2 := by nlinarith
+  have hx : 0 < X^2-1 := Nat.sub_pos_of_lt (by nlinarith)
+  have hs : 0 < S := by nlinarith
+  refine ⟨(X^2-1)^2, 8*X*S^2, (X^2+1)^2+4*X^2,
+    2*U*S*(X^2-1), by positivity, by positivity, by positivity, by positivity, ?_, ?_⟩
+  · rw [show 8*X*S^2 = 4*X*(X^2+1) by rw [hN]; ring]
+    zify [hp]
+    ring
+  · rw [hX]
+    ring
+
+theorem squareAreaFromCenter {D Z N S T : ℕ} (hD : 0 < D) (hZ : 0 < Z)
+    (hN : N = D*Z^2) (hS : N+1 = 2*S^2) (hT : N+2 = T^2) :
+    SquareAreaTriangle (2*D) := by
+  have hn : 0 < N := hN.symm ▸ (show 0 < D*Z^2 by positivity)
+  have hs : 0 < S := by nlinarith
+  have ht : 0 < T := by nlinarith
+  refine ⟨N*(N+2), 4*S^2, (N+1)^2+1, Z*T*S, by positivity, by positivity,
+    by positivity, by positivity, ?_, ?_⟩
+  · rw [show 4*S^2 = 2*(N+1) by omega]
+    ring
+  · rw [hT,hN]
+    ring
+
+/-- Ljunggren's uniqueness input is explicit. -/
+theorem fixedSquareClassIndexUnique {A i j u v : ℕ}
+    (unique : ∀ r u s v : ℕ, 0 < r → 0 < u → 0 < s → 0 < v →
+      2*r^2 = A^2*u^4+1 → 2*s^2 = A^2*v^4+1 → u = v)
+    (oi : Odd i) (oj : Odd j) (hu : 0 < u) (hv : 0 < v)
+    (hi : Q i = A*u^2) (hj : Q j = A*v^2) : i = j := by
+  have pos {k : ℕ} (o : Odd k) : 0 < R k := by nlinarith [norm o]
+  have eq := unique (R i) u (R j) v (pos oi) hu (pos oj) hv
+    (by rw [← norm oi,hi]; ring) (by rw [← norm oj,hj]; ring)
+  have lt {a b : ℕ} (o : Odd a) (h : a < b) : Q a < Q b := by
+    apply lt_of_lt_of_le _ (monotoneQ h)
+    rw [(step a).1]
+    have := pos o
+    omega
+  have same : Q i = Q j := by rw [hi,hj,eq]
+  exact le_antisymm (le_of_not_gt fun h => (lt oj h).ne same.symm)
+    (le_of_not_gt fun h => (lt oi h).ne same)
+
+theorem adjacentGeometricCertificates {i : ℕ} (oi : Odd i) (hi : 1 < i)
+    (big : Triple (adjacentCenter i)) :
+    ∃ A B U V : ℕ, Squarefree A ∧ Squarefree B ∧ 0 < A ∧ 0 < B ∧
+      0 < U ∧ 0 < V ∧ Q i = U^2*A^3 ∧ Q (i+2) = V^2*B^3 ∧
+      SquareAreaTriangle A ∧ SquareAreaTriangle B ∧
+      SquareAreaTriangle (2*(A*B)) := by
+  obtain ⟨bi,bj⟩ := (adjacentIff oi).mp big
+  obtain ⟨A,U,sa,pa,pu,ei⟩ := squareCubeSquarefree (halfPos i) bi
+  obtain ⟨B,V,sb,pb,pv,ej⟩ := squareCubeSquarefree (halfPos _) bj
+  have xi : Q i = A*(A*U)^2 := by rw [ei]; ring
+  have xj : Q (i+2) = B*(B*V)^2 := by rw [ej]; ring
+  have li : 1 < Q i := lt_of_lt_of_le (show 1 < Q 2 by decide) (monotoneQ hi)
+  have lj : 1 < Q (i+2) := lt_of_lt_of_le li (monotoneQ (by omega))
+  refine ⟨A,B,U,V,sa,sb,pa,pb,pu,pv,ei,ej,
+    squareAreaFromNorm (mul_pos pa pu) xi li (norm oi),
+    squareAreaFromNorm (mul_pos pb pv) xj lj (norm (oi.add_even (by decide : Even 2))),?_⟩
+  have e : Q (i+2) = 3*Q i + 4*R i := by
+    rw [(step (i+1)).1,(step i).1,(step i).2]
+    ring
+  apply squareAreaFromCenter (N := Q i * Q (i+2)) (S := R i + Q i) (T := Q i + 2*R i)
+    (mul_pos pa pb) (mul_pos (mul_pos pa pu) (mul_pos pb pv))
+  · rw [xi,xj]; ring
+  · rw [e]; nlinarith [norm oi]
+  · rw [e]; nlinarith [norm oi]
+
+#print axioms squareAreaFromNorm
+#print axioms squareAreaFromCenter
+#print axioms fixedSquareClassIndexUnique
+#print axioms adjacentGeometricCertificates
 end PellDescent.Escape
