@@ -1301,4 +1301,208 @@ theorem adjacentGeometricCertificates {i : ℕ} (oi : Odd i) (hi : 1 < i)
 #print axioms squareAreaFromCenter
 #print axioms fixedSquareClassIndexUnique
 #print axioms adjacentGeometricCertificates
+
+
+
+
+
+
+
+
+/-! Entry 085. A direct obstruction independent of quartic uniqueness. -/
+
+private lemma traceJacobi {a b : ℕ} (oa : Odd a) (ob : Odd b) :
+    J(Q a | Q b) = J(a | b) := by
+  have one : Q 1 = 1 := by decide
+  simpa only [layer,one_mul,one,Nat.div_one] using layerJacobi (m:=1) (by decide) a b oa ob
+
+private lemma forceIndex {i p q : ℕ} (oi : Odd i) (hp : p.Prime) (op : Odd p)
+    (hq : q.Prime) (eq : Q p = q) (d : q ∣ Q i) (big : Powerful (Q i)) : q ∣ i := by
+  have dp : q ∣ Q p := eq.symm ▸ dvd_refl _
+  obtain ⟨t,ht⟩ := root op dp
+  have di := (rank oi hq d ht).2.1
+  rw [(primeRank hp op hq dp).2 t ht] at di
+  obtain ⟨u,e⟩ := di
+  have ou := oi.of_dvd_nat (show u ∣ i from ⟨p,by rw [e,mul_comm]⟩)
+  have nd : ¬ q^2 ∣ Q p := by
+    rw [eq]
+    exact Nat.not_dvd_of_pos_of_lt hq.pos (by nlinarith [hq.two_le])
+  exact (halfForce op ou e big q hq dp nd).trans ⟨p,by rw [e,mul_comm]⟩
+
+private lemma crossObstruction {i p q r z : ℕ} (oi : Odd i)
+    (hp : p.Prime) (op : Odd p) (hq : q.Prime) (oq : Odd q) (or' : Odd r)
+    (eq : Q p = q) (d : q ∣ Q i) (big : Powerful (Q i))
+    (next : Q (i+2) = Q r*z^2) (pos : J(2 | q) = 1) (neg : J(r | q) = -1) : False := by
+  obtain ⟨u,eu⟩ := forceIndex oi hp op hq eq d big
+  have h := traceJacobi (oi.add_even (by decide : Even 2)) oq
+  rw [next,Nat.cast_mul,Nat.cast_pow,jacobiSym.mul_left,jacobiSym.pow_left,
+    traceJacobi or' oq,neg,jstep (x:=i+2) (z:=q) (y:=2) ⟨u,by rw [eu]⟩] at h
+  norm_num only [Nat.cast_ofNat] at h
+  rw [pos] at h
+  nlinarith [sq_nonneg (jacobiSym z (Q q))]
+
+private lemma pullSquare {x y a b z : ℕ} (cp : x.Coprime y)
+    (pa : 0 < a) (pb : 0 < b) (da : a ∣ x) (db : b ∣ y)
+    (e : x*y = a*b*z^2) : ∃ v, y = b*v^2 := by
+  obtain ⟨u,rfl⟩ := da
+  obtain ⟨v,rfl⟩ := db
+  have cv : v.Coprime u := Nat.Coprime.of_dvd_left (dvd_mul_left _ b)
+    (Nat.Coprime.of_dvd_right (dvd_mul_left _ a) cp.symm)
+  have eq : v*u = z^2 := by
+    apply Nat.eq_of_mul_eq_mul_left (mul_pos pa pb)
+    rw [← e]; ring
+  obtain ⟨k,hk⟩ := exists_eq_pow_of_mul_eq_pow (Nat.isUnit_iff.mpr cv.gcd_eq_one) eq
+  exact ⟨k,by rw [hk]⟩
+
+theorem noAdjacent287 {i w : ℕ} (oi : Odd i)
+    (e : Q i * Q (i+2) = 287^3*w^2) : False := by
+  have oj := oi.add_even (by decide : Even 2)
+  have hi : 1 < i := by
+    have := Nat.odd_iff.mp oi
+    by_contra! bad
+    have f : i = 1 := by omega
+    rw [f,show Q 1 * Q (1+2) = 7 by decide] at e
+    omega
+  have cp : (Q i).Coprime (Q (i+2)) := by
+    have next : Q (i+2) = 3*Q i + 4*R i := by
+      rw [(step (i+1)).1,(step i).1,(step i).2]; ring
+    apply Nat.coprime_of_dvd
+    intro p hp dx dy
+    rw [next] at dy
+    have d := (Nat.dvd_add_right (dvd_mul_of_dvd_right dx 3)).mp dy
+    have np : ¬ p ∣ 4 := by
+      intro f
+      have h := hp.dvd_of_dvd_pow (show p ∣ 2^2 from f)
+      rw [(Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h] at dx
+      have odd : Q i % 2 = 1 := Nat.odd_iff.mp (halfOdd oi).2.1
+      have := Nat.mod_eq_zero_of_dvd dx
+      omega
+    have dr := (hp.dvd_mul.mp d).resolve_left np
+    have h := dvd_mul_of_dvd_right (dvd_pow dr (by decide : 2 ≠ 0)) 2
+    rw [← norm oi] at h
+    exact hp.not_dvd_one ((Nat.dvd_add_right (dvd_pow dx (by decide))).mp h)
+  have pw : 0 < w := by
+    have := mul_pos (halfPos i) (halfPos (i+2))
+    by_contra! h
+    rw [show w = 0 by omega] at e
+    exact this.ne' (by simpa only [zero_pow (by decide : 2 ≠ 0),mul_zero] using e)
+  have big := ((powerfulPairIff (halfPos _) (halfPos _) cp).mp
+    (e.symm ▸ powerful_cube_mul_sq (by decide : 0 < 287) pw))
+  have eq : Q i * Q (i+2) = 287 * (287*w)^2 := by rw [e]; ring
+  have p7 : Nat.Prime 7 := by decide
+  have p41 : Nat.Prime 41 := by decide
+  have d7 : 7 ∣ Q i * Q (i+2) := by rw [eq]; exact dvd_mul_of_dvd_left (by decide) _
+  have d41 : 41 ∣ Q i * Q (i+2) := by rw [eq]; exact dvd_mul_of_dvd_left (by decide) _
+  have same {x y : ℕ} (c : x.Coprime y) (d : 7 ∣ x) (f : 41 ∣ x)
+      (h : x*y = 287*(287*w)^2) : ∃ v, y = v^2 := by
+    have dx : 287 ∣ x := (show Nat.Coprime 7 41 by decide).mul_dvd_of_dvd_of_dvd d f
+    simpa using pullSquare c (by decide : 0 < 287) (by decide : 0 < 1)
+      dx (one_dvd _) (by simpa using h : x*y = 287*1*(287*w)^2)
+  rcases p7.dvd_mul.mp d7 with x|y <;> rcases p41.dvd_mul.mp d41 with u|v
+  · obtain ⟨k,h⟩ := same cp x u eq
+    exact nonsquare oj (by omega) k h
+  · obtain ⟨k,h⟩ := pullSquare cp (by decide) (by decide) x v
+      (show Q i * Q (i+2) = 7*41*(287*w)^2 from eq)
+    apply crossObstruction (p:=3) (r:=5) (z:=k) oi (by decide) (by decide) p7
+      (by decide) (by decide) (by decide) x big.1 h
+    · rw [jacobiSym.at_two (by decide : Odd 7)]; decide
+    · rw [← jacobiSym.quadratic_reciprocity_if (by decide : 5%2=1) (by decide : 7%2=1)]
+      rw [ite_eq_right (by decide),jstep (x:=7) (z:=5) (y:=2) ⟨1,by decide⟩,
+        Nat.cast_ofNat,jacobiSym.at_two (by decide : Odd 5)]; decide
+  · obtain ⟨k,h⟩ := pullSquare cp (by decide) (by decide) u y
+      (show Q i * Q (i+2) = 41*7*(287*w)^2 from eq)
+    apply crossObstruction (p:=5) (r:=3) (z:=k) oi (by decide) (by decide) p41
+      (by decide) (by decide) (by decide) u big.1 h
+    · rw [jacobiSym.at_two (by decide : Odd 41)]; decide
+    · rw [← jacobiSym.quadratic_reciprocity_if (by decide : 3%2=1) (by decide : 41%2=1)]
+      rw [ite_eq_right (by decide),jstep (x:=41) (z:=3) (y:=2) ⟨13,by decide⟩,
+        Nat.cast_ofNat,jacobiSym.at_two (by decide : Odd 3)]; decide
+  · obtain ⟨k,h⟩ := same cp.symm y v (by rw [mul_comm]; exact eq)
+    exact nonsquare oi hi k h
+
+#print axioms noAdjacent287
+
+/-- Reconstruct adjacent odd traces from the odd integral point. -/
+theorem oddCurveToAdjacent {N h : ℕ} (o : Odd N)
+    (e : 2*h^2 = (N+1)*(N+2)) : ∃ i, Odd i ∧ Q i * Q (i+2) = N := by
+  obtain ⟨a,ha⟩ := o
+  have eq : (a+1)*(N+2) = h^2 := by
+    apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2)
+    rw [e,← mul_assoc,show 2*(a+1) = N+1 by omega]
+  have cp : (a+1).Coprime (N+2) := by
+    apply Nat.coprime_of_dvd'
+    intro p _ da dn
+    have f := dvd_mul_of_dvd_right da 2
+    rw [show 2*(a+1) = N+1 by omega] at f
+    exact (Nat.dvd_add_right f).mp dn
+  obtain ⟨s,hs⟩ := exists_eq_pow_of_mul_eq_pow (Nat.isUnit_iff.mpr cp.gcd_eq_one) eq
+  obtain ⟨t,ht⟩ := exists_eq_pow_of_mul_eq_pow (Nat.isUnit_iff.mpr cp.symm.gcd_eq_one)
+    ((mul_comm _ _).trans eq)
+  have pell : t^2 = 2*s^2+1 := by omega
+  obtain ⟨k,hk,_⟩ := forcedPell 2 3 2 (by decide) (by decide) (by decide)
+    (by decide) t s pell
+  cases k with
+  | zero =>
+    have : s = 0 := (congrArg Prod.snd hk).symm
+    rw [this] at hs
+    omega
+  | succ k =>
+    let i := 2*k+1
+    have oi : Odd i := ⟨k,rfl⟩
+    have f : pellPower 2 1 1 (i+1) = (t,s) := by
+      rw [show i+1 = 2*(k+1) by omega,powerCompose]
+      exact hk
+    have qt : Q (i+1) = t := congrArg Prod.fst f
+    rw [(step i).1] at qt
+    refine ⟨i,oi,?_⟩
+    rw [(step (i+1)).1,(step i).1,(step i).2]
+    rw [← qt] at ht
+    nlinarith [norm oi]
+
+theorem noOddCurve287 {w h : ℕ} (ow : Odd w)
+    (e : 2*h^2 = (287^3*w^2+1)*(287^3*w^2+2)) : False := by
+  obtain ⟨_,oi,eq⟩ := oddCurveToAdjacent ((show Odd (287^3) by decide).mul ow.pow) e
+  exact noAdjacent287 oi eq
+
+#print axioms oddCurveToAdjacent
+#print axioms noOddCurve287
+
+private lemma lift287 (k : ℕ) :
+    ∃ w s : ℕ, Odd w ∧ 287^3*w^2 = 7 + 2^(k+3)*s := by
+  induction k with
+  | zero => exact ⟨1,(287^3-7)/8,by decide,by decide⟩
+  | succ k ih =>
+    obtain ⟨w,s,ow,e⟩ := ih
+    rcases Nat.even_or_odd s with ⟨a,ha⟩|⟨a,ha⟩
+    · refine ⟨w,a,ow,?_⟩
+      rw [e,ha]; ring
+    obtain ⟨b,hb⟩ := (show Odd (287^3) by decide).mul ow
+    refine ⟨w+4*2^k,a+b+1+287^3*2^k,ow.add_even (by exact (show Even 4 by decide).mul_right _),?_⟩
+    calc
+      _ = 287^3*w^2 + 2^(k+3)*(287^3*w + 2*287^3*2^k) := by ring
+      _ = _ := by rw [e,ha,hb]; ring
+
+theorem localCurve287 (M : ℕ) (hm : 0 < M) :
+    ∃ w h : ℕ, Odd w ∧ 2*h^2 ≡ (287^3*w^2+1)*(287^3*w^2+2) [MOD M] := by
+  obtain ⟨k,m,om,rfl⟩ := Nat.exists_eq_two_pow_mul_odd hm.ne'
+  obtain ⟨v,s,ov,e⟩ := lift287 k
+  have cp := (Nat.coprime_two_left.mpr om).pow_left (k+3)
+  obtain ⟨w,wv,w0⟩ := Nat.chineseRemainder cp v 0
+  obtain ⟨h,h6,h1⟩ := Nat.chineseRemainder cp 6 1
+  have parity : w ≡ v [MOD 2] := wv.of_dvd (dvd_pow_self _ (by omega))
+  refine ⟨w,h,Nat.odd_iff.mpr (Eq.trans (show w%2 = v%2 from parity) (Nat.odd_iff.mp ov)),?_⟩
+  apply Nat.ModEq.of_dvd (Nat.mul_dvd_mul (pow_dvd_pow 2 (by omega : k ≤ k+3)) (dvd_refl m))
+  apply (Nat.modEq_and_modEq_iff_modEq_mul cp).mp
+  constructor
+  · have f : 287^3*w^2 ≡ 7 [MOD 2^(k+3)] := by
+      apply ((wv.pow 2).mul_left (287^3)).trans
+      rw [e]
+      exact (Nat.modEq_add_modulus_mul_iff.mpr (Nat.ModEq.refl _)).symm
+    exact ((h6.pow 2).mul_left 2).trans ((f.add_right 1).mul (f.add_right 2)).symm
+  · have f : 287^3*w^2 ≡ 0 [MOD m] := by
+      simpa only [zero_pow (by decide : 2 ≠ 0),mul_zero] using (w0.pow 2).mul_left (287^3)
+    exact ((h1.pow 2).mul_left 2).trans ((f.add_right 1).mul (f.add_right 2)).symm
+
+#print axioms localCurve287
+
 end PellDescent.Escape
