@@ -1505,4 +1505,95 @@ theorem localCurve287 (M : ℕ) (hm : 0 < M) :
 
 #print axioms localCurve287
 
+/-! Entry 086. Parity checks on the opposite term, without fixing its square class. -/
+
+private lemma symbolProduct (s : Finset ℕ) (m : ℕ) :
+    J((∏ p ∈ s, p : ℕ) | m) = ∏ p ∈ s, J(p | m) := by
+  induction s using Finset.induction_on with
+  | empty => simp [jacobiSym.one_left]
+  | @insert p s hp ih =>
+    rw [Finset.prod_insert hp, Finset.prod_insert hp, Nat.cast_mul, jacobiSym.mul_left, ih]
+
+/-- Removing the square part preserves every nonzero check. -/
+theorem kernelCheck {n a u m : ℕ} (sf : Squarefree a) (e : n = u^2*a^3)
+    (nz : J(n | m) ≠ 0) : (∏ p ∈ a.primeFactors, J(p | m)) = J(n | m) := by
+  rw [← symbolProduct,Nat.prod_primeFactors_of_squarefree sf]
+  rw [e,Nat.cast_mul,Nat.cast_pow,Nat.cast_pow,jacobiSym.mul_left,
+    jacobiSym.pow_left,jacobiSym.pow_left] at nz ⊢
+  rcases jacobiSym.trichotomy u m with hu|hu|hu <;>
+    rcases jacobiSym.trichotomy a m with ha|ha|ha <;> rw [hu,ha] at nz ⊢ <;> norm_num at *
+
+/-- A negative check detects a prime in the squarefree cubic part. -/
+theorem negativeCheck {n m : ℕ} (hn : 0 < n) (big : Powerful n) (neg : J(n | m) = -1) :
+    ∃ a u : ℕ, Squarefree a ∧ n = u^2*a^3 ∧
+      (∏ p ∈ a.primeFactors, J(p | m)) = -1 ∧
+      ∃ p ∈ a.primeFactors, p^3 ∣ n ∧ J(p | m) = -1 := by
+  obtain ⟨a,u,sf,_,_,e⟩ := squareCubeSquarefree hn big
+  have h := (kernelCheck sf e (m:=m) (by rw [neg]; decide)).trans neg
+  refine ⟨a,u,sf,e,h,?_⟩
+  by_contra! bad
+  have le : 0 ≤ ∏ p ∈ a.primeFactors, J(p | m) := by
+    apply Finset.prod_nonneg
+    intro p hp
+    have d : p^3 ∣ n := by
+      rw [e]
+      exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd (Nat.mem_primeFactors.mp hp).2.1 3) _
+    rcases jacobiSym.trichotomy p m with z|z|z
+    · exact z.ge
+    · omega
+    · exact (bad p hp d z).elim
+  omega
+
+/-- Either orientation is allowed. The divisor need not be prime. -/
+theorem oppositeCheck {i j d : ℕ} (oi : Odd i) (oj : Odd j) (di : d ∣ i)
+    (adj : j = i+2 ∨ i = j+2) (plus : J(2 | d) = -1) (minus : J(-2 | d) = -1) :
+    J(Q j | Q d) = -1 := by
+  rw [traceJacobi oj (oi.of_dvd_nat di)]
+  rcases adj with h|h
+  · obtain ⟨k,hk⟩ := di
+    rw [jstep (x:=j) (z:=d) (y:=2) ⟨k,by rw [h,hk]⟩,Nat.cast_ofNat,plus]
+  · rw [h] at di
+    rw [jadd di,Nat.cast_ofNat,minus]
+
+private lemma positive205 {r : ℕ} (o : Odd r) (h : J(r | 205) = 1) :
+    J(Q r | Q 205) = 1 :=
+  (traceJacobi o (by decide)).trans h
+
+/-- If one index is divisible by five, the opposite cubic part must
+contain a prime detected by the check at 205. Neither 7 nor 239 works. -/
+theorem oppositeFive {i j : ℕ} (oi : Odd i) (oj : Odd j) (di : 5 ∣ i)
+    (adj : j = i+2 ∨ i = j+2) (bi : Powerful (Q i)) (bj : Powerful (Q j)) :
+    ∃ p : ℕ, p.Prime ∧ p ≠ 7 ∧ p ≠ 239 ∧ p^3 ∣ Q j ∧ J(p | Q 205) = -1 := by
+  obtain ⟨u,e⟩ := di
+  have ou := oi.of_dvd_nat (show u ∣ i from ⟨5,by rw [e,mul_comm]⟩)
+  have d := halfForce (by decide : Odd 5) ou e bi 41 (by decide) (by decide) (by decide)
+  have dd : 205 ∣ i := by
+    obtain ⟨k,hk⟩ := d
+    exact ⟨k,by rw [e,hk]; ring⟩
+  have neg := oppositeCheck oi oj dd adj
+    (by rw [jacobiSym.at_two (by decide : Odd 205)]; decide)
+    (by rw [jacobiSym.at_neg_two (by decide : Odd 205)]; decide)
+  obtain ⟨_,_,_,_,_,p,hp,cube,h⟩ := negativeCheck (halfPos j) bj neg
+  refine ⟨p,(Nat.mem_primeFactors.mp hp).1,?_,?_,cube,h⟩
+  · intro eq
+    have f := positive205 (by decide : Odd 3) (by
+      rw [← jacobiSym.quadratic_reciprocity_if (by decide : 3%2=1) (by decide : 205%2=1),
+        ite_eq_right (by decide),jstep (x:=205) (z:=3) (y:=1) ⟨68,by decide⟩,
+        Nat.cast_one,jacobiSym.one_left])
+    rw [show Q 3 = 7 by decide,← eq,h] at f
+    contradiction
+  · intro eq
+    have f := positive205 (by decide : Odd 7) (by
+      rw [← jacobiSym.quadratic_reciprocity_if (by decide : 7%2=1) (by decide : 205%2=1),
+        ite_eq_right (by decide),jstep (x:=205) (z:=7) (y:=2) ⟨29,by decide⟩,
+        Nat.cast_ofNat,jacobiSym.at_two (by decide : Odd 7)]
+      decide)
+    rw [show Q 7 = 239 by decide,← eq,h] at f
+    contradiction
+
+#print axioms kernelCheck
+#print axioms negativeCheck
+#print axioms oppositeCheck
+#print axioms oppositeFive
+
 end PellDescent.Escape
