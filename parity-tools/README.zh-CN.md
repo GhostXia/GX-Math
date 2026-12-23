@@ -1,6 +1,6 @@
 # `parity-tools/` · 奇偶性障碍与双线性色散形式化工具箱
 
-[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py)
+[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py)
 
 本专题承接 `Parity-Lab 1218` 的非遍历研究思路，专注于**零依赖纯 Lean 4.36.0 形式化工具**：
 1. **通用双线性色散骨架与 Farkas 核验器**（`BilinearDispersion.lean`）：精确整数 Cauchy–Schwarz、双线性平方的对角/非对角精确拆分、精确整数 Farkas 对偶障碍证书核验器以及奇偶闭环归约接口；
@@ -9,7 +9,8 @@
 4. **任意维 Harman–Buchstab 筛法证书核验器**（`HarmanCert.lean`）：清分母精确整数上下界核验器，支持外部 LP 求解器生成的任意维 Buchstab 分支证书一键内核验证；
 5. **具体 Dirichlet 卷积交换环与精确支集截断**（`DirichletConvRing.lean`）：在具体算术函数 `ArithFn` 上构造零依赖 Dirichlet 卷积环（证明结合律、交换律、单位元与分配律），并将抽象 Heath-Brown 恒等式落地为逐点精确截断定理 `pow_vanishes_below` 与 `heath_brown_exact_below_pow`（当 $n < (U+1)^k$ 时余项 $R^k(n) \equiv 0$）；
 6. **具体 Type-II 卷积双线性色散与奇偶闭环**（`TypeIIDispersion.lean`）：将具体卷积 `dConv α β` 精确改写为截断双线性核 `cutoffKernel` 和式（`typeII_conv_as_bilinear`），直接导出具体对角/非对角色散上界（`typeII_dispersion_bound`）与端到端奇偶闭环归约（`typeII_parity_closure`）；
-7. **多分支 Harman–Buchstab 离线证书生成器与 12 分支内核证书**（`tools/harman_lp_cert.py` + `HarmanMultiBranchCert.lean`）：纯 Python 标准库计算 $D = 10^6$ 清分母 Buchstab 区间包络，自动导出并内核核验 12 分支正下界证书（`472749 < evalSieve`，即 $c > 0.472749$）。
+7. **离散大筛法、Schur–Gram 对偶与模剩余类方差**（`LargeSieveOrthogonality.lean`）：纯整数证明 Gram 矩阵行和界直接导出大筛法对偶界 `large_sieve_gram_bound`、双线性大筛法 `typeII_bilinear_large_sieve`（$\le \Delta \|\alpha\|_2^2 \|\beta\|_2^2$）、正交系 Bessel 不等式 `bessel_orthogonal_bound` 与模 $q$ 剩余类方差精确恒等式 `ap_variance_identity`；
+8. **多分支 Harman–Buchstab 离线证书生成器与 12 分支内核证书**（`tools/harman_lp_cert.py` + `HarmanMultiBranchCert.lean`）：纯 Python 标准库计算 $D = 10^6$ 清分母 Buchstab 区间包络，自动导出并内核核验 12 分支正下界证书（`472749 < evalSieve`，即 $c > 0.472749$）。
 
 ## 目录结构
 
@@ -19,6 +20,7 @@
 | [VaughanHeathBrown.lean](VaughanHeathBrown.lean) | 抽象交换环 4 项 Vaughan 恒等式（零公理）、任意阶 $k$-重 Heath-Brown 恒等式与反证法共谋删点下界 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [DirichletConvRing.lean](DirichletConvRing.lean) | 具体算术函数 Dirichlet 卷积交换环、支集截断引理 `pow_vanishes_below` 与逐点精确 Heath-Brown 展开 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [TypeIIDispersion.lean](TypeIIDispersion.lean) | 具体 Dirichlet 卷积到双线性核的精确改写、Type-II 对角/非对角色散上界与端到端奇偶闭环归约 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [LargeSieveOrthogonality.lean](LargeSieveOrthogonality.lean) | 精确整数大筛法 Schur–Gram 对偶、双线性大筛法、正交系 Bessel 不等式与模 $q$ 剩余类方差恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [ConePhaseIdentity.lean](ConePhaseIdentity.lean) | 三维锥面 $x^2+y^2=n$ 的 CM 模形式 $C_4/C_8$ 恒等式、素数零化、半素数精确展开与门 3 负值反例 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [HarmanCert.lean](HarmanCert.lean) | 任意维清分母 Harman–Buchstab 上下界证书核验器与陈氏三分支演示证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [HarmanMultiBranchCert.lean](HarmanMultiBranchCert.lean) | 由 `harman_lp_cert.py` 自动导出的 12 分支 Harman–Buchstab 清分母整数内核证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
@@ -32,6 +34,7 @@ E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\BilinearDi
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\VaughanHeathBrown.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\DirichletConvRing.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\TypeIIDispersion.lean
+E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\LargeSieveOrthogonality.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\ConePhaseIdentity.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\HarmanCert.lean
 python E:\GDBH\GX-Math\parity-tools\tools\harman_lp_cert.py --emit-lean E:\GDBH\GX-Math\parity-tools\HarmanMultiBranchCert.lean
