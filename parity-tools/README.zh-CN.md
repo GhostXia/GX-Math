@@ -1,6 +1,6 @@
 # `parity-tools/` · 奇偶性障碍与双线性色散形式化工具箱
 
-[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Möbius 反演与无条件 Heath-Brown](MobiusInversion.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [Selberg Λ²-筛与加权 Schur 大筛法](SelbergSieve.lean) · [组合筛、Buchstab 恒等式与 Brun 纯筛](CombinatorialSieve.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [725 CEGIS 障碍内核证书](Bench725CegisCerts.lean) · [725 双重表示与 Lichtman 缺口证书](Bench725DualRepCerts.lean) · [725 张量刚性阴性墓碑证书](Bench725TensorCerts.lean) · [条件哥德巴赫奇偶闭环主定理](ConditionalGoldbachClosure.lean) · [无条件陈氏 1+2 筛法见证定理](ChenOnePlusTwo.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py) · [725 CEGIS→Lean 桥接脚本](tools/cegis_to_lean.py) · [725 DualRep→Lean 桥接脚本](tools/dual_rep_to_lean.py) · [725 Tensor→Lean 桥接脚本](tools/tensor_to_lean.py)
+[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Möbius 反演与无条件 Heath-Brown](MobiusInversion.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [实 Dirichlet 特征正交与不完全特征和](QuadraticCharOrthogonality.lean) · [Selberg Λ²-筛与加权 Schur 大筛法](SelbergSieve.lean) · [组合筛、Buchstab 恒等式与 Brun 纯筛](CombinatorialSieve.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [725 CEGIS 障碍内核证书](Bench725CegisCerts.lean) · [725 双重表示与 Lichtman 缺口证书](Bench725DualRepCerts.lean) · [725 张量刚性阴性墓碑证书](Bench725TensorCerts.lean) · [条件哥德巴赫奇偶闭环主定理](ConditionalGoldbachClosure.lean) · [无条件陈氏 1+2 筛法见证定理](ChenOnePlusTwo.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py) · [725 CEGIS→Lean 桥接脚本](tools/cegis_to_lean.py) · [725 DualRep→Lean 桥接脚本](tools/dual_rep_to_lean.py) · [725 Tensor→Lean 桥接脚本](tools/tensor_to_lean.py)
 
 本专题承接 `Parity-Lab 1218` 的非遍历研究思路，专注于**零依赖纯 Lean 4.36.0 形式化工具**：
 1. **通用双线性色散骨架与 Farkas 核验器**（`BilinearDispersion.lean`）：精确整数 Cauchy–Schwarz、双线性平方的对角/非对角精确拆分、精确整数 Farkas 对偶障碍证书核验器以及奇偶闭环归约接口；
@@ -18,7 +18,8 @@
 13. **ProofMesh-Bench-725 双重表示指数损耗 $\to$ Lean 4 内核证书桥接**（`tools/dual_rep_to_lean.py` + `Bench725DualRepCerts.lean`）：直接调用 725 仓库的 `research/front2/dual_rep_tracker.py`（冻结基准 Lichtman 2612.01398v1），无条件证明域阻断防伪定理与互补回落保护，并以**零公理**内核核验函数域 `3/5` 回归与整数域 `poincare_sheaf_trace` 阻断回落 `9/10`（精确缺口 `3/10`）；
 14. **ProofMesh-Bench-725 张量刚性沙盒 $\to$ Lean 4 墓碑证书桥接**（`tools/tensor_to_lean.py` + `Bench725TensorCerts.lean`）：收口 725 战线 II 最后一个引擎 `tensor_sandbox.py`（模块 E），证明秩-1 Frobenius 分解恒等式与多尺度阈值门阴性可靠性，并以**零公理**内核核验 `tensor-sandbox-lite` 的诚实阴性墓碑证书；
 15. **诚实条件二元哥德巴赫奇偶闭环主定理**（`ConditionalGoldbachClosure.lean`）：保持全部卷积、Cauchy–Schwarz 与大筛法 Gram 对偶底座 100% 无条件，以显式结构参数 `GoldbachAnalyticInput`（零全局公理）隔离未解决的非对角解析输入，端到端证明存在性见证 `∃ p < N, isPrimePair p = true`；
-16. **无条件陈氏 $1+2$ 筛法见证提取主定理**（`ChenOnePlusTwo.lean`）：串联位移素数 Buchstab 精确恒等式、$P_2$ 与三素因子 $p_1 p_2 p_3$ 划分不等式及清分母正边际判据，无条件推出 `∃ p ∈ dom, isP2 p = true`（附零公理核验的 1973 陈氏常数边际 `2100 + 1132 < 6931`）。
+16. **无条件陈氏 $1+2$ 筛法见证提取主定理**（`ChenOnePlusTwo.lean`）：串联位移素数 Buchstab 精确恒等式、$P_2$ 与三素因子 $p_1 p_2 p_3$ 划分不等式及清分母正边际判据，无条件推出 `∃ p ∈ dom, isP2 p = true`（附零公理核验的 1973 陈氏常数边际 `2100 + 1132 < 6931`）；
+17. **实 Dirichlet 特征正交性、不完全特征和界与 Gram 精确对角化**（`QuadraticCharOrthogonality.lean`）：通过模 $q$ 有限双射不变性 `sumL_range_bijection` 无条件证明任意非平凡实特征完整和为零（`char_complete_sum_zero`）、任意截断不完全和界 $|\sum_{n<N}\chi(n)| \le N \bmod q < q$（`char_incomplete_sum_bound`）、两两正交性 `real_char_orthogonality` 与整周期 Gram 矩阵精确对角化 `real_char_gram_offdiag_zero`（附 $\chi_3, \chi_4, \chi_5, \chi_8$ 零公理核验）。
 
 ## 目录结构
 
@@ -30,6 +31,7 @@
 | [MobiusInversion.lean](MobiusInversion.lean) | 具体可计算 $\mu$、$\mu * \zeta = \delta$、精确 Möbius 反演、截断余项消去与零前提无条件 $k$-重 Heath-Brown 恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [TypeIIDispersion.lean](TypeIIDispersion.lean) | 具体 Dirichlet 卷积到双线性核的精确改写、Type-II 对角/非对角色散上界与端到端奇偶闭环归约 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [LargeSieveOrthogonality.lean](LargeSieveOrthogonality.lean) | 精确整数大筛法 Schur–Gram 对偶、双线性大筛法、正交系 Bessel 不等式与模 $q$ 剩余类方差恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [QuadraticCharOrthogonality.lean](QuadraticCharOrthogonality.lean) | 实 Dirichlet 特征完整和零化、不完全和界、两两正交与整周期 Gram 精确对角化（含 $\chi_3,\chi_4,\chi_5,\chi_8$） | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [SelbergSieve.lean](SelbergSieve.lean) | 精确整数 Selberg $\Lambda^2$-筛上界、主项/余项拆分、加权 Schur / Montgomery–Vaughan 大筛法与具体内核示例 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [CombinatorialSieve.lean](CombinatorialSieve.lean) | 通用组合筛上下界、精确 Buchstab 恒等式、迭代下界与 Brun 纯筛（1919）偶/奇截断定理 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [ConePhaseIdentity.lean](ConePhaseIdentity.lean) | 三维锥面 $x^2+y^2=n$ 的 CM 模形式 $C_4/C_8$ 恒等式、素数零化、半素数精确展开与门 3 负值反例 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
@@ -56,6 +58,7 @@ E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\DirichletC
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\MobiusInversion.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\TypeIIDispersion.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\LargeSieveOrthogonality.lean
+E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\QuadraticCharOrthogonality.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\SelbergSieve.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\CombinatorialSieve.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\ConePhaseIdentity.lean
