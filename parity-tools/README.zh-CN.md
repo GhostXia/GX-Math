@@ -1,6 +1,6 @@
 # `parity-tools/` · 奇偶性障碍与双线性色散形式化工具箱
 
-[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Möbius 反演与无条件 Heath-Brown](MobiusInversion.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [Selberg Λ²-筛与加权 Schur 大筛法](SelbergSieve.lean) · [组合筛、Buchstab 恒等式与 Brun 纯筛](CombinatorialSieve.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [725 CEGIS 障碍内核证书](Bench725CegisCerts.lean) · [725 双重表示与 Lichtman 缺口证书](Bench725DualRepCerts.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py) · [725 CEGIS→Lean 桥接脚本](tools/cegis_to_lean.py) · [725 DualRep→Lean 桥接脚本](tools/dual_rep_to_lean.py)
+[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Möbius 反演与无条件 Heath-Brown](MobiusInversion.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [Selberg Λ²-筛与加权 Schur 大筛法](SelbergSieve.lean) · [组合筛、Buchstab 恒等式与 Brun 纯筛](CombinatorialSieve.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [725 CEGIS 障碍内核证书](Bench725CegisCerts.lean) · [725 双重表示与 Lichtman 缺口证书](Bench725DualRepCerts.lean) · [725 张量刚性阴性墓碑证书](Bench725TensorCerts.lean) · [条件哥德巴赫奇偶闭环主定理](ConditionalGoldbachClosure.lean) · [无条件陈氏 1+2 筛法见证定理](ChenOnePlusTwo.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py) · [725 CEGIS→Lean 桥接脚本](tools/cegis_to_lean.py) · [725 DualRep→Lean 桥接脚本](tools/dual_rep_to_lean.py) · [725 Tensor→Lean 桥接脚本](tools/tensor_to_lean.py)
 
 本专题承接 `Parity-Lab 1218` 的非遍历研究思路，专注于**零依赖纯 Lean 4.36.0 形式化工具**：
 1. **通用双线性色散骨架与 Farkas 核验器**（`BilinearDispersion.lean`）：精确整数 Cauchy–Schwarz、双线性平方的对角/非对角精确拆分、精确整数 Farkas 对偶障碍证书核验器以及奇偶闭环归约接口；
@@ -15,7 +15,10 @@
 10. **组合筛、精确 Buchstab 恒等式与 Brun 纯筛**（`CombinatorialSieve.lean`）：通用 Rosser–Iwaniec 线性组合筛上下界 `comb_sieve_upper_bound` / `comb_sieve_lower_bound`、对任意权重与素数列表成立的精确 Buchstab 递推恒等式 `buchstab_exact_identity` 与迭代下界 `buchstab_iterated_lower_bound`，以及基于 Pascal 望远镜恒等式的 Brun 纯筛（1919）偶截断上界/奇截断下界 `brun_pure_even_upper` / `brun_pure_odd_lower`；
 11. **多分支 Harman–Buchstab 离线证书生成器与 12 分支内核证书**（`tools/harman_lp_cert.py` + `HarmanMultiBranchCert.lean`）：纯 Python 标准库计算 $D = 10^6$ 清分母 Buchstab 区间包络，自动导出并内核核验 12 分支正下界证书（`472749 < evalSieve`，即 $c > 0.472749$）；
 12. **ProofMesh-Bench-725 CEGIS 对偶障碍 $\to$ Lean 4 内核验算桥接**（`tools/cegis_to_lean.py` + `Bench725CegisCerts.lean`）：直接调用 725 仓库的 `research/front2/cegis_barrier.py`（`farkas_cone` 与 `selberg_9cell`），自动清分母并导出 Lean 4.36.0 内核验证的 Farkas 锥障碍与超平面零化子定理（锁定 `config_sha256` / `result_sha256`）；
-13. **ProofMesh-Bench-725 双重表示指数损耗 $\to$ Lean 4 内核证书桥接**（`tools/dual_rep_to_lean.py` + `Bench725DualRepCerts.lean`）：直接调用 725 仓库的 `research/front2/dual_rep_tracker.py`（冻结基准 Lichtman 2612.01398v1），无条件证明域阻断防伪定理与互补回落保护，并以**零公理**内核核验函数域 `3/5` 回归与整数域 `poincare_sheaf_trace` 阻断回落 `9/10`（精确缺口 `3/10`）。
+13. **ProofMesh-Bench-725 双重表示指数损耗 $\to$ Lean 4 内核证书桥接**（`tools/dual_rep_to_lean.py` + `Bench725DualRepCerts.lean`）：直接调用 725 仓库的 `research/front2/dual_rep_tracker.py`（冻结基准 Lichtman 2612.01398v1），无条件证明域阻断防伪定理与互补回落保护，并以**零公理**内核核验函数域 `3/5` 回归与整数域 `poincare_sheaf_trace` 阻断回落 `9/10`（精确缺口 `3/10`）；
+14. **ProofMesh-Bench-725 张量刚性沙盒 $\to$ Lean 4 墓碑证书桥接**（`tools/tensor_to_lean.py` + `Bench725TensorCerts.lean`）：收口 725 战线 II 最后一个引擎 `tensor_sandbox.py`（模块 E），证明秩-1 Frobenius 分解恒等式与多尺度阈值门阴性可靠性，并以**零公理**内核核验 `tensor-sandbox-lite` 的诚实阴性墓碑证书；
+15. **诚实条件二元哥德巴赫奇偶闭环主定理**（`ConditionalGoldbachClosure.lean`）：保持全部卷积、Cauchy–Schwarz 与大筛法 Gram 对偶底座 100% 无条件，以显式结构参数 `GoldbachAnalyticInput`（零全局公理）隔离未解决的非对角解析输入，端到端证明存在性见证 `∃ p < N, isPrimePair p = true`；
+16. **无条件陈氏 $1+2$ 筛法见证提取主定理**（`ChenOnePlusTwo.lean`）：串联位移素数 Buchstab 精确恒等式、$P_2$ 与三素因子 $p_1 p_2 p_3$ 划分不等式及清分母正边际判据，无条件推出 `∃ p ∈ dom, isP2 p = true`（附零公理核验的 1973 陈氏常数边际 `2100 + 1132 < 6931`）。
 
 ## 目录结构
 
@@ -34,10 +37,14 @@
 | [HarmanMultiBranchCert.lean](HarmanMultiBranchCert.lean) | 由 `harman_lp_cert.py` 自动导出的 12 分支 Harman–Buchstab 清分母整数内核证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [Bench725CegisCerts.lean](Bench725CegisCerts.lean) | 由 `cegis_to_lean.py` 从 725 `cegis_barrier.py` 自动导出的 3 条 Farkas 锥/超平面零化子内核证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [Bench725DualRepCerts.lean](Bench725DualRepCerts.lean) | 由 `dual_rep_to_lean.py` 从 725 `dual_rep_tracker.py` 自动导出的 Lichtman 函数域/整数域缺口零公理证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [Bench725TensorCerts.lean](Bench725TensorCerts.lean) | 由 `tensor_to_lean.py` 从 725 `tensor_sandbox.py` 自动导出的多尺度张量刚性阴性墓碑零公理证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [ConditionalGoldbachClosure.lean](ConditionalGoldbachClosure.lean) | 显式隔离解析输入的诚实条件二元哥德巴赫奇偶闭环与素数对见证提取主定理（零全局公理） | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [ChenOnePlusTwo.lean](ChenOnePlusTwo.lean) | 无条件清分母陈氏 $1+2$ 筛法（Buchstab 恒等式 + $P_2$/三素因子划分）见证提取主定理 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [tools/farkas_cert.py](tools/farkas_cert.py) | 基于门 1 对抗族与精确整数/有理数对偶的最小障碍证书生成脚本 | 本地可复现 Python |
 | [tools/harman_lp_cert.py](tools/harman_lp_cert.py) | 纯标准库 Buchstab–Harman 区间包络计算与多分支 Lean 4 证书自动生成器 | 本地可复现 Python |
 | [tools/cegis_to_lean.py](tools/cegis_to_lean.py) | 打通 725 `research/front2/cegis_barrier.py` 与 Lean 4.36.0 内核的一键清分母验算桥接脚本 | 本地可复现 Python |
 | [tools/dual_rep_to_lean.py](tools/dual_rep_to_lean.py) | 打通 725 `research/front2/dual_rep_tracker.py`（Lichtman 基准）与 Lean 4.36.0 内核的验算桥接脚本 | 本地可复现 Python |
+| [tools/tensor_to_lean.py](tools/tensor_to_lean.py) | 打通 725 `research/front2/tensor_sandbox.py`（张量刚性沙盒）与 Lean 4.36.0 内核的墓碑证书脚本 | 本地可复现 Python |
 | [tools/audit_725_compliance.py](tools/audit_725_compliance.py) | 调用 725 官方 `check_lean_kit.py` + `lean.exe` 对全套 12 个模块执行公理与合规联合审计 | 本地可复现 Python |
 
 ## 快速复核
@@ -57,6 +64,7 @@ python E:\GDBH\GX-Math\parity-tools\tools\harman_lp_cert.py --emit-lean E:\GDBH\
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\HarmanMultiBranchCert.lean
 python E:\GDBH\GX-Math\parity-tools\tools\cegis_to_lean.py --verify-lean
 python E:\GDBH\GX-Math\parity-tools\tools\dual_rep_to_lean.py --verify-lean
+python E:\GDBH\GX-Math\parity-tools\tools\tensor_to_lean.py --verify-lean
 python E:\GDBH\GX-Math\parity-tools\tools\audit_725_compliance.py
 python E:\GDBH\GX-Math\parity-tools\tools\farkas_cert.py
 ```
