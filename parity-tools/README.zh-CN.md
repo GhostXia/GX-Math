@@ -35,6 +35,7 @@
 | [tools/farkas_cert.py](tools/farkas_cert.py) | 基于门 1 对抗族与精确整数/有理数对偶的最小障碍证书生成脚本 | 本地可复现 Python |
 | [tools/harman_lp_cert.py](tools/harman_lp_cert.py) | 纯标准库 Buchstab–Harman 区间包络计算与多分支 Lean 4 证书自动生成器 | 本地可复现 Python |
 | [tools/cegis_to_lean.py](tools/cegis_to_lean.py) | 打通 725 `research/front2/cegis_barrier.py` 与 Lean 4.36.0 内核的一键清分母验算桥接脚本 | 本地可复现 Python |
+| [tools/audit_725_compliance.py](tools/audit_725_compliance.py) | 调用 725 官方 `check_lean_kit.py` + `lean.exe` 对全套 12 个模块执行公理与合规联合审计 | 本地可复现 Python |
 
 ## 快速复核
 
@@ -52,5 +53,6 @@ E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\HarmanCert
 python E:\GDBH\GX-Math\parity-tools\tools\harman_lp_cert.py --emit-lean E:\GDBH\GX-Math\parity-tools\HarmanMultiBranchCert.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\HarmanMultiBranchCert.lean
 python E:\GDBH\GX-Math\parity-tools\tools\cegis_to_lean.py --verify-lean
+python E:\GDBH\GX-Math\parity-tools\tools\audit_725_compliance.py
 python E:\GDBH\GX-Math\parity-tools\tools\farkas_cert.py
 ```
