@@ -1,6 +1,6 @@
 # `unified/` Architecture Overview · 10-Card Grand Unification & Parity-Barrier Spiral Siege
 
-English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](README.md) · [Master V4 Entry](GrandUnificationMaster.lean)
+English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](README.md) · [True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean) · [Suite Bundle V4](GrandUnificationMaster.lean)
 
 ---
 
@@ -11,7 +11,8 @@ English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](
 It was forged via the **`GX-Genesis`** Dual-Flywheel methodology:
 1. **Cross-Pillar Fusion** (`erdos-364` × `divisor-dynamics` × `parity-tools`): prime-power valuation truncation + bilinear $\tau = \zeta * \zeta$ jump.
 2. **Divergent Flywheel (§6.4 Cross-Domain Stress-Testing)**: stress-testing the master theorem against 5 ProofMesh frontier domains (`p1095`, `p1103`, `p1108/p365`, `p291`, `p1055`) to uncover **Cards 5A/5B, 6, and 7**.
-3. **Convergent Spiral (§6.5 Mode E1 Target-Anchored Siege)**: anchoring the **Parity Barrier** under `parity-lab-1218`'s four-control protocol and `Type-II (3,3)` one-sided lower bounds through 4 rounds of collision → gap diagnosis → formalization, yielding **Cards 8, 9, and 10A/10B**, synthesized in **`GrandUnificationMaster.lean` V4**.
+3. **Convergent Spiral (§6.5 Mode E1 Target-Anchored Siege)**: anchoring the **Parity Barrier** under `parity-lab-1218`'s four-control protocol and `Type-II (3,3)` one-sided lower bounds through 4 rounds of collision → gap diagnosis → formalization, yielding **Cards 8, 9, and 10A/10B**.
+4. **True Grand Theorem Distillation (§6.6 Honest Naming & Dual Upgrade)**: strictly separating the engineering **Conjunction Suite Bundle** ([GrandUnificationMaster.lean](GrandUnificationMaster.lean) V4) from a true unified theorem, **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)** satisfies BOTH **Form I** (one mother theorem `fiber_involution_dual_error_master` $\to$ 4 direct corollaries for Cards 4, 5A, 10A, 10B) and **Form II** (end-to-end chained emergence: `end_to_end_dual_error_reflected_witness` and `end_to_end_dual_error_goldbach_pair`, chaining Cards 2+3 $\to$ Card 8 $\to$ Card 9 to prove dual-error robust Goldbach pair existence).
 
 ---
 
@@ -70,20 +71,21 @@ flowchart TD
 
 ---
 
-## 5. Complete 13-Module Verification Index
+## 5. Complete 14-Module Verification Index
 
 Every module below compiles standalone via `lean unified/<File>.lean` (zero dependencies, zero `sorry`, zero local path leaks):
 
-1. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean) (Card 1)
-2. [RobustObservability.lean](RobustObservability.lean) (Cards 2+3)
-3. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean) (Card 4)
-4. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean) (Card 5A)
-5. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean) (Card 5B: difference + reflected CRT tensor factorization & domination)
-6. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean) (Card 6)
-7. [DualValuationDynamics.lean](DualValuationDynamics.lean) (Card 7)
-8. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) (Card 8)
-9. [RoughBandSeparation.lean](RoughBandSeparation.lean) (Card 9)
-10. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) (Card 10A)
-11. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) (Card 10B)
-12. [DyadicOrderReduction.lean](DyadicOrderReduction.lean) (Dyadic-order reduction toolkit)
-13. [GrandUnificationMaster.lean](GrandUnificationMaster.lean) (V1 / V2 / V3 / **V4 10-Card Master Synthesis**)
+1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean) (True Grand Unified Master Theorem: Mother Theorem → 4 Corollaries + End-to-End Dual-Error Chains)**
+2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean) (Card 1)
+3. [RobustObservability.lean](RobustObservability.lean) (Cards 2+3)
+4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean) (Card 4)
+5. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean) (Card 5A)
+6. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean) (Card 5B: difference + reflected CRT tensor factorization & domination)
+7. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean) (Card 6)
+8. [DualValuationDynamics.lean](DualValuationDynamics.lean) (Card 7)
+9. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) (Card 8)
+10. [RoughBandSeparation.lean](RoughBandSeparation.lean) (Card 9)
+11. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) (Card 10A)
+12. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) (Card 10B)
+13. [DyadicOrderReduction.lean](DyadicOrderReduction.lean) (Dyadic-order reduction toolkit)
+14. [GrandUnificationMaster.lean](GrandUnificationMaster.lean) (V1–V4 10-Card Suite Bundle Entrypoint)

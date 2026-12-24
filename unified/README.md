@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · [Master Synthesis V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · **[True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean)** · [Suite Bundle V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -39,9 +39,17 @@ Closes the additive-multiplicative coupling gap in pure integer arithmetic (zero
    $$\sum_{x,y \in A} c_q(x - y) = \phi(q)\,|A| + \sum_{\substack{x,y \in A \\ x \ne y}} c_q(x - y),$$
    explaining the exact cancellation mechanism behind signed Ramanujan collision sums, paired with a zero-axiom kernel computation witness `ramanujan_energy_binary_demo` on $\{2^i + 2^j\}$ (`E_3 = 8`, `E_5 = 4`, `E_7 = 8`).
 
-## Master Synthesis V4 & Cross-Pillar Bridge ([GrandUnificationMaster.lean](GrandUnificationMaster.lean) · [ARCHITECTURE.md](ARCHITECTURE.md))
+## True Grand Unified Master Theorem: Arithmetic Fiber Energy & End-to-End Chains ([ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean))
 
-Unifies all **10 Cards (13 pure Lean modules)** into one standalone entry point (`gx_grand_unification_master_v4`) — see [ARCHITECTURE.md](ARCHITECTURE.md) for the complete 10-card dependency graph, duality matrix, and Mode-E1 4-round siege log — and proves the **Cross-Pillar Dual-Error Ramanujan Stability Theorems** for any perturbation $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$ with mod-$p$-balanced kernel noise $g \in \ker\mathcal{O}_{\bmod p}$:
+Built strictly to `GX-Genesis §6.6` standards (rejecting parallel `∧`-bundling as a substitute for unification):
+1. **Form I (Mother-Structure → Corollaries)**: On ONE single mother object — a two-level arithmetic fiber space with involution `(K = p * M, π, σ)` under `w_obs = w_true + g + l` (`g ∈ ker O_π` arbitrarily large) — proves ONE mother theorem `fiber_involution_dual_error_master` (kernel annihilation + universal involution domination `-E(w) ≤ B_σ(w) ≤ E(w)` + difference stability + **new dual-error reflected/involution quantitative separation** `M_th < B_σ(w_true)`), deriving **Cards 4, 5A, 10A, and 10B** as direct corollaries;
+2. **Form II (End-to-End Chained Emergence)**:
+   - `end_to_end_dual_error_reflected_witness`: chains kernel annihilation → reflected separation → positive reflected residue-class witness extraction;
+   - `end_to_end_dual_error_goldbach_pair`: chains **Cards 2+3** (annihilating arbitrary zero-mean defect noise `g_def` + Cauchy–Schwarz on `l_def`) → **Card 8** (one-sided survival) → **Card 9** (`rough_composite_bandDivCount_pos`) to unconditionally prove **Dual-Error Robust Goldbach Pair Existence** `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`, paired with zero-axiom witness `arithmetic_fiber_master_demo` (surviving `±1000` blind-spot noise).
+
+## 10-Card Suite Bundle V4 & Cross-Pillar Bridge ([GrandUnificationMaster.lean](GrandUnificationMaster.lean) · [ARCHITECTURE.md](ARCHITECTURE.md))
+
+Honestly labeled per `GX-Genesis §6.6` as the **10-Card Suite Bundle Entrypoint** (`gx_grand_unification_master_v1..v4`; see [ARCHITECTURE.md](ARCHITECTURE.md) for the complete dependency graph, duality matrix, and Mode-E1 4-round siege log), together with the **Cross-Pillar Dual-Error Ramanujan Stability Theorems** for any perturbation $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$ with mod-$p$-balanced kernel noise $g \in \ker\mathcal{O}_{\bmod p}$:
 1. **Kernel-Noise Annihilation (`ramanujan_energy_kernel_invariance`)** (`[propext, Quot.sound]`): arbitrarily large $g \in \ker\mathcal{O}_{\bmod p}$ leaves $E_p(w + g) = E_p(w)$ strictly invariant.
 2. **Dual-Error Ramanujan Energy Stability (`dual_error_ramanujan_energy_stability`)**:
    $$E_p(w_{\mathrm{obs}}) \le 2 E_p(w_{\mathrm{true}}) + 2 E_p(l) \quad \text{and} \quad E_p(w_{\mathrm{true}}) \le 2 E_p(w_{\mathrm{obs}}) + 2 E_p(l).$$
@@ -137,6 +145,7 @@ Born from Mode-E1 Round 4 Collision (where `p = 3` exposed a `4,876x` cross-term
 ## Quick Verification
 
 ```bash
+lean unified/ArithmeticFiberEnergyTheorem.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean

@@ -1,6 +1,6 @@
 # `unified/` 体系架构总览 · 十卡大融合与奇偶性障碍螺旋攻坚
 
-[English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [总定理 V4 入口](GrandUnificationMaster.lean)
+[English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
 ---
 
@@ -11,7 +11,8 @@
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
 2. **发散飞轮（§6.4 跨题压力测试）**：将大定理投向 5 个 ProofMesh 跨领域前沿题（`p1095`、`p1103`、`p1108/p365`、`p291`、`p1055`），从“为什么解不出来”反向逼出 **卡 5A/5B、卡 6、卡 7**；
-3. **收敛螺旋（§6.5 Mode E1 锚定主目标）**：锚定**奇偶性障碍（Parity Barrier）**，吸收 `parity-lab-1218` 四重对照组协议与 `Type-II (3,3)` 单侧下界思想，经四轮正面碰撞—析出缺口—补齐重撞，锻造出 **卡 8、卡 9、卡 10A/10B**，最终合龙于 **`GrandUnificationMaster.lean` V4**。
+3. **收敛螺旋（§6.5 Mode E1 锚定主目标）**：锚定**奇偶性障碍（Parity Barrier）**，吸收 `parity-lab-1218` 四重对照组协议与 `Type-II (3,3)` 单侧下界思想，经四轮正面碰撞—析出缺口—补齐重撞，锻造出 **卡 8、卡 9、卡 10A/10B**；
+4. **真·大定理提纯（§6.6 命名诚实律与双向升维）**：严格区分「并行合取套件总汇（[GrandUnificationMaster.lean](GrandUnificationMaster.lean) V4）」与真正的统一大定理，锻造出 **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)**——同时满足 **形态一（单一算术纤维母定理 `fiber_involution_dual_error_master` $\to$ 卡 4/5A/10A/10B 四条直接推论）** 与 **形态二（端到端单链贯通 `end_to_end_dual_error_reflected_witness` 与 `end_to_end_dual_error_goldbach_pair`，将卡 2+3 $\to$ 卡 8 $\to$ 卡 9 首尾接力证出抗双误差的哥德巴赫素数对存在定理）**。
 
 ---
 
@@ -70,20 +71,21 @@ flowchart TD
 
 ---
 
-## 五、全套 13 个模块核验清单
+## 五、全套 14 个模块核验清单
 
-全部 13 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 14 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
-1. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
-2. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
-3. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
-4. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
-5. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
-6. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
-7. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
-8. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
-9. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
-10. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
-11. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
-12. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
-13. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1 / V2 / V3 / **V4 十卡总合成入口**）
+1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + 抗双误差端到端单链贯通）**
+2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+3. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+5. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+6. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+7. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+8. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+9. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+10. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+11. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+12. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+13. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+14. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）

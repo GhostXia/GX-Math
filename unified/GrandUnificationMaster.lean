@@ -2,9 +2,14 @@
   unified/GrandUnificationMaster.lean
   Pure Lean 4.36.0 (zero external dependencies, zero sorry, standard axioms only).
 
-  **GX-Math Grand Unification Master Synthesis V4 (Full 10-Card Architecture)**:
-  Unifies all ten standalone pillars of `GX-Math/unified/` into a single self-contained
-  entry point (`gx_grand_unification_master` V1, `v2`, `v3`, and **`v4`**):
+  **GX-Math 10-Card Suite Bundle Entrypoint V4 (`gx_grand_unification_master` V1–V4)**:
+  Per `GX-Genesis §6.6` (Honest Naming Discipline), `gx_grand_unification_master` (V1–V4) is an
+  engineering **Conjunction Suite Bundle** packaging all 10 cards into one standalone file,
+  plus the genuine Cross-Pillar Bridge (`dual_error_ramanujan_energy_stability`).
+  For the **True Grand Unified Master Theorem** satisfying BOTH §6.6 Form I
+  (single Mother-Structure → Corollaries) and Form II (End-to-End Chained Emergence proving
+  dual-error robust reflected witness & Goldbach pair existence), see
+  `unified/ArithmeticFiberEnergyTheorem.lean`.
 
   - **Pillar I (Card 1 — Exact Valuation Dynamics)**:
     `mFree_orbit_preserves_trunc_equiv`: `m`-free observable LCM orbits preserve `m`-truncated

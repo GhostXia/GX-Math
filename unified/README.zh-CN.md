@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · [总定理合成入口 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -39,9 +39,17 @@
    $$\sum_{x,y \in A} c_q(x - y) = \phi(q)\,|A| + \sum_{\substack{x,y \in A \\ x \ne y}} c_q(x - y)，$$
    精确刻画带符号 Ramanujan 碰撞对消机制，并附带零公理内核计算见证 `ramanujan_energy_binary_demo`（二幂和集合 $\{2^i + 2^j\}$ 上精确计算 $E_3 = 8, E_5 = 4, E_7 = 8$）。
 
-## 总定理合成入口 V4 与跨支柱桥接（[GrandUnificationMaster.lean](GrandUnificationMaster.lean) · [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)）
+## 真·大定理：算术纤维能量母定理与抗双误差端到端单链（[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)）
 
-将全部**十张主定理卡（13 个纯 Lean 模块）**整合为单一零依赖总入口 `gx_grand_unification_master_v4`（完整依赖拓扑、对偶矩阵与 Mode-E1 四轮螺旋攻坚全记录见 [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)），并证明**跨支柱双误差 Ramanujan 能量稳健定理**（对任意满足模 $p$ 平衡 $g \in \ker\mathcal{O}_{\bmod p}$ 的双重扰动 $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$）：
+严格遵循 `GX-Genesis §6.6` 双重标准（拒绝将并行合取 `∧` 打包冒充统一大定理）：
+1. **形态一（一统多 · 单一母定理 $\to$ 推论化）**：在单一母对象——带对合 $\sigma$ 的两层算术纤维空间 $(K = p M, \pi, \sigma)$ 与双误差分解 $w_{\text{obs}} = w_{\text{true}} + g + l$（$g \in \ker \mathcal{O}_\pi$ 任意大盲区噪声）上证明唯一母定理 `fiber_involution_dual_error_master`（盲区核零化 + 普适对合控制 $-E(w) \le B_\sigma(w) \le E(w)$ + 差集稳健 + **全新反射/对合双误差定量分离** $M_{\text{th}} < B_\sigma(w_{\text{true}})$），并直接导出 **卡 4、卡 5A、卡 10A、卡 10B** 四条实例化推论；
+2. **形态二（端到端单链贯通 · 涌现单卡无法证出的新定理）**：
+   - `end_to_end_dual_error_reflected_witness`：核消去 $\to$ 反射能量稳健分离 $\to$ 正反射剩余类对见证提取；
+   - `end_to_end_dual_error_goldbach_pair`：将 **卡 2+3**（消去任意大零均值缺陷噪声 $g_{\text{def}}$ + Cauchy–Schwarz 压制 $l_{\text{def}}$）$\to$ **卡 8**（单侧存活提取）$\to$ **卡 9**（粗糙合数带状除数正下界）首尾接力，无条件证出**抗双误差的哥德巴赫素数对存在定理** `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`，并附零公理见证 `arithmetic_fiber_master_demo`（抵抗 `±1000` 盲区噪声）。
+
+## 十卡套件总汇 V4 与跨支柱桥接（[GrandUnificationMaster.lean](GrandUnificationMaster.lean) · [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)）
+
+按 `GX-Genesis §6.6` 诚实标注为**十卡套件合取总汇**（`gx_grand_unification_master_v1..v4`；完整依赖拓扑、对偶矩阵与 Mode-E1 四轮螺旋攻坚全记录见 [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)），并包含**跨支柱双误差 Ramanujan 能量稳健定理**（对任意满足模 $p$ 平衡 $g \in \ker\mathcal{O}_{\bmod p}$ 的双重扰动 $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$）：
 1. **盲区核噪声零影响（`ramanujan_energy_kernel_invariance`）**（仅 `[propext, Quot.sound]`）：任意大的模 $p$ 平衡噪声 $g$ 严格保持 $E_p(w + g) = E_p(w)$；
 2. **双误差 Ramanujan 能量稳健不等式（`dual_error_ramanujan_energy_stability`）**：
    $$E_p(w_{\mathrm{obs}}) \le 2 E_p(w_{\mathrm{true}}) + 2 E_p(l) \quad \text{且} \quad E_p(w_{\mathrm{true}}) \le 2 E_p(w_{\mathrm{obs}}) + 2 E_p(l)；$$
@@ -137,6 +145,7 @@
 ## 快速复核
 
 ```bash
+lean unified/ArithmeticFiberEnergyTheorem.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
