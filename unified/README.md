@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5](RamanujanTreeCRT.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -64,6 +64,15 @@ Diagnosed by stress-testing `GrandUnificationMaster.lean` across 5 ProofMesh fro
 2. **Mod-$d$ Cauchy–Schwarz Collision Forcing (`modEnergy_cauchy_schwarz_lower` & `modEnergy_pigeonhole_collision`)**: $(\sum w)^2 \le d \cdot \mathrm{modEnergy}(w, d)$, strictly forcing off-diagonal mod-$d$ collisions whenever $d < |A|$.
 3. **Ultrametric $m$-Powerful Additive Obstruction (`ultrametric_mPowerful_obstruction`)** (`[propext]` only): $p^j \mid a,\; p^{j+1} \nmid a,\; p^{j+1} \mid b \implies \neg\mathrm{IsMPowerful}\; m\; (a + b)$ for all $1 \le j < m$.
 
+## Card 5B: CRT Multiplicativity & Tensor Factorization of Ramanujan Energy ([RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean))
+
+Completes the CRT tensor product structure for `Q = ∏ p²` (`p1095`) in 100% pure `Int`:
+1. **Coprime Divisor Bijection & Möbius Multiplicativity (`sumL_divisors_mul_coprime`, `mu_mul_coprime`)** (`[propext, Quot.sound]`): $\mu(ab) = \mu(a)\mu(b)$ for $\gcd(a,b)=1$.
+2. **CRT Multiplicativity of Ramanujan Sums (`ramanujanDiff_mul_coprime`)**: $c_{q_1 q_2}(x-y) = c_{q_1}(x-y) c_{q_2}(x-y)$ for $\gcd(q_1, q_2) = 1$.
+3. **CRT Tensor Factorization & Non-Negativity (`ramanujanEnergy_tensor_factorization`, `ramanujanEnergy_tensor_nonneg`)**:
+   $$E_{q_1 q_2}(w_1 \otimes w_2) = E_{q_1}(w_1) \cdot E_{q_2}(w_2),$$
+   paired with zero-axiom kernel witness `ramanujan_tensor_crt_demo` (`q = 15 = 3 × 5`).
+
 ## Quick Verification
 
 ```bash
@@ -71,6 +80,7 @@ lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
 lean unified/RamanujanTreeCRT.lean
+lean unified/RamanujanTensorFactorization.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```

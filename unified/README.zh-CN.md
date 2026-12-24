@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5](RamanujanTreeCRT.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [总定理合成入口](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -64,6 +64,15 @@
 2. **模 $d$ 柯西–施瓦茨碰撞强制下界（`modEnergy_cauchy_schwarz_lower` & `modEnergy_pigeonhole_collision`）**：$(\sum w)^2 \le d \cdot \mathrm{modEnergy}(w, d)$，当 $d < |A|$ 时严格强制存在非对角模 $d$ 碰撞。
 3. **超度量 $m$-强幂加法障碍（`ultrametric_mPowerful_obstruction`）**（仅 `[propext]`）：若 $1 \le j < m$、$p^j \mid a$、$p^{j+1} \nmid a$ 且 $p^{j+1} \mid b$，则无条件推出 $\neg\mathrm{IsMPowerful}\; m\; (a + b)$。
 
+## 卡 5B：Ramanujan 和与加性能量的 CRT 乘性张量分解（[RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)）
+
+在 100% 纯 `Int` 中补齐面向 `Q = ∏ p²`（`p1095`）的 CRT 乘性张量结构：
+1. **互素约数双射与 Möbius 乘性（`sumL_divisors_mul_coprime`、`mu_mul_coprime`）**（仅 `[propext, Quot.sound]`）：$\gcd(a,b)=1 \implies \mu(ab) = \mu(a)\mu(b)$；
+2. **Ramanujan 和的 CRT 乘性（`ramanujanDiff_mul_coprime`）**：$\gcd(q_1, q_2) = 1 \implies c_{q_1 q_2}(x-y) = c_{q_1}(x-y) c_{q_2}(x-y)$；
+3. **Ramanujan 加性能量张量分解与非负性（`ramanujanEnergy_tensor_factorization`、`ramanujanEnergy_tensor_nonneg`）**：
+   $$E_{q_1 q_2}(w_1 \otimes w_2) = E_{q_1}(w_1) \cdot E_{q_2}(w_2)，$$
+   并附零公理内核见证 `ramanujan_tensor_crt_demo`（$q = 15 = 3 \times 5$）。
+
 ## 快速复核
 
 ```bash
@@ -71,6 +80,7 @@ lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
 lean unified/RamanujanTreeCRT.lean
+lean unified/RamanujanTensorFactorization.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```
