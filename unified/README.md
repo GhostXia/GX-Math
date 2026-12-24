@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis V3](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · [Master Synthesis V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -39,9 +39,9 @@ Closes the additive-multiplicative coupling gap in pure integer arithmetic (zero
    $$\sum_{x,y \in A} c_q(x - y) = \phi(q)\,|A| + \sum_{\substack{x,y \in A \\ x \ne y}} c_q(x - y),$$
    explaining the exact cancellation mechanism behind signed Ramanujan collision sums, paired with a zero-axiom kernel computation witness `ramanujan_energy_binary_demo` on $\{2^i + 2^j\}$ (`E_3 = 8`, `E_5 = 4`, `E_7 = 8`).
 
-## Master Synthesis & Cross-Pillar Bridge ([GrandUnificationMaster.lean](GrandUnificationMaster.lean))
+## Master Synthesis V4 & Cross-Pillar Bridge ([GrandUnificationMaster.lean](GrandUnificationMaster.lean) · [ARCHITECTURE.md](ARCHITECTURE.md))
 
-Unifies all four cards into one standalone entry point (`gx_grand_unification_master`) and proves the **Cross-Pillar Dual-Error Ramanujan Stability Theorems** for any perturbation $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$ with mod-$p$-balanced kernel noise $g \in \ker\mathcal{O}_{\bmod p}$:
+Unifies all **10 Cards (13 pure Lean modules)** into one standalone entry point (`gx_grand_unification_master_v4`) — see [ARCHITECTURE.md](ARCHITECTURE.md) for the complete 10-card dependency graph, duality matrix, and Mode-E1 4-round siege log — and proves the **Cross-Pillar Dual-Error Ramanujan Stability Theorems** for any perturbation $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$ with mod-$p$-balanced kernel noise $g \in \ker\mathcal{O}_{\bmod p}$:
 1. **Kernel-Noise Annihilation (`ramanujan_energy_kernel_invariance`)** (`[propext, Quot.sound]`): arbitrarily large $g \in \ker\mathcal{O}_{\bmod p}$ leaves $E_p(w + g) = E_p(w)$ strictly invariant.
 2. **Dual-Error Ramanujan Energy Stability (`dual_error_ramanujan_energy_stability`)**:
    $$E_p(w_{\mathrm{obs}}) \le 2 E_p(w_{\mathrm{true}}) + 2 E_p(l) \quad \text{and} \quad E_p(w_{\mathrm{true}}) \le 2 E_p(w_{\mathrm{obs}}) + 2 E_p(l).$$
@@ -70,8 +70,10 @@ Completes the CRT tensor product structure for `Q = ∏ p²` (`p1095`) in 100% p
 1. **Coprime Divisor Bijection & Möbius Multiplicativity (`sumL_divisors_mul_coprime`, `mu_mul_coprime`)** (`[propext, Quot.sound]`): $\mu(ab) = \mu(a)\mu(b)$ for $\gcd(a,b)=1$.
 2. **CRT Multiplicativity of Ramanujan Sums (`ramanujanDiff_mul_coprime`)**: $c_{q_1 q_2}(x-y) = c_{q_1}(x-y) c_{q_2}(x-y)$ for $\gcd(q_1, q_2) = 1$.
 3. **CRT Tensor Factorization & Non-Negativity (`ramanujanEnergy_tensor_factorization`, `ramanujanEnergy_tensor_nonneg`)**:
-   $$E_{q_1 q_2}(w_1 \otimes w_2) = E_{q_1}(w_1) \cdot E_{q_2}(w_2),$$
-   paired with zero-axiom kernel witness `ramanujan_tensor_crt_demo` (`q = 15 = 3 × 5`).
+   $$E_{q_1 q_2}(w_1 \otimes w_2) = E_{q_1}(w_1) \cdot E_{q_2}(w_2).$$
+4. **CRT Reflected Energy Tensor Factorization & Composite Domination (`reflectedEnergy_tensor_factorization`, `reflectedEnergy_tensor_domination`)**:
+   $$R_{q_1 q_2}(w_1 \otimes w_2, N) = R_{q_1}(w_1, N) \cdot R_{q_2}(w_2, N), \quad -E_{q_1 q_2}(w_1 \otimes w_2) \le R_{q_1 q_2}(w_1 \otimes w_2, N) \le E_{q_1 q_2}(w_1 \otimes w_2),$$
+   paired with zero-axiom kernel witness `ramanujan_tensor_crt_demo` (`q = 15 = 3 × 5`, `N = 20`).
 
 ## Card 6: Additive Convolution, Shift-Autocorrelation Duality & Fejér Pairing ([ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean))
 

@@ -1,0 +1,89 @@
+# `unified/` Architecture Overview · 10-Card Grand Unification & Parity-Barrier Spiral Siege
+
+English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](README.md) · [Master V4 Entry](GrandUnificationMaster.lean)
+
+---
+
+## 1. Design Principles & Genesis
+
+`GX-Math/unified/` is a **100% zero-dependency, pure Lean 4.36.0** theory of Arithmetic Observability, Dual-Error Robustness, and Additive-Multiplicative Ramanujan Energy (zero Mathlib, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only, paired with zero-axiom `decide` kernel witnesses).
+
+It was forged via the **`GX-Genesis`** Dual-Flywheel methodology:
+1. **Cross-Pillar Fusion** (`erdos-364` × `divisor-dynamics` × `parity-tools`): prime-power valuation truncation + bilinear $\tau = \zeta * \zeta$ jump.
+2. **Divergent Flywheel (§6.4 Cross-Domain Stress-Testing)**: stress-testing the master theorem against 5 ProofMesh frontier domains (`p1095`, `p1103`, `p1108/p365`, `p291`, `p1055`) to uncover **Cards 5A/5B, 6, and 7**.
+3. **Convergent Spiral (§6.5 Mode E1 Target-Anchored Siege)**: anchoring the **Parity Barrier** under `parity-lab-1218`'s four-control protocol and `Type-II (3,3)` one-sided lower bounds through 4 rounds of collision → gap diagnosis → formalization, yielding **Cards 8, 9, and 10A/10B**, synthesized in **`GrandUnificationMaster.lean` V4**.
+
+---
+
+## 2. 10-Card Dependency Graph
+
+```mermaid
+flowchart TD
+    C1["Card 1 · Valuation Dynamics\nUnifiedObservabilityDynamics.lean\nSameMTruncVal m / lcmOrbit / τ(x₀)+k ≤ m^ω(x_k)"]
+    C23["Cards 2+3 · Dual-Error Robustness\nRobustObservability.lean\nY = Z + G + L / Box Cancellation / 2k-Moment"]
+    C4["Card 4 · Integer Ramanujan Energy\nRamanujanAdditiveEnergy.lean\nE_q = ∑ d μ(q/d) ∑ W(d,r)² / E_p ≥ 0"]
+    C5A["Card 5A · p^k Tree Variance & Ultrametric\nRamanujanTreeCRT.lean\nE_{p^k} ≥ 0 / Mod-d Forcing / m-Powerful Obstruction"]
+    C5B["Card 5B · CRT Tensor Factorization\nRamanujanTensorFactorization.lean\nE_{q₁q₂} = E_{q₁}E_{q₂} / |R_{q₁q₂}| ≤ E_{q₁q₂}"]
+    C6["Card 6 · Convolution–Autocorrelation\nConvolutionAutocorrelation.lean\n∑(u*v)² = ∑ auto(u)auto(v) / Fejér Pairing"]
+    C7["Card 7 · Dual Valuation Dynamics\nDualValuationDynamics.lean\nTop-v_p Collapse / Descending Shift Contraction"]
+    C8["Card 8 · Parity Spiral Round 1\nParityBarrierSpiral.lean\nRank-1 PSD / One-Sided Survival / Δ₁ Tombstone"]
+    C9["Card 9 · Rough-Even Band Separation\nRoughBandSeparation.lean\nCrushes rough.25 / Goldbach Rough-Band Margin"]
+    C10A["Card 10A · Reflected Ramanujan Energy\nReflectedRamanujanEnergy.lean\n|R_p(w,N)| ≤ E_p(w) / +1 vs -1/(p-1) Law"]
+    C10B["Card 10B · Cross-Term & p^k Domination\nReflectedEnergyDecomposition.lean\nExact 2pD·u_⊥(N%p) Cross-Term / |R_{p^k}| ≤ E_{p^k}"]
+    M4["Master Synthesis V4\nGrandUnificationMaster.lean\ngx_grand_unification_master_v1..v4"]
+
+    C1 --> M4
+    C23 --> M4
+    C4 --> C5A & C5B & C10A & M4
+    C5A --> C5B & C10B & M4
+    C5B --> C10B
+    C6 --> C10A
+    C7 --> M4
+    C8 --> C9 & C10A & M4
+    C9 --> M4
+    C10A --> C10B & M4
+    C10B --> M4
+```
+
+---
+
+## 3. Core Duality Matrix
+
+| Axis | Forward Pillar | Exact Dual Pillar | Unifying Bridge |
+|---|---|---|---|
+| **Valuation Truncation** | Card 1: Bottom truncation (`SameMTruncVal m` kills $v_p \ge m$) | Card 7A: Top projection (`top_vp_stratum_mod_p` kills $v_p < v_p(L)$) | Two-sided $p$-adic tower |
+| **Orbit Direction** | Card 1: Ascending divisibility $x_t \mid x_{t+1}$ ($\tau(x_0)+k \le m^{\omega(x_k)}$) | Card 7B: Descending shift contraction $2x_{t+1} \le x_t + 1$ ($2^{r+s}(x_r-1)+1 \le x_0$) | Multiplicative growth vs. shift contraction |
+| **Error Model** | Cards 2+3: Bounded $L^2$ error $L$ (Cauchy–Schwarz) | Cards 2+3 / 4: Arbitrarily large kernel noise $G \in \ker\mathcal{O}$ (exact annihilation) | Dual-error $Y = Z + G + L$ |
+| **Additive Kernel Sign** | Card 4: Difference energy $E_q(w) = \sum w_x w_y c_q(x-y) \ge 0$ | Cards 10A/10B: Reflected energy $R_q(w,N) = \sum w_x w_y c_q(x+y-N)$ (signed) | $|R_{p^k}| \le E_{p^k}$ & CRT $|R_{q_1 q_2}| \le E_{q_1 q_2}$ |
+| **Space Duality** | Card 6: Physical additive convolution $\sum (u *_Q v)^2$ | Card 6: Shift-autocorrelation inner product $\sum \mathrm{auto}(u,h)\mathrm{auto}(v,h)$ | Pure-`Int` Plancherel duality |
+
+---
+
+## 4. Mode-E1 Parity Barrier 4-Round Siege Log
+
+| Round | Direct Collision Target | Exact Gap / Counterexample Exposed | Unconditional Pure-Lean Output |
+|---|---|---|---|
+| **Round 1** | Multiplicative Liouville rank-1 PSD vs. additive Goldbach restriction | Unrestricted $Q_{\mathbf{1}}(\lambda) \ge 0$, yet Goldbach-restricted flips to `-1` at $M=7, N=50$ (Gap $\Delta_1$); $M=40$ unweighted blindness rescued by $\chi_4$ to `16` | **Card 8** [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) |
+| **Round 2** | Four-control triage (`global 1+λ`, `rough.15`, `rough.25`, `χ₃..χ₈`) | Reflection-Liouville & short-interval Fano variance both fail against `rough.25`; band-divisor `bdc(N^0.25, N^0.5)` crushes `rough.25` (`0.000` vs `+1.051`, zero decay) | **Card 9** [RoughBandSeparation.lean](RoughBandSeparation.lean) |
+| **Round 3** | Spectral anatomy of Frontier `Type-II (3,3)` 1,400× signed cancellation | Observed exact ratio $R_p(\tau_\mu, N)/E_p(\tau_\mu) \approx +1$ ($p \mid N$) and $-1/(p-1)$ ($p \nmid N$) | **Card 10A** [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) |
+| **Round 4** | Collision-testing orthogonal decomposition & composite domination | `p = 3 ∤ N` spiked to `4,876x`, refuting naive $|R_p - R_{\text{unif}}| \le E_\perp$ and exposing the exact linear cross-term $2 p D u_\perp(N \bmod p)$; composite domination held 100% | **Card 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **Card 5B** CRT reflected domination + **V4 Master** |
+
+---
+
+## 5. Complete 13-Module Verification Index
+
+Every module below compiles standalone via `lean unified/<File>.lean` (zero dependencies, zero `sorry`, zero local path leaks):
+
+1. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean) (Card 1)
+2. [RobustObservability.lean](RobustObservability.lean) (Cards 2+3)
+3. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean) (Card 4)
+4. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean) (Card 5A)
+5. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean) (Card 5B: difference + reflected CRT tensor factorization & domination)
+6. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean) (Card 6)
+7. [DualValuationDynamics.lean](DualValuationDynamics.lean) (Card 7)
+8. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) (Card 8)
+9. [RoughBandSeparation.lean](RoughBandSeparation.lean) (Card 9)
+10. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) (Card 10A)
+11. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) (Card 10B)
+12. [DyadicOrderReduction.lean](DyadicOrderReduction.lean) (Dyadic-order reduction toolkit)
+13. [GrandUnificationMaster.lean](GrandUnificationMaster.lean) (V1 / V2 / V3 / **V4 10-Card Master Synthesis**)

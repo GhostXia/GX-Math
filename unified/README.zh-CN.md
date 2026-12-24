@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口 V3](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · [总定理合成入口 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -39,9 +39,9 @@
    $$\sum_{x,y \in A} c_q(x - y) = \phi(q)\,|A| + \sum_{\substack{x,y \in A \\ x \ne y}} c_q(x - y)，$$
    精确刻画带符号 Ramanujan 碰撞对消机制，并附带零公理内核计算见证 `ramanujan_energy_binary_demo`（二幂和集合 $\{2^i + 2^j\}$ 上精确计算 $E_3 = 8, E_5 = 4, E_7 = 8$）。
 
-## 总定理合成入口与跨支柱桥接（[GrandUnificationMaster.lean](GrandUnificationMaster.lean)）
+## 总定理合成入口 V4 与跨支柱桥接（[GrandUnificationMaster.lean](GrandUnificationMaster.lean) · [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)）
 
-将全部四卡整合为单一零依赖总入口 `gx_grand_unification_master`，并证明**跨支柱双误差 Ramanujan 能量稳健定理**（对任意满足模 $p$ 平衡 $g \in \ker\mathcal{O}_{\bmod p}$ 的双重扰动 $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$）：
+将全部**十张主定理卡（13 个纯 Lean 模块）**整合为单一零依赖总入口 `gx_grand_unification_master_v4`（完整依赖拓扑、对偶矩阵与 Mode-E1 四轮螺旋攻坚全记录见 [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)），并证明**跨支柱双误差 Ramanujan 能量稳健定理**（对任意满足模 $p$ 平衡 $g \in \ker\mathcal{O}_{\bmod p}$ 的双重扰动 $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$）：
 1. **盲区核噪声零影响（`ramanujan_energy_kernel_invariance`）**（仅 `[propext, Quot.sound]`）：任意大的模 $p$ 平衡噪声 $g$ 严格保持 $E_p(w + g) = E_p(w)$；
 2. **双误差 Ramanujan 能量稳健不等式（`dual_error_ramanujan_energy_stability`）**：
    $$E_p(w_{\mathrm{obs}}) \le 2 E_p(w_{\mathrm{true}}) + 2 E_p(l) \quad \text{且} \quad E_p(w_{\mathrm{true}}) \le 2 E_p(w_{\mathrm{obs}}) + 2 E_p(l)；$$
@@ -70,8 +70,10 @@
 1. **互素约数双射与 Möbius 乘性（`sumL_divisors_mul_coprime`、`mu_mul_coprime`）**（仅 `[propext, Quot.sound]`）：$\gcd(a,b)=1 \implies \mu(ab) = \mu(a)\mu(b)$；
 2. **Ramanujan 和的 CRT 乘性（`ramanujanDiff_mul_coprime`）**：$\gcd(q_1, q_2) = 1 \implies c_{q_1 q_2}(x-y) = c_{q_1}(x-y) c_{q_2}(x-y)$；
 3. **Ramanujan 加性能量张量分解与非负性（`ramanujanEnergy_tensor_factorization`、`ramanujanEnergy_tensor_nonneg`）**：
-   $$E_{q_1 q_2}(w_1 \otimes w_2) = E_{q_1}(w_1) \cdot E_{q_2}(w_2)，$$
-   并附零公理内核见证 `ramanujan_tensor_crt_demo`（$q = 15 = 3 \times 5$）。
+   $$E_{q_1 q_2}(w_1 \otimes w_2) = E_{q_1}(w_1) \cdot E_{q_2}(w_2)。$$
+4. **CRT 反射能量张量分解与合数模控制（`reflectedEnergy_tensor_factorization`、`reflectedEnergy_tensor_domination`）**：
+   $$R_{q_1 q_2}(w_1 \otimes w_2, N) = R_{q_1}(w_1, N) \cdot R_{q_2}(w_2, N), \quad -E_{q_1 q_2}(w_1 \otimes w_2) \le R_{q_1 q_2}(w_1 \otimes w_2, N) \le E_{q_1 q_2}(w_1 \otimes w_2)，$$
+   并附零公理内核见证 `ramanujan_tensor_crt_demo`（$q = 15 = 3 \times 5, N = 20$）。
 
 ## 卡 6：加法卷积—位移自相关对偶、Fejér 配对与 CRT 重叠乘性（[ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)）
 

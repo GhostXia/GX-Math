@@ -670,6 +670,124 @@ theorem ramanujanEnergy_tensor_nonneg
   rw [ramanujanEnergy_tensor_factorization q₁ q₂ hq₁ hq₂ hcop dom₁ dom₂ w₁ w₂ crt hcrt]
   exact Int.mul_nonneg h1 h2
 
+/-- Reflected Goldbach Ramanujan energy `R_q(dom, w, N) = ∑_{x,y} w(x) w(y) c_q(x + y - N)`. -/
+def reflectedEnergy (dom : List Nat) (w : Nat → Int) (q N : Nat) : Int :=
+  sumL dom (fun x => sumL dom (fun y => w x * w y * ramanujanDiff q (x + y) N))
+
+/-- **Theorem 5 — Exact CRT Tensor Factorization of Reflected Goldbach Ramanujan Energy**:
+    For coprime `q₁, q₂ > 0`, any finite domains `dom₁, dom₂`, any weights `w₁, w₂`, target `N`,
+    and any CRT encoding `crt` (`crt a b % q₁ = a % q₁ ∧ crt a b % q₂ = b % q₂`):
+      `R_{q₁ * q₂}(w₁ ⊗ w₂, N) = R_{q₁}(w₁, N) * R_{q₂}(w₂, N)`! -/
+theorem reflectedEnergy_tensor_factorization
+    (q₁ q₂ N : Nat) (hq₁ : 0 < q₁) (hq₂ : 0 < q₂) (hcop : Nat.Coprime q₁ q₂)
+    (dom₁ dom₂ : List Nat) (w₁ w₂ : Nat → Int) (crt : Nat → Nat → Nat)
+    (hcrt : ∀ a b, crt a b % q₁ = a % q₁ ∧ crt a b % q₂ = b % q₂) :
+    sumL dom₁ (fun a => sumL dom₂ (fun b =>
+      sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+        (w₁ a * w₂ b) * (w₁ a' * w₂ b') * ramanujanDiff (q₁ * q₂) (crt a b + crt a' b') N)))) =
+    reflectedEnergy dom₁ w₁ q₁ N * reflectedEnergy dom₂ w₂ q₂ N := by
+  have h1 :
+      sumL dom₁ (fun a => sumL dom₂ (fun b =>
+        sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+          (w₁ a * w₂ b) * (w₁ a' * w₂ b') * ramanujanDiff (q₁ * q₂) (crt a b + crt a' b') N)))) =
+      sumL dom₁ (fun a => sumL dom₂ (fun b =>
+        sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+          (w₁ a * w₁ a' * ramanujanDiff q₁ (a + a') N) * (w₂ b * w₂ b' * ramanujanDiff q₂ (b + b') N))))) := by
+    apply sumL_congr; intro a _
+    apply sumL_congr; intro b _
+    apply sumL_congr; intro a' _
+    apply sumL_congr; intro b' _
+    have hm1 : (crt a b + crt a' b') % q₁ = (a + a') % q₁ := by
+      rw [Nat.add_mod, (hcrt a b).1, (hcrt a' b').1, ← Nat.add_mod]
+    have hm2 : (crt a b + crt a' b') % q₂ = (b + b') % q₂ := by
+      rw [Nat.add_mod, (hcrt a b).2, (hcrt a' b').2, ← Nat.add_mod]
+    rw [ramanujanDiff_mul_coprime q₁ q₂ (crt a b + crt a' b') N hq₁ hq₂ hcop,
+        ramanujanDiff_mod_congr q₁ (crt a b + crt a' b') N (a + a') N hm1 rfl,
+        ramanujanDiff_mod_congr q₂ (crt a b + crt a' b') N (b + b') N hm2 rfl]
+    grind
+  rw [h1]
+  have hswap :
+      sumL dom₁ (fun a => sumL dom₂ (fun b =>
+        sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+          (w₁ a * w₁ a' * ramanujanDiff q₁ (a + a') N) * (w₂ b * w₂ b' * ramanujanDiff q₂ (b + b') N))))) =
+      sumL dom₁ (fun a => sumL dom₁ (fun a' =>
+        sumL dom₂ (fun b => sumL dom₂ (fun b' =>
+          (w₁ a * w₁ a' * ramanujanDiff q₁ (a + a') N) * (w₂ b * w₂ b' * ramanujanDiff q₂ (b + b') N))))) := by
+    apply sumL_congr; intro a _; exact sumL_comm dom₂ dom₁ _
+  rw [hswap]
+  unfold reflectedEnergy
+  rw [← sumL_mul_right]
+  apply sumL_congr; intro a _
+  rw [← sumL_mul_right]
+  apply sumL_congr; intro a' _
+  rw [← sumL_mul_left]
+  apply sumL_congr; intro b _
+  exact sumL_mul_left dom₂ _ _
+
+private theorem abs_mul_bound {R₁ E₁ R₂ E₂ : Int}
+    (h1lo : -E₁ ≤ R₁) (h1hi : R₁ ≤ E₁) (h2lo : -E₂ ≤ R₂) (h2hi : R₂ ≤ E₂) :
+    -(E₁ * E₂) ≤ R₁ * R₂ ∧ R₁ * R₂ ≤ E₁ * E₂ := by
+  have hE1 : 0 ≤ E₁ := by omega
+  have hE2 : 0 ≤ E₂ := by omega
+  constructor
+  · rcases Int.le_total 0 R₁ with h1 | h1
+    · rcases Int.le_total 0 R₂ with h2 | h2
+      · have hprod : 0 ≤ R₁ * R₂ := Int.mul_nonneg h1 h2
+        have hE : 0 ≤ E₁ * E₂ := Int.mul_nonneg hE1 hE2
+        omega
+      · have hmul : R₁ * (-R₂) ≤ E₁ * E₂ := Int.mul_le_mul h1hi (by omega) (by omega) hE1
+        rw [Int.mul_neg] at hmul; omega
+    · rcases Int.le_total 0 R₂ with h2 | h2
+      · have hmul : (-R₁) * R₂ ≤ E₁ * E₂ := Int.mul_le_mul (by omega) h2hi h2 hE1
+        rw [Int.neg_mul] at hmul; omega
+      · have hprod : 0 ≤ (-R₁) * (-R₂) := Int.mul_nonneg (by omega) (by omega)
+        rw [Int.neg_mul_neg] at hprod
+        have hE : 0 ≤ E₁ * E₂ := Int.mul_nonneg hE1 hE2
+        omega
+  · rcases Int.le_total 0 R₁ with h1 | h1
+    · rcases Int.le_total 0 R₂ with h2 | h2
+      · exact Int.mul_le_mul h1hi h2hi h2 hE1
+      · have hprod : 0 ≤ R₁ * (-R₂) := Int.mul_nonneg h1 (by omega)
+        rw [Int.mul_neg] at hprod
+        have hE : 0 ≤ E₁ * E₂ := Int.mul_nonneg hE1 hE2
+        omega
+    · rcases Int.le_total 0 R₂ with h2 | h2
+      · have hprod : 0 ≤ (-R₁) * R₂ := Int.mul_nonneg (by omega) h2
+        rw [Int.neg_mul] at hprod
+        have hE : 0 ≤ E₁ * E₂ := Int.mul_nonneg hE1 hE2
+        omega
+      · have hmul : (-R₁) * (-R₂) ≤ E₁ * E₂ := Int.mul_le_mul (by omega) (by omega) (by omega) hE1
+        rw [Int.neg_mul_neg] at hmul; exact hmul
+
+/-- **Theorem 6 — Composite CRT Reflected–Difference Energy Domination**:
+    If `-E_{q₁}(w₁) ≤ R_{q₁}(w₁, N) ≤ E_{q₁}(w₁)` and `-E_{q₂}(w₂) ≤ R_{q₂}(w₂, N) ≤ E_{q₂}(w₂)`
+    (e.g., from Card 10B's prime-power domination!), then UNCONDITIONALLY for the composite
+    modulus `q₁ * q₂`:
+      `-E_{q₁*q₂}(w₁ ⊗ w₂) ≤ R_{q₁*q₂}(w₁ ⊗ w₂, N) ≤ E_{q₁*q₂}(w₁ ⊗ w₂)`! -/
+theorem reflectedEnergy_tensor_domination
+    (q₁ q₂ N : Nat) (hq₁ : 0 < q₁) (hq₂ : 0 < q₂) (hcop : Nat.Coprime q₁ q₂)
+    (dom₁ dom₂ : List Nat) (w₁ w₂ : Nat → Int) (crt : Nat → Nat → Nat)
+    (hcrt : ∀ a b, crt a b % q₁ = a % q₁ ∧ crt a b % q₂ = b % q₂)
+    (h1 : -ramanujanEnergy dom₁ w₁ q₁ ≤ reflectedEnergy dom₁ w₁ q₁ N ∧
+          reflectedEnergy dom₁ w₁ q₁ N ≤ ramanujanEnergy dom₁ w₁ q₁)
+    (h2 : -ramanujanEnergy dom₂ w₂ q₂ ≤ reflectedEnergy dom₂ w₂ q₂ N ∧
+          reflectedEnergy dom₂ w₂ q₂ N ≤ ramanujanEnergy dom₂ w₂ q₂) :
+    -(sumL dom₁ (fun a => sumL dom₂ (fun b =>
+        sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+          (w₁ a * w₂ b) * (w₁ a' * w₂ b') * ramanujanDiff (q₁ * q₂) (crt a b) (crt a' b')))))) ≤
+      sumL dom₁ (fun a => sumL dom₂ (fun b =>
+        sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+          (w₁ a * w₂ b) * (w₁ a' * w₂ b') * ramanujanDiff (q₁ * q₂) (crt a b + crt a' b') N)))) ∧
+    sumL dom₁ (fun a => sumL dom₂ (fun b =>
+      sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+        (w₁ a * w₂ b) * (w₁ a' * w₂ b') * ramanujanDiff (q₁ * q₂) (crt a b + crt a' b') N)))) ≤
+      sumL dom₁ (fun a => sumL dom₂ (fun b =>
+        sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+          (w₁ a * w₂ b) * (w₁ a' * w₂ b') * ramanujanDiff (q₁ * q₂) (crt a b) (crt a' b'))))) := by
+  rw [ramanujanEnergy_tensor_factorization q₁ q₂ hq₁ hq₂ hcop dom₁ dom₂ w₁ w₂ crt hcrt,
+      reflectedEnergy_tensor_factorization q₁ q₂ N hq₁ hq₂ hcop dom₁ dom₂ w₁ w₂ crt hcrt]
+  exact abs_mul_bound h1.1 h1.2 h2.1 h2.2
+
 /-! ### 3. Zero-Axiom Kernel Witness Demo -/
 
 theorem ramanujan_tensor_crt_demo :
@@ -683,7 +801,11 @@ theorem ramanujan_tensor_crt_demo :
      sumL dom₁ (fun a => sumL dom₂ (fun b =>
        sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
          (w₁ a * w₂ b) * (w₁ a' * w₂ b') * ramanujanDiff 15 (crt a b) (crt a' b'))))) =
-     ramanujanEnergy dom₁ w₁ 3 * ramanujanEnergy dom₂ w₂ 5) := by
+     ramanujanEnergy dom₁ w₁ 3 * ramanujanEnergy dom₂ w₂ 5 ∧
+     sumL dom₁ (fun a => sumL dom₂ (fun b =>
+       sumL dom₁ (fun a' => sumL dom₂ (fun b' =>
+         (w₁ a * w₂ b) * (w₁ a' * w₂ b') * ramanujanDiff 15 (crt a b + crt a' b') 14)))) =
+     reflectedEnergy dom₁ w₁ 3 14 * reflectedEnergy dom₂ w₂ 5 14) := by
   decide
 
 end GXMath.Unified.TensorCRT
@@ -693,4 +815,6 @@ end GXMath.Unified.TensorCRT
 #print axioms GXMath.Unified.TensorCRT.ramanujanDiff_mul_coprime
 #print axioms GXMath.Unified.TensorCRT.ramanujanEnergy_tensor_factorization
 #print axioms GXMath.Unified.TensorCRT.ramanujanEnergy_tensor_nonneg
+#print axioms GXMath.Unified.TensorCRT.reflectedEnergy_tensor_factorization
+#print axioms GXMath.Unified.TensorCRT.reflectedEnergy_tensor_domination
 #print axioms GXMath.Unified.TensorCRT.ramanujan_tensor_crt_demo

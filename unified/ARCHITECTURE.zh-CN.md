@@ -1,0 +1,89 @@
+# `unified/` 体系架构总览 · 十卡大融合与奇偶性障碍螺旋攻坚
+
+[English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [总定理 V4 入口](GrandUnificationMaster.lean)
+
+---
+
+## 一、定位与设计原则
+
+`GX-Math/unified/` 是一套 **100% 零外部依赖、纯 Lean 4.36.0**（零 Mathlib、零 `sorry`、仅标准公理 `[propext, Classical.choice, Quot.sound]` + 各卡零公理 `decide` 内核见证）的原创算术可观测性与加性—乘性能量理论。
+
+全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
+1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
+2. **发散飞轮（§6.4 跨题压力测试）**：将大定理投向 5 个 ProofMesh 跨领域前沿题（`p1095`、`p1103`、`p1108/p365`、`p291`、`p1055`），从“为什么解不出来”反向逼出 **卡 5A/5B、卡 6、卡 7**；
+3. **收敛螺旋（§6.5 Mode E1 锚定主目标）**：锚定**奇偶性障碍（Parity Barrier）**，吸收 `parity-lab-1218` 四重对照组协议与 `Type-II (3,3)` 单侧下界思想，经四轮正面碰撞—析出缺口—补齐重撞，锻造出 **卡 8、卡 9、卡 10A/10B**，最终合龙于 **`GrandUnificationMaster.lean` V4**。
+
+---
+
+## 二、十卡架构全景依赖图
+
+```mermaid
+flowchart TD
+    C1["卡 1 · 零噪声赋值动力\nUnifiedObservabilityDynamics.lean\nSameMTruncVal m / lcmOrbit / τ(x₀)+k ≤ m^ω(x_k)"]
+    C23["卡 2+3 · 双误差稳健观测\nRobustObservability.lean\nY = Z + G + L / 短箱子对消 / 2k阶矩例外集"]
+    C4["卡 4 · 纯整数 Ramanujan 能量\nRamanujanAdditiveEnergy.lean\nE_q = ∑ d μ(q/d) ∑ W(d,r)² / E_p ≥ 0"]
+    C5A["卡 5A · 素幂树方差与超度量障碍\nRamanujanTreeCRT.lean\nE_{p^k} ≥ 0 / 模d碰撞强制 / 超度量m强幂障碍"]
+    C5B["卡 5B · CRT 乘性张量分解\nRamanujanTensorFactorization.lean\nE_{q₁q₂} = E_{q₁}E_{q₂} / |R_{q₁q₂}| ≤ E_{q₁q₂}"]
+    C6["卡 6 · 卷积—自相关对偶\nConvolutionAutocorrelation.lean\n∑(u*v)² = ∑ auto(u)auto(v) / Fejér配对"]
+    C7["卡 7 · 对偶赋值动力\nDualValuationDynamics.lean\n顶层 v_p 纤维坍缩 / 下降移位指数收缩"]
+    C8["卡 8 · 奇偶螺旋第1轮\nParityBarrierSpiral.lean\n乘性秩-1 PSD / 单侧存活 / Δ₁翻负墓碑"]
+    C9["卡 9 · 粗糙偶Ω带状分离\nRoughBandSeparation.lean\n击穿 rough.25 对照 / 哥德巴赫容斥存在判据"]
+    C10A["卡 10A · 反射 Ramanujan 能量\nReflectedRamanujanEnergy.lean\n|R_p(w,N)| ≤ E_p(w) / +1 vs -1/(p-1) 比值律"]
+    C10B["卡 10B · 交叉项分解与素幂反射控制\nReflectedEnergyDecomposition.lean\n2pD·u_⊥(N%p) 精确交叉项 / |R_{p^k}| ≤ E_{p^k}"]
+    M4["总合成入口 V4\nGrandUnificationMaster.lean\ngx_grand_unification_master_v1..v4"]
+
+    C1 --> M4
+    C23 --> M4
+    C4 --> C5A & C5B & C10A & M4
+    C5A --> C5B & C10B & M4
+    C5B --> C10B
+    C6 --> C10A
+    C7 --> M4
+    C8 --> C9 & C10A & M4
+    C9 --> M4
+    C10A --> C10B & M4
+    C10B --> M4
+```
+
+---
+
+## 三、核心对偶矩阵（Symmetry & Duality Table）
+
+| 维度 | 正向支柱 | 精确对偶支柱 | 统一桥梁 |
+|---|---|---|---|
+| **赋值截断方向** | 卡 1：自上截断（`SameMTruncVal m` 消去 $v_p \ge m$） | 卡 7A：顶层投影（`top_vp_stratum_mod_p` 消去 $v_p < v_p(L)$） | $p$-进赋值塔双端截断 |
+| **算术轨道方向** | 卡 1：上升整除轨道 $x_t \mid x_{t+1}$（$\tau(x_0)+k \le m^{\omega(x_k)}$） | 卡 7B：下降移位收缩 $2 x_{t+1} \le x_t + 1$（$2^{r+s}(x_r-1)+1 \le x_0$） | 乘性单调 vs. 移位收缩 |
+| **误差模型** | 卡 2+3：$L^2$ 能量误差 $L$（Cauchy–Schwarz 控制） | 卡 2+3 / 卡 4：任意大盲区核误差 $G \in \ker\mathcal{O}$（正交精确零化） | 双误差稳健 $Y = Z + G + L$ |
+| **加性核符号** | 卡 4：差集能量 $E_q(w) = \sum w_x w_y c_q(x-y) \ge 0$ | 卡 10A/10B：反射能量 $R_q(w,N) = \sum w_x w_y c_q(x+y-N)$（可负） | $|R_{p^k}| \le E_{p^k}$ 与 CRT $|R_{q_1 q_2}| \le E_{q_1 q_2}$ |
+| **域与空间** | 卡 6：物理空间加法卷积 $\sum (u *_Q v)^2$ | 卡 6：位移自相关内积 $\sum \mathrm{auto}(u,h)\mathrm{auto}(v,h)$ | 纯整数 Plancherel 对偶 |
+
+---
+
+## 四、Mode-E1 奇偶性障碍四轮螺旋实战日志
+
+| 轮次 | 正面试撞目标 | 实测暴露的精确缺口 / 反例 | 锻造出的无条件纯 Lean 模块 |
+|---|---|---|---|
+| **第 1 轮** | 乘性 Liouville 秩-1 PSD 撞哥德巴赫加性限制 | 无限制 $Q_{\mathbf{1}}(\lambda) \ge 0$；加性限制下 $M=7,N=50$ 翻负为 `-1`（缺口 $\Delta_1$）；$M=40$ 无权盲区可被 $\chi_4$ 破盲至 `16` | **卡 8** [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) |
+| **第 2 轮** | 四重对照组（含 `rough.25` 粗糙偶 $\Omega$）筛选真奇偶信号 | 反射 Liouville 与短区间 Fano 方差均败给 `rough.25`；带状除数 `bdc(N^0.25, N^0.5)` 以 `0.000` vs `+1.051` 彻底击穿 `rough.25` | **卡 9** [RoughBandSeparation.lean](RoughBandSeparation.lean) |
+| **第 3 轮** | 解剖前沿 `Type-II (3,3)` 四元卷积 1,400× 对消 | 实测 $R_p(\tau_\mu, N)/E_p(\tau_\mu)$ 精确呈现 `+1`（$p\mid N$）与 `-1/(p-1)`（$p\nmid N$）奇异级数比值律 | **卡 10A** [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) |
+| **第 4 轮** | 实测碰撞正交分解猜想与合数模控制 | $p=3 \nmid N$ 处捕获 `4,876×` 峰值，精准证伪朴素界并挖出精确交叉项 $2 p D u_\perp(N\bmod p)$；合数模控制 100% 成立 | **卡 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **卡 5B** CRT 反射控制 + **V4 总入口** |
+
+---
+
+## 五、全套 13 个模块核验清单
+
+全部 13 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+
+1. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+2. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+3. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+4. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+5. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+6. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+7. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+8. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+9. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+10. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+11. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+12. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+13. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1 / V2 / V3 / **V4 十卡总合成入口**）
