@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [总定理合成入口 V2](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -84,6 +84,14 @@
 4. **位移自相关的 CRT 乘性（`sumL_range_crt_bijection`、`autocorr_crt_multiplicative`）**：
    $\gcd(q_1, q_2) = 1 \implies \mathrm{auto}_{q_1 q_2}(u_1 \otimes u_2, h) = \mathrm{auto}_{q_1}(u_1, h \bmod q_1)\,\mathrm{auto}_{q_2}(u_2, h \bmod q_2)$，附零公理见证 `conv_autocorr_crt_demo`。
 
+## 卡 7：对偶赋值动力——顶层 $v_p$ 纤维坍缩与下降移位收缩（[DualValuationDynamics.lean](DualValuationDynamics.lean)）
+
+通过第三轮跨领域实测（`L-erdos-p291` 与 `L-erdos-p1055`）诊断并补齐的卡 1 精确对偶支柱：
+1. **顶层 $v_p$ 纤维坍缩（`dvd_quot_of_pow_dvd_not_dvd`、`top_vp_stratum_mod_p`）**：
+   对任意素数 $p$、$p^e \mid L$ 与 $1,\dots,n$ 的公倍数 $L$，全部非 $p^e$ 倍数项模 $p$ 消零，整段和式精确坍缩到最高 $p$-进层 $\sum_{k=1}^n w(k)(L/k) \equiv \sum_{j=1}^{\lfloor n/p^e\rfloor} w(j p^e)(L/(j p^e)) \pmod p$；
+2. **下降移位因子指数收缩（`descending_shift_factor_exp_bound`、`descending_mixed_gain_bound`、`odd_prime_shift_factor_step`）**（仅 `[propext, Quot.sound]`）：
+   沿任意 $2 x_{t+1} \le x_t + 1$ 下降链（含 $s$ 步 $4 x_{t+1} \le x_t + 1$ 非 Sophie-Germain 加速步），无条件成立 $2^{r+s}(x_r - 1) + 1 \le x_0$，附零公理见证 `dual_valuation_dynamics_demo`。
+
 ## 快速复核
 
 ```bash
@@ -93,6 +101,7 @@ lean unified/RamanujanAdditiveEnergy.lean
 lean unified/RamanujanTreeCRT.lean
 lean unified/RamanujanTensorFactorization.lean
 lean unified/ConvolutionAutocorrelation.lean
+lean unified/DualValuationDynamics.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```

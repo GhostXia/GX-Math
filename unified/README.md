@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis V2](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -84,6 +84,14 @@ Diagnosed by stress-testing Cards 1–5B on `L-erdos-p1095`:
 4. **CRT Multiplicativity of Shift-Autocorrelation (`sumL_range_crt_bijection`, `autocorr_crt_multiplicative`)**:
    for $\gcd(q_1, q_2) = 1$, $\mathrm{auto}_{q_1 q_2}(u_1 \otimes u_2, h) = \mathrm{auto}_{q_1}(u_1, h \bmod q_1)\,\mathrm{auto}_{q_2}(u_2, h \bmod q_2)$, paired with zero-axiom witness `conv_autocorr_crt_demo`.
 
+## Card 7: Dual Valuation Dynamics — Top-$v_p$ Collapse & Descending Contraction ([DualValuationDynamics.lean](DualValuationDynamics.lean))
+
+Diagnosed by Round 3 stress-testing on `L-erdos-p291` and `L-erdos-p1055`, supplying the exact dual pillars to Card 1:
+1. **Top-$v_p$ Stratum Projection (`dvd_quot_of_pow_dvd_not_dvd`, `top_vp_stratum_mod_p`)**:
+   For any prime $p$, $p^e \mid L$, and common multiple $L$ of $1, \dots, n$, every non-multiple of $p^e$ vanishes mod $p$, collapsing $\sum_{k=1}^n w(k)(L/k) \equiv \sum_{j=1}^{\lfloor n/p^e\rfloor} w(j p^e)(L/(j p^e)) \pmod p$.
+2. **Descending Shift-Factor Height Contraction (`descending_shift_factor_exp_bound`, `descending_mixed_gain_bound`, `odd_prime_shift_factor_step`)** (`[propext, Quot.sound]`):
+   Along any descending chain $2 x_{t+1} \le x_t + 1$ with $s$ accelerated steps $4 x_{t+1} \le x_t + 1$, proves $2^{r+s}(x_r - 1) + 1 \le x_0$, paired with zero-axiom witness `dual_valuation_dynamics_demo`.
+
 ## Quick Verification
 
 ```bash
@@ -93,6 +101,7 @@ lean unified/RamanujanAdditiveEnergy.lean
 lean unified/RamanujanTreeCRT.lean
 lean unified/RamanujanTensorFactorization.lean
 lean unified/ConvolutionAutocorrelation.lean
+lean unified/DualValuationDynamics.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```
