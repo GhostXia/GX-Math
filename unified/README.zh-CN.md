@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口 V3](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [总定理合成入口 V3](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10](ReflectedRamanujanEnergy.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -112,6 +112,16 @@
 2. **哥德巴赫粗糙带状存在判据（`goldbach_pair_of_rough_band_margin`）**：
    在任意 $d_{\text{lo}}$-粗糙反射集 $S$ 上，只要 $\sum_{x \in S} \mathrm{bdc}(x) + \sum_{x \in S} \mathrm{bdc}(N - x) < |S|$，即无条件推出 `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`，附零公理见证 `rough_band_separation_demo`。
 
+## 卡 10：哥德巴赫反射 Ramanujan 能量、反射—差集能量控制与单位均匀奇异级数比值律（[ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)）
+
+从 Mode-E1 第 3 轮对前沿 `Type-II (3,3)` 带符号四元卷积（1,400× 对消）的谱解剖中蒸馏而成：
+1. **精确反射 Ramanujan 能量恒等式（`reflected_ramanujan_energy_identity`、`reflected_energy_prime_centered`）**：
+   $R_q(w, N) = \sum_{d \mid q} d\,\mu(q/d) \sum_{r < d} W(d, r)\,W(d, (N-r)\bmod d)$ 与 $p \cdot R_p(w, N) = \sum_{r<p} c_w(r)\,c_w((N-r)\bmod p)$；
+2. **普适反射—差集能量控制定理（`reflected_energy_le_diff_energy`）**：
+   对任意素数 $p$ 成立 $R_p(w, N)^2 \le E_p(w)^2$ 及 $-E_p(w) \le R_p(w, N) \le E_p(w)$，用非负差集能量无条件锁死哥德巴赫反射能量的最坏单侧负翻；
+3. **单位均匀奇异级数精确比值律（`reflected_energy_unit_uniform_law`）**：
+   当所有非零剩余类权相等 $W(p, r) = U$（$\Delta = W(p, 0) - U$）时，精确证明 $E_p = (p-1)\Delta^2$，$p \mid N$ 时 $R_p = +E_p$，$p \nmid N$ 时 $(p-1) R_p = -E_p$，附零公理见证 `reflected_ramanujan_demo`。
+
 ## 快速复核
 
 ```bash
@@ -124,6 +134,7 @@ lean unified/ConvolutionAutocorrelation.lean
 lean unified/DualValuationDynamics.lean
 lean unified/ParityBarrierSpiral.lean
 lean unified/RoughBandSeparation.lean
+lean unified/ReflectedRamanujanEnergy.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```

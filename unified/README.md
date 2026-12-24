@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis V3](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis V3](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10](ReflectedRamanujanEnergy.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -112,6 +112,16 @@ Distilled from Mode-E1 Round 2 Four-Control Micro-Lab (`parity_round2_probe.py`)
 2. **Exact Goldbach Rough-Band Existence Criterion (`goldbach_pair_of_rough_band_margin`)**:
    if $\sum_{x \in S} \mathrm{bdc}(x) + \sum_{x \in S} \mathrm{bdc}(N - x) < |S|$ on a $d_{\text{lo}}$-rough reflection set $S$, unconditionally `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`, paired with zero-axiom witness `rough_band_separation_demo`.
 
+## Card 10: Reflected Goldbach Ramanujan Energy & Singular-Series Ratio Law ([ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean))
+
+Distilled from Mode-E1 Round 3 spectral anatomy of the Frontier Type-II `(3,3)` signed quaternary convolution (`1,400x` cancellation):
+1. **Exact Reflected Ramanujan Energy Identity (`reflected_ramanujan_energy_identity`, `reflected_energy_prime_centered`)**:
+   $R_q(w, N) = \sum_{d \mid q} d\,\mu(q/d) \sum_{r < d} W(d, r)\,W(d, (N-r)\bmod d)$ and $p \cdot R_p(w, N) = \sum_{r<p} c_w(r)\,c_w((N-r)\bmod p)$.
+2. **Universal Reflection–Difference Domination (`reflected_energy_le_diff_energy`)**:
+   for EVERY prime $p$, $R_p(w, N)^2 \le E_p(w)^2$ and $-E_p(w) \le R_p(w, N) \le E_p(w)$, capping the worst-case negative Goldbach reflection flip by the nonnegative difference energy.
+3. **Exact Unit-Uniform Singular-Series Ratio Law (`reflected_energy_unit_uniform_law`)**:
+   when $W(p, r) = U$ on all units $0 < r < p$ ($\Delta = W(p, 0) - U$), proves $E_p = (p-1)\Delta^2$, $R_p = +E_p$ ($p \mid N$), and $(p-1) R_p = -E_p$ ($p \nmid N$), paired with zero-axiom witness `reflected_ramanujan_demo`.
+
 ## Quick Verification
 
 ```bash
@@ -124,6 +134,7 @@ lean unified/ConvolutionAutocorrelation.lean
 lean unified/DualValuationDynamics.lean
 lean unified/ParityBarrierSpiral.lean
 lean unified/RoughBandSeparation.lean
+lean unified/ReflectedRamanujanEnergy.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```
