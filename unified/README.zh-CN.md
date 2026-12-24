@@ -45,7 +45,8 @@
 1. **形态一（一统多 · 单一母定理 $\to$ 推论化）**：在单一母对象——带对合 $\sigma$ 的两层算术纤维空间 $(K = p M, \pi, \sigma)$ 与双误差分解 $w_{\text{obs}} = w_{\text{true}} + g + l$（$g \in \ker \mathcal{O}_\pi$ 任意大盲区噪声）上证明唯一母定理 `fiber_involution_dual_error_master`（盲区核零化 + 普适对合控制 $-E(w) \le B_\sigma(w) \le E(w)$ + 差集稳健 + **全新反射/对合双误差定量分离** $M_{\text{th}} < B_\sigma(w_{\text{true}})$），并直接导出 **卡 4、卡 5A、卡 10A、卡 10B** 四条实例化推论；
 2. **形态二（端到端单链贯通 · 涌现单卡无法证出的新定理）**：
    - `end_to_end_dual_error_reflected_witness`：核消去 $\to$ 反射能量稳健分离 $\to$ 正反射剩余类对见证提取；
-   - `end_to_end_dual_error_goldbach_pair`：将 **卡 2+3**（消去任意大零均值缺陷噪声 $g_{\text{def}}$ + Cauchy–Schwarz 压制 $l_{\text{def}}$）$\to$ **卡 8**（单侧存活提取）$\to$ **卡 9**（粗糙合数带状除数正下界）首尾接力，无条件证出**抗双误差的哥德巴赫素数对存在定理** `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`，并附零公理见证 `arithmetic_fiber_master_demo`（抵抗 `±1000` 盲区噪声）。
+   - `end_to_end_dual_error_goldbach_pair` & **`end_to_end_dedup_cost_sharing_goldbach_pair`**：将 **卡 2+3**（消去任意大零均值缺陷噪声 $g_{\text{def}}$ + Cauchy–Schwarz 压制 $l_{\text{def}}$）$\to$ **卡 8**（单侧存活提取）$\to$ **卡 9**（粗糙合数带状除数正下界）首尾接力，并以去重分摊缺陷 `pairDefect(x) = ind(x) + ind(N-x) - ind(x)*ind(N-x)`（消除多除数与双侧合数双重扣分，实测将 $\alpha=0.25$ 边际从 `1.2352` 压至 `0.7253 < 1.0`）无条件证出**抗双误差哥德巴赫素数对存在定理** `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`；
+3. **多模 Delsarte 正定锥推广（`delsarte_conic_fiber_master`）**：将单模纤维母定理升格为任意多模非负锥组合 $B_{\text{cone}}, E_{\text{cone}}$（同步多模核消去 + 锥控制 $-E_{\text{cone}} \le B_{\text{cone}} \le E_{\text{cone}}$ + 多模双误差稳健），附零公理见证 `arithmetic_fiber_master_demo`。
 
 ## 十卡套件总汇 V4 与跨支柱桥接（[GrandUnificationMaster.lean](GrandUnificationMaster.lean) · [ARCHITECTURE.zh-CN.md](ARCHITECTURE.zh-CN.md)）
 

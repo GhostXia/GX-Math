@@ -818,14 +818,225 @@ theorem end_to_end_dual_error_goldbach_pair
     omega
   exact ⟨x, hxS, hx_prime, hy_prime⟩
 
+/-! ### 5B. Multi-Modulus Delsarte Conic Fiber Theorem (Absorbed from Coding-Theory Spectral Bounds) -/
+
+/-- Conic combination of reflected fiber energies across a finite list of moduli `(p, M)`
+    with nonnegative weights `c : Nat × Nat → Int`. -/
+def conicReflectedEnergy (dom : List Nat) (N : Nat)
+    (specs : List (Nat × Nat)) (c : Nat × Nat → Int) (w : Nat → Int) : Int :=
+  sumL specs (fun s => c s *
+    fiberInvolutionEnergy dom (fun x => x % (s.1 * s.2)) (reflMod (s.1 * s.2) N) s.1 s.2 w)
+
+/-- Conic combination of difference fiber energies across `specs`. -/
+def conicDiffEnergy (dom : List Nat)
+    (specs : List (Nat × Nat)) (c : Nat × Nat → Int) (w : Nat → Int) : Int :=
+  sumL specs (fun s => c s * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w)
+
+/-- **Multi-Modulus Delsarte Conic Fiber Master Theorem**:
+    For ANY finite family of two-level moduli `specs` (`∀ (p,M) ∈ specs, 0 < p ∧ 0 < M`),
+    ANY nonnegative conic weights `c ≥ 0`, and ANY dual-error observation `w_obs = w_true + g + l`
+    where `g` is simultaneously fiber-balanced across all moduli in `specs`:
+    1. **Multi-Modulus Kernel Annihilation**:
+       `B_cone(w_obs) = B_cone(w_true + l)` and `E_cone(w_obs) = E_cone(w_true + l)`;
+    2. **Universal Conic Non-Negativity & Reflected Domination**:
+       `0 ≤ E_cone(w)` and `-E_cone(w) ≤ B_cone(w) ≤ E_cone(w)` for EVERY weight `w`;
+    3. **Multi-Modulus Dual-Error Difference Stability**:
+       `E_cone(w_obs) ≤ 2 * E_cone(w_true) + 2 * E_cone(l)`. -/
+theorem delsarte_conic_fiber_master
+    (dom : List Nat) (N : Nat) (specs : List (Nat × Nat)) (c : Nat × Nat → Int)
+    (hspecs : ∀ s ∈ specs, 0 < s.1 ∧ 0 < s.2)
+    (hc : ∀ s ∈ specs, 0 ≤ c s)
+    (w_obs w_true g l : Nat → Int)
+    (hdecomp : ∀ x ∈ dom, w_obs x = w_true x + g x + l x)
+    (hbal : ∀ s ∈ specs, IsFiberBalanced dom (fun x => x % (s.1 * s.2)) g (s.1 * s.2)) :
+    (conicReflectedEnergy dom N specs c w_obs =
+       conicReflectedEnergy dom N specs c (fun x => w_true x + l x) ∧
+     conicDiffEnergy dom specs c w_obs =
+       conicDiffEnergy dom specs c (fun x => w_true x + l x)) ∧
+    (∀ w, 0 ≤ conicDiffEnergy dom specs c w ∧
+          -conicDiffEnergy dom specs c w ≤ conicReflectedEnergy dom N specs c w ∧
+          conicReflectedEnergy dom N specs c w ≤ conicDiffEnergy dom specs c w) ∧
+    conicDiffEnergy dom specs c w_obs ≤
+      2 * conicDiffEnergy dom specs c w_true + 2 * conicDiffEnergy dom specs c l := by
+  have hsingle : ∀ s ∈ specs,
+      let K := s.1 * s.2
+      (fiberInvolutionEnergy dom (fun x => x % K) (reflMod K N) s.1 s.2 w_obs =
+         fiberInvolutionEnergy dom (fun x => x % K) (reflMod K N) s.1 s.2 (fun x => w_true x + l x) ∧
+       fiberDiffEnergy dom (fun x => x % K) s.1 s.2 w_obs =
+         fiberDiffEnergy dom (fun x => x % K) s.1 s.2 (fun x => w_true x + l x)) ∧
+      (∀ w, 0 ≤ fiberDiffEnergy dom (fun x => x % K) s.1 s.2 w ∧
+            -fiberDiffEnergy dom (fun x => x % K) s.1 s.2 w ≤
+              fiberInvolutionEnergy dom (fun x => x % K) (reflMod K N) s.1 s.2 w ∧
+            fiberInvolutionEnergy dom (fun x => x % K) (reflMod K N) s.1 s.2 w ≤
+              fiberDiffEnergy dom (fun x => x % K) s.1 s.2 w) ∧
+      fiberDiffEnergy dom (fun x => x % K) s.1 s.2 w_obs ≤
+        2 * fiberDiffEnergy dom (fun x => x % K) s.1 s.2 w_true +
+        2 * fiberDiffEnergy dom (fun x => x % K) s.1 s.2 l := by
+    intro s hs
+    have ⟨hp, hM⟩ := hspecs s hs
+    have hK : 0 < s.1 * s.2 := Nat.mul_pos hp hM
+    have hm := fiber_involution_dual_error_master dom (fun x => x % (s.1 * s.2))
+      (reflMod (s.1 * s.2) N) s.1 s.2 hM
+      (fun r _ => reflMod_lt (s.1 * s.2) N r hK)
+      (fun r hr => reflMod_involutive (s.1 * s.2) N r hr)
+      w_obs w_true g l hdecomp (hbal s hs)
+    exact ⟨hm.1, hm.2.1, hm.2.2.1.1⟩
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+  · unfold conicReflectedEnergy; apply sumL_congr; intro s hs
+    rw [(hsingle s hs).1.1]
+  · unfold conicDiffEnergy; apply sumL_congr; intro s hs
+    rw [(hsingle s hs).1.2]
+  · intro w
+    refine ⟨?_, ?_, ?_⟩
+    · unfold conicDiffEnergy; apply sumL_nonneg; intro s hs
+      exact Int.mul_nonneg (hc s hs) ((hsingle s hs).2.1 w).1
+    · unfold conicDiffEnergy conicReflectedEnergy
+      have hneg : -sumL specs (fun s => c s * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w) =
+          sumL specs (fun s => c s * (-fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w)) := by
+        have h1 : ∀ l : List (Nat × Nat), ∀ f : Nat × Nat → Int,
+            -sumL l f = sumL l (fun s => -f s) := by
+          intro l f; induction l with
+          | nil => rfl
+          | cons a as ih => simp only [sumL_cons]; omega
+        rw [h1]; apply sumL_congr; intro s _; exact (Int.mul_neg _ _).symm
+      rw [hneg]; apply sumL_le_sumL; intro s hs
+      have hcs := hc s hs
+      have hle := ((hsingle s hs).2.1 w).2.1
+      have hdiff : 0 ≤ fiberInvolutionEnergy dom (fun x => x % (s.1 * s.2)) (reflMod (s.1 * s.2) N) s.1 s.2 w -
+          (-fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w) := by omega
+      have hprod := Int.mul_nonneg hcs hdiff
+      rw [Int.mul_sub] at hprod; omega
+    · unfold conicDiffEnergy conicReflectedEnergy
+      apply sumL_le_sumL; intro s hs
+      have hcs := hc s hs
+      have hle := ((hsingle s hs).2.1 w).2.2
+      have hdiff : 0 ≤ fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w -
+          fiberInvolutionEnergy dom (fun x => x % (s.1 * s.2)) (reflMod (s.1 * s.2) N) s.1 s.2 w := by omega
+      have hprod := Int.mul_nonneg hcs hdiff
+      rw [Int.mul_sub] at hprod; omega
+  · unfold conicDiffEnergy
+    rw [← sumL_mul_left, ← sumL_mul_left, ← sumL_add]
+    apply sumL_le_sumL; intro s hs
+    have hcs := hc s hs
+    have hle := (hsingle s hs).2.2
+    have hdiff : 0 ≤ (2 * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w_true +
+        2 * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 l) -
+        fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w_obs := by omega
+    have hprod := Int.mul_nonneg hcs hdiff
+    have hexp : c s * ((2 * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w_true +
+        2 * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 l) -
+        fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w_obs) =
+        2 * (c s * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w_true) +
+        2 * (c s * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 l) -
+        c s * fiberDiffEnergy dom (fun x => x % (s.1 * s.2)) s.1 s.2 w_obs := by grind
+    omega
+
+/-! ### 5C. Deduplicated Cost-Sharing Goldbach Existence (Eliminating Double-Counting Leaks A & B) -/
+
+/-- Deduplicated band-composite indicator `min(1, bandDivCount d_lo d_hi n) ∈ {0, 1}` (fixes Leak A). -/
+def bandCompInd (d_lo d_hi n : Nat) : Int :=
+  if 0 < bandDivCount d_lo d_hi n then 1 else 0
+
+/-- Exact bilinear cost-shared pair defect `ind(x) + ind(N-x) - ind(x)*ind(N-x) ∈ {0, 1}`
+    (fixes both Leak A multi-divisor double-counting AND Leak B simultaneous-composite double-counting). -/
+def pairDefect (N d_lo d_hi x : Nat) : Int :=
+  bandCompInd d_lo d_hi x + bandCompInd d_lo d_hi (N - x) -
+  bandCompInd d_lo d_hi x * bandCompInd d_lo d_hi (N - x)
+
+theorem bandCompInd_le_bandDivCount (d_lo d_hi n : Nat) :
+    0 ≤ bandCompInd d_lo d_hi n ∧ bandCompInd d_lo d_hi n ≤ bandDivCount d_lo d_hi n := by
+  have hnn : 0 ≤ bandDivCount d_lo d_hi n := sumL_nonneg _ _ (fun _ _ => by split <;> omega)
+  unfold bandCompInd
+  by_cases h : 0 < bandDivCount d_lo d_hi n <;> simp [h] <;> omega
+
+/-- Strict quantitative domination:
+    `pairDefect(x) ≤ ind(x) + ind(N-x) ≤ bdc(x) + bdc(N-x)`. -/
+theorem pairDefect_le_naive (N d_lo d_hi x : Nat) :
+    0 ≤ pairDefect N d_lo d_hi x ∧
+    pairDefect N d_lo d_hi x ≤ bandCompInd d_lo d_hi x + bandCompInd d_lo d_hi (N - x) ∧
+    bandCompInd d_lo d_hi x + bandCompInd d_lo d_hi (N - x) ≤
+      bandDivCount d_lo d_hi x + bandDivCount d_lo d_hi (N - x) := by
+  have ⟨hx0, hxle⟩ := bandCompInd_le_bandDivCount d_lo d_hi x
+  have ⟨hy0, hyle⟩ := bandCompInd_le_bandDivCount d_lo d_hi (N - x)
+  have hprod_nn : 0 ≤ bandCompInd d_lo d_hi x * bandCompInd d_lo d_hi (N - x) :=
+    Int.mul_nonneg hx0 hy0
+  have hge0 : 0 ≤ pairDefect N d_lo d_hi x := by
+    unfold pairDefect bandCompInd
+    split <;> split <;> omega
+  unfold pairDefect
+  exact ⟨hge0, by omega, by omega⟩
+
+/-- **End-to-End Deduplicated Cost-Sharing Dual-Error Goldbach Existence**:
+    Tightens `end_to_end_dual_error_goldbach_pair` by replacing naive `bdc(x) + bdc(N-x)` with
+    the exact deduplicated cost-shared defect `pairDefect(x) = ind(x) + ind(N-x) - ind(x)*ind(N-x)`,
+    eliminating both multi-divisor and simultaneous-composite double-counting while still surviving
+    arbitrarily large zero-mean blind-spot noise `g_def` + `L²` error `l_def`! -/
+theorem end_to_end_dedup_cost_sharing_goldbach_pair
+    (N d_lo d_hi : Nat) (S : List Nat)
+    (hS : ∀ x ∈ S,
+      2 ≤ x ∧ IsRough d_lo x ∧ x < (d_hi + 1) * (d_hi + 1) ∧
+      2 ≤ N - x ∧ IsRough d_lo (N - x) ∧ N - x < (d_hi + 1) * (d_hi + 1))
+    (Y_def g_def l_def : Nat → Int) (E_sq : Int)
+    (hdecomp : ∀ x ∈ S, Y_def x = pairDefect N d_lo d_hi x + g_def x + l_def x)
+    (hker : sumL S g_def = 0)
+    (hL2 : sumL S (fun x => l_def x * l_def x) ≤ E_sq)
+    (hobs_lt : sumL S Y_def < (S.length : Int))
+    (hmargin : (S.length : Int) * E_sq <
+      ((S.length : Int) - sumL S Y_def) * ((S.length : Int) - sumL S Y_def)) :
+    ∃ x ∈ S, IsPrime x ∧ IsPrime (N - x) := by
+  have heta : sumL S (pairDefect N d_lo d_hi) = sumL S (fun x => pairDefect N d_lo d_hi x) := rfl
+  have hY_sum : sumL S Y_def =
+      sumL S (fun x => pairDefect N d_lo d_hi x) + sumL S l_def := by
+    have hc : sumL S Y_def = sumL S (fun x => pairDefect N d_lo d_hi x + g_def x + l_def x) :=
+      sumL_congr S Y_def _ (fun x hx => by have := hdecomp x hx; omega)
+    rw [hc, sumL_add, sumL_add, heta, hker]; omega
+  have hcs := cauchy_schwarz_sumL S (fun _ => (1 : Int)) l_def
+  have h1sq : sumL S (fun _ => (1 : Int) * 1) = (S.length : Int) := by
+    have h1 : sumL S (fun _ => (1 : Int) * 1) = sumL S (fun _ => (1 : Int)) := rfl
+    rw [h1, sumL_const]; omega
+  have h1l : sumL S (fun x => (1 : Int) * l_def x) = sumL S l_def := by
+    apply sumL_congr; intro x _; omega
+  rw [h1sq, h1l] at hcs
+  have hlen_nn : 0 ≤ (S.length : Int) := Int.natCast_nonneg S.length
+  have hl_sq_le : sumL S l_def * sumL S l_def ≤ (S.length : Int) * E_sq := by
+    have hdiff : 0 ≤ E_sq - sumL S (fun x => l_def x * l_def x) := by omega
+    have hprod := Int.mul_nonneg hlen_nn hdiff
+    have hexp : (S.length : Int) * (E_sq - sumL S (fun x => l_def x * l_def x)) =
+        (S.length : Int) * E_sq - (S.length : Int) * sumL S (fun x => l_def x * l_def x) :=
+      Int.mul_sub _ _ _
+    omega
+  have hl_neg_lt : -sumL S l_def < (S.length : Int) - sumL S Y_def := by
+    have hsq_neg : (-sumL S l_def) * (-sumL S l_def) = sumL S l_def * sumL S l_def := by grind
+    exact int_lt_of_sq_lt (by omega) (by rw [hsq_neg]; omega)
+  have htrue_lt : sumL S (fun x => pairDefect N d_lo d_hi x) < (S.length : Int) := by omega
+  have hpos : 0 < sumL S (fun x => (1 : Int) - pairDefect N d_lo d_hi x) := by
+    rw [sumL_sub, sumL_const, Int.mul_one, heta]; omega
+  obtain ⟨x, hxS, hfx⟩ := exists_pos_of_sumL_pos S _ hpos
+  have ⟨hx2, hxR, hxB, hy2, hyR, hyB⟩ := hS x hxS
+  have hx_prime : IsPrime x := by
+    apply Classical.byContradiction; intro hcomp
+    have hge1 := rough_composite_bandDivCount_pos d_lo d_hi x hx2 hcomp hxR hxB
+    have hind1 : bandCompInd d_lo d_hi x = 1 := by unfold bandCompInd; simp [show 0 < bandDivCount d_lo d_hi x by omega]
+    have hpd1 : pairDefect N d_lo d_hi x = 1 := by
+      unfold pairDefect; rw [hind1]; grind
+    omega
+  have hy_prime : IsPrime (N - x) := by
+    apply Classical.byContradiction; intro hcomp
+    have hge1 := rough_composite_bandDivCount_pos d_lo d_hi (N - x) hy2 hcomp hyR hyB
+    have hind1 : bandCompInd d_lo d_hi (N - x) = 1 := by unfold bandCompInd; simp [show 0 < bandDivCount d_lo d_hi (N - x) by omega]
+    have hpd1 : pairDefect N d_lo d_hi x = 1 := by
+      unfold pairDefect; rw [hind1]; grind
+    omega
+  exact ⟨x, hxS, hx_prime, hy_prime⟩
+
 /-! ### 6. Zero-Axiom Concrete Computational Witness -/
 
 /-- Zero-axiom witness certifying:
-    1. Mother Theorem on `K = 6` (`p = 3, M = 2`, `N = 20`) with huge fiber-balanced noise
-       `g ∈ {+1000, -1000}`: `B_σ(w_obs) = B_σ(w_true + l) = 18` and `E(w_obs) = 18`;
-    2. End-to-End Dual-Error Robust Goldbach margin on `N = 20, d_lo = 2, d_hi = 4, S = [3,7,9,11,13,17]`
-       with huge zero-mean noise `g_def` (`±1000`) and `l_def` (`E_sq = 2`):
-       `∑ Y_def = 2 < 6 = |S|` and `6 * 2 = 12 < 16 = (6 - 2)²`. -/
+    1. Mother Theorem on `K = 6` (`p = 3, M = 2`, `N = 20`) with huge fiber-balanced noise `±1000`;
+    2. End-to-End Dual-Error Goldbach margin on `N = 24, S = [5,7,11,13,17,19]` with `±1000` noise;
+    3. Strict Cost-Sharing Victory on `N = 18, d_lo = 2, d_hi = 4, S = [7, 9, 11]`:
+       `9` and `18 - 9 = 9` are BOTH composite, so naive `∑ (bdc(x) + bdc(18-x)) = 2`,
+       while deduplicated `∑ pairDefect = 1 < 2` (saving the exact double-count rebate `1`)! -/
 theorem arithmetic_fiber_master_demo :
     let dom := [0, 6, 2, 8, 4, 10]
     let π := fun x => x % 6
@@ -833,19 +1044,28 @@ theorem arithmetic_fiber_master_demo :
     let g := fun x => if x = 0 then (1000 : Int) else if x = 6 then (-1000 : Int) else 0
     let l := fun _ => (0 : Int)
     let w_obs := fun x => w_true x + g x + l x
+    let S := [5, 7, 11, 13, 17, 19]
+    let g_def := fun x => if x = 5 then (1000 : Int) else if x = 7 then (-1000 : Int) else 0
+    let l_def := fun x => if x = 5 then (1 : Int) else if x = 7 then (1 : Int) else 0
+    let Y_def := fun x => bandDivCount 2 4 x + bandDivCount 2 4 (24 - x) + g_def x + l_def x
+    let S18 := [7, 9, 11]
+    let specs := [(3, 2), (5, 1)]
+    let c := fun _ : Nat × Nat => (1 : Int)
     -- (1) Mother theorem kernel annihilation + reflected energy positivity
     fiberInvolutionEnergy dom π (reflMod 6 20) 3 2 w_obs =
       fiberInvolutionEnergy dom π (reflMod 6 20) 3 2 (fun x => w_true x + l x) ∧
     0 < fiberInvolutionEnergy dom π (reflMod 6 20) 3 2 w_true ∧
     -- (2) End-to-end dual-error Goldbach margin surviving ±1000 zero-mean noise + L² error
-    let S := [5, 7, 11, 13, 17, 19]
-    let g_def := fun x => if x = 5 then (1000 : Int) else if x = 7 then (-1000 : Int) else 0
-    let l_def := fun x => if x = 5 then (1 : Int) else if x = 7 then (1 : Int) else 0
-    let Y_def := fun x => bandDivCount 2 4 x + bandDivCount 2 4 (24 - x) + g_def x + l_def x
     sumL S g_def = 0 ∧
     sumL S (fun x => l_def x * l_def x) = 2 ∧
     sumL S Y_def < (S.length : Int) ∧
-    (S.length : Int) * 2 < ((S.length : Int) - sumL S Y_def) * ((S.length : Int) - sumL S Y_def) := by
+    (S.length : Int) * 2 < ((S.length : Int) - sumL S Y_def) * ((S.length : Int) - sumL S Y_def) ∧
+    -- (3) Strict cost-sharing rebate on N = 18, S18 = [7, 9, 11]: pairDefect strictly beats naive
+    sumL S18 (fun x => pairDefect 18 2 4 x) = 1 ∧
+    sumL S18 (fun x => bandDivCount 2 4 x + bandDivCount 2 4 (18 - x)) = 2 ∧
+    -- (4) Multi-modulus Delsarte conic domination on specs = [(3, 2), (5, 1)]
+    -conicDiffEnergy dom specs c w_true ≤ conicReflectedEnergy dom 20 specs c w_true ∧
+    conicReflectedEnergy dom 20 specs c w_true ≤ conicDiffEnergy dom specs c w_true := by
   decide
 
 #print axioms fiber_involution_dual_error_master
@@ -855,6 +1075,9 @@ theorem arithmetic_fiber_master_demo :
 #print axioms corollary_card10B_primePow_reflected_energy
 #print axioms end_to_end_dual_error_reflected_witness
 #print axioms end_to_end_dual_error_goldbach_pair
+#print axioms delsarte_conic_fiber_master
+#print axioms pairDefect_le_naive
+#print axioms end_to_end_dedup_cost_sharing_goldbach_pair
 #print axioms arithmetic_fiber_master_demo
 
 end ArithmeticFiberEnergyTheorem
