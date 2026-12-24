@@ -11,7 +11,7 @@ What it does:
 2. Clears all exact rational `(theta, delta_theta, synergy, target_theta)` denominators
    via `math.lcm` into exact integers.
 3. Emits a standalone, zero-dependency, zero-`sorry` Lean 4.36.0 file
-   (`E:/GDBH/GX-Math/parity-tools/Bench725DualRepCerts.lean`) proving:
+   (`parity-tools/Bench725DualRepCerts.lean`) proving:
    - `blocked_step_prevents_complete`: any `domain_blocked` step unconditionally marks
      the representation incomplete and forbids crediting its attempted saving;
    - `complementary_blocked_fallback`: if arm 1 is blocked and arm 2 is complete,
@@ -30,6 +30,7 @@ import argparse
 import importlib.util
 import json
 import math
+import os
 import subprocess
 import sys
 from fractions import Fraction
@@ -265,17 +266,20 @@ end ParityTools.Bench725DualRep
 
 
 def main() -> int:
+    default_tools = Path(__file__).resolve().parents[1]
+    default_bench = Path(os.environ.get("PROOFMESH_BENCH_725", str(default_tools.parents[1] / "ProofMesh-Bench-725")))
+    default_lean = Path(os.environ.get("LEAN_BIN", "lean"))
     parser = argparse.ArgumentParser(description="Bridge 725 dual_rep_tracker.py Lichtman report to Lean 4.36.0.")
-    parser.add_argument("--bench-root", type=Path, default=Path(r"E:\GDBH\ProofMesh-Bench-725"))
+    parser.add_argument("--bench-root", type=Path, default=default_bench)
     parser.add_argument(
         "--out-lean",
         type=Path,
-        default=Path(r"E:\GDBH\GX-Math\parity-tools\Bench725DualRepCerts.lean"),
+        default=default_tools / "Bench725DualRepCerts.lean",
     )
     parser.add_argument(
         "--lean-bin",
         type=Path,
-        default=Path(r"E:\GDBH\lean-4.36.0-windows\bin\lean.exe"),
+        default=default_lean,
     )
     parser.add_argument("--verify-lean", action="store_true")
     args = parser.parse_args()

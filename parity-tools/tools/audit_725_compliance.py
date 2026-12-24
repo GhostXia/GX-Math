@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
@@ -69,10 +70,13 @@ def run_lean_and_extract_axioms(lean_bin: Path, lean_file: Path) -> Tuple[int, s
 
 
 def main() -> int:
+    default_tools = Path(__file__).resolve().parents[1]
+    default_bench = Path(os.environ.get("PROOFMESH_BENCH_725", str(default_tools.parents[1] / "ProofMesh-Bench-725")))
+    default_lean = Path(os.environ.get("LEAN_BIN", "lean"))
     parser = argparse.ArgumentParser(description="Audit parity-tools Lean modules against 725 check_lean_kit.py.")
-    parser.add_argument("--tools-root", type=Path, default=Path(r"E:\GDBH\GX-Math\parity-tools"))
-    parser.add_argument("--bench-root", type=Path, default=Path(r"E:\GDBH\ProofMesh-Bench-725"))
-    parser.add_argument("--lean-bin", type=Path, default=Path(r"E:\GDBH\lean-4.36.0-windows\bin\lean.exe"))
+    parser.add_argument("--tools-root", type=Path, default=default_tools)
+    parser.add_argument("--bench-root", type=Path, default=default_bench)
+    parser.add_argument("--lean-bin", type=Path, default=default_lean)
     args = parser.parse_args()
 
     checker = load_check_lean_kit(args.bench_root)

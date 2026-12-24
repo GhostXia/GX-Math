@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import subprocess
 import sys
 from fractions import Fraction
@@ -276,6 +277,8 @@ end ParityTools.ObservabilityCerts
 
 
 def main() -> int:
+    default_tools = Path(__file__).resolve().parents[1]
+    default_lean = Path(os.environ.get("LEAN_BIN", "lean"))
     parser = argparse.ArgumentParser(description="Arithmetic Observability Aliasing Finder & Lean 4 Cert Compiler.")
     parser.add_argument("--n", type=int, default=60, help="Even integer N (default: 60)")
     parser.add_argument(
@@ -287,12 +290,12 @@ def main() -> int:
     parser.add_argument(
         "--out-lean",
         type=Path,
-        default=Path(r"E:\GDBH\GX-Math\parity-tools\ObservabilityCerts.lean"),
+        default=default_tools / "ObservabilityCerts.lean",
     )
     parser.add_argument(
         "--lean-bin",
         type=Path,
-        default=Path(r"E:\GDBH\lean-4.36.0-windows\bin\lean.exe"),
+        default=default_lean,
     )
     parser.add_argument("--verify-lean", action="store_true")
     args = parser.parse_args()

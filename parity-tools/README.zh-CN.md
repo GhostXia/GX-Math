@@ -68,31 +68,35 @@
 
 ## 快速复核
 
-```powershell
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\BilinearDispersion.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\ObservabilityKernel.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\RadicalObservability.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\PrimePowerHierarchy.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\BilinearJumpTheorem.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\VaughanHeathBrown.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\DirichletConvRing.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\MobiusInversion.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\TypeIIDispersion.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\LargeSieveOrthogonality.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\QuadraticCharOrthogonality.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\RamanujanSums.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\SelbergSieve.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\CombinatorialSieve.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\ConePhaseIdentity.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\HarmanCert.lean
-python E:\GDBH\GX-Math\parity-tools\tools\harman_lp_cert.py --emit-lean E:\GDBH\GX-Math\parity-tools\HarmanMultiBranchCert.lean
-E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\HarmanMultiBranchCert.lean
-python E:\GDBH\GX-Math\parity-tools\tools\cegis_to_lean.py --verify-lean
-python E:\GDBH\GX-Math\parity-tools\tools\dual_rep_to_lean.py --verify-lean
-python E:\GDBH\GX-Math\parity-tools\tools\tensor_to_lean.py --verify-lean
-python E:\GDBH\GX-Math\parity-tools\tools\obs_ablation_finder.py --n 60 --verify-lean
-python E:\GDBH\GX-Math\parity-tools\tools\cegis_obs_loop.py --verify-lean
-python E:\GDBH\GX-Math\parity-tools\tools\maynard_rayleigh_cert.py --k 5 --verify-lean
-python E:\GDBH\GX-Math\parity-tools\tools\audit_725_compliance.py
-python E:\GDBH\GX-Math\parity-tools\tools\farkas_cert.py
+在仓库根目录执行（需将 Lean 4.36.0 的 `lean` 加入 `PATH`，或通过 `--lean-bin` / `LEAN_BIN` 指定）：
+
+```bash
+lean parity-tools/BilinearDispersion.lean
+lean parity-tools/ObservabilityKernel.lean
+lean parity-tools/RadicalObservability.lean
+lean parity-tools/PrimePowerHierarchy.lean
+lean parity-tools/BilinearJumpTheorem.lean
+lean parity-tools/VaughanHeathBrown.lean
+lean parity-tools/DirichletConvRing.lean
+lean parity-tools/MobiusInversion.lean
+lean parity-tools/TypeIIDispersion.lean
+lean parity-tools/LargeSieveOrthogonality.lean
+lean parity-tools/QuadraticCharOrthogonality.lean
+lean parity-tools/RamanujanSums.lean
+lean parity-tools/SelbergSieve.lean
+lean parity-tools/CombinatorialSieve.lean
+lean parity-tools/ConePhaseIdentity.lean
+lean parity-tools/HarmanCert.lean
+lean parity-tools/ChenOnePlusTwo.lean
+lean parity-tools/ConditionalGoldbachClosure.lean
+python parity-tools/tools/harman_lp_cert.py --emit-lean parity-tools/HarmanMultiBranchCert.lean
+lean parity-tools/HarmanMultiBranchCert.lean
+python parity-tools/tools/cegis_to_lean.py --verify-lean
+python parity-tools/tools/dual_rep_to_lean.py --verify-lean
+python parity-tools/tools/tensor_to_lean.py --verify-lean
+python parity-tools/tools/obs_ablation_finder.py --n 60 --verify-lean
+python parity-tools/tools/cegis_obs_loop.py --verify-lean
+python parity-tools/tools/maynard_rayleigh_cert.py --k 5 --verify-lean
+python parity-tools/tools/audit_725_compliance.py
+python parity-tools/tools/farkas_cert.py
 ```

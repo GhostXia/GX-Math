@@ -9,7 +9,7 @@ What it does:
 2. Extracts exact integer-scaled (D = 10^6) per-scale parity separations, F_q algebraic
    ranks, and pre-registered threshold (`0.15 -> 150000`).
 3. Emits a standalone, zero-dependency, zero-`sorry` Lean 4.36.0 file
-   (`E:/GDBH/GX-Math/parity-tools/Bench725TensorCerts.lean`) proving:
+   (`parity-tools/Bench725TensorCerts.lean`) proving:
    - `exists_below_threshold_refutes_gate`: unconditional soundness of the pre-registered
      multi-scale threshold gate (any single scale failing `min_sep < threshold` refutes
      parity-separation clearance);
@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -172,18 +173,21 @@ end ParityTools.Bench725Tensor
 
 
 def main() -> int:
+    default_tools = Path(__file__).resolve().parents[1]
+    default_bench = Path(os.environ.get("PROOFMESH_BENCH_725", str(default_tools.parents[1] / "ProofMesh-Bench-725")))
+    default_lean = Path(os.environ.get("LEAN_BIN", "lean"))
     parser = argparse.ArgumentParser(description="Bridge 725 tensor_sandbox.py negative result to Lean 4.36.0.")
-    parser.add_argument("--bench-root", type=Path, default=Path(r"E:\GDBH\ProofMesh-Bench-725"))
+    parser.add_argument("--bench-root", type=Path, default=default_bench)
     parser.add_argument("--tier", choices=["lite", "standard"], default="lite")
     parser.add_argument(
         "--out-lean",
         type=Path,
-        default=Path(r"E:\GDBH\GX-Math\parity-tools\Bench725TensorCerts.lean"),
+        default=default_tools / "Bench725TensorCerts.lean",
     )
     parser.add_argument(
         "--lean-bin",
         type=Path,
-        default=Path(r"E:\GDBH\lean-4.36.0-windows\bin\lean.exe"),
+        default=default_lean,
     )
     parser.add_argument("--verify-lean", action="store_true")
     args = parser.parse_args()

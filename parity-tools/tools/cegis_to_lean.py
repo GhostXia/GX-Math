@@ -11,7 +11,7 @@ What it does:
    (both `cone` Farkas barriers and `equality` hyperplane annihilators), clearing
    denominators via exact `math.lcm` to integer vectors.
 3. Emits a standalone, zero-dependency, zero-`sorry` Lean 4.36.0 theorem file
-   (default: `E:/GDBH/GX-Math/parity-tools/Bench725CegisCerts.lean`) that proves:
+   (default: `parity-tools/Bench725CegisCerts.lean`) that proves:
    - `farkas_cone_no_nonneg_comb`: no non-negative linear combination hits `target`;
    - `hyperplane_no_linear_comb`: no arbitrary signed linear combination hits `target`;
    - concrete kernel-checked (`decide`) barrier certificates for every preset,
@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import math
+import os
 import subprocess
 import sys
 from fractions import Fraction
@@ -273,17 +274,20 @@ end ParityTools.Bench725Cegis
 
 
 def main() -> int:
+    default_tools = Path(__file__).resolve().parents[1]
+    default_bench = Path(os.environ.get("PROOFMESH_BENCH_725", str(default_tools.parents[1] / "ProofMesh-Bench-725")))
+    default_lean = Path(os.environ.get("LEAN_BIN", "lean"))
     parser = argparse.ArgumentParser(description="Bridge 725 cegis_barrier.py certificates to Lean 4.36.0 kernel.")
-    parser.add_argument("--bench-root", type=Path, default=Path(r"E:\GDBH\ProofMesh-Bench-725"))
+    parser.add_argument("--bench-root", type=Path, default=default_bench)
     parser.add_argument(
         "--out-lean",
         type=Path,
-        default=Path(r"E:\GDBH\GX-Math\parity-tools\Bench725CegisCerts.lean"),
+        default=default_tools / "Bench725CegisCerts.lean",
     )
     parser.add_argument(
         "--lean-bin",
         type=Path,
-        default=Path(r"E:\GDBH\lean-4.36.0-windows\bin\lean.exe"),
+        default=default_lean,
     )
     parser.add_argument("--verify-lean", action="store_true", help="Invoke lean.exe to kernel-check the emitted file.")
     args = parser.parse_args()

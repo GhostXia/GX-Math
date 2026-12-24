@@ -21,7 +21,7 @@ What it does:
        0 < c^T A_Z c   AND   2 * (c^T A_Z c) < c^T B_Z c
    (plus tighter rational threshold, e.g. 204/100).
 4. Emits a standalone, zero-dependency, zero-`sorry`, ZERO-AXIOM Lean 4.36.0 certificate
-   file (`E:/GDBH/GX-Math/parity-tools/MaynardRayleighCert.lean`) and optionally
+   file (`parity-tools/MaynardRayleighCert.lean`) and optionally
    kernel-checks it via `--verify-lean`.
 """
 
@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import os
 import subprocess
 import sys
 from collections import defaultdict
@@ -291,17 +292,19 @@ end ParityTools.MaynardRayleigh
 
 
 def main() -> int:
+    default_tools = Path(__file__).resolve().parents[1]
+    default_lean = Path(os.environ.get("LEAN_BIN", "lean"))
     parser = argparse.ArgumentParser(description="GX-Genesis Loop B: Maynard-Tao Rayleigh Certificate Compiler.")
     parser.add_argument("--k", type=int, default=5, help="Simplex dimension k (default: 5)")
     parser.add_argument(
         "--out-lean",
         type=Path,
-        default=Path(r"E:\GDBH\GX-Math\parity-tools\MaynardRayleighCert.lean"),
+        default=default_tools / "MaynardRayleighCert.lean",
     )
     parser.add_argument(
         "--lean-bin",
         type=Path,
-        default=Path(r"E:\GDBH\lean-4.36.0-windows\bin\lean.exe"),
+        default=default_lean,
     )
     parser.add_argument("--verify-lean", action="store_true")
     args = parser.parse_args()
