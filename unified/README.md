@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5](RamanujanTreeCRT.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -56,12 +56,21 @@ Elementary pure-Lean reduction toolkit for `ProofMesh :: qdz960_signed_collision
 3. **Fourth-Power Prefix-Tail Split (`fourth_pow_add_le`)**: $(a + b)^4 \le 8 a^4 + 8 b^4$ in pure `Int`.
 4. **Mersenne Order Lower Bound & Integer Rankin Tail (`ord_pow2_dvd_mersenne`, `no_small_order_above_bound`, `rankin_power_tail_bound`)**: $2^t \equiv 1 \pmod u \implies u \mid 2^t - 1$ and $u < 2^t$, plus $U^k \sum_{u \in S} w(u) \le \sum_{u \in S} u^k w(u)$, and zero-axiom `dyadic_reduction_demo`.
 
+## Card 5: Prime-Power $p$-adic Tree Variance, Collision Forcing & Ultrametric Obstruction ([RamanujanTreeCRT.lean](RamanujanTreeCRT.lean))
+
+Diagnosed by stress-testing `GrandUnificationMaster.lean` across 5 ProofMesh frontier domains (`p1095`, `p1103`, `p1055`, `p291`, `p1108`/`p365`), closing 3 universal structural gaps:
+1. **Prime-Power $p$-adic Tree Variance (`primePow_ramanujan_tree_variance` & `primePow_ramanujan_energy_nonneg`)**: upgrades Card 4 from prime $p$ to EVERY prime power $p^k$ ($k \ge 1$) via the fiber-wise variance identity
+   $$p \cdot E_{p^k}(w) = p^{k-1} \sum_{s < p^{k-1}} \sum_{a < p} \bigl(p W(p^k, s + a p^{k-1}) - W(p^{k-1}, s)\bigr)^2 \ge 0.$$
+2. **Mod-$d$ Cauchy–Schwarz Collision Forcing (`modEnergy_cauchy_schwarz_lower` & `modEnergy_pigeonhole_collision`)**: $(\sum w)^2 \le d \cdot \mathrm{modEnergy}(w, d)$, strictly forcing off-diagonal mod-$d$ collisions whenever $d < |A|$.
+3. **Ultrametric $m$-Powerful Additive Obstruction (`ultrametric_mPowerful_obstruction`)** (`[propext]` only): $p^j \mid a,\; p^{j+1} \nmid a,\; p^{j+1} \mid b \implies \neg\mathrm{IsMPowerful}\; m\; (a + b)$ for all $1 \le j < m$.
+
 ## Quick Verification
 
 ```bash
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
+lean unified/RamanujanTreeCRT.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```
