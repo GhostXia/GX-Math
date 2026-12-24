@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · **[True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean)** · [Suite Bundle V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · **[True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean)** · [Suite Bundle V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · **[Card 11 (Round 5 Poly Collapse & Barrier)](BandPolynomialAndParityBarrier.lean)** · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -143,10 +143,20 @@ Born from Mode-E1 Round 4 Collision (where `p = 3` exposed a `4,876x` cross-term
 3. **Prime-Power $p^k$ Reflection–Difference Domination (`primePow_reflected_le_diff_energy`)**:
    upgrades $|R_p| \le E_p$ to EVERY prime power $p^k$ (any $p \cdot M > 0$) via fiber-wise Cauchy–Schwarz, paired with zero-axiom witness `reflected_decomp_demo`.
 
+## Card 11: Band-Divisor Polynomial Collapse & Reflection-Symmetry Parity Barrier ([BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean))
+
+Distilled directly from Mode-E1 Round 5 collisions against the Parity Barrier:
+1. **Bounded Band-Divisor Theorem (`bandDivCount_le_three_of_rough_quartic`)**: for any $1 \le d_{\text{lo}}$, $d_{\text{hi}} \le d_{\text{lo}}^2$, and $d_{\text{lo}}$-rough positive integer $n < (d_{\text{lo}}+1)^4$, every divisor in $(d_{\text{lo}}, d_{\text{hi}}]$ is prime and unconditionally `0 ≤ bandDivCount d_lo d_hi n ≤ 3`;
+2. **Exact Cubic Identity & Pure-Quadratic Goldbach Criterion (`bandCompInd_cubic_poly_exact`, `bandCompInd_quadratic_upper_envelope`, `goldbach_pair_of_quadratic_band_margin`)**:
+   - exact cubic collapse $6\,\mathrm{ind} = 11b - 6b^2 + b^3$;
+   - pure-quadratic upper envelope $3\,\mathrm{ind} \le 4b - b^2$ (zero `min`, zero $b^3$): $\sum_{x \in S} ((4b(x)-b(x)^2) + (4b(N-x)-b(N-x)^2)) < 3|S| \implies \exists x \in S,\; \mathrm{IsPrime}\; x \land \mathrm{IsPrime}\; (N - x)$;
+3. **Reflection-Symmetry Parity-Blindness Tombstone (`reflection_symmetric_fiber_eq_diff_energy`, `conic_reflection_symmetric_parity_blind`)**: any reflection-symmetric even-$\Omega$ adversary achieves $B_{\text{cone}}(w_{\text{even}}) = E_{\text{cone}}(w_{\text{even}}) \ge 0$, sealing the Gap $\Delta_3$ blind-spot, paired with zero-axiom witness `round5_band_poly_and_barrier_demo`.
+
 ## Quick Verification
 
 ```bash
 lean unified/ArithmeticFiberEnergyTheorem.lean
+lean unified/BandPolynomialAndParityBarrier.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean

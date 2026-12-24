@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -143,10 +143,20 @@
 3. **素数幂 $p^k$ 反射—差集能量控制（`primePow_reflected_le_diff_energy`）**：
    将 $|R_p| \le E_p$ 经纤维 Cauchy–Schwarz 推广至**任意素数幂 $p^k$（任意 $p \cdot M > 0$）**，附零公理见证 `reflected_decomp_demo`。
 
+## 卡 11：带状除数多项式坍缩与反射对称奇偶盲区墓碑（[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)）
+
+由 Mode-E1 第 5 轮正面碰撞直接催生（无条件双定理 + 阴性墓碑）：
+1. **粗糙四次区间除数上界（`bandDivCount_le_three_of_rough_quartic`）**：对任意 $1 \le d_{\text{lo}}$、$d_{\text{hi}} \le d_{\text{lo}}^2$ 与 $d_{\text{lo}}$-粗糙正整数 $n < (d_{\text{lo}}+1)^4$，$(d_{\text{lo}}, d_{\text{hi}}]$ 内全部除数必为素数且 `0 ≤ bandDivCount d_lo d_hi n ≤ 3`；
+2. **精确三次多项式恒等式与纯二次哥德巴赫判据（`bandCompInd_cubic_poly_exact`、`bandCompInd_quadratic_upper_envelope`、`goldbach_pair_of_quadratic_band_margin`）**：
+   - 非线性指示函数精确坍缩为纯三次多项式：$6\,\mathrm{ind} = 11b - 6b^2 + b^3$；
+   - 纯二次上界包络 $3\,\mathrm{ind} \le 4b - b^2$ 无需 `min` 与 $b^3$，只要 $\sum_{x \in S} ((4b(x)-b(x)^2) + (4b(N-x)-b(N-x)^2)) < 3|S|$ 即无条件存在哥德巴赫素数对；
+3. **反射对称奇偶盲区墓碑（`reflection_symmetric_fiber_eq_diff_energy`、`conic_reflection_symmetric_parity_blind`）**：在反射对称粗糙集上，任意反射对称的偶 $\Omega$ 奇偶对手均精确达到 $B_{\text{cone}}(w_{\text{even}}) = E_{\text{cone}}(w_{\text{even}}) \ge 0$，永久封存「单靠 $B_{\text{cone}} > 0$ 破奇偶」的误区，附零公理见证 `round5_band_poly_and_barrier_demo`。
+
 ## 快速复核
 
 ```bash
 lean unified/ArithmeticFiberEnergyTheorem.lean
+lean unified/BandPolynomialAndParityBarrier.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean

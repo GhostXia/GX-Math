@@ -67,15 +67,17 @@ flowchart TD
 | **Round 1** | Multiplicative Liouville rank-1 PSD vs. additive Goldbach restriction | Unrestricted $Q_{\mathbf{1}}(\lambda) \ge 0$, yet Goldbach-restricted flips to `-1` at $M=7, N=50$ (Gap $\Delta_1$); $M=40$ unweighted blindness rescued by $\chi_4$ to `16` | **Card 8** [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) |
 | **Round 2** | Four-control triage (`global 1+λ`, `rough.15`, `rough.25`, `χ₃..χ₈`) | Reflection-Liouville & short-interval Fano variance both fail against `rough.25`; band-divisor `bdc(N^0.25, N^0.5)` crushes `rough.25` (`0.000` vs `+1.051`, zero decay) | **Card 9** [RoughBandSeparation.lean](RoughBandSeparation.lean) |
 | **Round 3** | Spectral anatomy of Frontier `Type-II (3,3)` 1,400× signed cancellation | Observed exact ratio $R_p(\tau_\mu, N)/E_p(\tau_\mu) \approx +1$ ($p \mid N$) and $-1/(p-1)$ ($p \nmid N$) | **Card 10A** [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) |
-| **Round 4** | Collision-testing orthogonal decomposition & composite domination | `p = 3 ∤ N` spiked to `4,876x`, refuting naive $|R_p - R_{\text{unif}}| \le E_\perp$ and exposing the exact linear cross-term $2 p D u_\perp(N \bmod p)$; composite domination held 100% | **Card 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **Card 5B** CRT reflected domination + **V4 Master** |
+| **Round 4** | Collision-testing orthogonal decomposition & composite domination | `p = 3 ∤ N` spiked to `4,876x`, refuting naive $|R_p - R_{\text{unif}}| \le E_\perp$ and exposing the exact linear cross-term $2 p D u_\perp(N \bmod p)$; composite domination held 100% | **Card 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **Card 5B** CRT reflected domination + **V4 Bundle** |
+| **Round 5** | Re-attacking Parity Barrier with True Master Theorem, cost-sharing dedup & Delsarte cone | Proved exact cubic collapse $6\,\mathrm{ind}=11b-6b^2+b^3$ & pure-quadratic envelope $4b-b^2$ (Gap $\Delta_2$); exposed reflection-symmetric even-$\Omega$ blindness in $B_{\text{cone}}$ (`0.7997`, Gap $\Delta_3$) | **Card 11** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) + [ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean) (Delsarte cone + dedup chain) |
 
 ---
 
-## 5. Complete 14-Module Verification Index
+## 5. Complete 15-Module Verification Index
 
 Every module below compiles standalone via `lean unified/<File>.lean` (zero dependencies, zero `sorry`, zero local path leaks):
 
-1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean) (True Grand Unified Master Theorem: Mother Theorem → 4 Corollaries + End-to-End Dual-Error Chains)**
+1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean) (True Grand Unified Master Theorem: Mother Theorem → 4 Corollaries + Delsarte Cone + End-to-End Dedup Chains)**
+2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) (Card 11: `bdc ≤ 3`, exact cubic collapse, pure-quadratic Goldbach criterion & reflection-symmetry parity barrier tombstone)**
 2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean) (Card 1)
 3. [RobustObservability.lean](RobustObservability.lean) (Cards 2+3)
 4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean) (Card 4)

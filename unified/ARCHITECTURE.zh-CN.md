@@ -67,15 +67,17 @@ flowchart TD
 | **第 1 轮** | 乘性 Liouville 秩-1 PSD 撞哥德巴赫加性限制 | 无限制 $Q_{\mathbf{1}}(\lambda) \ge 0$；加性限制下 $M=7,N=50$ 翻负为 `-1`（缺口 $\Delta_1$）；$M=40$ 无权盲区可被 $\chi_4$ 破盲至 `16` | **卡 8** [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) |
 | **第 2 轮** | 四重对照组（含 `rough.25` 粗糙偶 $\Omega$）筛选真奇偶信号 | 反射 Liouville 与短区间 Fano 方差均败给 `rough.25`；带状除数 `bdc(N^0.25, N^0.5)` 以 `0.000` vs `+1.051` 彻底击穿 `rough.25` | **卡 9** [RoughBandSeparation.lean](RoughBandSeparation.lean) |
 | **第 3 轮** | 解剖前沿 `Type-II (3,3)` 四元卷积 1,400× 对消 | 实测 $R_p(\tau_\mu, N)/E_p(\tau_\mu)$ 精确呈现 `+1`（$p\mid N$）与 `-1/(p-1)`（$p\nmid N$）奇异级数比值律 | **卡 10A** [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) |
-| **第 4 轮** | 实测碰撞正交分解猜想与合数模控制 | $p=3 \nmid N$ 处捕获 `4,876×` 峰值，精准证伪朴素界并挖出精确交叉项 $2 p D u_\perp(N\bmod p)$；合数模控制 100% 成立 | **卡 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **卡 5B** CRT 反射控制 + **V4 总入口** |
+| **第 4 轮** | 实测碰撞正交分解猜想与合数模控制 | $p=3 \nmid N$ 处捕获 `4,876×` 峰值，精准证伪朴素界并挖出精确交叉项 $2 p D u_\perp(N\bmod p)$；合数模控制 100% 成立 | **卡 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **卡 5B** CRT 反射控制 + **V4 总汇** |
+| **第 5 轮** | 新真·大定理 + 去重分摊 + Delsarte 多模锥正面再撞奇偶性障碍 | 发现 `bdc ≤ 3` 精确三次坍缩 $6\,\mathrm{ind}=11b-6b^2+b^3$ 与纯二次包络 $4b-b^2$（缺口 $\Delta_2$）；同时捕获反射对称集上偶 $\Omega$ 对手在 $B_{\text{cone}}$ 达 `0.7997` 的盲区（缺口 $\Delta_3$） | **卡 11** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) + [ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（Delsarte 锥 + 去重单链） |
 
 ---
 
-## 五、全套 14 个模块核验清单
+## 五、全套 15 个模块核验清单
 
-全部 14 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 15 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
-1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + 抗双误差端到端单链贯通）**
+1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
+2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
 2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
 3. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
 4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
