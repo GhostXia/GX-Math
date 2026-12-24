@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean)
+[English](README.md) · 简体中文 · [总定理合成入口](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -48,6 +48,14 @@
 3. **严格正性与非对角碰撞存活（`dual_error_ramanujan_strict_pos_and_offdiag`）**：
    只要 $2 E_p(l) < E_p(w_{\mathrm{obs}})$，即无条件推出 $0 < E_p(w_{\mathrm{true}})$ 与 $-\mathrm{Diag}_p(w_{\mathrm{true}}) < \mathrm{OffDiag}_p(w_{\mathrm{true}})$。
 
+## 二进与乘法阶初等归约工具（[DyadicOrderReduction.lean](DyadicOrderReduction.lean)）
+
+面向 `ProofMesh :: qdz960_signed_collisions` 的三段初等归约纯 Lean 形式化：
+1. **二进—奇数唯一分解与周期移位（`dyadic_odd_factorization`、`pow2_mod_odd_periodic`、`pow2_shift_mod_dyadic`）**：将 $q = 2^v u$（$u$ 奇）分解，证明 $2^{r+kt} \equiv 2^r \pmod u$ 并将 $j \ge v$ 的尾段精确化归到奇模 $u$；
+2. **大 $2$-幂部截尾控制（`large_dyadic_geom_bound`、`large_dyadic_L4_domination`）**：精确去分母几何级数界与 $20 L \le P,\; P^2 < 2^{v_0} \implies 400 L^4 < 2^{v_0} L^2$；
+3. **四次幂前缀—尾段拆分（`fourth_pow_add_le`）**：纯 `Int` 恒等式证明 $(a + b)^4 \le 8 a^4 + 8 b^4$；
+4. **Mersenne 阶下界与整数 Rankin 尾界（`ord_pow2_dvd_mersenne`、`no_small_order_above_bound`、`rankin_power_tail_bound`）**：$2^t \equiv 1 \pmod u \implies u \mid 2^t - 1$ 且 $u < 2^t$，配合一般整数 Rankin 尾界 $U^k \sum_{u \in S} w(u) \le \sum_{u \in S} u^k w(u)$ 及零公理内核见证 `dyadic_reduction_demo`。
+
 ## 快速复核
 
 ```bash
@@ -55,4 +63,5 @@ lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
 lean unified/GrandUnificationMaster.lean
+lean unified/DyadicOrderReduction.lean
 ```

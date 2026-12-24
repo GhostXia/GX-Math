@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -48,6 +48,14 @@ Unifies all four cards into one standalone entry point (`gx_grand_unification_ma
 3. **Strict Positivity & Off-Diagonal Survival (`dual_error_ramanujan_strict_pos_and_offdiag`)**:
    if $2 E_p(l) < E_p(w_{\mathrm{obs}})$, then $0 < E_p(w_{\mathrm{true}})$ and $-\mathrm{Diag}_p(w_{\mathrm{true}}) < \mathrm{OffDiag}_p(w_{\mathrm{true}})$.
 
+## Dyadic-Order Reduction Toolkit ([DyadicOrderReduction.lean](DyadicOrderReduction.lean))
+
+Elementary pure-Lean reduction toolkit for `ProofMesh :: qdz960_signed_collisions`:
+1. **Dyadic-Odd Factorization & Periodic Shift (`dyadic_odd_factorization`, `pow2_mod_odd_periodic`, `pow2_shift_mod_dyadic`)**: factors $q = 2^v u$ ($u$ odd), proves $2^{r+kt} \equiv 2^r \pmod u$, and reduces $2^j \bmod (2^v u)$ for $j \ge v$.
+2. **Large $2$-Adic Tail Domination (`large_dyadic_geom_bound`, `large_dyadic_L4_domination`)**: cleared-denominator geometric bound + $20 L \le P,\; P^2 < 2^{v_0} \implies 400 L^4 < 2^{v_0} L^2$.
+3. **Fourth-Power Prefix-Tail Split (`fourth_pow_add_le`)**: $(a + b)^4 \le 8 a^4 + 8 b^4$ in pure `Int`.
+4. **Mersenne Order Lower Bound & Integer Rankin Tail (`ord_pow2_dvd_mersenne`, `no_small_order_above_bound`, `rankin_power_tail_bound`)**: $2^t \equiv 1 \pmod u \implies u \mid 2^t - 1$ and $u < 2^t$, plus $U^k \sum_{u \in S} w(u) \le \sum_{u \in S} u^k w(u)$, and zero-axiom `dyadic_reduction_demo`.
+
 ## Quick Verification
 
 ```bash
@@ -55,4 +63,5 @@ lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
 lean unified/GrandUnificationMaster.lean
+lean unified/DyadicOrderReduction.lean
 ```
