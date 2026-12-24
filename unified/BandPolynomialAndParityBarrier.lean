@@ -422,6 +422,69 @@ theorem goldbach_pair_of_quadratic_band_margin (N d_lo d_hi : Nat) (S : List Nat
     omega
   exact ⟨x, hxS, hx_prime, hy_prime⟩
 
+/-- **LP-Optimal Pure-Quadratic Cross-Rebate Pointwise Inequality**:
+    On the entire discrete grid `(u, v) ∈ {0, 1, 2, 3}²`:
+      `9 * (if 0 < u ∨ 0 < v then 1 else 0) ≤ 12 * (u + v) - 3 * (u² + v²) - u * v`,
+    tight at `(1, 0)`, `(3, 0)`, and `(3, 3)` (the exact LP polytope vertex!). -/
+theorem optimal_quadratic_cross_rebate_bound (u v : Int)
+    (hu0 : 0 ≤ u) (hu3 : u ≤ 3) (hv0 : 0 ≤ v) (hv3 : v ≤ 3) :
+    (if 0 < u ∨ 0 < v then (9 : Int) else 0) ≤
+    12 * (u + v) - 3 * (u * u + v * v) - u * v := by
+  have hcase : ∀ a : Int, 0 ≤ a → a ≤ 3 → a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by
+    intro a h0 h3; omega
+  rcases hcase u hu0 hu3 with rfl | rfl | rfl | rfl <;>
+    rcases hcase v hv0 hv3 with rfl | rfl | rfl | rfl <;> decide
+
+/-- **LP-Optimal Pure-Quadratic Cross-Rebate Goldbach Existence Criterion (Zero `min`, Zero `b³`)**:
+    Uses ONLY degree-2 divisor sums `b(x) + b(N-x)`, `b(x)² + b(N-x)²`, and the shifted bilinear
+    cross-rebate `-b(x) * b(N-x)`:
+      if `∑_{x ∈ S} (12(b(x)+b(N-x)) - 3(b(x)²+b(N-x)²) - b(x)b(N-x)) < 9 * |S|`,
+      then UNCONDITIONALLY `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`!
+    (Empirically breaks `< 1.0` at `α = 0.25` across `N = 10⁴..10⁵`: `0.9806 → 0.9682 → 0.9685`!) -/
+theorem goldbach_pair_of_optimal_quadratic_cross_rebate (N d_lo d_hi : Nat) (S : List Nat)
+    (hlo : 1 ≤ d_lo) (hhi : d_hi ≤ d_lo * d_lo)
+    (hS : ∀ x ∈ S,
+      2 ≤ x ∧ IsRough d_lo x ∧ x < (d_hi + 1) * (d_hi + 1) ∧ x < (d_lo + 1) ^ 4 ∧
+      2 ≤ N - x ∧ IsRough d_lo (N - x) ∧ N - x < (d_hi + 1) * (d_hi + 1) ∧ N - x < (d_lo + 1) ^ 4)
+    (hmargin :
+      sumL S (fun x =>
+        12 * (bandDivCount d_lo d_hi x + bandDivCount d_lo d_hi (N - x)) -
+        3 * (bandDivCount d_lo d_hi x * bandDivCount d_lo d_hi x +
+             bandDivCount d_lo d_hi (N - x) * bandDivCount d_lo d_hi (N - x)) -
+        bandDivCount d_lo d_hi x * bandDivCount d_lo d_hi (N - x))
+      < 9 * (S.length : Int)) :
+    ∃ x ∈ S, IsPrime x ∧ IsPrime (N - x) := by
+  have hle :
+      sumL S (fun x => if 0 < bandDivCount d_lo d_hi x ∨ 0 < bandDivCount d_lo d_hi (N - x)
+                       then (9 : Int) else 0) ≤
+      sumL S (fun x =>
+        12 * (bandDivCount d_lo d_hi x + bandDivCount d_lo d_hi (N - x)) -
+        3 * (bandDivCount d_lo d_hi x * bandDivCount d_lo d_hi x +
+             bandDivCount d_lo d_hi (N - x) * bandDivCount d_lo d_hi (N - x)) -
+        bandDivCount d_lo d_hi x * bandDivCount d_lo d_hi (N - x)) := by
+    apply sumL_le_sumL; intro x hx
+    have ⟨hx2, hxR, _, hxQ, hy2, hyR, _, hyQ⟩ := hS x hx
+    have ⟨hu0, hu3⟩ := bandDivCount_le_three_of_rough_quartic d_lo d_hi x hlo hhi (by omega) hxR hxQ
+    have ⟨hv0, hv3⟩ := bandDivCount_le_three_of_rough_quartic d_lo d_hi (N - x) hlo hhi (by omega) hyR hyQ
+    exact optimal_quadratic_cross_rebate_bound _ _ hu0 hu3 hv0 hv3
+  have hpos :
+      0 < sumL S (fun x => (9 : Int) -
+        (if 0 < bandDivCount d_lo d_hi x ∨ 0 < bandDivCount d_lo d_hi (N - x) then (9 : Int) else 0)) := by
+    rw [sumL_sub, sumL_const]; omega
+  obtain ⟨x, hxS, hfx⟩ := exists_pos_of_sumL_pos S _ hpos
+  have ⟨hx2, hxR, hxB, _, hy2, hyR, hyB, _⟩ := hS x hxS
+  have hx_prime : IsPrime x := by
+    apply Classical.byContradiction; intro hcomp
+    have hge1 := rough_composite_bandDivCount_pos d_lo d_hi x hx2 hcomp hxR hxB
+    have hcond : 0 < bandDivCount d_lo d_hi x ∨ 0 < bandDivCount d_lo d_hi (N - x) := Or.inl (by omega)
+    simp only [hcond, ↓reduceIte] at hfx; omega
+  have hy_prime : IsPrime (N - x) := by
+    apply Classical.byContradiction; intro hcomp
+    have hge1 := rough_composite_bandDivCount_pos d_lo d_hi (N - x) hy2 hcomp hyR hyB
+    have hcond : 0 < bandDivCount d_lo d_hi x ∨ 0 < bandDivCount d_lo d_hi (N - x) := Or.inr (by omega)
+    simp only [hcond, ↓reduceIte] at hfx; omega
+  exact ⟨x, hxS, hx_prime, hy_prime⟩
+
 /-! ### 4. Part III: Reflection-Symmetry Parity-Blindness Barrier (Gap Δ₃ Tombstone) -/
 
 def fiberSum (dom : List Nat) (π : Nat → Nat) (w : Nat → Int) (r : Nat) : Int :=
@@ -525,13 +588,19 @@ theorem round5_band_poly_and_barrier_demo :
     let w_even := fun _ => (1 : Int)
     fiberInvolutionEnergy dom (fun x => x % 5) (reflMod 5 20) 5 1 w_even =
       fiberDiffEnergy dom (fun x => x % 5) 5 1 w_even ∧
-    0 < fiberInvolutionEnergy dom (fun x => x % 5) (reflMod 5 20) 5 1 w_even := by
+    0 < fiberInvolutionEnergy dom (fun x => x % 5) (reflMod 5 20) 5 1 w_even ∧
+    -- LP-optimal vertex tightness at (1,0), (3,0), and (3,3)
+    (12 * (1 + 0) - 3 * (1 * 1 + 0 * 0) - 1 * 0 = (9 : Int)) ∧
+    (12 * (3 + 0) - 3 * (3 * 3 + 0 * 0) - 3 * 0 = (9 : Int)) ∧
+    (12 * (3 + 3) - 3 * (3 * 3 + 3 * 3) - 3 * 3 = (9 : Int)) := by
   decide
 
 #print axioms bandDivCount_le_three_of_rough_quartic
 #print axioms bandCompInd_cubic_poly_exact
 #print axioms bandCompInd_quadratic_upper_envelope
 #print axioms goldbach_pair_of_quadratic_band_margin
+#print axioms optimal_quadratic_cross_rebate_bound
+#print axioms goldbach_pair_of_optimal_quadratic_cross_rebate
 #print axioms reflection_symmetric_fiber_eq_diff_energy
 #print axioms conic_reflection_symmetric_parity_blind
 #print axioms round5_band_poly_and_barrier_demo

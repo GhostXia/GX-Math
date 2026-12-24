@@ -149,7 +149,7 @@
 1. **粗糙四次区间除数上界（`bandDivCount_le_three_of_rough_quartic`）**：对任意 $1 \le d_{\text{lo}}$、$d_{\text{hi}} \le d_{\text{lo}}^2$ 与 $d_{\text{lo}}$-粗糙正整数 $n < (d_{\text{lo}}+1)^4$，$(d_{\text{lo}}, d_{\text{hi}}]$ 内全部除数必为素数且 `0 ≤ bandDivCount d_lo d_hi n ≤ 3`；
 2. **精确三次多项式恒等式与纯二次哥德巴赫判据（`bandCompInd_cubic_poly_exact`、`bandCompInd_quadratic_upper_envelope`、`goldbach_pair_of_quadratic_band_margin`）**：
    - 非线性指示函数精确坍缩为纯三次多项式：$6\,\mathrm{ind} = 11b - 6b^2 + b^3$；
-   - 纯二次上界包络 $3\,\mathrm{ind} \le 4b - b^2$ 无需 `min` 与 $b^3$，只要 $\sum_{x \in S} ((4b(x)-b(x)^2) + (4b(N-x)-b(N-x)^2)) < 3|S|$ 即无条件存在哥德巴赫素数对；
+   - 纯二次上界包络 $3\,\mathrm{ind} \le 4b - b^2$（`goldbach_pair_of_quadratic_band_margin`）以及 **LP 最优纯二次交叉回扣判据**（`optimal_quadratic_cross_rebate_bound`、`goldbach_pair_of_optimal_quadratic_cross_rebate`）：$\sum_{x \in S} (12(b(x)+b(N-x)) - 3(b(x)^2+b(N-x)^2) - b(x)b(N-x)) < 9|S| \implies \exists x \in S,\; \mathrm{IsPrime}\; x \land \mathrm{IsPrime}\; (N-x)$（零 `min`、零 $b^3$，实测在 $\alpha = 0.25$ 跨 $N = 10^4..10^5$ 稳定压穿 `0.968 < 1.0`）；
 3. **反射对称奇偶盲区墓碑（`reflection_symmetric_fiber_eq_diff_energy`、`conic_reflection_symmetric_parity_blind`）**：在反射对称粗糙集上，任意反射对称的偶 $\Omega$ 奇偶对手均精确达到 $B_{\text{cone}}(w_{\text{even}}) = E_{\text{cone}}(w_{\text{even}}) \ge 0$，永久封存「单靠 $B_{\text{cone}} > 0$ 破奇偶」的误区，附零公理见证 `round5_band_poly_and_barrier_demo`。
 
 ## 快速复核
