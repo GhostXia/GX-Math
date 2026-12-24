@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Card 1: Exact Dynamics & Valuation Rigidity](UnifiedObservabilityDynamics.lean) · [Cards 2+3: Dual-Error Robust Observability](RobustObservability.lean)
+English · [简体中文](README.zh-CN.md) · [Card 1: Exact Dynamics & Valuation Rigidity](UnifiedObservabilityDynamics.lean) · [Cards 2+3: Dual-Error Robust Observability](RobustObservability.lean) · [Card 4: Ramanujan Additive Energy](RamanujanAdditiveEnergy.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -26,9 +26,23 @@ Upgrades Card 1's exact zero-noise rigidity to quantitative robustness under sim
 2. **Short-Box Periodic Cancellation (`box_periodic_cancellation_bound`)**: for any $q$-periodic bounded kernel $P$, proves $\bigl|\sum_{i<H} P(n_0+i) - \lfloor H/q \rfloor S\bigr| \le B (H \bmod q)$;
 3. **Dual-Error $2k$-th Moment Exceptional-Set Bound (`robust_dual_error_exceptional_bound`)**: proves arbitrarily large kernel noise $G$ has zero effect on the $2k$-th moment exceptional set once annihilated by the projection.
 
+## Card 4: Additive-Multiplicative Ramanujan Energy ([RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean))
+
+Closes the additive-multiplicative coupling gap in pure integer arithmetic (zero complex exponentials, zero Mathlib):
+1. **Residue-Class $L^2$ Energy Identity (`modEnergy_eq_resClass_sq_sum`)** (`[propext, Quot.sound]`):
+   $$\sum_{x,y \in A} \mathbf{1}_{d \mid (x - y)} = \sum_{r < d} A(d, r)^2.$$
+2. **Exact Integer Ramanujan Additive-Energy Identity (`ramanujan_additive_energy_identity`)** (`[propext, Quot.sound]`):
+   $$\sum_{x,y \in A} c_q(x - y) = \sum_{d \mid q} d\,\mu(q / d) \sum_{r < d} A(d, r)^2.$$
+3. **Prime-Modulus Variance & Unconditional Non-Negativity (`ramanujan_energy_prime_eq` & `ramanujan_energy_prime_nonneg`)**:
+   For any prime $p$, proves $\sum_{x,y \in A} c_p(x-y) = p \sum_{r<p} A(p,r)^2 - |A|^2 \ge 0$ (Cauchy–Schwarz / variance positivity in pure `Int`).
+4. **Off-Diagonal Signed-Collision Split (`ramanujan_offdiag_collision_split`)** (`[propext, Quot.sound]`):
+   $$\sum_{x,y \in A} c_q(x - y) = \phi(q)\,|A| + \sum_{\substack{x,y \in A \\ x \ne y}} c_q(x - y),$$
+   explaining the exact cancellation mechanism behind signed Ramanujan collision sums, paired with a zero-axiom kernel computation witness `ramanujan_energy_binary_demo` on $\{2^i + 2^j\}$ (`E_3 = 8`, `E_5 = 4`, `E_7 = 8`).
+
 ## Quick Verification
 
 ```bash
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
+lean unified/RamanujanAdditiveEnergy.lean
 ```

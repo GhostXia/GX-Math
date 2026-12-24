@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [卡 1：精确动力与赋值刚性](UnifiedObservabilityDynamics.lean) · [卡 2+3：双误差稳健可观测性](RobustObservability.lean)
+[English](README.md) · 简体中文 · [卡 1：精确动力与赋值刚性](UnifiedObservabilityDynamics.lean) · [卡 2+3：双误差稳健可观测性](RobustObservability.lean) · [卡 4：加性—乘性 Ramanujan 能量](RamanujanAdditiveEnergy.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -26,9 +26,23 @@
 2. **短箱子周期对消与余项剥离（`box_periodic_cancellation_bound`）**：对任意 $q$-周期有界核 $P$，证明 $\bigl|\sum_{i<H} P(n_0+i) - \lfloor H/q \rfloor S\bigr| \le B (H \bmod q)$；
 3. **抗双误差的筛权 $2k$-阶矩例外集界（`robust_dual_error_exceptional_bound`）**：当投影消去盲区误差 $G$ 后，任意大的 $G$ 对例外集筛权零影响，仅受 $L$ 的 $2k$-阶矩控制。
 
+## 卡 4：加性—乘性 Ramanujan 能量定理（[RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)）
+
+以纯整数算术补齐加性碰撞与乘性 Ramanujan 谱之间的精确耦合（零复指数、零 Mathlib）：
+1. **同余能量与剩余类 $L^2$ 平方和恒等式（`modEnergy_eq_resClass_sq_sum`）**（仅 `[propext, Quot.sound]`）：
+   $$\sum_{x,y \in A} \mathbf{1}_{d \mid (x - y)} = \sum_{r < d} A(d, r)^2。$$
+2. **精确整数 Ramanujan 加性能量恒等式（`ramanujan_additive_energy_identity`）**（仅 `[propext, Quot.sound]`）：
+   $$\sum_{x,y \in A} c_q(x - y) = \sum_{d \mid q} d\,\mu(q / d) \sum_{r < d} A(d, r)^2。$$
+3. **素数模方差恒等式与无条件非负性（`ramanujan_energy_prime_eq` & `ramanujan_energy_prime_nonneg`）**：
+   对任意素数 $p$，证明 $\sum_{x,y \in A} c_p(x-y) = p \sum_{r<p} A(p,r)^2 - |A|^2 \ge 0$（纯 `Int` 柯西–施瓦茨方差非负性）。
+4. **对角—非对角带符号碰撞拆分（`ramanujan_offdiag_collision_split`）**（仅 `[propext, Quot.sound]`）：
+   $$\sum_{x,y \in A} c_q(x - y) = \phi(q)\,|A| + \sum_{\substack{x,y \in A \\ x \ne y}} c_q(x - y)，$$
+   精确刻画带符号 Ramanujan 碰撞对消机制，并附带零公理内核计算见证 `ramanujan_energy_binary_demo`（二幂和集合 $\{2^i + 2^j\}$ 上精确计算 $E_3 = 8, E_5 = 4, E_7 = 8$）。
+
 ## 快速复核
 
 ```bash
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
+lean unified/RamanujanAdditiveEnergy.lean
 ```
