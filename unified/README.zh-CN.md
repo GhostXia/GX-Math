@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口 V3](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10](ReflectedRamanujanEnergy.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [总定理合成入口 V3](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -122,6 +122,16 @@
 3. **单位均匀奇异级数精确比值律（`reflected_energy_unit_uniform_law`）**：
    当所有非零剩余类权相等 $W(p, r) = U$（$\Delta = W(p, 0) - U$）时，精确证明 $E_p = (p-1)\Delta^2$，$p \mid N$ 时 $R_p = +E_p$，$p \nmid N$ 时 $(p-1) R_p = -E_p$，附零公理见证 `reflected_ramanujan_demo`。
 
+## 卡 10B：反射能量精确交叉项分解与素数幂 $p^k$ 反射控制（[ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)）
+
+由 Mode-E1 第 4 轮实测碰撞直接催生（在 $p=3 \nmid N$ 处捕获到 `4,876×` 交叉项，证伪了朴素的 $|R_p - R_{\text{unif}}| \le E_\perp$）：
+1. **差集能量勾股正交性（`diff_energy_pythagorean`）**：$(p-1)^2 E_p = (p-1) D^2 + p \sum_{r<p} u_\perp(r)^2$（差集能量中精确零交叉项）；
+2. **反射能量精确正交 + 交叉项分解（`reflected_energy_exact_decomp`）**：
+   - $p \mid N$：$(p-1)^2 R_p = (p-1) D^2 + R_\perp$（零交叉项）；
+   - $p \nmid N$：$(p-1)^2 R_p = -D^2 + 2 p D\,u_\perp(N \bmod p) + R_\perp$（精确刻画线性交叉项！）；
+3. **素数幂 $p^k$ 反射—差集能量控制（`primePow_reflected_le_diff_energy`）**：
+   将 $|R_p| \le E_p$ 经纤维 Cauchy–Schwarz 推广至**任意素数幂 $p^k$（任意 $p \cdot M > 0$）**，附零公理见证 `reflected_decomp_demo`。
+
 ## 快速复核
 
 ```bash
@@ -135,6 +145,7 @@ lean unified/DualValuationDynamics.lean
 lean unified/ParityBarrierSpiral.lean
 lean unified/RoughBandSeparation.lean
 lean unified/ReflectedRamanujanEnergy.lean
+lean unified/ReflectedEnergyDecomposition.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```

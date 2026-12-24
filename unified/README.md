@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis V3](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10](ReflectedRamanujanEnergy.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis V3](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -122,6 +122,16 @@ Distilled from Mode-E1 Round 3 spectral anatomy of the Frontier Type-II `(3,3)` 
 3. **Exact Unit-Uniform Singular-Series Ratio Law (`reflected_energy_unit_uniform_law`)**:
    when $W(p, r) = U$ on all units $0 < r < p$ ($\Delta = W(p, 0) - U$), proves $E_p = (p-1)\Delta^2$, $R_p = +E_p$ ($p \mid N$), and $(p-1) R_p = -E_p$ ($p \nmid N$), paired with zero-axiom witness `reflected_ramanujan_demo`.
 
+## Card 10B: Exact Cross-Term Reflection Decomposition & Prime-Power Domination ([ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean))
+
+Born from Mode-E1 Round 4 Collision (where `p = 3` exposed a `4,876x` cross-term for `p ∤ N`, refuting naive `|R_p - R_unif| ≤ E_perp`):
+1. **Pythagorean Orthogonality (`diff_energy_pythagorean`)**: $(p-1)^2 E_p = (p-1) D^2 + p \sum_{r<p} u_\perp(r)^2$ (exact zero cross-term in difference energy).
+2. **Exact Reflection + Cross-Term Decomposition (`reflected_energy_exact_decomp`)**:
+   - $p \mid N$: $(p-1)^2 R_p = (p-1) D^2 + R_\perp$ (zero cross-term);
+   - $p \nmid N$: $(p-1)^2 R_p = -D^2 + 2 p D\,u_\perp(N \bmod p) + R_\perp$ (exact linear cross-term!).
+3. **Prime-Power $p^k$ Reflection–Difference Domination (`primePow_reflected_le_diff_energy`)**:
+   upgrades $|R_p| \le E_p$ to EVERY prime power $p^k$ (any $p \cdot M > 0$) via fiber-wise Cauchy–Schwarz, paired with zero-axiom witness `reflected_decomp_demo`.
+
 ## Quick Verification
 
 ```bash
@@ -135,6 +145,7 @@ lean unified/DualValuationDynamics.lean
 lean unified/ParityBarrierSpiral.lean
 lean unified/RoughBandSeparation.lean
 lean unified/ReflectedRamanujanEnergy.lean
+lean unified/ReflectedEnergyDecomposition.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```
