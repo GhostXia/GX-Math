@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Main Lean Module](UnifiedObservabilityDynamics.lean)
+English · [简体中文](README.zh-CN.md) · [Card 1: Exact Dynamics & Valuation Rigidity](UnifiedObservabilityDynamics.lean) · [Cards 2+3: Dual-Error Robust Observability](RobustObservability.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -19,8 +19,16 @@ This top-level directory fuses all three independent research lines of `GX-Math`
    Proves $\tau(n) \le m^{\omega(n)}$ for every $m$-free $n$ ($m \ge 2$), locking orbit length $k$, multiplicity cap $m - 1$, and distinct prime-factor count $\omega(x_k)$ into:
    $$\tau(x_0) + k \le \tau(x_k) \le m^{\omega(x_k)}.$$
 
+## Cards 2 & 3: Dual-Error Robust Observability ([RobustObservability.lean](RobustObservability.lean))
+
+Upgrades Card 1's exact zero-noise rigidity to quantitative robustness under simultaneous dual perturbations $Y = Z + G + L$ ($G \in \ker \mathcal{O}$ arbitrarily large divisibility/kernel noise; $L$ bounded in $L^2$):
+1. **Quantitative Dual-Error Separation (`robust_dual_error_separation` & `robust_dual_error_pos`)**: for any dual witness $y$ with $\langle y, G \rangle = 0$ and $\|y\|_2^2 E^2 < (\langle y, Y \rangle - M)^2$, proves $M < \langle y, Z \rangle$ unconditionally;
+2. **Short-Box Periodic Cancellation (`box_periodic_cancellation_bound`)**: for any $q$-periodic bounded kernel $P$, proves $\bigl|\sum_{i<H} P(n_0+i) - \lfloor H/q \rfloor S\bigr| \le B (H \bmod q)$;
+3. **Dual-Error $2k$-th Moment Exceptional-Set Bound (`robust_dual_error_exceptional_bound`)**: proves arbitrarily large kernel noise $G$ has zero effect on the $2k$-th moment exceptional set once annihilated by the projection.
+
 ## Quick Verification
 
 ```bash
 lean unified/UnifiedObservabilityDynamics.lean
+lean unified/RobustObservability.lean
 ```

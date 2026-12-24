@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [主定理源码](UnifiedObservabilityDynamics.lean)
+[English](README.md) · 简体中文 · [卡 1：精确动力与赋值刚性](UnifiedObservabilityDynamics.lean) · [卡 2+3：双误差稳健可观测性](RobustObservability.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -19,8 +19,16 @@
    对任意 $m \ge 2$ 与任意 $m$-无幂终值 $x_k$，无条件证明 $\tau(n) \le m^{\omega(n)}$，从而把轨道长度 $k$、重数上限 $m-1$ 与不同素因子数 $\omega(x_k)$ 锁死为统一不等式：
    $$\tau(x_0) + k \le \tau(x_k) \le m^{\omega(x_k)}。$$
 
+## 卡 2 + 卡 3：双误差稳健可观测性主定理（[RobustObservability.lean](RobustObservability.lean)）
+
+将卡 1 的零噪声精确刚性升级为**抗双重扰动 $Y = Z + G + L$ 的定量稳健理论**（$G \in \ker \mathcal{O}$ 为任意大整除盲区误差，$L$ 为 $L^2$ 能量误差）：
+1. **双误差稳健分离下界（`robust_dual_error_separation` & `robust_dual_error_pos`）**：对任意正交于盲区核的对偶见证 $y$（$\langle y, G \rangle = 0$），只要 $\|y\|_2^2 E^2 < (\langle y, Y \rangle - M)^2$，则无条件保证 $M < \langle y, Z \rangle$；
+2. **短箱子周期对消与余项剥离（`box_periodic_cancellation_bound`）**：对任意 $q$-周期有界核 $P$，证明 $\bigl|\sum_{i<H} P(n_0+i) - \lfloor H/q \rfloor S\bigr| \le B (H \bmod q)$；
+3. **抗双误差的筛权 $2k$-阶矩例外集界（`robust_dual_error_exceptional_bound`）**：当投影消去盲区误差 $G$ 后，任意大的 $G$ 对例外集筛权零影响，仅受 $L$ 的 $2k$-阶矩控制。
+
 ## 快速复核
 
 ```bash
 lean unified/UnifiedObservabilityDynamics.lean
+lean unified/RobustObservability.lean
 ```
