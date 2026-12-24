@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis V2](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis V2](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -92,6 +92,18 @@ Diagnosed by Round 3 stress-testing on `L-erdos-p291` and `L-erdos-p1055`, suppl
 2. **Descending Shift-Factor Height Contraction (`descending_shift_factor_exp_bound`, `descending_mixed_gain_bound`, `odd_prime_shift_factor_step`)** (`[propext, Quot.sound]`):
    Along any descending chain $2 x_{t+1} \le x_t + 1$ with $s$ accelerated steps $4 x_{t+1} \le x_t + 1$, proves $2^{r+s}(x_r - 1) + 1 \le x_0$, paired with zero-axiom witness `dual_valuation_dynamics_demo`.
 
+## Card 8: Mode-E1 Spiral Siege on the Parity Barrier ([ParityBarrierSpiral.lean](ParityBarrierSpiral.lean))
+
+Built under `GX-Genesis §6.5` (Target-Anchored Spiral Siege) and absorbing the one-sided minor-arc formulation of `L-goldbach-frontier-type2-b3-b3-parity`:
+1. **Multiplicative Parity Rank-1 PSD & Character-Twist Separation (`mult_parity_bilinear_psd`, `mult_parity_separation_iff`)**:
+   $\sum_{a,b} c(a)c(b)\chi(ab)\lambda(ab) = (\sum_a c(a)\chi(a)\lambda(a))^2 \ge 0$, separating $w^-$ from $w^+$ iff $\langle c\chi, \lambda \rangle \ne 0$.
+2. **Type-I Multiplicative Parity Blindness (`typeI_parity_blind_of_zero_sum`)** (`[propext]`): $\sum_m \lambda(m) = 0 \implies \forall d,\; \sum_m \lambda(dm) = 0$.
+3. **One-Sided Additive Parity Survival (`onesided_additive_parity_survival`)**:
+   when $S_{\text{odd}} = S_{\text{main}} + S_{\text{ker}} + J_{\text{deep}}$ with $S_{\text{ker}} = 0$, one-sided $-E_{\text{neg}} \le J_{\text{deep}}$, and $E_{\text{neg}} < S_{\text{main}}$, unconditionally forces `∃ x ∈ dom, 0 < w_odd x`.
+4. **Zero-Axiom Round-1 Kernel Witnesses (`parity_spiral_round1_certs`)**:
+   - Character-twist rescue at $M = 40$: $\sum_{a=1}^{40} \lambda(a) = 0$ (unweighted blind), yet $Q^{\chi_4}(\lambda) = 16 > 0$;
+   - Gap $\Delta_1$ additive sign-flip tombstone at $M = 7, N = 50$: $Q_{\text{full}}(\lambda) = 1 > 0$, yet Goldbach-restricted $Q_{\text{gold}}(\lambda) = -1 < 0$.
+
 ## Quick Verification
 
 ```bash
@@ -102,6 +114,7 @@ lean unified/RamanujanTreeCRT.lean
 lean unified/RamanujanTensorFactorization.lean
 lean unified/ConvolutionAutocorrelation.lean
 lean unified/DualValuationDynamics.lean
+lean unified/ParityBarrierSpiral.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```

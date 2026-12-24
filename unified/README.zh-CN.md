@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口 V2](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [总定理合成入口 V2](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -92,6 +92,18 @@
 2. **下降移位因子指数收缩（`descending_shift_factor_exp_bound`、`descending_mixed_gain_bound`、`odd_prime_shift_factor_step`）**（仅 `[propext, Quot.sound]`）：
    沿任意 $2 x_{t+1} \le x_t + 1$ 下降链（含 $s$ 步 $4 x_{t+1} \le x_t + 1$ 非 Sophie-Germain 加速步），无条件成立 $2^{r+s}(x_r - 1) + 1 \le x_0$，附零公理见证 `dual_valuation_dynamics_demo`。
 
+## 卡 8：Mode-E1 奇偶性障碍螺旋攻坚——乘性秩-1 正性、单侧存活与 $\Delta_1$ 墓碑（[ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)）
+
+按 `GX-Genesis §6.5`（锚定主目标的螺旋迂回攻坚）构建，并吸收 `L-goldbach-frontier-type2-b3-b3-parity` 的单侧下界架构：
+1. **乘性奇偶秩-1 正半定与特征扭转分离（`mult_parity_bilinear_psd`、`mult_parity_separation_iff`）**：
+   $\sum_{a,b} c(a)c(b)\chi(ab)\lambda(ab) = (\sum_a c(a)\chi(a)\lambda(a))^2 \ge 0$，$Q_c^\chi(w^-) < Q_c^\chi(w^+) \iff \langle c\chi, \lambda \rangle \ne 0$；
+2. **Type-I 乘性奇偶盲区（`typeI_parity_blind_of_zero_sum`）**（仅 `[propext]`）：$\sum_m \lambda(m) = 0 \implies \forall d,\; \sum_m \lambda(dm) = 0$；
+3. **单侧加性奇偶存活定理（`onesided_additive_parity_survival`）**：
+   当 $S_{\text{odd}} = S_{\text{main}} + S_{\text{ker}} + J_{\text{deep}}$ 满足 $S_{\text{ker}} = 0$、单侧下界 $-E_{\text{neg}} \le J_{\text{deep}}$ 与 $E_{\text{neg}} < S_{\text{main}}$ 时，无条件强制存在奇 $\Omega$ 见证 `∃ x ∈ dom, 0 < w_odd x`；
+4. **零公理第 1 轮内核见证（`parity_spiral_round1_certs`）**：
+   - $M = 40$ 特征扭转破盲：$\sum_{a=1}^{40} \lambda(a) = 0$（无权盲区），但 $Q^{\chi_4}(\lambda) = 16 > 0$；
+   - $M = 7, N = 50$ 缺口 $\Delta_1$ 加性翻负墓碑：无限制 $Q_{\text{full}}(\lambda) = 1 > 0$，但哥德巴赫限制下 $Q_{\text{gold}}(\lambda) = -1 < 0$。
+
 ## 快速复核
 
 ```bash
@@ -102,6 +114,7 @@ lean unified/RamanujanTreeCRT.lean
 lean unified/RamanujanTensorFactorization.lean
 lean unified/ConvolutionAutocorrelation.lean
 lean unified/DualValuationDynamics.lean
+lean unified/ParityBarrierSpiral.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```
