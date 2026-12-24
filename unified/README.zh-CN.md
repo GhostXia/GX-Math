@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口 V2](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [总定理合成入口 V2](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -104,6 +104,14 @@
    - $M = 40$ 特征扭转破盲：$\sum_{a=1}^{40} \lambda(a) = 0$（无权盲区），但 $Q^{\chi_4}(\lambda) = 16 > 0$；
    - $M = 7, N = 50$ 缺口 $\Delta_1$ 加性翻负墓碑：无限制 $Q_{\text{full}}(\lambda) = 1 > 0$，但哥德巴赫限制下 $Q_{\text{gold}}(\lambda) = -1 < 0$。
 
+## 卡 9：粗糙偶 $\Omega$ 带状除数分离与哥德巴赫容斥下界（[RoughBandSeparation.lean](RoughBandSeparation.lean)）
+
+从 Mode-E1 第 2 轮四重对照微缩实验场（`parity_round2_probe.py`）蒸馏而成——`bandDivCount(N^0.25, N^0.5, x)` 对素数恒为 `0.00000`，对 `rough.25` 粗糙偶 $\Omega$ 合数恒达 `+1.05098`（跨尺度零衰减）：
+1. **素数带状零化与粗糙合数正下界（`prime_bandDivCount_zero`、`rough_composite_bandDivCount_pos`、`rough_band_strict_separation`）**：
+   对任意 $1 \le d_{\text{lo}}$，素数 $p > d_{\text{hi}}$ 恒有 `bandDivCount = 0`，而一切 $d_{\text{lo}}$-粗糙合数 $n < (d_{\text{hi}}+1)^2$ 必有 `1 ≤ bandDivCount`；
+2. **哥德巴赫粗糙带状存在判据（`goldbach_pair_of_rough_band_margin`）**：
+   在任意 $d_{\text{lo}}$-粗糙反射集 $S$ 上，只要 $\sum_{x \in S} \mathrm{bdc}(x) + \sum_{x \in S} \mathrm{bdc}(N - x) < |S|$，即无条件推出 `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`，附零公理见证 `rough_band_separation_demo`。
+
 ## 快速复核
 
 ```bash
@@ -115,6 +123,7 @@ lean unified/RamanujanTensorFactorization.lean
 lean unified/ConvolutionAutocorrelation.lean
 lean unified/DualValuationDynamics.lean
 lean unified/ParityBarrierSpiral.lean
+lean unified/RoughBandSeparation.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```

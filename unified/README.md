@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis V2](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis V2](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -104,6 +104,14 @@ Built under `GX-Genesis §6.5` (Target-Anchored Spiral Siege) and absorbing the 
    - Character-twist rescue at $M = 40$: $\sum_{a=1}^{40} \lambda(a) = 0$ (unweighted blind), yet $Q^{\chi_4}(\lambda) = 16 > 0$;
    - Gap $\Delta_1$ additive sign-flip tombstone at $M = 7, N = 50$: $Q_{\text{full}}(\lambda) = 1 > 0$, yet Goldbach-restricted $Q_{\text{gold}}(\lambda) = -1 < 0$.
 
+## Card 9: Rough-Even Band-Divisor Separation & Goldbach Inclusion-Exclusion ([RoughBandSeparation.lean](RoughBandSeparation.lean))
+
+Distilled from Mode-E1 Round 2 Four-Control Micro-Lab (`parity_round2_probe.py`), where `bandDivCount(N^0.25, N^0.5, x)` cleanly separated primes (`0.00000`) from `rough.25` even-$\Omega$ composites (`+1.05098`, zero decay):
+1. **Zero Band-Divisors on Primes & Positivity on Rough Composites (`prime_bandDivCount_zero`, `rough_composite_bandDivCount_pos`, `rough_band_strict_separation`)**:
+   for $1 \le d_{\text{lo}}$, every prime $p > d_{\text{hi}}$ has `bandDivCount = 0`, while every $d_{\text{lo}}$-rough composite $n < (d_{\text{hi}}+1)^2$ has `1 ≤ bandDivCount`.
+2. **Exact Goldbach Rough-Band Existence Criterion (`goldbach_pair_of_rough_band_margin`)**:
+   if $\sum_{x \in S} \mathrm{bdc}(x) + \sum_{x \in S} \mathrm{bdc}(N - x) < |S|$ on a $d_{\text{lo}}$-rough reflection set $S$, unconditionally `∃ x ∈ S, IsPrime x ∧ IsPrime (N - x)`, paired with zero-axiom witness `rough_band_separation_demo`.
+
 ## Quick Verification
 
 ```bash
@@ -115,6 +123,7 @@ lean unified/RamanujanTensorFactorization.lean
 lean unified/ConvolutionAutocorrelation.lean
 lean unified/DualValuationDynamics.lean
 lean unified/ParityBarrierSpiral.lean
+lean unified/RoughBandSeparation.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```
