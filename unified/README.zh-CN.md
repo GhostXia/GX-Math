@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [总定理合成入口](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [总定理合成入口](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -73,6 +73,17 @@
    $$E_{q_1 q_2}(w_1 \otimes w_2) = E_{q_1}(w_1) \cdot E_{q_2}(w_2)，$$
    并附零公理内核见证 `ramanujan_tensor_crt_demo`（$q = 15 = 3 \times 5$）。
 
+## 卡 6：加法卷积—位移自相关对偶、Fejér 配对与 CRT 重叠乘性（[ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)）
+
+通过对 `L-erdos-p1095` 实测诊断并补齐的纯 `Int` 卷积—自相关底座：
+1. **位移反演对称性（`autocorr_symm`）**（仅 `[propext, Quot.sound]`）：$\mathrm{auto}_Q(u, h) = \mathrm{auto}_Q(u, -h \bmod Q)$；
+2. **纯整数卷积能量—自相关内积对偶（`conv_energy_eq_autocorr_inner`）**：
+   $$\sum_{z < Q} (u *_Q v)(z)^2 = \sum_{h < Q} \mathrm{auto}_Q(u, h) \cdot \mathrm{auto}_Q(v, h)；$$
+3. **等差数列 Fejér 配对（`ap_fejer_pairing`）**：
+   $$\sum_{i, j < R} F((i - j)L \bmod Q) = R \cdot F(0) + 2 \sum_{d=1}^{R-1} (R - d) F(d L \bmod Q)；$$
+4. **位移自相关的 CRT 乘性（`sumL_range_crt_bijection`、`autocorr_crt_multiplicative`）**：
+   $\gcd(q_1, q_2) = 1 \implies \mathrm{auto}_{q_1 q_2}(u_1 \otimes u_2, h) = \mathrm{auto}_{q_1}(u_1, h \bmod q_1)\,\mathrm{auto}_{q_2}(u_2, h \bmod q_2)$，附零公理见证 `conv_autocorr_crt_demo`。
+
 ## 快速复核
 
 ```bash
@@ -81,6 +92,7 @@ lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
 lean unified/RamanujanTreeCRT.lean
 lean unified/RamanujanTensorFactorization.lean
+lean unified/ConvolutionAutocorrelation.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```

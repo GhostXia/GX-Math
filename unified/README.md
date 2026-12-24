@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -73,6 +73,17 @@ Completes the CRT tensor product structure for `Q = ∏ p²` (`p1095`) in 100% p
    $$E_{q_1 q_2}(w_1 \otimes w_2) = E_{q_1}(w_1) \cdot E_{q_2}(w_2),$$
    paired with zero-axiom kernel witness `ramanujan_tensor_crt_demo` (`q = 15 = 3 × 5`).
 
+## Card 6: Additive Convolution, Shift-Autocorrelation Duality & Fejér Pairing ([ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean))
+
+Diagnosed by stress-testing Cards 1–5B on `L-erdos-p1095`:
+1. **Shift-Inversion Symmetry (`autocorr_symm`)** (`[propext, Quot.sound]`): $\mathrm{auto}_Q(u, h) = \mathrm{auto}_Q(u, -h \bmod Q)$.
+2. **Pure-`Int` Convolution–Autocorrelation Duality (`conv_energy_eq_autocorr_inner`)**:
+   $$\sum_{z < Q} (u *_Q v)(z)^2 = \sum_{h < Q} \mathrm{auto}_Q(u, h) \cdot \mathrm{auto}_Q(v, h).$$
+3. **Arithmetic-Progression Fejér Pairing (`ap_fejer_pairing`)**:
+   $$\sum_{i, j < R} F((i - j)L \bmod Q) = R \cdot F(0) + 2 \sum_{d=1}^{R-1} (R - d) F(d L \bmod Q).$$
+4. **CRT Multiplicativity of Shift-Autocorrelation (`sumL_range_crt_bijection`, `autocorr_crt_multiplicative`)**:
+   for $\gcd(q_1, q_2) = 1$, $\mathrm{auto}_{q_1 q_2}(u_1 \otimes u_2, h) = \mathrm{auto}_{q_1}(u_1, h \bmod q_1)\,\mathrm{auto}_{q_2}(u_2, h \bmod q_2)$, paired with zero-axiom witness `conv_autocorr_crt_demo`.
+
 ## Quick Verification
 
 ```bash
@@ -81,6 +92,7 @@ lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
 lean unified/RamanujanTreeCRT.lean
 lean unified/RamanujanTensorFactorization.lean
+lean unified/ConvolutionAutocorrelation.lean
 lean unified/GrandUnificationMaster.lean
 lean unified/DyadicOrderReduction.lean
 ```
