@@ -15,7 +15,7 @@
 | [`erdos-364/`](erdos-364/README.zh-CN.md) | [Erdős 第 364 题](https://www.erdosproblems.com/364) — 是否存在三个连续的强幂数（[体系架构总览](erdos-364/ARCHITECTURE.zh-CN.md)） | 001–072（+ 12 项 `if/`） | 无条件：Mathlib（`001`–`015`）+ 纯 Lean 4.36.0（`016`–`072`）；条件接口：[`if/`](erdos-364/if/README.zh-CN.md)（轨道 1 MIT：方向 I–J；轨道 2 `openai/math`：Core + A–H `SieveCoverage6`、L；外加独立的方向 K 校准） | 进行中 |
 | [整除动力系统](divisor-dynamics/README.zh-CN.md) | 终点判据、轨道增长与固定除数的同时检验 | 独立专题 | Lean 证明及学术查重记录 | 进行中 |
 | [`parity-tools/`](parity-tools/README.zh-CN.md) | 奇偶性障碍、双线性色散与算术可观测性—高阶矩降核理论（对齐 `GX-Genesis` 与 `ProofMesh-Bench-725`） | 25 个纯 Lean 模块 + 9 个 Python 引擎 | 100% 零依赖纯 Lean 4.36.0（25/25 通过 725 `check_lean_kit.py` + 内核审计；含 3 套零公理自动编译证书与诚实条件哥德巴赫闭环桥） | 进行中 |
-| [`unified/`](unified/README.zh-CN.md) | **跨专题大融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）— 素幂赋值动力、双误差稳健性与 Ramanujan 加性能量 | 四卡大融合主定理套件（3 个纯 Lean 模块） | 零依赖纯 Lean 4.36.0（`UnifiedObservabilityDynamics.lean`、`RobustObservability.lean`、`RamanujanAdditiveEnergy.lean`） | 进行中 |
+| [`unified/`](unified/README.zh-CN.md) | **跨专题大融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）— 素幂赋值动力、双误差稳健性与 Ramanujan 加性能量 | 四卡大融合主定理套件（4 个纯 Lean 模块） | 零依赖纯 Lean 4.36.0（`GrandUnificationMaster.lean` + 卡 1–4） | 进行中 |
 
 ## 阶段性核心成果
 

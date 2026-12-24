@@ -1,0 +1,865 @@
+/-
+  unified/GrandUnificationMaster.lean
+  Pure Lean 4.36.0 (zero external dependencies, zero sorry, standard axioms only).
+
+  **GX-Math Grand Unification Master Synthesis (Cards 1 + 2 + 3 + 4 + Cross-Pillar Bridge)**:
+  Unifies the four standalone pillars of `GX-Math/unified/` into a single self-contained
+  entry point and proves the **Cross-Pillar Dual-Error Ramanujan Stability Theorem**:
+
+  - **Pillar I (Card 1 — Exact Valuation Dynamics)**:
+    `mFree_orbit_preserves_trunc_equiv`: `m`-free observable LCM orbits preserve `m`-truncated
+    `p`-adic valuation equivalence for all `t ≥ 0`.
+  - **Pillar II (Cards 2 & 3 — Dual-Error Robust Observability)**:
+    `robust_dual_error_separation`: under `Y = Z + G + L` with `⟨y, G⟩ = 0` and
+    `‖y‖₂² * E_sq < (⟨y, Y⟩ - M)²`, unconditionally `M < ⟨y, Z⟩`.
+  - **Pillar III (Card 4 — Additive-Multiplicative Ramanujan Energy)**:
+    `ramanujan_additive_energy_identity`, `ramanujan_energy_prime_eq`,
+    `ramanujan_energy_prime_nonneg`, `ramanujan_offdiag_collision_split`.
+  - **Pillar IV (NEW Cross-Pillar Bridge — Dual-Error Ramanujan Energy Stability)**:
+    For ANY finite domain `dom`, ANY prime `p`, and ANY dual-error perturbation
+      `w_obs(x) = w_true(x) + g(x) + l(x)`
+    where `g` is mod-`p` balanced (`∀ r < p, resWeight dom g p r = 0`, i.e., `g ∈ ker(O_{mod p})`):
+    1. `ramanujan_energy_kernel_invariance`: arbitrarily large `g ∈ ker(O_{mod p})` leaves
+       `ramanujanEnergy dom (w + g) p = ramanujanEnergy dom w p` strictly invariant;
+    2. `dual_error_ramanujan_energy_stability`:
+         `E_p(w_obs) ≤ 2 * E_p(w_true) + 2 * E_p(l)` and
+         `E_p(w_true) ≤ 2 * E_p(w_obs) + 2 * E_p(l)`;
+    3. `dual_error_ramanujan_strict_pos_and_offdiag`:
+       if `2 * E_p(l) < E_p(w_obs)`, then `0 < E_p(w_true)` AND the off-diagonal signed
+       collisions strictly beat the negative diagonal barrier:
+         `-ramanujanDiag dom w_true p < ramanujanOffDiag dom w_true p`.
+  - **Master Entry Point (`gx_grand_unification_master`)**:
+    Packages all four pillars and the cross-pillar stability theorem in one theorem.
+-/
+
+namespace GXMath.Unified.Master
+
+/-! ### 0. Shared Self-Contained Primitives -/
+
+def sumL {α : Type} (l : List α) (f : α → Int) : Int :=
+  l.foldr (fun x acc => f x + acc) 0
+
+theorem sumL_nil {α : Type} (f : α → Int) : sumL ([] : List α) f = 0 := rfl
+theorem sumL_cons {α : Type} (x : α) (xs : List α) (f : α → Int) :
+    sumL (x :: xs) f = f x + sumL xs f := rfl
+
+theorem sumL_append {α : Type} (l₁ l₂ : List α) (f : α → Int) :
+    sumL (l₁ ++ l₂) f = sumL l₁ f + sumL l₂ f := by
+  induction l₁ with
+  | nil => simp [sumL_nil]
+  | cons x xs ih => simp only [List.cons_append, sumL_cons, ih]; omega
+
+theorem sumL_zero {α : Type} (l : List α) : sumL l (fun _ => 0) = 0 := by
+  induction l with
+  | nil => rfl
+  | cons _ xs ih => simp only [sumL_cons, ih]; omega
+
+theorem sumL_add {α : Type} (l : List α) (f g : α → Int) :
+    sumL l (fun x => f x + g x) = sumL l f + sumL l g := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih => simp only [sumL_cons, ih]; omega
+
+theorem sumL_mul_left {α : Type} (l : List α) (c : Int) (f : α → Int) :
+    sumL l (fun x => c * f x) = c * sumL l f := by
+  induction l with
+  | nil => simp [sumL_nil]
+  | cons x xs ih => simp only [sumL_cons, ih, Int.mul_add]
+
+theorem sumL_mul_right {α : Type} (l : List α) (c : Int) (f : α → Int) :
+    sumL l (fun x => f x * c) = sumL l f * c := by
+  induction l with
+  | nil => simp [sumL_nil]
+  | cons x xs ih => simp only [sumL_cons, ih, Int.add_mul]
+
+theorem sumL_congr {α : Type} (l : List α) (f g : α → Int)
+    (h : ∀ x ∈ l, f x = g x) : sumL l f = sumL l g := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [sumL_cons, h x (List.mem_cons_self ..),
+      ih (fun y hy => h y (List.mem_cons_of_mem _ hy))]
+
+theorem sumL_le_sumL {α : Type} (l : List α) (f g : α → Int)
+    (h : ∀ x ∈ l, f x ≤ g x) : sumL l f ≤ sumL l g := by
+  induction l with
+  | nil => exact Int.le_refl 0
+  | cons x xs ih =>
+    simp only [sumL_cons]
+    have hx := h x (List.mem_cons_self ..)
+    have hxs := ih (fun y hy => h y (List.mem_cons_of_mem _ hy))
+    omega
+
+theorem sumL_nonneg {α : Type} (l : List α) (f : α → Int)
+    (hf : ∀ x ∈ l, 0 ≤ f x) : 0 ≤ sumL l f := by
+  induction l with
+  | nil => exact Int.le_refl 0
+  | cons x xs ih =>
+    simp only [sumL_cons]
+    have hx := hf x (List.mem_cons_self ..)
+    have hxs := ih (fun y hy => hf y (List.mem_cons_of_mem _ hy))
+    omega
+
+theorem sumL_comm {α β : Type} (la : List α) (lb : List β) (f : α → β → Int) :
+    sumL la (fun a => sumL lb (fun b => f a b)) =
+    sumL lb (fun b => sumL la (fun a => f a b)) := by
+  induction la with
+  | nil =>
+    simp only [sumL_nil]
+    induction lb with
+    | nil => rfl
+    | cons _ bs ihb => simp only [sumL_cons, ← ihb]; omega
+  | cons _ as iha => simp only [sumL_cons, iha, ← sumL_add]
+
+theorem sumL_const {α : Type} (l : List α) (c : Int) :
+    sumL l (fun _ => c) = (l.length : Int) * c := by
+  induction l with
+  | nil => simp [sumL_nil]
+  | cons _ xs ih =>
+    simp only [sumL_cons, ih, List.length_cons, Int.natCast_add, Int.natCast_one]
+    grind
+
+theorem sumL_range_ite_eq (n k : Nat) (hk : k < n) (f : Nat → Int) :
+    sumL (List.range n) (fun x => if x = k then f x else 0) = f k := by
+  induction n with
+  | zero => omega
+  | succ m ih =>
+    rw [List.range_succ, sumL_append, sumL_cons, sumL_nil]
+    rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hk) with rfl | hlt
+    · have h0 : sumL (List.range k) (fun x => if x = k then f x else 0) = 0 := by
+        rw [sumL_congr (List.range k) _ (fun _ => 0)]
+        · exact sumL_zero _
+        · intro x hx
+          have hxk : x < k := List.mem_range.mp hx
+          have hne : x ≠ k := by omega
+          simp [hne]
+      simp [h0]
+    · have hne : m ≠ k := by omega
+      simp [hne, ih hlt]
+
+theorem int_sq_nonneg (a : Int) : 0 ≤ a * a := by
+  rcases Int.le_total 0 a with h | h
+  · exact Int.mul_nonneg h h
+  · have : 0 ≤ -a := by omega
+    have hmul : 0 ≤ (-a) * (-a) := Int.mul_nonneg this this
+    have heq : (-a) * (-a) = a * a := Int.neg_mul_neg a a
+    omega
+
+def IsPrime (p : Nat) : Prop :=
+  2 ≤ p ∧ ∀ d, 1 < d → d < p → ¬(d ∣ p)
+
+/-! ### 1. Pillar I (Card 1): Exact `m`-Free Valuation Dynamics -/
+
+def SameMTruncVal (m x y : Nat) : Prop :=
+  0 < x ∧ 0 < y ∧ ∀ p, IsPrime p → ∀ j, j < m → (p ^ j ∣ x ↔ p ^ j ∣ y)
+
+def lcmOrbit (D : Nat → Nat) (n : Nat) : Nat → Nat
+  | 0 => n
+  | t + 1 => Nat.lcm (lcmOrbit D n t) (D (lcmOrbit D n t))
+
+private theorem lcm_pos {a b : Nat} (ha : 0 < a) (hb : 0 < b) : 0 < Nat.lcm a b := by
+  cases h : Nat.lcm a b with
+  | zero =>
+    have hmul := Nat.gcd_mul_lcm a b
+    rw [h, Nat.mul_zero] at hmul
+    have hab : 0 < a * b := Nat.mul_pos ha hb
+    omega
+  | succ _ => omega
+
+private theorem prime_pow_dvd_lcm_iff {p : Nat} (hp : IsPrime p) :
+    ∀ (j a b : Nat), 0 < a → 0 < b → (p ^ j ∣ Nat.lcm a b ↔ p ^ j ∣ a ∨ p ^ j ∣ b) := by
+  intro j
+  induction j with
+  | zero => intro a b _ _; simp
+  | succ m ih =>
+    intro a b ha hb
+    constructor
+    · intro hdvd
+      by_cases hpa : p ∣ a
+      · by_cases hpb : p ∣ b
+        · rcases hpa with ⟨a', ha'⟩
+          rcases hpb with ⟨b', hb'⟩
+          have ha'_pos : 0 < a' := by cases a' with | zero => simp at ha'; omega | succ _ => omega
+          have hb'_pos : 0 < b' := by cases b' with | zero => simp at hb'; omega | succ _ => omega
+          have hlcm_mul : Nat.lcm (p * a') (p * b') = p * Nat.lcm a' b' := by
+            have h1 : p * Nat.lcm a' b' ∣ Nat.lcm (p * a') (p * b') := by
+              have hl : p * a' ∣ Nat.lcm (p * a') (p * b') := Nat.dvd_lcm_left _ _
+              have hr : p * b' ∣ Nat.lcm (p * a') (p * b') := Nat.dvd_lcm_right _ _
+              rcases Nat.dvd_trans ⟨a', rfl⟩ hl with ⟨L, hL⟩
+              have hppos : 0 < p := by have := hp.1; omega
+              have haL : a' ∣ L := by
+                rcases hl with ⟨u, hu⟩
+                rw [hL, Nat.mul_assoc] at hu
+                exact ⟨u, Nat.eq_of_mul_eq_mul_left hppos hu⟩
+              have hbL : b' ∣ L := by
+                rcases hr with ⟨u, hu⟩
+                rw [hL, Nat.mul_assoc] at hu
+                exact ⟨u, Nat.eq_of_mul_eq_mul_left hppos hu⟩
+              have hlab : Nat.lcm a' b' ∣ L := Nat.lcm_dvd haL hbL
+              rcases hlab with ⟨u, hu⟩
+              exact ⟨u, by rw [hL, hu, Nat.mul_assoc]⟩
+            have h2 : Nat.lcm (p * a') (p * b') ∣ p * Nat.lcm a' b' :=
+              Nat.lcm_dvd (Nat.mul_dvd_mul_left p (Nat.dvd_lcm_left a' b'))
+                          (Nat.mul_dvd_mul_left p (Nat.dvd_lcm_right a' b'))
+            exact Nat.dvd_antisymm h2 h1
+          rw [ha', hb', hlcm_mul, Nat.pow_succ, Nat.mul_comm (p ^ m) p] at hdvd
+          have hppos : 0 < p := by have := hp.1; omega
+          have hdvd' : p ^ m ∣ Nat.lcm a' b' := by
+            rcases hdvd with ⟨u, hu⟩
+            rw [Nat.mul_assoc] at hu
+            exact ⟨u, Nat.eq_of_mul_eq_mul_left hppos hu⟩
+          rcases (ih a' b' ha'_pos hb'_pos).mp hdvd' with hl | hr
+          · left; rw [ha', Nat.pow_succ, Nat.mul_comm (p ^ m) p]; exact Nat.mul_dvd_mul_left p hl
+          · right; rw [hb', Nat.pow_succ, Nat.mul_comm (p ^ m) p]; exact Nat.mul_dvd_mul_left p hr
+        · left
+          have hlcm_ab : Nat.lcm a b ∣ a * b := Nat.lcm_dvd (Nat.dvd_mul_right a b) (Nat.dvd_mul_left b a)
+          have hpm_ab : p ^ (m + 1) ∣ a * b := Nat.dvd_trans hdvd hlcm_ab
+          have hcop : Nat.Coprime (p ^ (m + 1)) b := by
+            have hcop_p : Nat.Coprime p b := by
+              have h1 : Nat.gcd p b ∣ p := Nat.gcd_dvd_left p b
+              have h2 : Nat.gcd p b ∣ b := Nat.gcd_dvd_right p b
+              have hpos : 0 < Nat.gcd p b := Nat.gcd_pos_of_pos_left b (by have := hp.1; omega)
+              have hle : Nat.gcd p b ≤ p := Nat.le_of_dvd (by have := hp.1; omega) h1
+              by_cases heq : Nat.gcd p b = p
+              · rw [heq] at h2; exact False.elim (hpb h2)
+              · by_cases hg1 : Nat.gcd p b = 1
+                · exact hg1
+                · exact False.elim (hp.2 (Nat.gcd p b) (by omega) (by omega) h1)
+            exact Nat.Coprime.pow_left (m + 1) hcop_p
+          exact hcop.dvd_of_dvd_mul_right hpm_ab
+      · right
+        have hlcm_ab : Nat.lcm a b ∣ a * b := Nat.lcm_dvd (Nat.dvd_mul_right a b) (Nat.dvd_mul_left b a)
+        have hpm_ab : p ^ (m + 1) ∣ a * b := Nat.dvd_trans hdvd hlcm_ab
+        have hcop : Nat.Coprime (p ^ (m + 1)) a := by
+          have hcop_p : Nat.Coprime p a := by
+            have h1 : Nat.gcd p a ∣ p := Nat.gcd_dvd_left p a
+            have h2 : Nat.gcd p a ∣ a := Nat.gcd_dvd_right p a
+            have hpos : 0 < Nat.gcd p a := Nat.gcd_pos_of_pos_left a (by have := hp.1; omega)
+            have hle : Nat.gcd p a ≤ p := Nat.le_of_dvd (by have := hp.1; omega) h1
+            by_cases heq : Nat.gcd p a = p
+            · rw [heq] at h2; exact False.elim (hpa h2)
+            · by_cases hg1 : Nat.gcd p a = 1
+              · exact hg1
+              · exact False.elim (hp.2 (Nat.gcd p a) (by omega) (by omega) h1)
+          exact Nat.Coprime.pow_left (m + 1) hcop_p
+        exact hcop.dvd_of_dvd_mul_left hpm_ab
+    · intro hor
+      rcases hor with hl | hr
+      · exact Nat.dvd_trans hl (Nat.dvd_lcm_left a b)
+      · exact Nat.dvd_trans hr (Nat.dvd_lcm_right a b)
+
+/-- **Pillar I (Card 1)**: `m`-free observable LCM orbits preserve `m`-truncated equivalence. -/
+theorem mFree_orbit_preserves_trunc_equiv {m : Nat} (D : Nat → Nat)
+    (hDpos : ∀ x, 0 < x → 0 < D x)
+    (hDobs : ∀ x y, SameMTruncVal m x y → D x = D y)
+    {x₀ y₀ : Nat} (hinit : SameMTruncVal m x₀ y₀) :
+    ∀ t : Nat,
+      D (lcmOrbit D x₀ t) = D (lcmOrbit D y₀ t) ∧
+      SameMTruncVal m (lcmOrbit D x₀ t) (lcmOrbit D y₀ t) := by
+  have hsame : ∀ t, SameMTruncVal m (lcmOrbit D x₀ t) (lcmOrbit D y₀ t) := by
+    intro t
+    induction t with
+    | zero => exact hinit
+    | succ k ih =>
+      simp only [lcmOrbit]
+      have hDeq : D (lcmOrbit D x₀ k) = D (lcmOrbit D y₀ k) := hDobs _ _ ih
+      have hxpos : 0 < lcmOrbit D x₀ k := ih.1
+      have hypos : 0 < lcmOrbit D y₀ k := ih.2.1
+      have hDxpos : 0 < D (lcmOrbit D x₀ k) := hDpos _ hxpos
+      have hDypos : 0 < D (lcmOrbit D y₀ k) := hDpos _ hypos
+      refine ⟨lcm_pos hxpos hDxpos, lcm_pos hypos hDypos, fun p hp j hjm => ?_⟩
+      rw [prime_pow_dvd_lcm_iff hp j _ _ hxpos hDxpos,
+          prime_pow_dvd_lcm_iff hp j _ _ hypos hDypos,
+          ih.2.2 p hp j hjm, hDeq]
+  intro t
+  exact ⟨hDobs _ _ (hsame t), hsame t⟩
+
+/-! ### 2. Pillar II (Cards 2 & 3): Dual-Error Robust Observability -/
+
+def innerD {α : Type} (dom : List α) (u v : α → Int) : Int :=
+  sumL dom (fun x => u x * v x)
+
+def normSqD {α : Type} (dom : List α) (u : α → Int) : Int :=
+  sumL dom (fun x => u x * u x)
+
+theorem cauchy_schwarz_list {α : Type} (l : List α) (a b : α → Int) :
+    innerD l a b * innerD l a b ≤ normSqD l a * normSqD l b := by
+  unfold innerD normSqD
+  have hlagrange :
+      sumL l (fun x => sumL l (fun y => (a x * b y - a y * b x) * (a x * b y - a y * b x))) =
+      2 * (sumL l (fun x => a x * a x) * sumL l (fun y => b y * b y) -
+           sumL l (fun x => a x * b x) * sumL l (fun y => a y * b y)) := by
+    have h1 :
+        sumL l (fun x => sumL l (fun y => (a x * b y - a y * b x) * (a x * b y - a y * b x))) =
+        sumL l (fun x => sumL l (fun y =>
+          (a x * a x) * (b y * b y) + (a y * a y) * (b x * b x) +
+          (-(2 * ((a x * b x) * (a y * b y)))))) := by
+      congr 1; funext x; congr 1; funext y; grind
+    rw [h1]; simp only [sumL_add]
+    have t1 : sumL l (fun x => sumL l (fun y => (a x * a x) * (b y * b y))) =
+        sumL l (fun x => a x * a x) * sumL l (fun y => b y * b y) := by
+      simp only [sumL_mul_left, sumL_mul_right]
+    have t2 : sumL l (fun x => sumL l (fun y => (a y * a y) * (b x * b x))) =
+        sumL l (fun x => a x * a x) * sumL l (fun y => b y * b y) := by
+      rw [sumL_comm]; simp only [sumL_mul_left, sumL_mul_right]
+    have t3 : sumL l (fun x => sumL l (fun y => -(2 * ((a x * b x) * (a y * b y))))) =
+        -(2 * (sumL l (fun x => a x * b x) * sumL l (fun y => a y * b y))) := by
+      have hrew : sumL l (fun x => sumL l (fun y => -(2 * ((a x * b x) * (a y * b y))))) =
+          sumL l (fun x => sumL l (fun y => (-2) * ((a x * b x) * (a y * b y)))) := by
+        congr 1; funext x; congr 1; funext y; omega
+      rw [hrew]; simp only [sumL_mul_left, sumL_mul_right]; grind
+    rw [t1, t2, t3]; omega
+  have hnonneg : 0 ≤ sumL l (fun x => sumL l (fun y =>
+      (a x * b y - a y * b x) * (a x * b y - a y * b x))) :=
+    sumL_nonneg l _ (fun x _ => sumL_nonneg l _ (fun y _ => int_sq_nonneg _))
+  omega
+
+private theorem abs_lt_of_sq_lt (e m : Int) (hm : 0 < m) (hsq : e * e < m * m) :
+    -m < e ∧ e < m := by
+  constructor
+  · by_cases h : -m < e
+    · exact h
+    · have h2 : m ≤ -e := by omega
+      have h3 : m * m ≤ (-e) * (-e) := Int.mul_le_mul h2 h2 (by omega) (by omega)
+      have h4 : (-e) * (-e) = e * e := Int.neg_mul_neg e e
+      omega
+  · by_cases h : e < m
+    · exact h
+    · have h1 : m ≤ e := by omega
+      have h2 : m * m ≤ e * e := Int.mul_le_mul h1 h1 (by omega) (by omega)
+      omega
+
+/-- **Pillar II (Cards 2 & 3)**: Quantitative Dual-Error Separation under `Y = Z + G + L`. -/
+theorem robust_dual_error_separation {α : Type} (dom : List α)
+    (Y Z G L y : α → Int) (E_sq M : Int)
+    (hdecomp : ∀ x ∈ dom, Y x = Z x + G x + L x)
+    (hker : innerD dom y G = 0)
+    (hL2 : normSqD dom L ≤ E_sq)
+    (hM : M < innerD dom y Y)
+    (hmargin : normSqD dom y * E_sq < (innerD dom y Y - M) * (innerD dom y Y - M)) :
+    M < innerD dom y Z := by
+  have hsplit : innerD dom y Y = innerD dom y Z + innerD dom y G + innerD dom y L := by
+    unfold innerD
+    rw [← sumL_add, ← sumL_add]
+    apply sumL_congr; intro x hx
+    rw [hdecomp x hx]; grind
+  rw [hker] at hsplit
+  have hcs : innerD dom y L * innerD dom y L ≤ normSqD dom y * normSqD dom L :=
+    cauchy_schwarz_list dom y L
+  have hy_nn : 0 ≤ normSqD dom y := sumL_nonneg dom _ (fun x _ => int_sq_nonneg (y x))
+  have hmul : normSqD dom y * normSqD dom L ≤ normSqD dom y * E_sq :=
+    Int.mul_le_mul_of_nonneg_left hL2 hy_nn
+  have hsq : innerD dom y L * innerD dom y L < (innerD dom y Y - M) * (innerD dom y Y - M) := by omega
+  have ⟨_, hhi⟩ := abs_lt_of_sq_lt (innerD dom y L) (innerD dom y Y - M) (by omega) hsq
+  omega
+
+/-! ### 3. Pillar III (Card 4): Exact Integer Ramanujan Additive Energy -/
+
+def muAux : Nat → Nat → Int
+  | 0, _ => 0
+  | _ + 1, 0 => 0
+  | _ + 1, 1 => 1
+  | f + 1, n + 2 =>
+      - sumL (List.range (n + 2)) (fun d => if d > 0 ∧ (n + 2) % d = 0 then muAux f d else 0)
+
+def mu (n : Nat) : Int := muAux (n + 1) n
+
+private theorem muAux_eq_of_lt : ∀ (n f₁ f₂ : Nat), n < f₁ → n < f₂ → muAux f₁ n = muAux f₂ n := by
+  intro n
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+    intro f₁ f₂ hf₁ hf₂
+    cases f₁ with
+    | zero => omega
+    | succ g₁ =>
+      cases f₂ with
+      | zero => omega
+      | succ g₂ =>
+        cases n with
+        | zero => rfl
+        | succ m =>
+          cases m with
+          | zero => rfl
+          | succ k =>
+            simp only [muAux]; congr 1
+            apply sumL_congr; intro d hd
+            have hdk : d < k + 2 := List.mem_range.mp hd
+            split
+            · exact ih d hdk g₁ g₂ (by omega) (by omega)
+            · rfl
+
+private theorem mu_succ_succ (k : Nat) :
+    mu (k + 2) = - sumL (List.range (k + 2)) (fun d => if d > 0 ∧ (k + 2) % d = 0 then mu d else 0) := by
+  unfold mu; simp only [muAux]; congr 1
+  apply sumL_congr; intro d hd
+  have hdk : d < k + 2 := List.mem_range.mp hd
+  split
+  · exact muAux_eq_of_lt d (k + 2) (d + 1) (by omega) (by omega)
+  · rfl
+
+theorem mu_prime (p : Nat) (hp : IsPrime p) : mu p = -1 := by
+  rcases hp with ⟨hp2, hnodiv⟩
+  cases p with
+  | zero => omega
+  | succ m =>
+    cases m with
+    | zero => omega
+    | succ k =>
+      rw [mu_succ_succ k]
+      have h1lt : 1 < k + 2 := by omega
+      have hrew :
+          sumL (List.range (k + 2)) (fun d => if d > 0 ∧ (k + 2) % d = 0 then mu d else 0) =
+          sumL (List.range (k + 2)) (fun d => if d = 1 then mu 1 else 0) := by
+        apply sumL_congr; intro d hd
+        have hdk : d < k + 2 := List.mem_range.mp hd
+        by_cases hd1 : d = 1
+        · subst hd1; simp [Nat.mod_one]
+        · by_cases hd0 : d = 0
+          · subst hd0; simp
+          · have hne : (k + 2) % d ≠ 0 := fun hmod => hnodiv d (by omega) hdk (Nat.dvd_of_mod_eq_zero hmod)
+            simp [hd1, hne]
+      rw [hrew, sumL_range_ite_eq (k + 2) 1 h1lt (fun _ => mu 1)]
+      decide
+
+def ramanujanDiff (q x y : Nat) : Int :=
+  sumL (List.range (q + 1)) (fun d =>
+    if d > 0 ∧ q % d = 0 ∧ x % d = y % d then (d : Int) * mu (q / d) else 0)
+
+def totient (q : Nat) : Int :=
+  sumL (List.range (q + 1)) (fun d =>
+    if d > 0 ∧ q % d = 0 then (d : Int) * mu (q / d) else 0)
+
+theorem ramanujanDiff_self (q x : Nat) : ramanujanDiff q x x = totient q := by
+  unfold ramanujanDiff totient
+  apply sumL_congr; intro d _; simp
+
+def resWeight (dom : List Nat) (w : Nat → Int) (d r : Nat) : Int :=
+  sumL dom (fun x => if x % d = r then w x else 0)
+
+def modEnergy (dom : List Nat) (w : Nat → Int) (d : Nat) : Int :=
+  sumL dom (fun x => sumL dom (fun y => if x % d = y % d then w x * w y else 0))
+
+def ramanujanEnergy (dom : List Nat) (w : Nat → Int) (q : Nat) : Int :=
+  sumL dom (fun x => sumL dom (fun y => w x * w y * ramanujanDiff q x y))
+
+def ramanujanOffDiag (dom : List Nat) (w : Nat → Int) (q : Nat) : Int :=
+  sumL dom (fun x => sumL dom (fun y => if x = y then 0 else w x * w y * ramanujanDiff q x y))
+
+def ramanujanDiag (dom : List Nat) (w : Nat → Int) (q : Nat) : Int :=
+  sumL dom (fun x => sumL dom (fun y => if x = y then w x * w y * totient q else 0))
+
+theorem modEnergy_eq_resClass_sq_sum (dom : List Nat) (w : Nat → Int) (d : Nat) (hd : 0 < d) :
+    modEnergy dom w d = sumL (List.range d) (fun r => resWeight dom w d r * resWeight dom w d r) := by
+  unfold modEnergy resWeight
+  have hexp :
+      sumL (List.range d) (fun r =>
+        sumL dom (fun x => if x % d = r then w x else 0) *
+        sumL dom (fun y => if y % d = r then w y else 0)) =
+      sumL dom (fun x => sumL dom (fun y =>
+        sumL (List.range d) (fun r =>
+          if x % d = r then (if y % d = r then w x * w y else 0) else 0))) := by
+    have h1 :
+        sumL (List.range d) (fun r =>
+          sumL dom (fun x => if x % d = r then w x else 0) *
+          sumL dom (fun y => if y % d = r then w y else 0)) =
+        sumL (List.range d) (fun r =>
+          sumL dom (fun x => sumL dom (fun y =>
+            if x % d = r then (if y % d = r then w x * w y else 0) else 0))) := by
+      apply sumL_congr; intro r _
+      rw [← sumL_mul_right]
+      apply sumL_congr; intro x _
+      rw [← sumL_mul_left]
+      apply sumL_congr; intro y _
+      by_cases hx : x % d = r <;> by_cases hy : y % d = r <;> simp [hx, hy]
+    rw [h1, sumL_comm]
+    apply sumL_congr; intro x _
+    rw [sumL_comm]
+  rw [hexp]
+  apply sumL_congr; intro x _
+  apply sumL_congr; intro y _
+  have hxlt : x % d < d := Nat.mod_lt x hd
+  have hrew :
+      sumL (List.range d) (fun r =>
+        if x % d = r then (if y % d = r then w x * w y else 0) else 0) =
+      sumL (List.range d) (fun r =>
+        if r = x % d then (if x % d = y % d then w x * w y else 0) else 0) := by
+    apply sumL_congr; intro r _
+    by_cases hrx : r = x % d
+    · subst hrx
+      by_cases hxy : x % d = y % d
+      · simp [hxy]
+      · have hyx : y % d ≠ x % d := fun h => hxy h.symm
+        simp [hxy, hyx]
+    · have hxr : x % d ≠ r := fun h => hrx h.symm
+      simp [hrx, hxr]
+  rw [hrew, sumL_range_ite_eq d (x % d) hxlt]
+
+theorem ramanujan_additive_energy_identity (dom : List Nat) (w : Nat → Int) (q : Nat) :
+    ramanujanEnergy dom w q =
+    sumL (List.range (q + 1)) (fun d =>
+      if d > 0 ∧ q % d = 0 then
+        (d : Int) * mu (q / d) * sumL (List.range d) (fun r => resWeight dom w d r * resWeight dom w d r)
+      else 0) := by
+  unfold ramanujanEnergy ramanujanDiff
+  have h1 :
+      sumL dom (fun x => sumL dom (fun y =>
+        w x * w y * sumL (List.range (q + 1)) (fun d =>
+          if d > 0 ∧ q % d = 0 ∧ x % d = y % d then (d : Int) * mu (q / d) else 0))) =
+      sumL dom (fun x => sumL dom (fun y =>
+        sumL (List.range (q + 1)) (fun d =>
+          if d > 0 ∧ q % d = 0 then
+            (d : Int) * mu (q / d) * (if x % d = y % d then w x * w y else 0)
+          else 0))) := by
+    apply sumL_congr; intro x _
+    apply sumL_congr; intro y _
+    rw [← sumL_mul_left]
+    apply sumL_congr; intro d _
+    by_cases h1 : d > 0 ∧ q % d = 0
+    · by_cases hxy : x % d = y % d
+      · simp [h1.1, h1.2, hxy, Int.mul_comm]
+      · simp [h1.1, h1.2, hxy]
+    · have hnot : ¬(d > 0 ∧ q % d = 0 ∧ x % d = y % d) := fun h => h1 ⟨h.1, h.2.1⟩
+      simp [h1, hnot]
+  rw [h1]
+  have hswap :
+      sumL dom (fun x => sumL dom (fun y =>
+        sumL (List.range (q + 1)) (fun d =>
+          if d > 0 ∧ q % d = 0 then
+            (d : Int) * mu (q / d) * (if x % d = y % d then w x * w y else 0)
+          else 0))) =
+      sumL (List.range (q + 1)) (fun d =>
+        sumL dom (fun x => sumL dom (fun y =>
+          if d > 0 ∧ q % d = 0 then
+            (d : Int) * mu (q / d) * (if x % d = y % d then w x * w y else 0)
+          else 0))) := by
+    have h2 :
+        sumL dom (fun x => sumL dom (fun y =>
+          sumL (List.range (q + 1)) (fun d =>
+            if d > 0 ∧ q % d = 0 then
+              (d : Int) * mu (q / d) * (if x % d = y % d then w x * w y else 0)
+            else 0))) =
+        sumL dom (fun x => sumL (List.range (q + 1)) (fun d =>
+          sumL dom (fun y =>
+            if d > 0 ∧ q % d = 0 then
+              (d : Int) * mu (q / d) * (if x % d = y % d then w x * w y else 0)
+            else 0))) := by
+      apply sumL_congr; intro x _; exact sumL_comm dom (List.range (q + 1)) _
+    rw [h2, sumL_comm]
+  rw [hswap]
+  apply sumL_congr; intro d _
+  by_cases hcond : d > 0 ∧ q % d = 0
+  · simp only [hcond, and_self, ↓reduceIte]
+    have hpull :
+        sumL dom (fun x => sumL dom (fun y =>
+          (d : Int) * mu (q / d) * (if x % d = y % d then w x * w y else 0))) =
+        (d : Int) * mu (q / d) * modEnergy dom w d := by
+      unfold modEnergy
+      rw [← sumL_mul_left]
+      apply sumL_congr; intro x _
+      exact sumL_mul_left dom ((d : Int) * mu (q / d)) _
+    rw [hpull, modEnergy_eq_resClass_sq_sum dom w d hcond.1]
+  · simp only [hcond, ite_false]
+    rw [sumL_congr dom _ (fun _ => 0)]
+    · exact sumL_zero _
+    · intro x _; exact sumL_zero _
+
+theorem resWeight_partition (dom : List Nat) (w : Nat → Int) (d : Nat) (hd : 0 < d) :
+    sumL (List.range d) (fun r => resWeight dom w d r) = sumL dom w := by
+  unfold resWeight
+  rw [sumL_comm]
+  apply sumL_congr; intro x _
+  have hmod : x % d < d := Nat.mod_lt x hd
+  have hrew :
+      sumL (List.range d) (fun r => if x % d = r then w x else 0) =
+      sumL (List.range d) (fun r => if r = x % d then w x else 0) := by
+    apply sumL_congr; intro r _
+    by_cases h : r = x % d
+    · subst h; simp
+    · have h' : x % d ≠ r := fun eq => h eq.symm; simp [h, h']
+  rw [hrew, sumL_range_ite_eq d (x % d) hmod]
+
+theorem ramanujan_energy_prime_eq (dom : List Nat) (w : Nat → Int) (p : Nat) (hp : IsPrime p) :
+    ramanujanEnergy dom w p =
+    (p : Int) * sumL (List.range p) (fun r => resWeight dom w p r * resWeight dom w p r) -
+    sumL dom w * sumL dom w := by
+  rw [ramanujan_additive_energy_identity]
+  rcases hp with ⟨hp2, hnodiv⟩
+  rw [List.range_succ, sumL_append, sumL_cons, sumL_nil]
+  have hself : p > 0 ∧ p % p = 0 := ⟨by omega, Nat.mod_self p⟩
+  simp only [hself, and_self, ↓reduceIte, Nat.div_self (by omega : 0 < p)]
+  have hmu1 : mu 1 = 1 := by decide
+  rw [hmu1, Int.mul_one]
+  have h1lt : 1 < p := by omega
+  have hrew :
+      sumL (List.range p) (fun d =>
+        if d > 0 ∧ p % d = 0 then
+          (d : Int) * mu (p / d) * sumL (List.range d) (fun r => resWeight dom w d r * resWeight dom w d r)
+        else 0) =
+      sumL (List.range p) (fun d =>
+        if d = 1 then mu p * (sumL dom w * sumL dom w) else 0) := by
+    apply sumL_congr; intro d hd
+    have hdp : d < p := List.mem_range.mp hd
+    by_cases hd1 : d = 1
+    · subst hd1
+      simp only [Nat.div_one, Nat.mod_one, Int.natCast_one, Int.one_mul, ite_true]
+      have h1gt : 1 > 0 := by omega
+      simp only [h1gt, true_and, ↓reduceIte]
+      have hr1 : sumL (List.range 1) (fun r => resWeight dom w 1 r * resWeight dom w 1 r) =
+          sumL dom w * sumL dom w := by
+        simp only [List.range_succ, List.range_zero, List.nil_append, sumL_cons, sumL_nil]
+        have hw1 : resWeight dom w 1 0 = sumL dom w := by
+          unfold resWeight; apply sumL_congr; intro x _; simp [Nat.mod_one]
+        rw [hw1]; omega
+      rw [hr1]
+    · by_cases hd0 : d = 0
+      · subst hd0; simp
+      · have hne : p % d ≠ 0 := fun hmod => hnodiv d (by omega) hdp (Nat.dvd_of_mod_eq_zero hmod)
+        simp [hd1, hne]
+  rw [hrew, sumL_range_ite_eq p 1 h1lt, mu_prime p ⟨hp2, hnodiv⟩]
+  omega
+
+/-- Centered residue-class profile `c_w(r) = p * W(p, r) - W_tot`. -/
+def centeredRes (dom : List Nat) (w : Nat → Int) (p r : Nat) : Int :=
+  (p : Int) * resWeight dom w p r - sumL dom w
+
+/-- Exact variance identity: `p * E_p(w) = ∑_{r < p} (centeredRes dom w p r)²`. -/
+theorem prime_energy_eq_centered_normSq (dom : List Nat) (w : Nat → Int) (p : Nat) (hp : IsPrime p) :
+    (p : Int) * ramanujanEnergy dom w p = normSqD (List.range p) (centeredRes dom w p) := by
+  rw [ramanujan_energy_prime_eq dom w p hp]
+  unfold normSqD centeredRes
+  have hp_pos : 0 < p := by have := hp.1; omega
+  let pI : Int := (p : Int)
+  let Wtot := sumL dom w
+  have hexp :
+      sumL (List.range p) (fun r => (pI * resWeight dom w p r - Wtot) * (pI * resWeight dom w p r - Wtot)) =
+      sumL (List.range p) (fun r => pI * pI * (resWeight dom w p r * resWeight dom w p r)) +
+      sumL (List.range p) (fun r => -(2 * pI * Wtot) * resWeight dom w p r) +
+      sumL (List.range p) (fun _ => Wtot * Wtot) := by
+    rw [← sumL_add, ← sumL_add]; apply sumL_congr; intro r _; grind
+  rw [hexp, sumL_mul_left, sumL_mul_left, resWeight_partition dom w p hp_pos, sumL_const, List.length_range]
+  grind
+
+theorem ramanujan_energy_prime_nonneg (dom : List Nat) (w : Nat → Int) (p : Nat) (hp : IsPrime p) :
+    0 ≤ ramanujanEnergy dom w p := by
+  have hvar := prime_energy_eq_centered_normSq dom w p hp
+  have hnn : 0 ≤ normSqD (List.range p) (centeredRes dom w p) :=
+    sumL_nonneg (List.range p) _ (fun r _ => int_sq_nonneg _)
+  have hpI_pos : 0 < (p : Int) := by have := hp.1; omega
+  by_cases h : 0 ≤ ramanujanEnergy dom w p
+  · exact h
+  · have hneg : 0 < -ramanujanEnergy dom w p := by omega
+    have hmul : 0 < (p : Int) * (-ramanujanEnergy dom w p) := Int.mul_pos hpI_pos hneg
+    have hpull : (p : Int) * (-ramanujanEnergy dom w p) = -((p : Int) * ramanujanEnergy dom w p) :=
+      Int.mul_neg _ _
+    omega
+
+theorem ramanujan_offdiag_collision_split (dom : List Nat) (w : Nat → Int) (q : Nat) :
+    ramanujanOffDiag dom w q = ramanujanEnergy dom w q - ramanujanDiag dom w q := by
+  have hsum : ramanujanEnergy dom w q = ramanujanDiag dom w q + ramanujanOffDiag dom w q := by
+    unfold ramanujanEnergy ramanujanDiag ramanujanOffDiag
+    rw [← sumL_add]
+    apply sumL_congr; intro x _
+    rw [← sumL_add]
+    apply sumL_congr; intro y _
+    by_cases hxy : x = y
+    · subst hxy; simp [ramanujanDiff_self]
+    · simp [hxy]
+  omega
+
+/-! ### 4. Pillar IV (NEW Cross-Pillar Bridge): Dual-Error Ramanujan Energy Stability -/
+
+/-- A weight perturbation `g` is mod-`p` balanced (`g ∈ ker(O_{mod p})`) if every
+    residue class mod `p` has zero total `g`-weight. -/
+def IsModBalanced (dom : List Nat) (g : Nat → Int) (p : Nat) : Prop :=
+  ∀ r, r < p → resWeight dom g p r = 0
+
+theorem resWeight_add (dom : List Nat) (u v : Nat → Int) (d r : Nat) :
+    resWeight dom (fun x => u x + v x) d r = resWeight dom u d r + resWeight dom v d r := by
+  unfold resWeight
+  rw [← sumL_add]
+  apply sumL_congr; intro x _
+  by_cases h : x % d = r <;> simp [h]
+
+theorem sumL_zero_of_modBalanced (dom : List Nat) (g : Nat → Int) (p : Nat)
+    (hp : 0 < p) (hbal : IsModBalanced dom g p) : sumL dom g = 0 := by
+  rw [← resWeight_partition dom g p hp]
+  rw [sumL_congr (List.range p) _ (fun _ => 0)]
+  · exact sumL_zero _
+  · intro r hr; exact hbal r (List.mem_range.mp hr)
+
+/-- **Cross-Pillar Theorem 1 — Kernel-Noise Annihilation for Ramanujan Energy**:
+    Arbitrarily large mod-`p`-balanced aliasing noise `g ∈ ker(O_{mod p})` has ZERO
+    effect on the exact prime-modulus Ramanujan additive energy! -/
+theorem ramanujan_energy_kernel_invariance (dom : List Nat) (w g : Nat → Int)
+    (p : Nat) (hp : IsPrime p) (hbal : IsModBalanced dom g p) :
+    ramanujanEnergy dom (fun x => w x + g x) p = ramanujanEnergy dom w p := by
+  rw [ramanujan_energy_prime_eq dom _ p hp, ramanujan_energy_prime_eq dom w p hp]
+  have hp_pos : 0 < p := by have := hp.1; omega
+  have hg_tot : sumL dom g = 0 := sumL_zero_of_modBalanced dom g p hp_pos hbal
+  have htot : sumL dom (fun x => w x + g x) = sumL dom w := by
+    rw [sumL_add, hg_tot]; omega
+  rw [htot]
+  have hres :
+      sumL (List.range p) (fun r => resWeight dom (fun x => w x + g x) p r *
+                                    resWeight dom (fun x => w x + g x) p r) =
+      sumL (List.range p) (fun r => resWeight dom w p r * resWeight dom w p r) := by
+    apply sumL_congr; intro r hr
+    have hlt : r < p := List.mem_range.mp hr
+    rw [resWeight_add, hbal r hlt]; simp
+  rw [hres]
+
+/-- Elementary integer parallelogram bound: `(a + b)² ≤ 2 a² + 2 b²`. -/
+private theorem int_add_sq_le_two_sq (a b : Int) :
+    (a + b) * (a + b) ≤ 2 * (a * a) + 2 * (b * b) := by
+  have h := int_sq_nonneg (a - b)
+  have hexp : (a - b) * (a - b) = 2 * (a * a) + 2 * (b * b) - (a + b) * (a + b) := by grind
+  omega
+
+/-- Elementary integer subtraction bound: `a² ≤ 2 (a + b)² + 2 b²`. -/
+private theorem int_sq_le_two_add_sq (a b : Int) :
+    a * a ≤ 2 * ((a + b) * (a + b)) + 2 * (b * b) := by
+  have h := int_add_sq_le_two_sq (a + b) (-b)
+  have h1 : a + b + -b = a := by omega
+  have h2 : (-b) * (-b) = b * b := Int.neg_mul_neg b b
+  rw [h1, h2] at h
+  exact h
+
+/-- **Cross-Pillar Theorem 2 — Dual-Error Ramanujan Energy Stability**:
+    Suppose an observed weight `w_obs` decomposes on `dom` as `w_obs = w_true + g + l`,
+    where `g` is arbitrarily large mod-`p`-balanced aliasing noise (`IsModBalanced dom g p`)
+    and `l` is an arbitrary residual perturbation. Then UNCONDITIONALLY:
+      `E_p(w_obs) ≤ 2 * E_p(w_true) + 2 * E_p(l)`  AND
+      `E_p(w_true) ≤ 2 * E_p(w_obs) + 2 * E_p(l)`. -/
+theorem dual_error_ramanujan_energy_stability (dom : List Nat)
+    (w_obs w_true g l : Nat → Int) (p : Nat) (hp : IsPrime p)
+    (hdecomp : ∀ x ∈ dom, w_obs x = w_true x + g x + l x)
+    (hbal : IsModBalanced dom g p) :
+    ramanujanEnergy dom w_obs p ≤ 2 * ramanujanEnergy dom w_true p + 2 * ramanujanEnergy dom l p ∧
+    ramanujanEnergy dom w_true p ≤ 2 * ramanujanEnergy dom w_obs p + 2 * ramanujanEnergy dom l p := by
+  have hp_pos : 0 < p := by have := hp.1; omega
+  have hpI_pos : 0 < (p : Int) := by omega
+  have hg_tot : sumL dom g = 0 := sumL_zero_of_modBalanced dom g p hp_pos hbal
+  have hcent : ∀ r ∈ List.range p,
+      centeredRes dom w_obs p r = centeredRes dom w_true p r + centeredRes dom l p r := by
+    intro r hr
+    have hlt : r < p := List.mem_range.mp hr
+    unfold centeredRes
+    have hr_obs : resWeight dom w_obs p r = resWeight dom w_true p r + resWeight dom l p r := by
+      unfold resWeight
+      have hcongr : sumL dom (fun x => if x % p = r then w_obs x else 0) =
+          sumL dom (fun x => (if x % p = r then w_true x else 0) +
+                             (if x % p = r then g x else 0) +
+                             (if x % p = r then l x else 0)) := by
+        apply sumL_congr; intro x hx
+        by_cases h : x % p = r
+        · simp [h, hdecomp x hx]
+        · simp [h]
+      rw [hcongr, sumL_add, sumL_add]
+      have hgr : sumL dom (fun x => if x % p = r then g x else 0) = 0 := hbal r hlt
+      omega
+    have htot_obs : sumL dom w_obs = sumL dom w_true + sumL dom l := by
+      have hcongr : sumL dom w_obs = sumL dom (fun x => w_true x + g x + l x) :=
+        sumL_congr dom w_obs _ hdecomp
+      rw [hcongr, sumL_add, sumL_add, hg_tot]; omega
+    rw [hr_obs, htot_obs]; grind
+  have h1_scaled :
+      (p : Int) * ramanujanEnergy dom w_obs p ≤
+      (p : Int) * (2 * ramanujanEnergy dom w_true p + 2 * ramanujanEnergy dom l p) := by
+    rw [Int.mul_add, ← Int.mul_assoc, ← Int.mul_assoc, Int.mul_comm (p : Int) 2,
+        Int.mul_assoc, Int.mul_assoc,
+        prime_energy_eq_centered_normSq dom w_obs p hp,
+        prime_energy_eq_centered_normSq dom w_true p hp,
+        prime_energy_eq_centered_normSq dom l p hp]
+    unfold normSqD
+    rw [← sumL_mul_left, ← sumL_mul_left, ← sumL_add]
+    apply sumL_le_sumL; intro r hr
+    rw [hcent r hr]
+    exact int_add_sq_le_two_sq _ _
+  have h2_scaled :
+      (p : Int) * ramanujanEnergy dom w_true p ≤
+      (p : Int) * (2 * ramanujanEnergy dom w_obs p + 2 * ramanujanEnergy dom l p) := by
+    rw [Int.mul_add, ← Int.mul_assoc, ← Int.mul_assoc, Int.mul_comm (p : Int) 2,
+        Int.mul_assoc, Int.mul_assoc,
+        prime_energy_eq_centered_normSq dom w_obs p hp,
+        prime_energy_eq_centered_normSq dom w_true p hp,
+        prime_energy_eq_centered_normSq dom l p hp]
+    unfold normSqD
+    rw [← sumL_mul_left, ← sumL_mul_left, ← sumL_add]
+    apply sumL_le_sumL; intro r hr
+    rw [hcent r hr]
+    exact int_sq_le_two_add_sq _ _
+  have cancel_pos : ∀ (A B : Int), (p : Int) * A ≤ (p : Int) * B → A ≤ B := by
+    intro A B hAB
+    by_cases h : A ≤ B
+    · exact h
+    · have hlt : 0 < A - B := by omega
+      have hmul : 0 < (p : Int) * (A - B) := Int.mul_pos hpI_pos hlt
+      have hdist : (p : Int) * (A - B) = (p : Int) * A - (p : Int) * B := Int.mul_sub _ _ _
+      omega
+  exact ⟨cancel_pos _ _ h1_scaled, cancel_pos _ _ h2_scaled⟩
+
+/-- **Cross-Pillar Theorem 3 — Strict Energy Positivity & Off-Diagonal Survival**:
+    If `2 * E_p(l) < E_p(w_obs)` under `w_obs = w_true + g + l` with `g ∈ ker(O_{mod p})`,
+    then UNCONDITIONALLY:
+    1. `0 < ramanujanEnergy dom w_true p`;
+    2. `-ramanujanDiag dom w_true p < ramanujanOffDiag dom w_true p`. -/
+theorem dual_error_ramanujan_strict_pos_and_offdiag (dom : List Nat)
+    (w_obs w_true g l : Nat → Int) (p : Nat) (hp : IsPrime p)
+    (hdecomp : ∀ x ∈ dom, w_obs x = w_true x + g x + l x)
+    (hbal : IsModBalanced dom g p)
+    (hgap : 2 * ramanujanEnergy dom l p < ramanujanEnergy dom w_obs p) :
+    0 < ramanujanEnergy dom w_true p ∧
+    -ramanujanDiag dom w_true p < ramanujanOffDiag dom w_true p := by
+  have ⟨hstab, _⟩ := dual_error_ramanujan_energy_stability dom w_obs w_true g l p hp hdecomp hbal
+  have hpos : 0 < ramanujanEnergy dom w_true p := by omega
+  have hsplit := ramanujan_offdiag_collision_split dom w_true p
+  exact ⟨hpos, by omega⟩
+
+/-! ### 5. Single Unified Entry Point: GX-Math Grand Unification Master Theorem -/
+
+/-- **GX-Math Grand Unification Master Theorem**:
+    Bundles all four pillars (`UnifiedObservabilityDynamics`, `RobustObservability`,
+    `RamanujanAdditiveEnergy`, and the Cross-Pillar Dual-Error Ramanujan Stability Bridge)
+    into one zero-dependency unconditional master theorem. -/
+theorem gx_grand_unification_master
+    -- Pillar I inputs (Card 1: `m`-free LCM orbit)
+    {m : Nat} (D : Nat → Nat) (hDpos : ∀ x, 0 < x → 0 < D x)
+    (hDobs : ∀ x y, SameMTruncVal m x y → D x = D y)
+    {x₀ y₀ : Nat} (hinit : SameMTruncVal m x₀ y₀)
+    -- Pillar II inputs (Cards 2 & 3: dual-error separation)
+    {α : Type} (domA : List α) (Y Z G L y : α → Int) (E_sq M : Int)
+    (hdecompA : ∀ x ∈ domA, Y x = Z x + G x + L x)
+    (hkerA : innerD domA y G = 0)
+    (hL2A : normSqD domA L ≤ E_sq)
+    (hMA : M < innerD domA y Y)
+    (hmarginA : normSqD domA y * E_sq < (innerD domA y Y - M) * (innerD domA y Y - M))
+    -- Pillar III & IV inputs (Card 4 + Cross-Pillar dual-error Ramanujan energy)
+    (domN : List Nat) (w_obs w_true g l : Nat → Int) (p : Nat) (hp : IsPrime p)
+    (hdecompN : ∀ x ∈ domN, w_obs x = w_true x + g x + l x)
+    (hbalN : IsModBalanced domN g p)
+    (hgapN : 2 * ramanujanEnergy domN l p < ramanujanEnergy domN w_obs p) :
+    -- (1) Exact `m`-free dynamical aliasing invariance for all `t`
+    (∀ t, D (lcmOrbit D x₀ t) = D (lcmOrbit D y₀ t) ∧
+          SameMTruncVal m (lcmOrbit D x₀ t) (lcmOrbit D y₀ t)) ∧
+    -- (2) Quantitative dual-error separation surviving arbitrary kernel noise `G`
+    M < innerD domA y Z ∧
+    -- (3) Exact prime-modulus Ramanujan additive-energy non-negativity
+    0 ≤ ramanujanEnergy domN w_obs p ∧
+    -- (4) Cross-pillar dual-error Ramanujan energy stability & off-diagonal survival
+    (0 < ramanujanEnergy domN w_true p ∧
+     -ramanujanDiag domN w_true p < ramanujanOffDiag domN w_true p) := by
+  exact ⟨
+    mFree_orbit_preserves_trunc_equiv D hDpos hDobs hinit,
+    robust_dual_error_separation domA Y Z G L y E_sq M hdecompA hkerA hL2A hMA hmarginA,
+    ramanujan_energy_prime_nonneg domN w_obs p hp,
+    dual_error_ramanujan_strict_pos_and_offdiag domN w_obs w_true g l p hp hdecompN hbalN hgapN
+  ⟩
+
+end GXMath.Unified.Master
+
+#print axioms GXMath.Unified.Master.mFree_orbit_preserves_trunc_equiv
+#print axioms GXMath.Unified.Master.robust_dual_error_separation
+#print axioms GXMath.Unified.Master.ramanujan_energy_kernel_invariance
+#print axioms GXMath.Unified.Master.dual_error_ramanujan_energy_stability
+#print axioms GXMath.Unified.Master.dual_error_ramanujan_strict_pos_and_offdiag
+#print axioms GXMath.Unified.Master.gx_grand_unification_master

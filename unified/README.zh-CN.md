@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [卡 1：精确动力与赋值刚性](UnifiedObservabilityDynamics.lean) · [卡 2+3：双误差稳健可观测性](RobustObservability.lean) · [卡 4：加性—乘性 Ramanujan 能量](RamanujanAdditiveEnergy.lean)
+[English](README.md) · 简体中文 · [总定理合成入口](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -39,10 +39,20 @@
    $$\sum_{x,y \in A} c_q(x - y) = \phi(q)\,|A| + \sum_{\substack{x,y \in A \\ x \ne y}} c_q(x - y)，$$
    精确刻画带符号 Ramanujan 碰撞对消机制，并附带零公理内核计算见证 `ramanujan_energy_binary_demo`（二幂和集合 $\{2^i + 2^j\}$ 上精确计算 $E_3 = 8, E_5 = 4, E_7 = 8$）。
 
+## 总定理合成入口与跨支柱桥接（[GrandUnificationMaster.lean](GrandUnificationMaster.lean)）
+
+将全部四卡整合为单一零依赖总入口 `gx_grand_unification_master`，并证明**跨支柱双误差 Ramanujan 能量稳健定理**（对任意满足模 $p$ 平衡 $g \in \ker\mathcal{O}_{\bmod p}$ 的双重扰动 $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$）：
+1. **盲区核噪声零影响（`ramanujan_energy_kernel_invariance`）**（仅 `[propext, Quot.sound]`）：任意大的模 $p$ 平衡噪声 $g$ 严格保持 $E_p(w + g) = E_p(w)$；
+2. **双误差 Ramanujan 能量稳健不等式（`dual_error_ramanujan_energy_stability`）**：
+   $$E_p(w_{\mathrm{obs}}) \le 2 E_p(w_{\mathrm{true}}) + 2 E_p(l) \quad \text{且} \quad E_p(w_{\mathrm{true}}) \le 2 E_p(w_{\mathrm{obs}}) + 2 E_p(l)；$$
+3. **严格正性与非对角碰撞存活（`dual_error_ramanujan_strict_pos_and_offdiag`）**：
+   只要 $2 E_p(l) < E_p(w_{\mathrm{obs}})$，即无条件推出 $0 < E_p(w_{\mathrm{true}})$ 与 $-\mathrm{Diag}_p(w_{\mathrm{true}}) < \mathrm{OffDiag}_p(w_{\mathrm{true}})$。
+
 ## 快速复核
 
 ```bash
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
+lean unified/GrandUnificationMaster.lean
 ```

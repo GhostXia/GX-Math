@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Card 1: Exact Dynamics & Valuation Rigidity](UnifiedObservabilityDynamics.lean) · [Cards 2+3: Dual-Error Robust Observability](RobustObservability.lean) · [Card 4: Ramanujan Additive Energy](RamanujanAdditiveEnergy.lean)
+English · [简体中文](README.zh-CN.md) · [Master Synthesis](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -39,10 +39,20 @@ Closes the additive-multiplicative coupling gap in pure integer arithmetic (zero
    $$\sum_{x,y \in A} c_q(x - y) = \phi(q)\,|A| + \sum_{\substack{x,y \in A \\ x \ne y}} c_q(x - y),$$
    explaining the exact cancellation mechanism behind signed Ramanujan collision sums, paired with a zero-axiom kernel computation witness `ramanujan_energy_binary_demo` on $\{2^i + 2^j\}$ (`E_3 = 8`, `E_5 = 4`, `E_7 = 8`).
 
+## Master Synthesis & Cross-Pillar Bridge ([GrandUnificationMaster.lean](GrandUnificationMaster.lean))
+
+Unifies all four cards into one standalone entry point (`gx_grand_unification_master`) and proves the **Cross-Pillar Dual-Error Ramanujan Stability Theorems** for any perturbation $w_{\mathrm{obs}} = w_{\mathrm{true}} + g + l$ with mod-$p$-balanced kernel noise $g \in \ker\mathcal{O}_{\bmod p}$:
+1. **Kernel-Noise Annihilation (`ramanujan_energy_kernel_invariance`)** (`[propext, Quot.sound]`): arbitrarily large $g \in \ker\mathcal{O}_{\bmod p}$ leaves $E_p(w + g) = E_p(w)$ strictly invariant.
+2. **Dual-Error Ramanujan Energy Stability (`dual_error_ramanujan_energy_stability`)**:
+   $$E_p(w_{\mathrm{obs}}) \le 2 E_p(w_{\mathrm{true}}) + 2 E_p(l) \quad \text{and} \quad E_p(w_{\mathrm{true}}) \le 2 E_p(w_{\mathrm{obs}}) + 2 E_p(l).$$
+3. **Strict Positivity & Off-Diagonal Survival (`dual_error_ramanujan_strict_pos_and_offdiag`)**:
+   if $2 E_p(l) < E_p(w_{\mathrm{obs}})$, then $0 < E_p(w_{\mathrm{true}})$ and $-\mathrm{Diag}_p(w_{\mathrm{true}}) < \mathrm{OffDiag}_p(w_{\mathrm{true}})$.
+
 ## Quick Verification
 
 ```bash
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
+lean unified/GrandUnificationMaster.lean
 ```
