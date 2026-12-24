@@ -1,6 +1,6 @@
 # `parity-tools/` · 奇偶性障碍与双线性色散形式化工具箱
 
-[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [算术可观测性与高阶矩降核理论](ObservabilityKernel.lean) · [自动发现的 N=60 可观测性零公理证书](ObservabilityCerts.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Möbius 反演与无条件 Heath-Brown](MobiusInversion.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [实 Dirichlet 特征正交与不完全特征和](QuadraticCharOrthogonality.lean) · [Ramanujan 和与哥德巴赫奇异级数局部因子](RamanujanSums.lean) · [Selberg Λ²-筛与加权 Schur 大筛法](SelbergSieve.lean) · [组合筛、Buchstab 恒等式与 Brun 纯筛](CombinatorialSieve.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [725 CEGIS 障碍内核证书](Bench725CegisCerts.lean) · [725 双重表示与 Lichtman 缺口证书](Bench725DualRepCerts.lean) · [725 张量刚性阴性墓碑证书](Bench725TensorCerts.lean) · [条件哥德巴赫奇偶闭环主定理](ConditionalGoldbachClosure.lean) · [无条件陈氏 1+2 筛法见证定理](ChenOnePlusTwo.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py) · [725 CEGIS→Lean 桥接脚本](tools/cegis_to_lean.py) · [725 DualRep→Lean 桥接脚本](tools/dual_rep_to_lean.py) · [725 Tensor→Lean 桥接脚本](tools/tensor_to_lean.py)
+[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [算术可观测性与高阶矩降核理论](ObservabilityKernel.lean) · [根式等价、素幂盲区与双线性降核](RadicalObservability.lean) · [自动发现的 N=60 可观测性零公理证书](ObservabilityCerts.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Möbius 反演与无条件 Heath-Brown](MobiusInversion.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [实 Dirichlet 特征正交与不完全特征和](QuadraticCharOrthogonality.lean) · [Ramanujan 和与哥德巴赫奇异级数局部因子](RamanujanSums.lean) · [Selberg Λ²-筛与加权 Schur 大筛法](SelbergSieve.lean) · [组合筛、Buchstab 恒等式与 Brun 纯筛](CombinatorialSieve.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [725 CEGIS 障碍内核证书](Bench725CegisCerts.lean) · [725 双重表示与 Lichtman 缺口证书](Bench725DualRepCerts.lean) · [725 张量刚性阴性墓碑证书](Bench725TensorCerts.lean) · [条件哥德巴赫奇偶闭环主定理](ConditionalGoldbachClosure.lean) · [无条件陈氏 1+2 筛法见证定理](ChenOnePlusTwo.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py) · [725 CEGIS→Lean 桥接脚本](tools/cegis_to_lean.py) · [725 DualRep→Lean 桥接脚本](tools/dual_rep_to_lean.py) · [725 Tensor→Lean 桥接脚本](tools/tensor_to_lean.py)
 
 本专题承接 `Parity-Lab 1218` 的非遍历研究思路，专注于**零依赖纯 Lean 4.36.0 形式化工具**：
 1. **通用双线性色散骨架与 Farkas 核验器**（`BilinearDispersion.lean`）：精确整数 Cauchy–Schwarz、双线性平方的对角/非对角精确拆分、精确整数 Farkas 对偶障碍证书核验器以及奇偶闭环归约接口；
@@ -21,7 +21,7 @@
 16. **无条件陈氏 $1+2$ 筛法见证提取主定理**（`ChenOnePlusTwo.lean`）：串联位移素数 Buchstab 精确恒等式、$P_2$ 与三素因子 $p_1 p_2 p_3$ 划分不等式及清分母正边际判据，无条件推出 `∃ p ∈ dom, isP2 p = true`（附零公理核验的 1973 陈氏常数边际 `2100 + 1132 < 6931`）；
 17. **实 Dirichlet 特征正交性、不完全特征和界与 Gram 精确对角化**（`QuadraticCharOrthogonality.lean`）：通过模 $q$ 有限双射不变性 `sumL_range_bijection` 无条件证明任意非平凡实特征完整和为零（`char_complete_sum_zero`）、任意截断不完全和界 $|\sum_{n<N}\chi(n)| \le N \bmod q < q$（`char_incomplete_sum_bound`）、两两正交性 `real_char_orthogonality` 与整周期 Gram 矩阵精确对角化 `real_char_gram_offdiag_zero`（附 $\chi_3, \chi_4, \chi_5, \chi_8$ 零公理核验）；
 18. **精确整数 Ramanujan 和 $c_q(n)$、Gauss 欧拉函数定理与哥德巴赫局部因子**（`RamanujanSums.lean`）：以 Kluyver–Möbius 卷积 $c_q(n) = (g_n * \mu)(q)$ 构造精确整数 Ramanujan 和，无条件证明除数正交恒等式 $\sum_{d \mid q} c_d(n) = q \cdot \mathbf{1}_{q \mid n}$、Gauss 定理 $\sum_{d \mid q} \varphi(d) = q$、周期性、互素取值 $c_q(n)=\mu(q)$、素数精确公式 $c_p(n) = (p-1)\mathbf{1}_{p \mid n} - \mathbf{1}_{p \nmid n}$，以及哥德巴赫奇异级数局部因子精确展开与奇素数严格正性 `goldbach_odd_prime_factor_pos`；
-19. **算术可观测性与非线性高阶矩降核理论**（`ObservabilityKernel.lean` + `ObservabilityCerts.lean` + `tools/obs_ablation_finder.py`）：全新信息论公理化框架——证明别名核等价 `aliased_iff_sub_in_kernel`、任意（含非线性）解码器不可恢复主定理 `unrecoverable_of_alias_pair`、消融必要性定理 `essential_observable_of_ablation`、筛权 $2k$-阶矩与分段例外集界；配套精确有理数 RREF 自动发现器 `obs_ablation_finder.py` 在 $N=60$ 上自动发现被 $\{1,2,3,5,7,11,13\}$ 完全别名的非负对（仅能被 $49=7^2$ 打破）并导出**零公理** Lean 4 内核证书 `obs_unrecoverable_N60` / `obs_moment_collapse_N60`。
+19. **算术可观测性与非线性高阶矩降核理论**（`ObservabilityKernel.lean` + `RadicalObservability.lean` + `ObservabilityCerts.lean` + `tools/obs_ablation_finder.py`）：全新信息论公理化框架——证明别名核等价、任意解码器不可恢复主定理、消融必要性、筛权 $2k$-阶矩与分段例外集界；进一步在 `RadicalObservability.lean` 无条件证明**根式等价定理**（无平方因子整除观测系的精确别名商即根式商 $\mathbb{N}_{>0}/\mathrm{rad}$）、**素幂盲区定理**（$\forall d$ 无平方因子，$d \mid p^e \iff d \mid p$）、观测核反单调/严格降核以及**对称双线性缺口精确充要条件** $Q_M(f) \ne Q_M(g) \iff \langle f-g,\, M(f+g)\rangle \ne 0$；配套精确有理数 RREF 自动发现器在 $N=60$ 导出零公理内核证书。
 
 ## 目录结构
 
@@ -29,6 +29,7 @@
 | :--- | :--- | :--- |
 | [BilinearDispersion.lean](BilinearDispersion.lean) | 精确整数 Cauchy–Schwarz、双线性色散对角/非对角拆分、Farkas 障碍核验器与奇偶闭环归约接口 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [ObservabilityKernel.lean](ObservabilityKernel.lean) | 算术可观测性别名核、任意解码器不可恢复主定理、消融必要性、筛权 $2k$-阶矩/分段例外集界与矩降核演示 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [RadicalObservability.lean](RadicalObservability.lean) | 根式等价定理（$\mathbb{N}_{>0}/\mathrm{rad}$）、素幂盲区定理、严格降核与对称双线性破别名充要恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [ObservabilityCerts.lean](ObservabilityCerts.lean) | 由 `obs_ablation_finder.py` 在 $N=60$ 自动发现并导出的零公理不可恢复 + 二次矩降核证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [VaughanHeathBrown.lean](VaughanHeathBrown.lean) | 抽象交换环 4 项 Vaughan 恒等式（零公理）、任意阶 $k$-重 Heath-Brown 恒等式与反证法共谋删点下界 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [DirichletConvRing.lean](DirichletConvRing.lean) | 具体算术函数 Dirichlet 卷积交换环、支集截断引理 `pow_vanishes_below` 与逐点精确 Heath-Brown 展开 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
@@ -60,6 +61,7 @@
 ```powershell
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\BilinearDispersion.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\ObservabilityKernel.lean
+E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\RadicalObservability.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\VaughanHeathBrown.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\DirichletConvRing.lean
 E:\GDBH\lean-4.36.0-windows\bin\lean.exe E:\GDBH\GX-Math\parity-tools\MobiusInversion.lean
