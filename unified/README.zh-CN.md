@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -199,6 +199,44 @@
    放弃遍历全区间 $[3, N)$，将集合局部化到近 $N$ 非遍历窗口 $S_H = S \cap (N - (d_{\text{lo}}+1)^3, N)$（$H \approx N^{0.75}$，$N-x$ 仍含 `31.6%` 半素数），纯单变量零 $\lambda$ 泛函 $\sum_{x \in S_H} (8b_1(x) - 2b_1(x)^2) + \sum_{x \in S_H} (9b_2(N-x) - 3b_2(N-x)^2) < 6|S_H|$（及抗双误差版）即无条件抽出哥德巴赫素数对——实测跨 $N = 10^4..3\times 10^5$ 稳定压穿 **`0.806–0.894 < 1.0`**（同尺度全局遍历单变量失败在 `1.003–1.022 > 1.0`），且对偶 $\Omega$ 半素数对手 $(1,1)$ 严格输出 $12 \ge 6$（彻底免疫 $\lambda \equiv +1$）；
 3. **非对称交叉回扣升级（`goldbach_pair_of_asymmetric_cross_rebate_window`）**：附加整数交叉回扣 $-b_1 b_2$ 在 `(3,2)` 处精确紧致，将边际进一步压至 **`0.763–0.787`**（低于奇偶墙超 `21%`），附零公理见证 `asymmetric_nonergodic_window_demo`。
 
+## 卡 16：短乘积截断非对称窗口——把全部除数乘积压至窗长 $H$ 以下（[ShortProductTruncatedWindow.lean](ShortProductTruncatedWindow.lean)）
+
+由 Mode-E1 第 12 轮正面击穿**缺口 $\Delta_{12}$**（卡 15 中 $b_1(x)^2$ 包含 $d_1 d_2 \le N^{1.0} > H \approx N^{0.75}$）催生：
+1. **精确对角—非对角拆分与任意截断上界控制（`bandDivCount_sq_ge_diag_add_offDiagShort`、`short_product_upper_dominates_univariate`）**：
+   因 $b^2 = b + \mathrm{offDiag} \ge b + \mathrm{offDiagShort}(D)$ 且非对角回扣带负号（$-2$ 与 $-3$），丢弃一切 $d_1 d_2 > D$ 的大乘积对只增不减，对任意截断 $D_1, D_2$ 恒有 $(8b_1 - 2b_1^2) + (9b_2 - 3b_2^2) \le (6b_1 - 2\,\mathrm{offDiagShort}(D_1, x)) + (6b_2 - 3\,\mathrm{offDiagShort}(D_2, N-x))$；
+2. **短乘积截断哥德巴赫定理与双误差升级（`goldbach_pair_of_short_product_truncated_window`、`dual_error_short_product_truncated_window_goldbach`）**：
+   **零 $\lambda$、零交叉项 $b_1 b_2$、全部除数与除数乘积严格 $\le D \le H$**——实测在 $N = 10^4..3\times 10^5$ 上，取 $D = H$ 稳定压穿 **`0.759–0.847`**（渐近极限 $\approx 0.919 < 1.0$），即使取带幂节省的 $D = H^{0.85} \approx N^{0.6375}$ 仍达 **`0.824–0.931`**，甚至 $D = H^{0.75} \approx N^{0.5625}$ 仍全尺度 `< 1.0`（`0.878–0.987`）；
+3. **三素数自动短乘积包含定理（`triprime_offDiag_product_lt_cubic`）**：
+   证明在 $d_{\text{lo}}$-粗糙四次区间 $n < (d_{\text{lo}}+1)^4$ 上，任意三素数的任意两素因子乘积自动满足 $d_1 d_2 < (d_{\text{lo}}+1)^3 = H$，故取 $D_1 = H - 1$ 对一切三素数**零损失**，附零公理见证 `short_product_truncated_window_demo`。
+
+## 卡 17（方向 C）：真·非遍历确定性反射下降动力 $\Psi_N(p) = \mathrm{gpf}(N - p)$（[ReflectionDescentDynamics.lean](ReflectionDescentDynamics.lean)）
+
+彻底告别筛法与区间计数，将哥德巴赫猜想改写为奇素数有限集 $P_N$ 上的**确定性自映射 $\Psi_N(p) = \mathrm{gpf}(N - p)$**：
+1. **精确哥德巴赫刻画与合数严格收缩（`psiN_eq_sub_iff_goldbach`、`psiN_odd_prime`、`psiN_contraction_of_composite`）**：
+   $p + \Psi_N(p) = N \iff \mathrm{IsPrime}(N - p)$（哥德巴赫对即 $\Psi_N$ 的精确 2-周期点/不动点），而一切合数步严格收缩满足 $p + 3\Psi_N(p) \le N$；
+2. **零遍历抽屉轨道二分定理（`psiN_orbit_goldbach_or_trap_cycle`）**：
+   从任意单个奇素数（如 $p_0 = 3$）出发迭代 $\Psi_N$，无需遍历 $[1, N]$，在至多 $N$ 步内必二选一：**（A）直接命中哥德巴赫素数对**（实测 $N=10^4$ 仅 14 步、$N=3\cdot 10^4$ 仅 6 步、$N=10^5$ 仅 14 步命中！），或**（B）落入非哥德巴赫陷阱周期圈**；
+3. **周期丢番图刚性与缺口 $\Delta_{14}$ 墓碑（`psiN_fixed_point_dvd_N`、`psiN_pow2_no_trap_fixed_point`、`psiN_two_cycle_diophantine`）**：
+   证明一切非哥猜不动点必整除 $N$（故 $N = 2^m$ 无任何非哥猜不动点）、2-周期必满足 $(k_1 k_2 - 1) p_1 = (k_1 - 1) N$，并以零公理见证 `reflection_descent_dynamics_demo` 封存 $N = 10^5$ 处捕获的真实 5-周期陷阱圈 `[173, 1097, 199, 853, 33049]`（缺口 $\Delta_{14}$）。
+
+## 卡 18（方向 A）：函数域 $\mathbb{F}_q[t]$ Stickelberger 代数破奇偶与整数环缺口 $\Delta_{15}$（[FunctionFieldStickelbergerParity.lean](FunctionFieldStickelbergerParity.lean)）
+
+沿 `GX-Genesis` 机制 IV（跨域词典）解剖 Sawin–Shusterman 在 $\mathbb{F}_q[t]$ 上**零筛法破奇偶墙**的本质，并精准锁死翻译回整数环 $\mathbb{Z}$ 的结构鸿沟：
+1. **奇素数域 $\mathbb{F}_q$ 上二次 Stickelberger 精确代数奇偶律（`quad_disc_zero_iff_double_root`、`quad_disc_sq_iff_has_root`、`quad_stickelberger_parity_law`）**：
+   对任意奇素数 $q$ 与任意首一二次多项式 $f(t) = t^2 + bt + c \in \mathbb{F}_q[t]$，无条件证明 $q \mid \Delta \iff$ 重根（$\mu=0$）、$\Delta$ 为非零平方 $\iff$ 两相异根（$\mu=+1$）、$\Delta$ 为非平方 $\iff$ 不可约（$\mu=-1$），将奇偶函数 $\mu(f)$ 精确化为纯多项式特征 $\chi_2(b^2 - 4c)$（微缩实验在 $\mathbb{F}_3, \mathbb{F}_5, \mathbb{F}_7$ 全部 1,284 个 2–4 次多项式上 100% 精确吻合）；
+2. **缺口 $\Delta_{15}$ 墓碑：整数环 $\mathbb{Z}$ 无全局二次非剩余 / 无全局 Frobenius（`no_universal_quadratic_nonresidue_in_Z`）**：
+   以极简恒等式 $(a+1)^2 - a = a^2 + a + 1$（恒奇且与 $a$ 互素）无条件证明：**对一切整数 $a \in \mathbb{Z}$，必存在不整除 $a$ 的奇素数 $p$ 使 $a$ 为模 $p$ 二次剩余**——从而证明 $\mathbb{Z}$ 中不存在任何单一整数能充当 $\mathbb{F}_q[t]$ 中同时对一切不可约因子起非分裂作用的全局 Frobenius $\mathrm{Frob}_q$，附计算见证 `function_field_stickelberger_demo`。
+
+## 卡 19（方向 B）：全局反射结式与 Erdős $\binom{2n}{n}$ 式 $p$-进赋值塔反证（[GlobalValuationTowerObstruction.lean](GlobalValuationTowerObstruction.lean)）
+
+完成 **C → A → B** 三条「真·非遍历」探索的最后一环：
+1. **全局反射结式等价（`reflection_resultant_zero_iff_goldbach`）**（仅 `[propext, Quot.sound]`）：
+   $\mathrm{Res}(F_N(X), \widetilde{F}_N(X)) = \prod_{p,q \in P} (p+q-N) = 0 \iff \exists p,q \in P,\; p+q=N$（零筛法、零计数）；
+2. **全局 $p$-进赋值塔哥德巴赫判据（`smoothPart_ge_of_rough_composite`、`goldbach_of_global_valuation_tower_bound`）**：
+   对单一全局整数 $\mathcal{G}_N = F_N(N) = \prod_{p \in P}(N-p)$，无条件证明只要其 $d_{\text{hi}}$-光滑部乘积满足 $\prod_{p \in P} \mathrm{smoothPart}(d_{\text{hi}}, N-p) < (d_{\text{lo}}+1)^{|P|}$ 即强制存在哥德巴赫素数对——实测精确吻合渐近律 $(\frac{1}{2}-\alpha)/\alpha < 1 \iff \alpha > 1/4$（在 $N=10^5$ 上 $\alpha=0.25$ 达 `0.9279 < 1.0`，$\alpha=0.30$ 达 `0.6385`）；
+3. **缺口 $\Delta_{16}$ 光滑污染墓碑（`smooth_composite_exceeds_power_bound`）**（仅 `[propext, Quot.sound]`）：
+   证明任意 $d_{\text{hi}}$-光滑整数满足 $\mathrm{smoothPart}(d_{\text{hi}}, n) = n$，故无粗糙过滤（$\alpha=0$）时单个光滑合数即可淹没多个素数因子（实测 `V_ratio = 4.1807`），附零公理见证 `global_valuation_tower_demo`。
+
 ## 快速复核
 
 ```bash
@@ -209,6 +247,10 @@ lean unified/RamanujanLorentzEscape.lean
 lean unified/DelsarteBinaryCollapseEscape.lean
 lean unified/NonErgodicMasterClosure.lean
 lean unified/AsymmetricNonErgodicWindow.lean
+lean unified/ShortProductTruncatedWindow.lean
+lean unified/ReflectionDescentDynamics.lean
+lean unified/FunctionFieldStickelbergerParity.lean
+lean unified/GlobalValuationTowerObstruction.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean

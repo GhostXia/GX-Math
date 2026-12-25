@@ -75,12 +75,16 @@ flowchart TD
 | **第 9 轮** | 将非遍历洛伦兹锥对接卡 4/10B 素数模 Ramanujan 差集能量 $E_q$ 与反射能量 $R_q$ | 发现 $N=10^5, q=3$ 上即使污染 `bandMult` 致全局 $S=+7322>0$ 失败，真实素数仍以 $E_3 = +4.035\times 10^8 > 1.072\times 10^8 = 2S^2$（**3.76×**）击穿；提炼双线性正核母定理与双谱锥（$E_q > (q-1)S^2$ 与 $R_q < -S^2$）并捕获反射对称下 $R_q=E_q\ge 0$ 盲区墓碑（缺口 $\Delta_9$） | **卡 13** [RamanujanLorentzEscape.lean](RamanujanLorentzEscape.lean)（双线性正核母定理 + 双误差 $E_q$ 逃逸 + $R_q < -S^2$ + $\Delta_9$ 墓碑） |
 | **第 10 轮** | 攻克 $N\equiv 0\pmod{6, 30, 210, 2310}$ 硬情形与多模 Delsarte 锥联合非遍历逃逸 | 捕获全 $q$-纤维等分布下 $E_q/((q-1)S^2)=1/(q-1)^2$ 稀释瓶颈（缺口 $\Delta_{10}$：`0.2500, 0.0625, 0.0278, 0.0100`）；引入 $k=2$ **二元坍缩** $E_{\text{bin}}(q)=(A_q-B_q)^2$ 彻底消除稀释，在所有 $q\nmid N$（含 $N=46200, q=13$）上 100% 击穿且抗双误差常数 $(4,12)$ 完全独立于 $q$（$q=13$ 时灵敏度提升 **58×**）；按 §6.5 护栏 3 锁定毫米级边界 $\Delta_{11}$（$B_q=0$ 紧边界与 $4A$ 放大） | **卡 14** [DelsarteBinaryCollapseEscape.lean](DelsarteBinaryCollapseEscape.lean) + **非遍历总收官** [NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean)（`Delta11Input` 诚实条件闭环） |
 | **第 11 轮** | 放弃遍历全区间，以近 $N$ 非对称窗口 $S_H = S \cap (N - (d_{\text{lo}}+1)^3, N)$ 同时正面冲击 $\Delta_4$ 与 $\Delta_{11}$ | 全局对称单变量失败在 `1.003–1.022 > 1.0`；局部化至 $H \approx N^{0.75}$ 后，$N-x$ 精确二次坍缩 $2\,\mathrm{ind}=3b-b^2$，**零 $\lambda$、零交叉项**单变量泛函跨 $N=10^4..3\cdot 10^5$ 稳定压穿 **`0.806–0.894 < 1.0`**（加交叉回扣压至 **`0.763–0.787`**），彻底免疫纯偶 $\Omega$ 半素数对手（$M_{\text{asym}}=12 \ge 6$）；新解析前沿收敛至短窗 $b_1(x)^2$ 评估（缺口 $\Delta_{12}$） | **卡 15** [AsymmetricNonErgodicWindow.lean](AsymmetricNonErgodicWindow.lean)（立方二次坍缩 + 零 $\lambda$ 零交叉项单变量双误差哥猜定理 + 非对称交叉回扣） |
+| **第 12 轮** | 对 $b_1(x)^2, b_2(N-x)^2$ 实施非对角短乘积截断 $d_1 d_2 \le D \le H$，正面击穿缺口 $\Delta_{12}$ | 证明 $b^2 \ge b + \mathrm{offDiagShort}(D)$ 令任意截断均为严格上界，且一切三素数自动满足 $d_1 d_2 < H$（零损失）；实测在 $D = H$ 达 **`0.759–0.847`**（渐近极限 $\approx 0.919 < 1.0$），带幂节省的 $D = H^{0.85} \approx N^{0.6375}$ 仍达 **`0.824–0.931`**，甚至 $D = H^{0.75} \approx N^{0.5625}$ 仍全尺度 `< 1.0` | **卡 16** [ShortProductTruncatedWindow.lean](ShortProductTruncatedWindow.lean)（短乘积截断双误差哥猜定理 + 三素数自动短乘积包含定理） |
+| **第 13 轮（方向 C）** | 彻底告别筛法，构造奇素数集上的确定性反射下降自映射 $\Psi_N(p) = \mathrm{gpf}(N - p)$ | 实测 $N \le 30000$ 零陷阱圈（`GB_basin = 100%`），从 $p_0 = 3$ 仅 6–14 步即命中哥猜对；但在 $N = 10^5$ 捕获 2 个真实非哥猜陷阱圈（`L = 5, 7`），锁定真·非遍历动力障碍（缺口 $\Delta_{14}$：排除长陷阱圈） | **卡 17** [ReflectionDescentDynamics.lean](ReflectionDescentDynamics.lean)（零遍历抽屉轨道二分 + $N=2^m$ 无不动点 + $\Delta_{14}$ 5-周期陷阱圈墓碑） |
+| **第 14 轮（方向 A）** | 解剖函数域 $\mathbb{F}_q[t]$ 上 Sawin–Shusterman 零筛法破奇偶机制并检验向 $\mathbb{Z}$ 翻译的障碍 | 在 $\mathbb{F}_3, \mathbb{F}_5, \mathbb{F}_7$ 全部 1,284 个 2–4 次多项式上 100% 实证 Stickelberger 律 $\mu(f)=(-1)^n\chi_2(\mathrm{Disc}(f))$ 及平方根对消；以 $(a+1)^2-a=a^2+a+1$ 证出 $\mathbb{Z}$ 无全局非剩余/无全局 Frobenius（缺口 $\Delta_{15}$） | **卡 18** [FunctionFieldStickelbergerParity.lean](FunctionFieldStickelbergerParity.lean)（二次 Stickelberger 精确奇偶律 + $\Delta_{15}$ 整数无全局 Frobenius 墓碑） |
+| **第 15 轮（方向 B）** | 构造全局反射结式 $\mathrm{Res}(F_N, \widetilde{F}_N)$ 与 Erdős $\binom{2n}{n}$ 式 $p$-进赋值塔 $\mathcal{G}_N = \prod (N-p)$ | 实测精确吻合 $(\frac{1}{2}-\alpha)/\alpha < 1 \iff \alpha > 1/4$（$\alpha=0.25$ 达 `0.9279 < 1.0`），但 $\alpha=0$ 时光滑合数把 `V_ratio` 推至 `4.1807`（缺口 $\Delta_{16}$：无粗糙预筛时光滑污染淹没 $3^{|P|}$） | **卡 19** [GlobalValuationTowerObstruction.lean](GlobalValuationTowerObstruction.lean)（全局反射结式等价 + $p$-进赋值塔哥猜判据 + $\Delta_{16}$ 光滑污染墓碑） |
 
 ---
 
-## 五、全套 20 个模块核验清单
+## 五、全套 24 个模块核验清单
 
-全部 20 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 24 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
 2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
@@ -89,6 +93,10 @@ flowchart TD
 5. **[DelsarteBinaryCollapseEscape.lean](DelsarteBinaryCollapseEscape.lean)（卡 14：多模 Delsarte 锥全谱逃逸、$k=2$ 二元坍缩模无关双误差逃逸与 $\Delta_{10}$ 稀释墓碑）**
 6. **[NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean)（非遍历总收官：抽象双线性正核母定理 + 零全局公理 `Delta11Input` 诚实条件闭环 + $\Delta_{11}$ 边界紧性与 $4A$ 放大）**
 7. **[AsymmetricNonErgodicWindow.lean](AsymmetricNonErgodicWindow.lean)（卡 15：非对称非遍历窗口 $H\approx N^{0.75}$ 立方二次坍缩、零 $\lambda$ 零交叉项单变量双误差哥猜逃逸）**
+8. **[ShortProductTruncatedWindow.lean](ShortProductTruncatedWindow.lean)（卡 16：短乘积截断 $d_1 d_2 \le D \le H$ 双误差哥猜定理与三素数自动短乘积包含定理）**
+9. **[ReflectionDescentDynamics.lean](ReflectionDescentDynamics.lean)（卡 17 · 方向 C：零筛法确定性反射下降动力 $\Psi_N(p) = \mathrm{gpf}(N-p)$ 轨道二分与 $\Delta_{14}$ 陷阱圈墓碑）**
+10. **[FunctionFieldStickelbergerParity.lean](FunctionFieldStickelbergerParity.lean)（卡 18 · 方向 A：函数域 Stickelberger 代数破奇偶与 $\Delta_{15}$ 整数环无全局 Frobenius 墓碑）**
+11. **[GlobalValuationTowerObstruction.lean](GlobalValuationTowerObstruction.lean)（卡 19 · 方向 B：全局反射结式、$p$-进赋值塔哥猜判据与 $\Delta_{16}$ 光滑污染墓碑）**
 2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
 3. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
 4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
