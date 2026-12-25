@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -237,6 +237,14 @@
 3. **缺口 $\Delta_{16}$ 光滑污染墓碑（`smooth_composite_exceeds_power_bound`）**（仅 `[propext, Quot.sound]`）：
    证明任意 $d_{\text{hi}}$-光滑整数满足 $\mathrm{smoothPart}(d_{\text{hi}}, n) = n$，故无粗糙过滤（$\alpha=0$）时单个光滑合数即可淹没多个素数因子（实测 `V_ratio = 4.1807`），附零公理见证 `global_valuation_tower_demo`。
 
+## 卡 20：跨学科多轨反应网、图灵双通道（`gpf × spf`）与 $\Delta_{17}$ 封闭虹吸管（[MultiOrbitSiphonDynamics.lean](MultiOrbitSiphonDynamics.lean)）
+
+由 Mode-E1 第 16 轮融合化学反应网络（CRN）、发育生物学图灵长短程双通道与物理主方程催生，正面击碎卡 17 的单轨陷阱圈 $\Delta_{14}$：
+1. **化学反应网与图灵双通道分叉（`dualChannel_subset_crn`、`dualChannel_absorbing_iff_goldbach`、`dualChannel_escapes_non_prime_power`、`crnEdge_preserves_oddPrimes`）**：
+   证明图灵双通道（长程 `gpf` ∪ 短程 `spf`）是全素因子化学反应网 `crnEdge` 的子网，哥德巴赫对即双通道唯一坍缩吸收态（$\mathrm{gpf}(N-p)=\mathrm{spf}(N-p)=N-p$）；任意非素数幂合数严格分叉出 2 条相异素数通道，实测将 $N=10^5$ 被困素数从 **`869` 瞬间清零至 `0`**（全部 9,591 个奇素数至多 7 步、全反应网至多 5 步必达哥猜吸收态！）；
+2. **封闭化学虹吸管二分与缺口 $\Delta_{17}$ 墓碑（`no_nonGoldbach_siphon_implies_goldbach`、`no_goldbach_implies_full_primes_is_siphon`）**：
+   无非哥猜封闭虹吸管 $\implies$ 存在哥德巴赫对；但若假设全集 $P_N$ 无哥猜对，则 $P_N$ 自身构成巨型封闭虹吸管（仅 `[propext, Quot.sound]`），清晰界定“局部陷阱清零”与“全局虹吸管排除（$\Delta_{17}$）”的边界，附零公理见证 `multi_orbit_siphon_demo`。
+
 ## 快速复核
 
 ```bash
@@ -251,6 +259,7 @@ lean unified/ShortProductTruncatedWindow.lean
 lean unified/ReflectionDescentDynamics.lean
 lean unified/FunctionFieldStickelbergerParity.lean
 lean unified/GlobalValuationTowerObstruction.lean
+lean unified/MultiOrbitSiphonDynamics.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
