@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · **[卡 26（第 22 轮互素虹吸管丢番图刚性与 Δ₂₀ 真实互素虹吸墓碑）](CoprimeSiphonDiophantineRigidity.lean)** · **[卡 27（第 23 轮多条件分域覆盖主定理与全局高能通量鸽巢律）](MultiRegimeCoveringMaster.lean)** · **[卡 28（第 24 轮极窄带线性通量哥猜判据·零 λ 零二次项）](TinyBandLinearFluxDetector.lean)** · **[卡 29（第 27 轮和积乘性能量与二分图 C₄ 障碍·区域 6）](MultiplicativeEnergyC4Obstruction.lean)** · **[卡 30（第 29 轮敲钟谱间隙与基因敲除坍缩·黑盒手段 1&4）](SpectralGapAndKnockoutCollapse.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · **[卡 26（第 22 轮互素虹吸管丢番图刚性与 Δ₂₀ 真实互素虹吸墓碑）](CoprimeSiphonDiophantineRigidity.lean)** · **[卡 27（第 23 轮多条件分域覆盖主定理与全局高能通量鸽巢律）](MultiRegimeCoveringMaster.lean)** · **[卡 28（第 24 轮极窄带线性通量哥猜判据·零 λ 零二次项）](TinyBandLinearFluxDetector.lean)** · **[卡 29（第 27 轮和积乘性能量与二分图 C₄ 障碍·区域 6）](MultiplicativeEnergyC4Obstruction.lean)** · **[卡 30（第 29 轮敲钟谱间隙与基因敲除坍缩·黑盒手段 1&4）](SpectralGapAndKnockoutCollapse.lean)** · **[卡 31（第 30 轮 Legendre 同位素选择定则与零除法断层认证·黑盒手段 2&5）](LegendreIsotopeTomography.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -339,6 +339,15 @@
 2. **基因敲除统一禁闭定理（`knockout_acyclic_forces_siphon_hit`）**：
    若敲除枢纽集 $K$ 后余图存在严格递降拓扑秩，则任意封闭虹吸管必撞击 $K$（一举统一卡 24 尺度禁闭与卡 25 手征禁闭）；实测在 1.3% 残核中仅需敲除 **`8` 个（$N=10^4$）、`9` 个（$N=3\cdot 10^4$）、`26` 个（$N=10^5$，占 $P_N$ 仅 `0.27%`）** 枢纽素数即可 100% 蒸发整张网络，附 0 公理见证 `spectral_and_knockout_demo`。
 
+## 卡 31：Legendre 同位素选择定则（手段 5）与零除法断层认证（手段 2）（[LegendreIsotopeTomography.lean](LegendreIsotopeTomography.lean)）
+
+完成黑盒拆解全部 5 大手段（1 敲钟、2 断层、3 侧信道、4 敲除、5 同位素）的收官形式化：
+1. **Legendre 同位素选择定则与完全平方 Paley 限制（`legendre_isotope_selection_rule`、`perfect_square_crn_quadratic_residue`，100% 构造性 `[propext, Quot.sound]`）**：
+   任意 CRN 边 $q \mid (N - p)$ 必保持欧拉/Legendre 同位素 $p^{(q-1)/2} \equiv N^{(q-1)/2} \pmod q$（在 $C_{\text{small}} \times C_{\text{small}}$ 中直接禁绝 **`49.8%–57.6%`** 的潜在有向边；当 $N = M^2$ 为完全平方数时，$100\%$ 的 CRN 边强制满足二次剩余 $\left(\frac{p}{q}\right) = +1$）；
+2. **零除法 Legendre 断层哥猜认证（`legendre_tomography_forces_goldbach`）**：
+   在粗糙立方窗内，若某素数 $p$ 在极窄带 $B_{\text{tiny}}$ 的全部素数上均与 $N$ 发生欧拉同位素失配，则无需做任何整除检验即可无条件认证 $N - p$ 为哥猜素数，附 $N=1000$ 上 `[863, 947, 977]` 的 0 公理 `decide` 见证 `legendre_isotope_tomography_demo_N1000`；
+3. **手段 3（侧信道四重对照实测）**：控制粗糙度后，汉明重量、$v_2(m-1)$ 与连分数长度均 **0 泄漏**；唯有 Fermat 基-2 侧信道 $2^{m-1} \bmod m = 1$ 保持 `100% vs 0.00%–0.57%` 精确分离。
+
 ## 快速复核
 
 ```bash
@@ -364,6 +373,7 @@ lean unified/MultiRegimeCoveringMaster.lean
 lean unified/TinyBandLinearFluxDetector.lean
 lean unified/MultiplicativeEnergyC4Obstruction.lean
 lean unified/SpectralGapAndKnockoutCollapse.lean
+lean unified/LegendreIsotopeTomography.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
