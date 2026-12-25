@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -262,6 +262,13 @@
    $$|C_{\text{zero}}| + \sum_{q \in C_{\text{large}}} \bigl(\deg_{\text{in}}^C(q) - 1\bigr) \le |C_{\text{small}}| \le \pi(\sqrt{N})；$$
 3. **下三分之一哥猜节点零发射定理（`goldbach_in_lower_third_emits_zero_to_core`）**（纯构造）：证明 $C \subseteq P_N^{\text{low}}$ 中的一切哥猜素数 $p$ 满足 $N - p > N/3 \ge q$，故全部落入 $C_{\text{zero}}$（解释了残核中 `|C_smooth| + |C_GB| + excess ≤ |C_small|` 普适守恒且无法闭合为虹吸管），附零公理见证 `large_prime_flux_conservation_demo`。
 
+## 卡 23：粒子对撞机探测 1.3% 残核——泡利排斥、弹性选择定则与夸克禁闭（[CoreColliderRigidity.lean](CoreColliderRigidity.lean)）
+
+由 Mode-E1 第 19 轮借加速器物理对撞思想探测 1.3% 自持残核内部构造催生（全部 3 条定理 100% 纯构造，仅 `[propext, Quot.sound]`）：
+1. **小素数 $\to$ 大素数泡利排斥定理（`pauli_exclusion_small_to_large`）**：任意两个小素数 $p_1, p_2 \le d_{\text{hi}}$ 绝不能碰撞到同一个大素数 $q > d_{\text{hi}}$（$q \mid (N-p_1) \land q \mid (N-p_2) \implies p_1 = p_2$），故 $C_{\text{small}} \to C_{\text{large}}$ 严格单射（零碰撞）；
+2. **双束对撞弹性选择定则（`beam_collision_selection_rule`）**：将 $N$ 与 $N + \Delta$ 双束对撞时，若大素数 $q > d_{\text{hi}} + \Delta$ 同时整除 $N - p_1$ 与 $(N+\Delta) - p_2$（$p_1, p_2 \le d_{\text{hi}}$），则强制 $p_2 = p_1 + \Delta$（在 $\Delta = 2$ 时精确锁死为**孪生素数对**！）；
+3. **大素数动量转移与夸克禁闭（`large_to_large_cofactor_small`）**：任意大对大跃迁 $N - p = k q$（$q > d_{\text{hi}}, N < (d_{\text{hi}}+1)^2$）的动量转移因子必落入小区 $3 \le k \le d_{\text{hi}}$；实测剥离 $C_{\text{small}}$ 后 $C_{\text{large}}$ 跨 $N = 10^3..10^5$ **100% 蒸发至 `0`**（精确“夸克禁闭”：$C_{\text{large}}$ 无自持回路，完全由 $C_{\text{small}}$ 供能！），附零公理见证 `core_collider_rigidity_demo`。
+
 ## 快速复核
 
 ```bash
@@ -279,6 +286,7 @@ lean unified/GlobalValuationTowerObstruction.lean
 lean unified/MultiOrbitSiphonDynamics.lean
 lean unified/IrreversibleCollapseCore.lean
 lean unified/LargePrimeFluxConservation.lean
+lean unified/CoreColliderRigidity.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
