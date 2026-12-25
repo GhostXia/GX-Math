@@ -151,7 +151,7 @@
    - 非线性指示函数精确坍缩为纯三次多项式：$6\,\mathrm{ind} = 11b - 6b^2 + b^3$；
    - 纯二次上界包络 $3\,\mathrm{ind} \le 4b - b^2$（`goldbach_pair_of_quadratic_band_margin`）以及 **LP 最优纯二次交叉回扣判据**（`optimal_quadratic_cross_rebate_bound`、`goldbach_pair_of_optimal_quadratic_cross_rebate`）：$\sum_{x \in S} (12(b(x)+b(N-x)) - 3(b(x)^2+b(N-x)^2) - b(x)b(N-x)) < 9|S| \implies \exists x \in S,\; \mathrm{IsPrime}\; x \land \mathrm{IsPrime}\; (N-x)$（零 `min`、零 $b^3$，实测在 $\alpha = 0.25$ 跨 $N = 10^4..10^5$ 稳定压穿 `0.968 < 1.0`）；
 3. **反射对称奇偶盲区墓碑（`reflection_symmetric_fiber_eq_diff_energy`、`conic_reflection_symmetric_parity_blind`）**：在反射对称粗糙集上，任意反射对称的偶 $\Omega$ 奇偶对手均精确达到 $B_{\text{cone}}(w_{\text{even}}) = E_{\text{cone}}(w_{\text{even}}) \ge 0$，永久封存「单靠 $B_{\text{cone}} > 0$ 破奇偶」的误区；
-4. **卡 8 × 卡 11 精确奇偶权耦合（`bandMult`、`rough_odd_composite_bandMult_ge_two`、`rough_parity_weighted_pos_implies_prime`、`goldbach_pair_of_rough_parity_weighted`）**：引入含平方因子计数的 `bandMult` 彻底消除素数立方 $p^3$（如 $125, 1331, 4913$）反例，**无需四次方上界**即无条件证明 $(2 - \mathrm{bandMult}(n))(1 - \lambda(n)) > 0 \implies \mathrm{IsPrime}\; n$，并直接导出粗糙带权哥德巴赫存在判据，附零公理见证 `round5_band_poly_and_barrier_demo`。
+4. **卡 8 × 卡 11 精确奇偶权耦合与抗双误差单链（`bandMult`、`rough_odd_composite_bandMult_ge_two`、`rough_parity_weighted_pos_implies_prime`、`goldbach_pair_of_rough_parity_weighted`、`end_to_end_dual_error_rough_parity_weighted_goldbach`）**：引入含平方因子计数的 `bandMult` 彻底消除素数立方 $p^3$（如 $125, 1331, 4913$）反例，**无需四次方上界**即无条件证明 $(2 - \mathrm{bandMult}(n))(1 - \lambda(n)) > 0 \implies \mathrm{IsPrime}\; n$，并贯通卡 2+3 抗双误差单链（抵抗任意大零均值盲区噪声 $g$ + $L^2$ 误差 $l$），附零公理见证 `round5_band_poly_and_barrier_demo`。
 
 ## 快速复核
 

@@ -927,6 +927,91 @@ theorem goldbach_pair_of_rough_parity_weighted (N d_lo d_hi : Nat) (P : List Nat
   have ⟨hp_prime, h2, hR, hB⟩ := hP p hpP
   exact ⟨p, hpP, hp_prime, rough_parity_weighted_pos_implies_prime d_lo d_hi (N - p) h2 hR hB hterm⟩
 
+private theorem int_lt_of_sq_lt {a b : Int} (hb : 0 < b) (hsq : a * a < b * b) : a < b := by
+  by_cases h : a < b
+  · exact h
+  · have h1 : 0 ≤ a - b := by omega
+    have h2 : 0 ≤ a + b := by omega
+    have h3 : 0 ≤ (a - b) * (a + b) := Int.mul_nonneg h1 h2
+    have h4 : (a - b) * (a + b) = a * a - b * b := by grind
+    omega
+
+private theorem cauchy_schwarz_ones {α : Type} (l : List α) (v : α → Int) :
+    sumL l v * sumL l v ≤ (l.length : Int) * sumL l (fun x => v x * v x) := by
+  induction l with
+  | nil => simp [sumL_nil]
+  | cons x xs ih =>
+    simp only [sumL_cons, List.length_cons]
+    let n : Int := (xs.length : Int)
+    let B : Int := sumL xs (fun y => v y * v y)
+    let C : Int := sumL xs v
+    have hih : C * C ≤ n * B := ih
+    have hn1 : ((xs.length + 1 : Nat) : Int) = n + 1 := by omega
+    have hdiff :
+        (n + 1) * (v x * v x + B) - (v x + C) * (v x + C) =
+        (n * B - C * C) + (n * (v x * v x) - 2 * v x * C + B) := by grind
+    have h1 : 0 ≤ n * B - C * C := by omega
+    have h2 : 0 ≤ n * (v x * v x) - 2 * v x * C + B := by
+      by_cases hn0 : n = 0
+      · have hxs0 : xs = [] := by
+          cases xs with | nil => rfl | cons _ _ => simp [n] at hn0; omega
+        subst hxs0; simp [n, B, C, sumL_nil]
+      · have hn_pos : 0 < n := by omega
+        have hsq := int_sq_nonneg (n * v x - C)
+        have hmul : n * (n * (v x * v x) - 2 * v x * C + B) =
+            (n * v x - C) * (n * v x - C) + (n * B - C * C) := by grind
+        have hprod_nn : 0 ≤ n * (n * (v x * v x) - 2 * v x * C + B) := by omega
+        by_cases hlt : 0 ≤ n * (v x * v x) - 2 * v x * C + B
+        · exact hlt
+        · have hneg : 0 < -(n * (v x * v x) - 2 * v x * C + B) := by omega
+          have hbad : 0 < n * (-(n * (v x * v x) - 2 * v x * C + B)) := Int.mul_pos hn_pos hneg
+          have hpull : n * (-(n * (v x * v x) - 2 * v x * C + B)) =
+              -(n * (n * (v x * v x) - 2 * v x * C + B)) := Int.mul_neg _ _
+          omega
+    rw [hn1]
+    change (v x + C) * (v x + C) ≤ (n + 1) * (v x * v x + B)
+    omega
+
+/-- **End-to-End Chained Theorem (Cards 2+3 → Card 8 × Card 11 — Dual-Error Rough-Weighted Goldbach)**:
+    On any list `P` of primes with `d_lo`-rough `N - p < (d_hi + 1)²`, suppose the true
+    parity-weighted score `Z(p) = (2 - bandMult d_lo d_hi (N - p)) * (1 - liouville (N - p))`
+    is corrupted by BOTH arbitrarily large zero-mean blind-spot noise `g` (`∑_P g = 0`) AND
+    `L²`-bounded error `l` (`∑_P l² ≤ E_sq`), giving `Y(p) = Z(p) + g(p) + l(p)`.
+    If `0 < ∑_P Y` and `|P| * E_sq < (∑_P Y)²`, then UNCONDITIONALLY:
+      `∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)`! -/
+theorem end_to_end_dual_error_rough_parity_weighted_goldbach
+    (N d_lo d_hi : Nat) (P : List Nat)
+    (hP : ∀ p ∈ P, IsPrime p ∧ 2 ≤ N - p ∧ IsRough d_lo (N - p) ∧ N - p < (d_hi + 1) * (d_hi + 1))
+    (Y g l : Nat → Int) (E_sq : Int)
+    (hdecomp : ∀ p ∈ P,
+      Y p = (2 - bandMult d_lo d_hi (N - p)) * (1 - liouville (N - p)) + g p + l p)
+    (hker : sumL P g = 0)
+    (hL2 : sumL P (fun p => l p * l p) ≤ E_sq)
+    (hobs_pos : 0 < sumL P Y)
+    (hmargin : (P.length : Int) * E_sq < sumL P Y * sumL P Y) :
+    ∃ p ∈ P, IsPrime p ∧ IsPrime (N - p) := by
+  have hY_sum : sumL P Y =
+      sumL P (fun p => (2 - bandMult d_lo d_hi (N - p)) * (1 - liouville (N - p))) +
+      sumL P l := by
+    have hc : sumL P Y = sumL P (fun p =>
+        ((2 - bandMult d_lo d_hi (N - p)) * (1 - liouville (N - p))) + g p + l p) :=
+      sumL_congr P Y _ (fun p hp => by have := hdecomp p hp; omega)
+    rw [hc, sumL_add, sumL_add, hker]; omega
+  have hcs := cauchy_schwarz_ones P l
+  have hlen_nn : 0 ≤ (P.length : Int) := Int.natCast_nonneg P.length
+  have hl_sq_le : sumL P l * sumL P l ≤ (P.length : Int) * E_sq := by
+    have hdiff : 0 ≤ E_sq - sumL P (fun p => l p * l p) := by omega
+    have hprod := Int.mul_nonneg hlen_nn hdiff
+    have hexp : (P.length : Int) * (E_sq - sumL P (fun p => l p * l p)) =
+        (P.length : Int) * E_sq - (P.length : Int) * sumL P (fun p => l p * l p) :=
+      Int.mul_sub _ _ _
+    omega
+  have hl_lt : sumL P l < sumL P Y := int_lt_of_sq_lt hobs_pos (by omega)
+  have htrue_pos :
+      0 < sumL P (fun p => (2 - bandMult d_lo d_hi (N - p)) * (1 - liouville (N - p))) := by
+    omega
+  exact goldbach_pair_of_rough_parity_weighted N d_lo d_hi P hP htrue_pos
+
 /-! ### 6. Zero-Axiom Concrete Computational Witness -/
 
 /-- Zero-axiom witness certifying:
@@ -963,7 +1048,14 @@ theorem round5_band_poly_and_barrier_demo :
     (bandDivCount 4 14 125 = 1 ∧ bandMult 4 14 125 = 2 ∧ liouville 125 = -1 ∧
       (2 - bandMult 4 14 125) * (1 - liouville 125) = 0) ∧
     (bandMult 4 14 17 = 0 ∧ liouville 17 = -1 ∧
-      (2 - bandMult 4 14 17) * (1 - liouville 17) = 4) := by
+      (2 - bandMult 4 14 17) * (1 - liouville 17) = 4) ∧
+    -- Part IV dual-error chain demo on N = 24, P = [5, 7, 11, 13] with ±1000 noise & L² error
+    (let P := [5, 7, 11, 13]
+     let g := fun p => if p = 5 then (1000 : Int) else if p = 7 then (-1000 : Int) else 0
+     let l := fun p => if p = 11 then (-1 : Int) else 0
+     let Y := fun p => (2 - bandMult 2 4 (24 - p)) * (1 - liouville (24 - p)) + g p + l p
+     sumL P g = 0 ∧ sumL P (fun p => l p * l p) = 1 ∧
+     0 < sumL P Y ∧ (P.length : Int) * 1 < sumL P Y * sumL P Y) := by
   decide
 
 #print axioms bandDivCount_le_three_of_rough_quartic
@@ -977,6 +1069,7 @@ theorem round5_band_poly_and_barrier_demo :
 #print axioms rough_odd_composite_bandMult_ge_two
 #print axioms rough_parity_weighted_pos_implies_prime
 #print axioms goldbach_pair_of_rough_parity_weighted
+#print axioms end_to_end_dual_error_rough_parity_weighted_goldbach
 #print axioms round5_band_poly_and_barrier_demo
 
 end BandPolynomialAndParityBarrier
