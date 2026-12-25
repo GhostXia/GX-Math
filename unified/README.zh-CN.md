@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · **[卡 26（第 22 轮互素虹吸管丢番图刚性与 Δ₂₀ 真实互素虹吸墓碑）](CoprimeSiphonDiophantineRigidity.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -289,6 +289,16 @@
 3. **§6.7 定义忠实度与四边界紧致见证（`chiral_siphon_sharpness_witnesses`，0 公理 `decide`）**：
    同时认证 4 个紧致边界（$N=12, [3]$ 纯 $P_{L4}$ 虹吸；$N=30, [5]$ 纯 $P_{R4}$ 且纯 $P_{L3}$ 虹吸；$N=56, [7]$ 纯 $P_{R3}$ 虹吸），证明定理全部前提缺一不可且非空洞成立。
 
+## 卡 26：互素虹吸管丢番图刚性与 $\Delta_{20}$ 真实互素虹吸墓碑（[CoprimeSiphonDiophantineRigidity.lean](CoprimeSiphonDiophantineRigidity.lean)）
+
+由 Mode-E1 第 22 轮对全部 4,996 个偶数 $N \in [10, 10000]$ 与 $10^9$ 内全部素数幂对扫描催生，把 CRN 封闭虹吸管与 $S$-单位方程 / Pillai–Catalan 丢番图方程打通：
+1. **无条件互素虹吸管刚性（`coprime_siphon_loopless`、`no_coprime_singleton_siphon`、`coprime_two_siphon_pillai_duality`）**：
+   - 任意互素封闭虹吸管（$\forall p\in S, p\nmid N$）必无自环且 $|S| \ge 2$（任意单点虹吸管 $\{p\}$ 必然满足 $p \mid N$）；
+   - 任意 2-元素互素封闭虹吸管 $S = \{p, q\}$ 无条件等价于 **Pillai–Catalan 素数幂对偶方程** $N - p = q^a,\; N - q = p^b$（$a, b \ge 2$），即 $q^a - q = p^b - p$；
+2. **缺口 $\Delta_{20}$ 真实互素虹吸管墓碑（`gap_delta20_coprime_siphon_tombstones`，0 公理 `decide`）**：
+   - **最小 2-元素 Pillai–Catalan 互素虹吸管（$N=2200, S=[3, 13]$）**：$2200 - 3 = 13^3$、$2200 - 13 = 3^7$、$3^7 - 3 = 13^3 - 13 = 2184$（$10^9$ 内唯一解，且为 $L_4 \leftrightarrow R_4$ 异手征振荡器）；
+   - **大规模 22-素数互素虹吸管（$N=128 = 2^7$）**：$P_{128}$ 的 30 个奇素数中有 22 个构成 100% 互素、尺度禁闭且手征禁闭的非哥猜封闭虹吸管——永久证明**仅靠局部 CRN 封闭 + 互素 + 尺度/手征禁闭无法消灭封闭虹吸管**，后续突破必须动用“全集 $S = P_N$ 的全局密度约束”。
+
 ## 快速复核
 
 ```bash
@@ -309,6 +319,7 @@ lean unified/LargePrimeFluxConservation.lean
 lean unified/CoreColliderRigidity.lean
 lean unified/SiphonConfinementAndFreeQuarks.lean
 lean unified/ChiralSiphonProjection.lean
+lean unified/CoprimeSiphonDiophantineRigidity.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean

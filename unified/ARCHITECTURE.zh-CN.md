@@ -85,12 +85,13 @@ flowchart TD
 | **第 19 轮（粒子对撞）** | 借粒子加速器对撞探测 1.3% 残核内部：泡利排斥 + $N$ vs $N+2$ 双束对撞 + 夸克禁闭测试 | 实测删除 $C_{\text{small}}$ 后 $C_{\text{large}}$ 跨 $N=10^3..10^5$ **100% 蒸发至 `0`**（精确“夸克禁闭”：$C_{\text{large}}$ 是以 $C_{\text{small}}$ 为唯一源头的无环 DAG！）；证出泡利单射律与双束弹性选择定则（$\Delta=2$ 强制孪生素数） | **卡 23** [CoreColliderRigidity.lean](CoreColliderRigidity.lean)（全构造：泡利排斥 + 双束弹性选择定则 + 大对大动量转移界） |
 | **第 20 轮（禁闭压测）** | 扫描全部 2,496 个偶数 $N \in [10, 5000]$，严苛压力测试“$C_{\text{large}}$ 无环”猜想 | 证伪朴素无环猜想（缺口 $\Delta_{18}$：`53.29%` 偶数含 1-圈如 $N=20, q=5$；`6.50%` 光滑偶数含 $L\ge 2$ 圈如 $N=456$ 的 3-圈 `[29, 61, 79]`），同时蒸馏出**真正无例外的虹吸管禁闭律**：任意封闭虹吸管必一步穿透 $C_{\text{small}}$ | **卡 24** [SiphonConfinementAndFreeQuarks.lean](SiphonConfinementAndFreeQuarks.lean)（无条件虹吸管禁闭 + $\Delta_{18}$ 自由夸克圈 0 公理墓碑） |
 | **第 21 轮（手征投影）** | 将弱相互作用手征投影 $P_{L/R}=\frac{1}{2}(1\mp\chi)$（$\chi_4, \chi_3$）叠加到 CRN 虹吸管与线性流 | 同一条反射反对称律 $\chi(N-p)=-\chi(p)$ 呈现出精确两面性：**正向**在有向 CRN 强迫右手区 $P_{R4}, P_{R3}$ 100% 单向泄漏（`155,916/155,916` 与 `82,817/82,817` 零例外），与卡 24 合龙为 $12 \mid N$ 三重禁闭；**负向**在线性流导致哥猜污染 100% 精确对消（缺口 $\Delta_{19}$ 墓碑） | **卡 25** [ChiralSiphonProjection.lean](ChiralSiphonProjection.lean)（尺度×手征三重禁闭 + $\Delta_{19}$ 构造性污染不变墓碑 + §6.7 四边界 0 公理紧致见证） |
+| **第 22 轮（$S$-单位刚性）** | 扫描全部 4,996 个偶数 $N \in [10, 10000]$ 与 $10^9$ 内素数幂对，探查互素封闭虹吸管的真实存在性 | 证出互素虹吸管必 $|S|\ge 2$，且 2-元互素虹吸等价于 Pillai–Catalan 方程 $q^a-q=p^b-p$；同时捕获重磅 **Gap $\Delta_{20}$**：真实算术中存在 100% 互素非哥猜封闭虹吸（$N=2200, S=[3,13]$ 唯一 2-元解；$N=128$ 含 22/30 素数巨型互素虹吸），锁死局部 CRN 封闭的极限边界 | **卡 26** [CoprimeSiphonDiophantineRigidity.lean](CoprimeSiphonDiophantineRigidity.lean)（互素单点排除 + Pillai–Catalan 2-元对偶 + $\Delta_{20}$ 0 公理墓碑） |
 
 ---
 
-## 五、全套 30 个模块核验清单
+## 五、全套 31 个模块核验清单
 
-全部 30 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 31 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
 2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
@@ -109,6 +110,7 @@ flowchart TD
 15. **[CoreColliderRigidity.lean](CoreColliderRigidity.lean)（卡 23 · 粒子对撞残核刚性：全构造泡利排斥 + 双束弹性选择定则 + 大对大动量转移界）**
 16. **[SiphonConfinementAndFreeQuarks.lean](SiphonConfinementAndFreeQuarks.lean)（卡 24 · 无条件虹吸管禁闭律与 $\Delta_{18}$ 自由夸克圈 0 公理墓碑）**
 17. **[ChiralSiphonProjection.lean](ChiralSiphonProjection.lean)（卡 25 · 手征虹吸三重禁闭 + $\Delta_{19}$ 奇特征哥猜零化构造性墓碑 + §6.7 四边界 0 公理紧致见证）**
+18. **[CoprimeSiphonDiophantineRigidity.lean](CoprimeSiphonDiophantineRigidity.lean)（卡 26 · 互素虹吸管 Pillai–Catalan 丢番图刚性与 $\Delta_{20}$ 真实互素虹吸 0 公理墓碑）**
 2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
 3. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
 4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
