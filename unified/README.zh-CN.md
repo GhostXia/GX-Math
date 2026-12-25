@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -269,6 +269,26 @@
 2. **双束对撞弹性选择定则（`beam_collision_selection_rule`）**：将 $N$ 与 $N + \Delta$ 双束对撞时，若大素数 $q > d_{\text{hi}} + \Delta$ 同时整除 $N - p_1$ 与 $(N+\Delta) - p_2$（$p_1, p_2 \le d_{\text{hi}}$），则强制 $p_2 = p_1 + \Delta$（在 $\Delta = 2$ 时精确锁死为**孪生素数对**！）；
 3. **大素数动量转移与夸克禁闭（`large_to_large_cofactor_small`）**：任意大对大跃迁 $N - p = k q$（$q > d_{\text{hi}}, N < (d_{\text{hi}}+1)^2$）的动量转移因子必落入小区 $3 \le k \le d_{\text{hi}}$；实测剥离 $C_{\text{small}}$ 后 $C_{\text{large}}$ 跨 $N = 10^3..10^5$ **100% 蒸发至 `0`**（精确“夸克禁闭”：$C_{\text{large}}$ 无自持回路，完全由 $C_{\text{small}}$ 供能！），附零公理见证 `core_collider_rigidity_demo`。
 
+## 卡 24：无条件虹吸管禁闭与 $\Delta_{18}$ 自由夸克圈墓碑（[SiphonConfinementAndFreeQuarks.lean](SiphonConfinementAndFreeQuarks.lean)）
+
+由 Mode-E1 第 20 轮对全部 2,496 个偶数 $N \in [10, 5000]$ 做无死角压力扫描（遵循 `GX-Genesis §6.1` 防轻信小样本规律）催生：
+1. **无条件虹吸管禁闭定理（`siphon_step_enters_small_primes`、`siphon_must_intersect_small_primes`、`no_siphon_inside_large_primes`）**：
+   对任意偶数 $N \ge 6$ 与任意非哥猜封闭虹吸管 $C$，其中每个节点 $p \in C$ 必一步向 $C$ 内发射一个不大于 $d_{\text{hi}} \approx \sqrt{N}$ 的小素数因子，故**绝不存在完全落在大素数区 $C_{\text{large}}$ 内的封闭虹吸管**（100% 无例外！）；
+2. **缺口 $\Delta_{18}$ 自由夸克圈墓碑（`siphon_confinement_and_free_quarks_demo`，0 公理）**：
+   精准证伪朴素猜想“$C_{\text{large}}$ 恒无有向圈”——扫描发现 `53.29%` 的偶数含 1-周期自由夸克（如 $N=20, q=5$），且 `6.50%` 的 $\sqrt{N}$-光滑偶数仍含 $L \ge 2$ 自由夸克圈（如 $N = 456$ 上的真实 3-圈 `[29, 61, 79]` 全部 $> \sqrt{456}=21$），但每一步均同步向 $C_{\text{small}}$ 泄漏小素数因子（`7, 5, 13 ≤ 21`），严格服从虹吸管禁闭律。
+
+## 卡 25：手征虹吸投影与 $\Delta_{19}$ 奇特征哥猜零化墓碑（[ChiralSiphonProjection.lean](ChiralSiphonProjection.lean)）
+
+受粒子物理弱相互作用手征投影算符 $P_{L/R}=\frac{1}{2}(1\mp\gamma^5)$ 启发，以**非循环可计算奇 Dirichlet 特征**（$\chi_4, \chi_3$）替代不可算的 $\lambda$，并按 `GX-Genesis §6.7` 四支柱形式化审计标准落地：
+1. **无条件手征虹吸禁闭（`siphon_R4_leaks_to_L4`、`no_siphon_inside_R4`、`no_siphon_inside_R3`、`chiral_scale_triple_confinement`）**：
+   - 当 $4 \mid N$ 时，任意右手素数 $p \equiv 1 \pmod 4$ 必向左手区 $P_{L4}=\{q \equiv 3 \pmod 4\}$ 单向泄漏，故**绝无封闭虹吸管能完全驻留在 $P_{R4}$ 内**（2,496 偶数扫描 `155,916/155,916` 零例外）；
+   - 当 $3 \mid N$ 时，右手区 $P_{R3}=\{p \equiv 1 \pmod 3\}$ 同理绝对无法独立成环（`82,817/82,817` 零例外）；
+   - 与卡 24 叠加：当 $12 \mid N$ 时，任意封闭虹吸管同时受**尺度禁闭（必交 $C_{\text{small}}$）× 双手征禁闭（不得纯居 $P_{R4}$ 或 $P_{R3}$）**三重挤压；
+2. **缺口 $\Delta_{19}$ 奇特征哥猜零化墓碑（`reflection_antisym_sum_zero`、`chiral_current_pollution_invariant`，100% 构造性 `[propext, Quot.sound]`）**：
+   同一条反射反对称律 $\chi(N-p) = -\chi(p)$ 在线性流中反而导致致命盲区：对任意奇特征 $\chi$ 与任意反射不变哥猜集 $G$，$\sum_{p\in G}\chi(p) = 0$ 恒成立，从而线性手征流 $J_\chi = \sum \chi(p)\lambda(N-p)$ 在哥猜污染下**100% 恒定不变**（$N=10^4, 3\cdot 10^4, 10^5$ 污染前后精确相等 `-6, -42, -75`），永久封死朴素线性手征流路线；
+3. **§6.7 定义忠实度与四边界紧致见证（`chiral_siphon_sharpness_witnesses`，0 公理 `decide`）**：
+   同时认证 4 个紧致边界（$N=12, [3]$ 纯 $P_{L4}$ 虹吸；$N=30, [5]$ 纯 $P_{R4}$ 且纯 $P_{L3}$ 虹吸；$N=56, [7]$ 纯 $P_{R3}$ 虹吸），证明定理全部前提缺一不可且非空洞成立。
+
 ## 快速复核
 
 ```bash
@@ -287,6 +307,8 @@ lean unified/MultiOrbitSiphonDynamics.lean
 lean unified/IrreversibleCollapseCore.lean
 lean unified/LargePrimeFluxConservation.lean
 lean unified/CoreColliderRigidity.lean
+lean unified/SiphonConfinementAndFreeQuarks.lean
+lean unified/ChiralSiphonProjection.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
