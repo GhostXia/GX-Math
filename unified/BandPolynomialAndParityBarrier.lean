@@ -561,7 +561,373 @@ theorem conic_reflection_symmetric_parity_blind
     exact Int.mul_nonneg (hc s hs) hE
   exact ⟨heq, by omega⟩
 
-/-! ### 5. Zero-Axiom Concrete Computational Witness -/
+/-! ### 5. Part IV: Card 8 × Card 11 Exact Parity-Weight Coupling (Absorbed & Verified) -/
+
+/-- Band prime-power multiplicity: counts both `d ∣ n` and `d² ∣ n` for `d_lo < d ≤ d_hi`.
+    Eliminates the `p³` / `p²q` counterexamples (`1331, 4913, 6859, 12167`) where bare `bdc = 1`. -/
+def bandMult (d_lo d_hi n : Nat) : Int :=
+  sumL (List.range (d_hi + 1)) (fun d =>
+    (if d_lo < d ∧ d > 0 ∧ n % d = 0 then (1 : Int) else 0) +
+    (if d_lo < d ∧ d > 0 ∧ n % (d * d) = 0 then (1 : Int) else 0))
+
+/-- Smallest divisor `≥ 2` of `n` (computable, 0-axiom compatible). -/
+def minDivAux (n d fuel : Nat) : Nat :=
+  match fuel with
+  | 0 => n
+  | fuel' + 1 =>
+    if d * d > n then n
+    else if n % d = 0 then d
+    else minDivAux n (d + 1) fuel'
+
+def spf (n : Nat) : Nat :=
+  if n ≤ 1 then 1 else minDivAux n 2 n
+
+/-- Computable total prime-factor count `Ω(n)` (with multiplicity). -/
+def bigOmegaAux (fuel n : Nat) : Nat :=
+  match fuel with
+  | 0 => 0
+  | fuel' + 1 =>
+    if n ≤ 1 then 0
+    else
+      let p := spf n
+      if p ≤ 1 then 0 else 1 + bigOmegaAux fuel' (n / p)
+
+def bigOmega (n : Nat) : Nat := bigOmegaAux n n
+
+/-- Computable Liouville function `λ(n) = (-1)^{Ω(n)}`. -/
+def liouville (n : Nat) : Int :=
+  if bigOmega n % 2 = 1 then -1 else 1
+
+private theorem minDivAux_ge_two : ∀ fuel n d, 2 ≤ d → d ≤ n → 2 ≤ minDivAux n d fuel := by
+  intro fuel
+  induction fuel with
+  | zero => intro n d hd hdn; simp [minDivAux]; omega
+  | succ f ih =>
+    intro n d hd hdn; simp only [minDivAux]
+    split
+    · omega
+    · split
+      · exact hd
+      · by_cases h1 : d + 1 ≤ n
+        · exact ih n (d + 1) (by omega) h1
+        · have hsq : (d + 1) * (d + 1) > n := by
+            have hd_eq : d = n := by omega
+            have hmul : d * d ≥ 2 * d := Nat.mul_le_mul_right d (by omega)
+            have hmul2 : (d + 1) * (d + 1) ≥ d * d := Nat.mul_le_mul (by omega) (by omega)
+            omega
+          cases f with
+          | zero => simp [minDivAux]; omega
+          | succ f' => simp [minDivAux, hsq]; omega
+
+private theorem minDivAux_dvd : ∀ fuel n d, 2 ≤ d → d ≤ n → minDivAux n d fuel ∣ n := by
+  intro fuel
+  induction fuel with
+  | zero => intro n d _ _; simp [minDivAux]
+  | succ f ih =>
+    intro n d hd hdn; simp only [minDivAux]
+    split
+    · exact Nat.dvd_refl n
+    · split
+      · next hmod => exact Nat.dvd_of_mod_eq_zero hmod
+      · by_cases h1 : d + 1 ≤ n
+        · exact ih n (d + 1) (by omega) h1
+        · cases f with
+          | zero => simp [minDivAux]
+          | succ f' =>
+            have hsq : (d + 1) * (d + 1) > n := by
+              have hd_eq : d = n := by omega
+              have hmul : d * d ≥ 2 * d := Nat.mul_le_mul_right d (by omega)
+              have hmul2 : (d + 1) * (d + 1) ≥ d * d := Nat.mul_le_mul (by omega) (by omega)
+              omega
+            simp [minDivAux, hsq]
+
+private theorem minDivAux_le : ∀ fuel n d, 2 ≤ d → d ≤ n → minDivAux n d fuel ≤ n := by
+  intro fuel n d hd hdn
+  exact Nat.le_of_dvd (by omega) (minDivAux_dvd fuel n d hd hdn)
+
+private theorem minDivAux_isPrime_aux : ∀ fuel n d, 2 ≤ d → d ≤ n → n ≤ d + fuel →
+    (∀ k, 2 ≤ k → k < d → ¬(k ∣ n)) →
+    IsPrime (minDivAux n d fuel) := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro n d hd hdn hfuel hno
+    simp only [minDivAux]
+    refine ⟨by omega, fun k hk1 hkn hkd => hno k (by omega) (by omega) hkd⟩
+  | succ f ih =>
+    intro n d hd hdn hfuel hno
+    simp only [minDivAux]
+    split
+    · next hsq =>
+      refine ⟨by omega, fun k hk1 hkn hkd => ?_⟩
+      by_cases hkd_lt : k < d
+      · exact hno k (by omega) hkd_lt hkd
+      · rcases hkd with ⟨e, he⟩
+        have he_ge2 : 2 ≤ e := by
+          cases e with | zero => simp at he; omega | succ m => cases m with | zero => simp at he; omega | succ _ => omega
+        by_cases he_lt : e < d
+        · exact hno e he_ge2 he_lt ⟨k, by rw [Nat.mul_comm, ← he]⟩
+        · have hmul : d * d ≤ k * e := Nat.mul_le_mul (by omega) (by omega)
+          omega
+    · split
+      · next hmod =>
+        refine ⟨hd, fun k hk1 hkd hkdvd => ?_⟩
+        exact hno k (by omega) hkd (Nat.dvd_trans hkdvd (Nat.dvd_of_mod_eq_zero hmod))
+      · next hnotmod =>
+        have hnd : ¬(d ∣ n) := fun hdvd => hnotmod (Nat.mod_eq_zero_of_dvd hdvd)
+        have hdn' : d + 1 ≤ n := by
+          by_cases heq : d = n
+          · subst heq; exact False.elim (hnd (Nat.dvd_refl d))
+          · omega
+        apply ih n (d + 1) (by omega) hdn' (by omega)
+        intro k hk2 hkd1
+        by_cases hkeq : k = d
+        · subst hkeq; exact hnd
+        · exact hno k hk2 (by omega)
+
+private theorem spf_isPrime {n : Nat} (hn : 2 ≤ n) : IsPrime (spf n) := by
+  unfold spf
+  have hnot : ¬(n ≤ 1) := by omega
+  simp only [hnot, ↓reduceIte]
+  exact minDivAux_isPrime_aux n n 2 (Nat.le_refl 2) hn (by omega) (fun k hk2 hklt => by omega)
+
+private theorem spf_dvd {n : Nat} (hn : 2 ≤ n) : spf n ∣ n := by
+  unfold spf
+  have hnot : ¬(n ≤ 1) := by omega
+  simp only [hnot, ↓reduceIte]
+  exact minDivAux_dvd n n 2 (Nat.le_refl 2) hn
+
+private theorem spf_eq_self_of_prime {p : Nat} (hp : IsPrime p) : spf p = p := by
+  have hpd := spf_dvd hp.1
+  have hpp := spf_isPrime hp.1
+  have hp2 := hp.1
+  have hle : spf p ≤ p := Nat.le_of_dvd (by omega) hpd
+  by_cases heq : spf p = p
+  · exact heq
+  · exact False.elim (hp.2 (spf p) (by have := hpp.1; omega) (by omega) hpd)
+
+private theorem bigOmegaAux_eq_of_ge : ∀ fuel₁ fuel₂ n, n ≤ fuel₁ → n ≤ fuel₂ →
+    bigOmegaAux fuel₁ n = bigOmegaAux fuel₂ n := by
+  intro fuel₁
+  induction fuel₁ with
+  | zero =>
+    intro fuel₂ n h1 _
+    have hn0 : n = 0 := by omega
+    subst hn0; cases fuel₂ <;> simp [bigOmegaAux]
+  | succ f₁ ih =>
+    intro fuel₂ n h1 h2
+    cases fuel₂ with
+    | zero =>
+      have hn0 : n = 0 := by omega
+      subst hn0; simp [bigOmegaAux]
+    | succ f₂ =>
+      simp only [bigOmegaAux]
+      by_cases hn1 : n ≤ 1
+      · simp [hn1]
+      · simp only [hn1, ↓reduceIte]
+        have hp : IsPrime (spf n) := spf_isPrime (n := n) (by omega)
+        have hp_not : ¬(spf n ≤ 1) := by have := hp.1; omega
+        simp only [hp_not, ↓reduceIte]
+        have hlt : n / spf n < n := Nat.div_lt_self (by omega) (by have := hp.1; omega)
+        rw [ih f₂ (n / spf n) (by omega) (by omega)]
+
+private theorem bigOmega_step {n : Nat} (hn : 2 ≤ n) :
+    bigOmega n = 1 + bigOmega (n / spf n) := by
+  unfold bigOmega
+  cases n with
+  | zero => omega
+  | succ m =>
+    simp only [bigOmegaAux]
+    have hnot : ¬(m + 1 ≤ 1) := by omega
+    simp only [hnot, ↓reduceIte]
+    have hp := spf_isPrime hn
+    have hp_not : ¬(spf (m + 1) ≤ 1) := by have := hp.1; omega
+    simp only [hp_not, ↓reduceIte]
+    have hlt : (m + 1) / spf (m + 1) < m + 1 := Nat.div_lt_self (by omega) (by have := hp.1; omega)
+    rw [bigOmegaAux_eq_of_ge m ((m + 1) / spf (m + 1)) ((m + 1) / spf (m + 1)) (by omega) (Nat.le_refl _)]
+
+private theorem bigOmega_one : bigOmega 1 = 0 := by decide
+
+private theorem bigOmega_prime {p : Nat} (hp : IsPrime p) : bigOmega p = 1 := by
+  rw [bigOmega_step hp.1, spf_eq_self_of_prime hp, Nat.div_self (by have := hp.1; omega), bigOmega_one]
+
+private theorem sumL_ge_two_mem {α : Type} (l : List α) (f : α → Int) (x y : α)
+    (hx : x ∈ l) (hy : y ∈ l) (hne : x ≠ y) (hnn : ∀ z ∈ l, 0 ≤ f z) :
+    f x + f y ≤ sumL l f := by
+  induction l with
+  | nil => cases hx
+  | cons a as ih =>
+    simp only [sumL_cons]
+    have ha := hnn a (List.mem_cons_self ..)
+    have hnn' : ∀ z ∈ as, 0 ≤ f z := fun z hz => hnn z (List.mem_cons_of_mem _ hz)
+    rcases List.mem_cons.mp hx with rfl | hx'
+    · rcases List.mem_cons.mp hy with rfl | hy'
+      · exact False.elim (hne rfl)
+      · have hge := sumL_ge_mem as f y hy' hnn'; omega
+    · rcases List.mem_cons.mp hy with rfl | hy'
+      · have hge := sumL_ge_mem as f x hx' hnn'; omega
+      · have hrec := ih hx' hy' hnn'; omega
+
+/-- **No-Quartic-Bound Odd-Composite Multiplicity Theorem**:
+    For ANY `d_lo`-rough composite `n` (`2 ≤ n < (d_hi + 1)²`) with `liouville n = -1`
+    (i.e. odd `Ω(n) ≥ 3`, including `p³` and `p²q`!), unconditionally `2 ≤ bandMult d_lo d_hi n`! -/
+theorem rough_odd_composite_bandMult_ge_two (d_lo d_hi n : Nat)
+    (hn : 2 ≤ n) (hcomp : ¬ IsPrime n) (hrough : IsRough d_lo n)
+    (hbound : n < (d_hi + 1) * (d_hi + 1)) (hodd : liouville n = -1) :
+    2 ≤ bandMult d_lo d_hi n := by
+  -- Extract smallest prime factor p₁ = spf n, so n = p₁ * r
+  let p₁ := spf n
+  have hp₁ : IsPrime p₁ := spf_isPrime hn
+  have hp₁_dvd : p₁ ∣ n := spf_dvd hn
+  let r := n / p₁
+  have hn_eq : p₁ * r = n := Nat.mul_div_cancel' hp₁_dvd
+  have hp₁_lt_n : p₁ < n := by
+    have hle := Nat.le_of_dvd (by omega) hp₁_dvd
+    by_cases heq : p₁ = n
+    · rw [heq] at hp₁; exact False.elim (hcomp hp₁)
+    · omega
+  have hr_ge2 : 2 ≤ r := by
+    have h1 : 0 < p₁ := by have := hp₁.1; omega
+    have h2 : p₁ * 1 = p₁ := Nat.mul_one p₁
+    by_cases hr1 : r ≤ 1
+    · have : p₁ * r ≤ p₁ * 1 := Nat.mul_le_mul_left p₁ hr1
+      omega
+    · omega
+  -- Since liouville n = -1, bigOmega n is odd; since n is composite, r cannot be prime (else Ω(n) = 2!)
+  have hodd_O : bigOmega n % 2 = 1 := by
+    unfold liouville at hodd
+    by_cases h : bigOmega n % 2 = 1
+    · exact h
+    · simp [h] at hodd
+  have hr_comp : ¬ IsPrime r := by
+    intro hrp
+    have hO : bigOmega n = 1 + bigOmega r := bigOmega_step hn
+    rw [bigOmega_prime hrp] at hO; omega
+  -- Extract smallest prime factor p₂ of r with p₂ * p₂ ≤ r
+  obtain ⟨p₂, hp₂, hp₂_dvd_r, hp₂_sq_le⟩ := exists_small_prime_dvd_of_composite hr_ge2 hr_comp
+  have hp₂_dvd_n : p₂ ∣ n := Nat.dvd_trans hp₂_dvd_r ⟨p₁, by rw [Nat.mul_comm, hn_eq]⟩
+  have hp₁_gt : d_lo < p₁ := hrough p₁ hp₁ hp₁_dvd
+  have hp₂_gt : d_lo < p₂ := hrough p₂ hp₂ hp₂_dvd_n
+  -- Both p₁ and p₂ are ≤ d_hi!
+  have hp₂_le_hi : p₂ ≤ d_hi := by
+    have hr_lt_n : r < n := by
+      have : 2 * r ≤ p₁ * r := Nat.mul_le_mul_right r hp₁.1
+      omega
+    by_cases h : p₂ ≤ d_hi
+    · exact h
+    · have hmul : (d_hi + 1) * (d_hi + 1) ≤ p₂ * p₂ := Nat.mul_le_mul (by omega) (by omega)
+      omega
+  have hp₁_sq_le_n : p₁ * p₁ ≤ n := by
+    -- spf n is the smallest divisor ≥ 2 of n, so p₁ ≤ q for any prime q ∣ n
+    obtain ⟨q, hq, hqd, hqq⟩ := exists_small_prime_dvd_of_composite hn hcomp
+    -- p₁ = spf n ≤ q? Wait: we only need p₁ ≤ d_hi!
+    -- Even simpler: p₁ * r = n and either p₁ ≤ r (so p₁² ≤ n) or r < p₁ (impossible since p₂ ∣ r and spf is minimal, wait let's check directly!)
+    by_cases hle : p₁ ≤ r
+    · exact Nat.le_trans (Nat.mul_le_mul_left p₁ hle) (by omega)
+    · -- Wait: p₂² ≤ r < p₁; if p₁ ≤ d_hi we don't even need p₁ ≤ r? Wait p₁ could be ≤ d_hi directly!
+      -- Actually p₁ = spf n ≤ p₂ ALWAYS, so p₁ ≤ p₂ ≤ d_hi!
+      have : p₁ ≤ p₂ := by
+        -- prove minDivAux n 2 n ≤ p₂ because p₂ ∣ n and 2 ≤ p₂
+        have hmin : ∀ fuel d, 2 ≤ d → d ≤ n → d ≤ p₂ → p₂ < d + fuel →
+            minDivAux n d fuel ≤ p₂ := by
+          intro fuel
+          induction fuel with
+          | zero => intro d _ _ hdp2 hlt; omega
+          | succ f ih =>
+            intro d hd hdn hdp2 hlt; simp only [minDivAux]
+            split
+            · next hsq =>
+              have hle2 : p₂ * p₂ ≤ r := hp₂_sq_le
+              have hr_lt : r < n := by have : 2 * r ≤ p₁ * r := Nat.mul_le_mul_right r hp₁.1; omega
+              have hmul : d * d ≤ p₂ * p₂ := Nat.mul_le_mul hdp2 hdp2
+              omega
+            · split
+              · exact hdp2
+              · next hnotmod =>
+                have hne : d ≠ p₂ := by
+                  intro heq; subst heq; exact hnotmod (Nat.mod_eq_zero_of_dvd hp₂_dvd_n)
+                have hdp2' : d + 1 ≤ p₂ := by omega
+                have hdn' : d + 1 ≤ n := Nat.le_trans hdp2' (Nat.le_of_dvd (by omega) hp₂_dvd_n)
+                exact ih (d + 1) (by omega) hdn' hdp2' (by omega)
+        have hspf : p₁ = minDivAux n 2 n := by
+          change spf n = minDivAux n 2 n; unfold spf
+          have hnot : ¬(n ≤ 1) := by omega
+          simp only [hnot, ↓reduceIte]
+        have hp2_le_n : p₂ ≤ n := Nat.le_of_dvd (by omega) hp₂_dvd_n
+        rw [hspf]; exact hmin n 2 (Nat.le_refl 2) hn hp₂.1 (by omega)
+      have hmul : p₁ * p₁ ≤ p₂ * p₂ := Nat.mul_le_mul this this
+      have hr_lt : r < n := by have : 2 * r ≤ p₁ * r := Nat.mul_le_mul_right r hp₁.1; omega
+      omega
+  have hp₁_le_hi : p₁ ≤ d_hi := by
+    by_cases h : p₁ ≤ d_hi
+    · exact h
+    · have hmul : (d_hi + 1) * (d_hi + 1) ≤ p₁ * p₁ := Nat.mul_le_mul (by omega) (by omega)
+      omega
+  have hnn : ∀ d ∈ List.range (d_hi + 1),
+      0 ≤ (if d_lo < d ∧ d > 0 ∧ n % d = 0 then (1 : Int) else 0) +
+          (if d_lo < d ∧ d > 0 ∧ n % (d * d) = 0 then (1 : Int) else 0) := by
+    intro d _; split <;> split <;> omega
+  unfold bandMult
+  by_cases heq : p₁ = p₂
+  · -- p₁ = p₂: p₁ ∣ n AND p₁² ∣ n!
+    have hp1sq_dvd : p₁ * p₁ ∣ n := by
+      rw [← heq] at hp₂_dvd_r
+      rcases hp₂_dvd_r with ⟨k, hk⟩
+      exact ⟨k, by rw [← hn_eq, hk, Nat.mul_assoc]⟩
+    have hmem : p₁ ∈ List.range (d_hi + 1) := List.mem_range.mpr (by omega)
+    have hge := sumL_ge_mem (List.range (d_hi + 1)) _ p₁ hmem hnn
+    have hp1_pos : 0 < p₁ := by have := hp₁.1; omega
+    have hm1 : n % p₁ = 0 := Nat.mod_eq_zero_of_dvd hp₁_dvd
+    have hm2 : n % (p₁ * p₁) = 0 := Nat.mod_eq_zero_of_dvd hp1sq_dvd
+    simp only [hp₁_gt, hp1_pos, hm1, hm2, and_self, ↓reduceIte] at hge
+    omega
+  · -- p₁ ≠ p₂: two distinct terms in (d_lo, d_hi] each contribute ≥ 1!
+    have hmem1 : p₁ ∈ List.range (d_hi + 1) := List.mem_range.mpr (by omega)
+    have hmem2 : p₂ ∈ List.range (d_hi + 1) := List.mem_range.mpr (by omega)
+    have hge := sumL_ge_two_mem (List.range (d_hi + 1)) _ p₁ p₂ hmem1 hmem2 heq hnn
+    have hp1_pos : 0 < p₁ := by have := hp₁.1; omega
+    have hp2_pos : 0 < p₂ := by have := hp₂.1; omega
+    have hm1 : n % p₁ = 0 := Nat.mod_eq_zero_of_dvd hp₁_dvd
+    have hm2 : n % p₂ = 0 := Nat.mod_eq_zero_of_dvd hp₂_dvd_n
+    have h1 : 1 ≤ (if d_lo < p₁ ∧ p₁ > 0 ∧ n % p₁ = 0 then (1 : Int) else 0) +
+        (if d_lo < p₁ ∧ p₁ > 0 ∧ n % (p₁ * p₁) = 0 then (1 : Int) else 0) := by
+      simp only [hp₁_gt, hp1_pos, hm1, and_self, ↓reduceIte]; split <;> omega
+    have h2 : 1 ≤ (if d_lo < p₂ ∧ p₂ > 0 ∧ n % p₂ = 0 then (1 : Int) else 0) +
+        (if d_lo < p₂ ∧ p₂ > 0 ∧ n % (p₂ * p₂) = 0 then (1 : Int) else 0) := by
+      simp only [hp₂_gt, hp2_pos, hm2, and_self, ↓reduceIte]; split <;> omega
+    omega
+
+/-- **Card 8 × Card 11 Exact Parity-Weight Primality Detector (Zero Quartic Bound Needed!)**:
+    For ANY `d_lo`-rough integer `2 ≤ n < (d_hi + 1)²`:
+      `0 < (2 - bandMult d_lo d_hi n) * (1 - liouville n) ⟹ IsPrime n`! -/
+theorem rough_parity_weighted_pos_implies_prime (d_lo d_hi n : Nat)
+    (hn : 2 ≤ n) (hrough : IsRough d_lo n) (hbound : n < (d_hi + 1) * (d_hi + 1))
+    (hpos : 0 < (2 - bandMult d_lo d_hi n) * (1 - liouville n)) :
+    IsPrime n := by
+  apply Classical.byContradiction; intro hcomp
+  by_cases hodd : liouville n = -1
+  · have hge2 := rough_odd_composite_bandMult_ge_two d_lo d_hi n hn hcomp hrough hbound hodd
+    rw [hodd] at hpos; omega
+  · have heven : liouville n = 1 := by
+      unfold liouville at hodd ⊢
+      by_cases h : bigOmega n % 2 = 1
+      · simp [h] at hodd
+      · simp [h]
+    rw [heven] at hpos; omega
+
+/-- **Card 8 × Card 11 Rough-Weighted Goldbach Criterion**:
+    If `0 < ∑_{p ∈ P} (2 - bandMult d_lo d_hi (N - p)) * (1 - liouville (N - p))`
+    on any list `P` of primes with `d_lo`-rough `N - p < (d_hi + 1)²`,
+    then UNCONDITIONALLY `∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)`! -/
+theorem goldbach_pair_of_rough_parity_weighted (N d_lo d_hi : Nat) (P : List Nat)
+    (hP : ∀ p ∈ P, IsPrime p ∧ 2 ≤ N - p ∧ IsRough d_lo (N - p) ∧ N - p < (d_hi + 1) * (d_hi + 1))
+    (hpos : 0 < sumL P (fun p => (2 - bandMult d_lo d_hi (N - p)) * (1 - liouville (N - p)))) :
+    ∃ p ∈ P, IsPrime p ∧ IsPrime (N - p) := by
+  obtain ⟨p, hpP, hterm⟩ := exists_pos_of_sumL_pos P _ hpos
+  have ⟨hp_prime, h2, hR, hB⟩ := hP p hpP
+  exact ⟨p, hpP, hp_prime, rough_parity_weighted_pos_implies_prime d_lo d_hi (N - p) h2 hR hB hterm⟩
+
+/-! ### 6. Zero-Axiom Concrete Computational Witness -/
 
 /-- Zero-axiom witness certifying:
     1. Exact cubic identity `6 * ind = 11b - 6b² + b³` and quadratic envelope `3 * ind ≤ 4b - b²`
@@ -592,7 +958,12 @@ theorem round5_band_poly_and_barrier_demo :
     -- LP-optimal vertex tightness at (1,0), (3,0), and (3,3)
     (12 * (1 + 0) - 3 * (1 * 1 + 0 * 0) - 1 * 0 = (9 : Int)) ∧
     (12 * (3 + 0) - 3 * (3 * 3 + 0 * 0) - 3 * 0 = (9 : Int)) ∧
-    (12 * (3 + 3) - 3 * (3 * 3 + 3 * 3) - 3 * 3 = (9 : Int)) := by
+    (12 * (3 + 3) - 3 * (3 * 3 + 3 * 3) - 3 * 3 = (9 : Int)) ∧
+    -- Part IV: bandMult kills p³ = 125 (5³) where bare bdc = 1 fails, and detects primes!
+    (bandDivCount 4 14 125 = 1 ∧ bandMult 4 14 125 = 2 ∧ liouville 125 = -1 ∧
+      (2 - bandMult 4 14 125) * (1 - liouville 125) = 0) ∧
+    (bandMult 4 14 17 = 0 ∧ liouville 17 = -1 ∧
+      (2 - bandMult 4 14 17) * (1 - liouville 17) = 4) := by
   decide
 
 #print axioms bandDivCount_le_three_of_rough_quartic
@@ -603,6 +974,9 @@ theorem round5_band_poly_and_barrier_demo :
 #print axioms goldbach_pair_of_optimal_quadratic_cross_rebate
 #print axioms reflection_symmetric_fiber_eq_diff_energy
 #print axioms conic_reflection_symmetric_parity_blind
+#print axioms rough_odd_composite_bandMult_ge_two
+#print axioms rough_parity_weighted_pos_implies_prime
+#print axioms goldbach_pair_of_rough_parity_weighted
 #print axioms round5_band_poly_and_barrier_demo
 
 end BandPolynomialAndParityBarrier
