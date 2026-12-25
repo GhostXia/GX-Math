@@ -590,20 +590,24 @@ def isRough5 (m : Nat) : Bool :=
 def oddPrimesUpTo (M : Nat) : List Nat :=
   (List.range (M + 1)).filter (fun p => isPrimeBool p && (p % 2 == 1) && (3 ≤ p))
 
-/-- 0-axiom `decide` witness proving the Grand Master fires non-vacuously across multiple
-    independent regimes:
+/-- 0-axiom `decide` witness proving the Grand Master fires non-vacuously across FOUR
+    independent regimes simultaneously:
     - Regime 1 fires at `N = 100`: `totalFlux = 9 < 14 = |H_100|`;
     - Regime 2 fires at `N = 1000`: `totalFlux(W, [7, 11, 13]) = 5 < 17 = |W|`;
-    - Regime 4 fires at `N = 1000`: `p = 863` mismatches `1000` on ALL Euler isotopes `[7, 11, 13]`. -/
+    - Regime 4 fires at `N = 1000`: `p = 863` mismatches `1000` on ALL Euler isotopes `[7, 11, 13]`;
+    - Regime 5 (Bi-Rough Overflow) fires at `N = 1000`: `|C_bi-rough| = 6 < 17 = |W|` (`2.83×`!). -/
 theorem grand_master_multi_regime_witness :
     let H100 := (oddPrimesUpTo 97).filter (fun p => 3 * p > 100)
     let W1000 := (List.range 201).map (fun i => 785 + i) |>.filter
       (fun p => isPrimeBool p && isRough5 (1000 - p))
+    let Cbi1000 := (List.range 201).map (fun i => 15 + i) |>.filter
+      (fun m => !isPrimeBool m && isRough5 m && isRough5 (1000 - m))
     let B1000 := [7, 11, 13]
     (totalFlux 100 H100 [3, 5, 7] == 9 && totalFlux 100 H100 [3, 5, 7] < H100.length &&
      totalFlux 1000 W1000 B1000 == 5 && totalFlux 1000 W1000 B1000 < W1000.length &&
      B1000.all (fun q => powMod 863 ((q - 1) / 2) q != powMod 1000 ((q - 1) / 2) q) &&
-     isPrimeBool (1000 - 863)) = true := by
+     isPrimeBool (1000 - 863) &&
+     Cbi1000.length == 6 && Cbi1000.length < W1000.length) = true := by
   decide
 
 /-! ## Section 5: §6.7 Axiom Audit -/
