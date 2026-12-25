@@ -91,14 +91,16 @@ flowchart TD
 | **第 27 轮（和积 $C_4$）** | 引入加性组合和积现象，在粗糙立方窗上对撞非对角乘性能量 $E_\times^{\text{off}}(A)$ 与和积比 $E_+/E_\times^{\text{off}}$ | 素数集 $E_\times^{\text{off}}\equiv 0$；对抗半素数因二分图 $C_4$ 爆发 `38×–300×`（和积比拉开 `127×–814×`）；$N=30{,}000$ 上 $|A|=182 > 131$ 直接触发粗糙合数溢出鸽巢 | **卡 29** [MultiplicativeEnergyC4Obstruction.lean](MultiplicativeEnergyC4Obstruction.lean)（全构造素数零碰撞 + `[propext]` 二分图 $C_4$ 碰撞 + 区域 6 粗糙合数溢出） |
 | **第 29 轮（谱间隙&敲除）** | 拆黑盒手段 1（敲钟测频：Perron–Frobenius 谱半径）与手段 4（基因敲除：最小反馈顶点集） | $N=128$ 封闭虹吸 $\rho(M)=1.0000$ 精确钉死，真实核心谱间隙 `0.046–0.500 > 0`；仅敲除 `8 / 9 / 26` 个枢纽素数（占 $P_N$ `0.27%`）即让 1.3% 残核 100% 蒸发归零；无实数纯 `Nat` 证出 Collatz–Wielandt 谱间隙判据与基因敲除统一禁闭律 | **卡 30** [SpectralGapAndKnockoutCollapse.lean](SpectralGapAndKnockoutCollapse.lean)（全构造谱钉死 + Collatz–Wielandt 谱间隙哥猜判据 + 基因敲除统一禁闭） |
 | **第 30 轮（同位素&断层）** | 拆黑盒手段 2（断层扫描）、手段 3（侧信道四重对照）、手段 5（Legendre 同位素示踪） | 汉明重量/$v_2$/连分数 0 泄漏，Fermat 基-2 达 `100% vs 0.00%–0.57%`；Legendre 选择定则在 $C_{\text{small}}^2$ 禁绝 `49.8%–57.6%` 边（完全平方 $N=M^2$ 强制 100% 二次剩余）；多角同位素失配在 $N=1000$ 零除法直接认证 `[863, 947, 977]` 为哥猜素数 | **卡 31** [LegendreIsotopeTomography.lean](LegendreIsotopeTomography.lean)（全构造 Legendre 选择定则 + 完全平方 Paley 限制 + 零除法断层认证） |
+| **大融合收官** | 严禁 `∧` 假性融合（`GX-Genesis §6.6`），以“一统多母定理 + 单目标 7 域析取覆盖”完成全局真融合 | 单一母定理 `universal_siphon_exclusion_mother` 一步推出卡 24/25/30；同一共享目标 `N` 上 7 域析取覆盖主定理 `R₁∨…∨R₇ → Goldbach` 闭环，逆否命题精准锁死联合未覆盖缝隙 | **[真·非遍历大定理](NonErgodicCoveringGrandMaster.lean)**（统一虹吸排除母定理 + 7 域析取覆盖主定理 + 0 公理多域触发见证） |
 
 ---
 
-## 五、全套 36 个模块核验清单
+## 五、全套 37 个模块核验清单
 
-全部 36 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 37 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
-1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
+1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（真·非遍历大定理：统一虹吸排除母定理 $\to$ 卡 24/25/30 + 单一共享目标 7 域析取覆盖主定理 + 联合未覆盖缝隙刻画）**
+2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
 2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
 3. **[NonErgodicParityDynamics.lean](NonErgodicParityDynamics.lean)（卡 12：非遍历正象限洛伦兹锥双误差逃逸、乘性倍增上循环精确消去与 $\Delta_7/\Delta_8$ 墓碑）**
 4. **[RamanujanLorentzEscape.lean](RamanujanLorentzEscape.lean)（卡 13：非遍历双线性正核母定理、Ramanujan 差集/反射双谱锥逃逸、抗双误差 $E_q$ 判据与 $\Delta_9$ 墓碑）**
