@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · **[卡 26（第 22 轮互素虹吸管丢番图刚性与 Δ₂₀ 真实互素虹吸墓碑）](CoprimeSiphonDiophantineRigidity.lean)** · **[卡 27（第 23 轮多条件分域覆盖主定理与全局高能通量鸽巢律）](MultiRegimeCoveringMaster.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · **[卡 26（第 22 轮互素虹吸管丢番图刚性与 Δ₂₀ 真实互素虹吸墓碑）](CoprimeSiphonDiophantineRigidity.lean)** · **[卡 27（第 23 轮多条件分域覆盖主定理与全局高能通量鸽巢律）](MultiRegimeCoveringMaster.lean)** · **[卡 28（第 24 轮极窄带线性通量哥猜判据·零 λ 零二次项）](TinyBandLinearFluxDetector.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -309,6 +309,18 @@
 3. **0 公理 `decide` 实测见证（`multi_regime_covering_demo_N100`）**：
    在 $N = 100$ 上，高能壳层 $|H_{100}| = 14$，向 $C_{\text{small}}=[3, 5, 7]$ 的真实总入通量仅 `9 < 14`，**区域 1 不检视任何哥猜对即直接触发**。
 
+## 卡 28：极窄带线性通量哥猜判据（区域 5 · 零 $\lambda$ 零二次项）（[TinyBandLinearFluxDetector.lean](TinyBandLinearFluxDetector.lean)）
+
+针对第 23 轮锁定的联合未覆盖缝隙（非对称立方窗内的粗糙半素数），将卡 15 的二次判据（`3b - b^2`）彻底降维为**100% 纯线性、零 $\lambda$、零交叉项**的极窄带通量判据：
+1. **极窄带压缩（$B_{\text{tiny}} = (d_{\text{lo}}, \lfloor\sqrt{H}\rfloor] \approx (N^{0.25}, N^{0.375}]$，指数宽度仅 `0.125`）**：
+   在粗糙立方窗 $W$ 内，所有合数必在 $B_{\text{tiny}}$ 中含至少一个素因子（`N=1000..300000` 全量扫描遗漏率 `0%`），从而无条件证出纯线性哥猜判据 `tiny_band_linear_flux_goldbach`：
+   $$\sum_{q \in B_{\text{tiny}}} \mathrm{inFlux}(W, q) < |W| \implies \exists p \in W,\; \mathrm{IsPrime}(N - p)。$$
+   实测跨 $N = 10^3 \dots 3\cdot 10^5$，比值 `Flux / |W|` 稳定在 **`0.294–0.381 < 1.0`**（低于调和极限 $\ln(3/2) \approx 0.4055$，拥有 **`2.62×–3.40×`** 安全边际）；
+2. **线性 `1×` 抗双误差与极窄带鸽巢过载（`tiny_band_dual_error_linear_goldbach`、`tiny_band_pigeonhole_overload`）**：
+   因无平方项与交叉项，直接容忍 $F_{\text{obs}} + E < |W|$ 的 `1×` 线性误差；反例则必有单个极窄带素数承受 $\ge |W|/|B_{\text{tiny}}|$ 的入通量；
+3. **0 公理 `decide` 见证（`tiny_band_linear_flux_demo_N1000`）**：
+   在 $N=1000$（$d_{\text{lo}}=5, H=216$）上，$B_{\text{tiny}} = [7, 11, 13]$ 仅 **3 个素数**，$|W|=17$，总通量仅 **`5 < 17`**（`3.40×` 边际）。
+
 ## 快速复核
 
 ```bash
@@ -331,6 +343,7 @@ lean unified/SiphonConfinementAndFreeQuarks.lean
 lean unified/ChiralSiphonProjection.lean
 lean unified/CoprimeSiphonDiophantineRigidity.lean
 lean unified/MultiRegimeCoveringMaster.lean
+lean unified/TinyBandLinearFluxDetector.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean
