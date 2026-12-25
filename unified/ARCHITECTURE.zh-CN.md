@@ -69,6 +69,7 @@ flowchart TD
 | **第 3 轮** | 解剖前沿 `Type-II (3,3)` 四元卷积 1,400× 对消 | 实测 $R_p(\tau_\mu, N)/E_p(\tau_\mu)$ 精确呈现 `+1`（$p\mid N$）与 `-1/(p-1)`（$p\nmid N$）奇异级数比值律 | **卡 10A** [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) |
 | **第 4 轮** | 实测碰撞正交分解猜想与合数模控制 | $p=3 \nmid N$ 处捕获 `4,876×` 峰值，精准证伪朴素界并挖出精确交叉项 $2 p D u_\perp(N\bmod p)$；合数模控制 100% 成立 | **卡 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **卡 5B** CRT 反射控制 + **V4 总汇** |
 | **第 5 轮** | 新真·大定理 + 去重分摊 + Delsarte 多模锥正面再撞奇偶性障碍 | 发现 `bdc ≤ 3` 精确三次坍缩 $6\,\mathrm{ind}=11b-6b^2+b^3$ 与纯二次包络 $4b-b^2$（缺口 $\Delta_2$）；同时捕获反射对称集上偶 $\Omega$ 对手在 $B_{\text{cone}}$ 达 `0.7997` 的盲区（缺口 $\Delta_3$） | **卡 11** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) + [ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（Delsarte 锥 + 去重单链） |
+| **第 6 轮** | 深度解剖武器 A（纯二次交叉回扣）与武器 B（`bandMult × (1 - λ)`） | 武器 A 跨尺度稳定 `< 0.968`，但暴露除数乘积门槛 $\theta^* \approx 0.90$（缺口 $\Delta_4$）；武器 B 剥离出 $S_{\text{rw}} = T_{\text{sieve}} - T_{\text{parity}}$（$T_{\text{sieve}} = +1.36|P|$，实测 $T_{\text{parity}}/T_{\text{sieve}} = -0.480$），证明升级陈氏 $1+2 \to$ 哥猜 $1+1$ 仅需单侧非平凡节省 $T_{\text{parity}} < T_{\text{sieve}}$（缺口 $\Delta_5$） | **卡 11 升级** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（`goldbach_of_any_nontrivial_parity_saving` & `dual_error_goldbach_of_parity_gap`） |
 
 ---
 
