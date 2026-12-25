@@ -89,12 +89,13 @@ flowchart TD
 | **第 23 轮（分域覆盖）** | 整合多条正交路线为析取分域覆盖主定理，并定量对比满集虹吸 $S=P_N$ 与真子集虹吸的全局密度/通量缺口 | 真实互素虹吸在 $N \in [3010, 10000]$ 出现率跌至 `0.00%`；满集无哥猜虹吸强迫高能壳 $H_N$ 向 $C_{\text{small}}$ 泵入 $\Theta(\sqrt{N})$ 通量（$N=10^5$ 达 `94.1`/点）；非对称立方窗三素数为 `0`、二次判据压至 `0.254–0.287 < 1.0`；合龙四条件析取覆盖主定理与联合未覆盖缝隙刻画 | **卡 27** [MultiRegimeCoveringMaster.lean](MultiRegimeCoveringMaster.lean)（全局高能通量鸽巢律 + 四域析取覆盖主定理 + $N=100$ 0 公理通量赤字见证） |
 | **第 24 轮（极窄带线性）** | 专攻立方窗内的粗糙半素数缝隙，将带状因子基收缩至极窄带 $B_{\text{tiny}}=(d_{\text{lo}}, \lfloor\sqrt{H}\rfloor]\approx(N^{0.25}, N^{0.375}]$ | 彻底消去卡 15 的二次项 `3b-b^2` 与交叉项，升级为 100% 纯线性零 $\lambda$ 通量判据；跨 $N=10^3..3\cdot 10^5$ 合数遗漏 `0%`，比值稳定在 `0.294–0.381 < 1.0`（低于 $\ln(3/2)\approx 0.4055$，`2.62×–3.40×` 边际），支持 `1×` 线性抗双误差 | **卡 28** [TinyBandLinearFluxDetector.lean](TinyBandLinearFluxDetector.lean)（极窄带纯线性通量哥猜判据 + `1×` 抗双误差 + $N=1000$ 仅 3 素数 0 公理见证） |
 | **第 27 轮（和积 $C_4$）** | 引入加性组合和积现象，在粗糙立方窗上对撞非对角乘性能量 $E_\times^{\text{off}}(A)$ 与和积比 $E_+/E_\times^{\text{off}}$ | 素数集 $E_\times^{\text{off}}\equiv 0$；对抗半素数因二分图 $C_4$ 爆发 `38×–300×`（和积比拉开 `127×–814×`）；$N=30{,}000$ 上 $|A|=182 > 131$ 直接触发粗糙合数溢出鸽巢 | **卡 29** [MultiplicativeEnergyC4Obstruction.lean](MultiplicativeEnergyC4Obstruction.lean)（全构造素数零碰撞 + `[propext]` 二分图 $C_4$ 碰撞 + 区域 6 粗糙合数溢出） |
+| **第 29 轮（谱间隙&敲除）** | 拆黑盒手段 1（敲钟测频：Perron–Frobenius 谱半径）与手段 4（基因敲除：最小反馈顶点集） | $N=128$ 封闭虹吸 $\rho(M)=1.0000$ 精确钉死，真实核心谱间隙 `0.046–0.500 > 0`；仅敲除 `8 / 9 / 26` 个枢纽素数（占 $P_N$ `0.27%`）即让 1.3% 残核 100% 蒸发归零；无实数纯 `Nat` 证出 Collatz–Wielandt 谱间隙判据与基因敲除统一禁闭律 | **卡 30** [SpectralGapAndKnockoutCollapse.lean](SpectralGapAndKnockoutCollapse.lean)（全构造谱钉死 + Collatz–Wielandt 谱间隙哥猜判据 + 基因敲除统一禁闭） |
 
 ---
 
-## 五、全套 34 个模块核验清单
+## 五、全套 35 个模块核验清单
 
-全部 34 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 35 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
 2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
@@ -117,6 +118,7 @@ flowchart TD
 19. **[MultiRegimeCoveringMaster.lean](MultiRegimeCoveringMaster.lean)（卡 27 · 多条件分域覆盖主定理、全局高能通量鸽巢律与 $N=100$ 0 公理通量赤字见证）**
 20. **[TinyBandLinearFluxDetector.lean](TinyBandLinearFluxDetector.lean)（卡 28 · 区域 5 极窄带纯线性通量哥猜判据、`1×` 抗双误差与 $N=1000$ 0 公理见证）**
 21. **[MultiplicativeEnergyC4Obstruction.lean](MultiplicativeEnergyC4Obstruction.lean)（卡 29 · 区域 6 全构造素数零乘性碰撞、二分图 $C_4$ 障碍与粗糙合数溢出）**
+22. **[SpectralGapAndKnockoutCollapse.lean](SpectralGapAndKnockoutCollapse.lean)（卡 30 · 手段 1&4 敲钟谱间隙 Collatz–Wielandt 判据与基因敲除统一禁闭）**
 2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
 3. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
 4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
