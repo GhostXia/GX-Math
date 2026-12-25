@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -245,6 +245,23 @@
 2. **封闭化学虹吸管二分与缺口 $\Delta_{17}$ 墓碑（`no_nonGoldbach_siphon_implies_goldbach`、`no_goldbach_implies_full_primes_is_siphon`）**：
    无非哥猜封闭虹吸管 $\implies$ 存在哥德巴赫对；但若假设全集 $P_N$ 无哥猜对，则 $P_N$ 自身构成巨型封闭虹吸管（仅 `[propext, Quot.sound]`），清晰界定“局部陷阱清零”与“全局虹吸管排除（$\Delta_{17}$）”的边界，附零公理见证 `multi_orbit_siphon_demo`。
 
+## 卡 21：不可逆一步坍缩（$H_N \to \deg_{\text{in}} = 0$）与生物负选择核剥离（[IrreversibleCollapseCore.lean](IrreversibleCollapseCore.lean)）
+
+由 Mode-E1 第 17 轮以质能守恒与生物免疫负选择剥离正面压缩缺口 $\Delta_{17}$ 催生：
+1. **高能禁区精确等价（`upper_two_thirds_crnEdge_iff_goldbach`、`no_goldbach_forces_upper_third_zero_indegree`）**（纯构造，仅 `[propext, Quot.sound]`）：
+   对任意偶数 $N$ 与上三分之二高能素数 $p \in H_N = (N/3, N-3]$，精确成立 $\mathrm{crnEdge}\; N\; r\; p \iff r + p = N$；故无哥猜对时全反应网**零边进入 $H_N$**（转移矩阵 $M_N$ 整个右侧三分之二块恒为零！）；
+2. **下三分之一虹吸管压缩与负选择核剥离（`no_goldbach_lower_third_is_closed_siphon`、`goldbach_of_upper_third_survives_peel1`、`peel_subset_lower_third_of_no_goldbach`）**：
+   将卡 20 的 $\Delta_{17}$ 从全集 $P_N$ 无条件压缩至下三分之一 `LowerThirdPrimes N`（$3p \le N$，约 `37%`）；在迭代入度-0 负选择剥离（`inDegPeel`）下，实测 $N = 10^5$ 剥离 17 轮后 **`98.7%` 节点被彻底剪除（`9,591 → 121`）且残核内封闭虹吸管数为 `0`**，附零公理见证 `irreversible_collapse_core_demo`。
+
+## 卡 22：负选择残核上的大素数通量守恒律（[LargePrimeFluxConservation.lean](LargePrimeFluxConservation.lean)）
+
+由 Mode-E1 第 18 轮对 $1.3\%$ 残核做解剖（$N=10^5$ 残核 $|C|=121 \approx 1.89\pi(\sqrt{N})$，合数泄漏率恒 `0.0%`，而哥猜素数占 `18.2%` 直接穿出残核击碎封闭虹吸管）催生：
+1. **大素数因子唯一性（`at_most_one_large_prime_dvd`）**（纯构造）：任意 $0 < n < (d_{\text{hi}}+1)^2$ 至多被 1 个 $> d_{\text{hi}}$ 的素数整除，故每个节点向 $C_{\text{large}}$ 至多发出 1 条边；
+2. **精确大素数通量守恒律（`large_prime_flux_conservation`、`peeled_core_flux_inequality`）**：
+   双向计数 $E(C, C_{\text{large}})$ 无条件消去 $|C_{\text{large}}|$，证出任意入度 $\ge 1$ 残核必满足精确守恒不等式：
+   $$|C_{\text{zero}}| + \sum_{q \in C_{\text{large}}} \bigl(\deg_{\text{in}}^C(q) - 1\bigr) \le |C_{\text{small}}| \le \pi(\sqrt{N})；$$
+3. **下三分之一哥猜节点零发射定理（`goldbach_in_lower_third_emits_zero_to_core`）**（纯构造）：证明 $C \subseteq P_N^{\text{low}}$ 中的一切哥猜素数 $p$ 满足 $N - p > N/3 \ge q$，故全部落入 $C_{\text{zero}}$（解释了残核中 `|C_smooth| + |C_GB| + excess ≤ |C_small|` 普适守恒且无法闭合为虹吸管），附零公理见证 `large_prime_flux_conservation_demo`。
+
 ## 快速复核
 
 ```bash
@@ -260,6 +277,8 @@ lean unified/ReflectionDescentDynamics.lean
 lean unified/FunctionFieldStickelbergerParity.lean
 lean unified/GlobalValuationTowerObstruction.lean
 lean unified/MultiOrbitSiphonDynamics.lean
+lean unified/IrreversibleCollapseCore.lean
+lean unified/LargePrimeFluxConservation.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean

@@ -80,12 +80,14 @@ flowchart TD
 | **第 14 轮（方向 A）** | 解剖函数域 $\mathbb{F}_q[t]$ 上 Sawin–Shusterman 零筛法破奇偶机制并检验向 $\mathbb{Z}$ 翻译的障碍 | 在 $\mathbb{F}_3, \mathbb{F}_5, \mathbb{F}_7$ 全部 1,284 个 2–4 次多项式上 100% 实证 Stickelberger 律 $\mu(f)=(-1)^n\chi_2(\mathrm{Disc}(f))$ 及平方根对消；以 $(a+1)^2-a=a^2+a+1$ 证出 $\mathbb{Z}$ 无全局非剩余/无全局 Frobenius（缺口 $\Delta_{15}$） | **卡 18** [FunctionFieldStickelbergerParity.lean](FunctionFieldStickelbergerParity.lean)（二次 Stickelberger 精确奇偶律 + $\Delta_{15}$ 整数无全局 Frobenius 墓碑） |
 | **第 15 轮（方向 B）** | 构造全局反射结式 $\mathrm{Res}(F_N, \widetilde{F}_N)$ 与 Erdős $\binom{2n}{n}$ 式 $p$-进赋值塔 $\mathcal{G}_N = \prod (N-p)$ | 实测精确吻合 $(\frac{1}{2}-\alpha)/\alpha < 1 \iff \alpha > 1/4$（$\alpha=0.25$ 达 `0.9279 < 1.0`），但 $\alpha=0$ 时光滑合数把 `V_ratio` 推至 `4.1807`（缺口 $\Delta_{16}$：无粗糙预筛时光滑污染淹没 $3^{|P|}$） | **卡 19** [GlobalValuationTowerObstruction.lean](GlobalValuationTowerObstruction.lean)（全局反射结式等价 + $p$-进赋值塔哥猜判据 + $\Delta_{16}$ 光滑污染墓碑） |
 | **第 16 轮（多轨 CRN）** | 引入物理/化学/生物三合一多轨模型：图灵长短程双通道（`gpf × spf`）+ 全素因子化学反应网 $\mathcal{R}_N$ | $N=10^5$ 单轨被困素数从 **`869` 瞬间清零至 `0`**，全部 9,591 个奇素数至多 7 步（全 CRN 至多 5 步）达哥猜吸收态，彻底粉碎 $\Delta_{14}$；同时锁死全局障碍 $\Delta_{17}$（无哥猜对 $\implies$ 全集 $P_N$ 自身为巨型封闭虹吸管） | **卡 20** [MultiOrbitSiphonDynamics.lean](MultiOrbitSiphonDynamics.lean)（图灵双通道分叉 + 封闭化学虹吸管二分 + $\Delta_{17}$ 全局虹吸管墓碑） |
+| **第 17 轮（核剥离）** | 对 $\Delta_{17}$ 实施不可逆一步坍缩与生物负选择入度-0 剥离（`inDegPeel`） | 证明无哥猜对时上三分之二 $H_N = (N/3, N-3]$ 入度恒零（$M_N$ 右侧块恒零），$\Delta_{17}$ 压缩至下三分之一 $3p \le N$；17 轮负选择剥离在 $N=10^5$ 剪除 **`98.7%`** 节点（`9,591 → 121`），残核内封闭虹吸管为 `0` | **卡 21** [IrreversibleCollapseCore.lean](IrreversibleCollapseCore.lean)（高能禁区等价 + 一步坍缩 + 负选择剥离 `inDegPeel`） |
+| **第 18 轮（通量守恒）** | 解剖 $1.3\%$ 残核（$|C|=121$）为何无封闭虹吸管，提炼纯双计数守恒律 | 发现残核合数泄漏为 `0.0%`、哥猜素数占 `18.2%`（22/121）直接穿出残核击碎虹吸管；双计数 $E(C, C_{\text{large}})$ 消去 $|C_{\text{large}}|$ 证出精确通量守恒 $|C_{\text{zero}}| + \sum (\deg_{\text{in}}-1) \le |C_{\text{small}}| \le \pi(\sqrt{N})$ | **卡 22** [LargePrimeFluxConservation.lean](LargePrimeFluxConservation.lean)（大素数唯一性 + 精确通量守恒律 + 下三分之一哥猜零发射） |
 
 ---
 
-## 五、全套 25 个模块核验清单
+## 五、全套 27 个模块核验清单
 
-全部 25 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 27 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
 2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
@@ -99,6 +101,8 @@ flowchart TD
 10. **[FunctionFieldStickelbergerParity.lean](FunctionFieldStickelbergerParity.lean)（卡 18 · 方向 A：函数域 Stickelberger 代数破奇偶与 $\Delta_{15}$ 整数环无全局 Frobenius 墓碑）**
 11. **[GlobalValuationTowerObstruction.lean](GlobalValuationTowerObstruction.lean)（卡 19 · 方向 B：全局反射结式、$p$-进赋值塔哥猜判据与 $\Delta_{16}$ 光滑污染墓碑）**
 12. **[MultiOrbitSiphonDynamics.lean](MultiOrbitSiphonDynamics.lean)（卡 20 · 多轨 CRN/图灵双通道：分叉清零 $\Delta_{14}$、封闭虹吸管二分与 $\Delta_{17}$ 全局虹吸管墓碑）**
+13. **[IrreversibleCollapseCore.lean](IrreversibleCollapseCore.lean)（卡 21 · 不可逆一步坍缩与生物负选择核剥离：$H_N$ 入度恒零、下三分之一压缩与 `inDegPeel`）**
+14. **[LargePrimeFluxConservation.lean](LargePrimeFluxConservation.lean)（卡 22 · 负选择残核大素数通量守恒律：$|C_{\text{zero}}| + \sum (\deg_{\text{in}}-1) \le |C_{\text{small}}|$）**
 2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
 3. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
 4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
