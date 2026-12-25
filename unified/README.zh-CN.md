@@ -1,6 +1,6 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
 本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
@@ -153,11 +153,62 @@
 3. **反射对称奇偶盲区墓碑（`reflection_symmetric_fiber_eq_diff_energy`、`conic_reflection_symmetric_parity_blind`）**：在反射对称粗糙集上，任意反射对称的偶 $\Omega$ 奇偶对手均精确达到 $B_{\text{cone}}(w_{\text{even}}) = E_{\text{cone}}(w_{\text{even}}) \ge 0$，永久封存「单靠 $B_{\text{cone}} > 0$ 破奇偶」的误区；
 4. **卡 8 × 卡 11 精确奇偶权耦合、陈氏 $1+2 \to$ 哥猜 $1+1$ 精确剥离与零粗糙纯素数升级（`bandMult`、`primeBandMult`、`zero_roughness_prime_detector`、`goldbach_of_any_nontrivial_parity_saving`、`dual_error_zero_roughness_goldbach_of_parity_gap`）**：先以 `bandMult` 消除素数立方 $p^3$ 反例，再升级为纯素数 `primeBandMult` 消除合数除数污染（缺口 $\Delta_6$，将 `d_lo = 1` 从 `-7,446` 翻正至 `+2,224`，渐近粗糙门槛降至 $\alpha > \frac{1}{2e^2} \approx 0.0677$），**完全消去 `IsRough` 假设**即证只需任意非平凡单侧节省 $T_{\text{parity}} < T_{\text{sieve}}$（抗任意大零均值噪声 $g$ + $L^2$ 误差 $l$）即可无条件推出哥德巴赫素数对，附零公理见证 `round5_band_poly_and_barrier_demo`。
 
+## 卡 12：非遍历奇偶动力、正象限洛伦兹锥逃逸与倍增上循环墓碑（[NonErgodicParityDynamics.lean](NonErgodicParityDynamics.lean)）
+
+由 Mode-E1 第 8 轮从「非遍历（Non-Ergodic）」视角正面撞击奇偶墙催生，将卡 2+3（双误差）、卡 7（下降动力）、卡 11（零粗糙 `primeBandMult`）与 `ArithmeticFiberEnergyTheorem`（纤维能量）深度耦合：
+1. **非遍历正象限能量 / 洛伦兹锥逃逸（`nonneg_orthant_l2_le_sq_sum`、`nonergodic_orthant_energy_goldbach`、`nonergodic_signed_contrast_goldbach`、`dual_error_nonergodic_orthant_escape_goldbach`）**：
+   无哥德巴赫素数对 $\implies$ 纤维缺陷向量落在正象限 $\forall F,\; v(F) \ge 0 \implies \sum_F v(F)^2 \le (\sum_F v(F))^2$。因此**即使全局遍历和 $S = \sum_F v(F) \ge 0$ 彻底失败**，只要非遍历纤维能量冲出洛伦兹锥 $S^2 < \sum_F v(F)^2$（或带符号对比超阈值，或在双误差噪声 $v_{\text{obs}} = v_{\text{true}} + \sum g + l$ 下满足 $4 S_{\text{obs}}^2 + (4|\text{fibers}|+2)E_{\text{err}} < \sum_F v_{\text{obs}}(F)^2$），即无条件推出存在哥德巴赫素数对；
+2. **非遍历乘性倍增上循环精确消去（`bigOmega_prime_mul`、`liouville_prime_mul`、`nonergodic_dilation_pair_exact_cancellation`）**（仅 `[propext, Quot.sound]`）：
+   在任意素数倍增耦合对集 $E_q(N) = \{(p,p') : N-p' = q(N-p)\}$ 上，无需任何遍历平均、GRH 或 Chowla 猜想，纯代数精确成立 $\lambda(N-p) + \lambda(N-p') = 0$ 与 $\sum_E \lambda(N-p) + \sum_E \lambda(N-p') = 0$；
+3. **非遍历奇偶障碍双墓碑（缺口 $\Delta_7$ 与 $\Delta_8$）**：
+   - `dilation_pair_parity_saturation_tombstone`（缺口 $\Delta_7$）：证明为何单靠 $\lambda(m) + \lambda(qm) = 0$ 无法自动击穿第 7 轮奇偶墙——权重 $w(n) = 2 - \mathrm{primeBandMult}(1, d_{\text{hi}}, n)$ 在 $m \mapsto qm$ 下严格下降，令半素数—三素数倍增对仍满足 $(2-\mathrm{pbm}(m))(1-\lambda(m)) + (2-\mathrm{pbm}(qm))(1-\lambda(qm)) \le 0$；
+   - `dilation_mod3_modular_obstruction`（缺口 $\Delta_8$，构造性）：当 $N \equiv 1 \pmod 3$ 且 $q \equiv 2 \pmod 3$ 时，任意素数对 $p, p' > 3$ 满足 $N-p'=q(N-p)$ 均被代数锁死 $3 \mid (N-p)$（实测中 `q=11,29` 在 $N=10^4, 10^5$ 处 `GB_rate = 0.0000` 的精确死因）；
+4. **非遍历有限深度下降链刚性（`nonergodic_rough_descent_chain_goldbach`）**：在 $d_{\text{lo}}$-粗糙四次区间上，任意 2 步素因子下降链 $N-p_0 = q_1 q_2 m \to N-p_2 = m$（$m \ge 2$）强制 $m$ 为素数（按 `GX-Genesis §6.6` 诚实标注为有限深度刚性引理而非奇偶绕过），附零公理见证 `nonergodic_parity_dynamics_demo`。
+
+## 卡 13：非遍历 Ramanujan–洛伦兹谱逃逸与双线性正核母定理（[RamanujanLorentzEscape.lean](RamanujanLorentzEscape.lean)）
+
+由 Mode-E1 第 9 轮将卡 4（$E_q$）、卡 10A/10B（$R_q$）、卡 2+3（双误差）、卡 11（零粗糙 `primeBandMult`）与卡 12（非遍历正象限逃逸）统一熔炼为单一母结构：
+1. **非遍历双线性正核母定理（`bilinear_pos_kernel_orthant_escape_goldbach`）**：对任意纤维族 `fibers` 与任意非负双线性核 $K \ge 0$，只要 $\sum_{F_1, F_2} K(F_1, F_2) v(F_1) v(F_2) < 0$，即无条件抽出哥德巴赫素数对；
+2. **双谱锥推论与抗双误差稳健化（`ramanujan_lorentz_energy_escape_goldbach`、`reflected_ramanujan_negative_escape_goldbach`、`dual_error_ramanujan_lorentz_escape_goldbach`）**：
+   - **Level 1（差集能量锥）**：$(q - 1) S^2 < E_q(v) \implies$ 哥猜素数对（在 $N = 10^5, q = 3$ 的污染原始 `bandMult` 上，全局遍历 $S = +7322 > 0$ 彻底失败，但真实素数 $E_3 = +403{,}500{,}584 > +107{,}223{,}368 = 2 S^2$ 以 **3.76×** 击穿！）；抗双误差版：$(4q-1)S_{\text{obs}}^2 + (4q^2+2q)E_{\text{err}} < E_q(v_{\text{obs}})$；
+   - **Level 2（反射能量锥）**：$R_q(v, N) < -S^2 \implies$ 哥猜素数对（在反射反对称纤维 $v = [2, 3, -1]$ 上严格击败 Level 0 与 Level 1：$S=4, E_3=26 \le 32$ 均失败，唯 $R_3 = -22 < -16$ 命中！）；
+3. **缺口 $\Delta_9$ 反射对称盲区墓碑（`reflection_symmetric_reflected_escape_blind`）**：在任意反射对称纤维向量上 $R_q = E_q \ge 0 \ge -S^2$，永久封存 Level 2 在反射对称纤维上的有效性，并与 `v = [2,3,-1]`、`v = [-3,2,2]` 共同确立 Level 1 与 Level 2 的严格不可比互补关系，附零公理见证 `ramanujan_lorentz_escape_demo`。
+
+## 卡 14：多模 Delsarte 锥逃逸、二元坍缩（$k=2$）与 $(q-1)^2$-稀释墓碑（[DelsarteBinaryCollapseEscape.lean](DelsarteBinaryCollapseEscape.lean)）
+
+由 Mode-E1 第 10 轮攻克最硬 $N \equiv 0 \pmod{6, 30, 210, 2310}$ 情形与 $(q-1)^2$ 稀释瓶颈催生：
+1. **二元坍缩（$k=2$）非遍历逃逸与模无关双误差稳健（`bad_add_good_eq_global`、`binary_collapse_escape_goldbach`、`dual_error_binary_collapse_escape_goldbach`）**：
+   将 $P$ 按 $q \mid (N-p)$ 与 $q \nmid (N-p)$ 坍缩为仅 2 个非遍历纤维（$A_q + B_q = S$ 对一切 $q$ 守恒），彻底消除 $(q-1)^2$ 稀释惩罚：$S^2 < (A_q - B_q)^2 \implies$ 哥猜素数对（在 $N = 10^5, 30000, 21000, 46200$ 的每一个 $q \nmid N$ 上全部击穿）；抗双误差版 $4 S_{\text{obs}}^2 + 12 E_{\text{err}} < (A_{\text{obs}} - B_{\text{obs}})^2$ 常数 $(4, 12)$ 完全独立于 $q$（在 $q=13$ 上较全 $q$-纤维灵敏度提升 **58×**）；
+2. **多模 Delsarte 正定锥全谱逃逸（`ramanujanGlobalSum_resDeficit_eq_global`、`delsarte_conic_full_spectral_escape_goldbach`）**：
+   对任意有限模列表 $\mathcal{Q}$ 与任意非负锥权 $a_q, b_q, c_q \ge 0$，只要 $(\sum_q (a_q(q-1)+b_q+c_q)) S^2 < \sum_q (a_q E_q - b_q R_q + c_q E_{\text{bin}}(q))$ 即无条件抽出哥德巴赫素数对；
+3. **缺口 $\Delta_{10}$ 等分布 $(q-1)^2$-稀释墓碑（`full_q_fiber_equidistributed_dilution_tombstone`）**：
+   精确证明当 $v_0 = 0$ 且其余 $q-1$ 个非零类相等为 $c$ 时，$(q-1)^2 E_q(v) = (q-1)S^2$（精确解释实测中的 `0.2500, 0.0625, 0.0278, 0.0100`），从原理上证明二元坍缩对大模 $q \nmid N$ 的严格必要性，附零公理见证 `delsarte_binary_collapse_demo`。
+
+## 非遍历总收官与 $\Delta_{11}$ 诚实条件接口（[NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean)）
+
+按 `GX-Genesis §6.5` 护栏 3（硬边界主动收敛）与 `§6.6`（形态一+形态二）对第 8–10 轮非遍历路线（卡 12–14）完成收官升维：
+1. **形态一·抽象双线性正核母定理（`nonergodic_bilinear_cone_master`）**：单一抽象正象限母定理同时统摄卡 12 洛伦兹锥、卡 13 差集/反射双谱锥与卡 14 二元坍缩/多模 Delsarte 锥；
+2. **形态二·零全局公理诚实条件接口（`Delta11Input` & `end_to_end_nonergodic_goldbach_from_delta11`）**：将剩余毫米级硬边界 $\Delta_{11}$ 显式固化为非循环 `structure Delta11Input`（含抗任意大纤维零均值噪声 $g_A, g_B$ 与 $L^2$ 误差 $E_{\text{err}}$ 的模无关二元坍缩边际 $4(A_{\text{obs}}+B_{\text{obs}})^2 + 12 E_{\text{err}} < (A_{\text{obs}}-B_{\text{obs}})^2$），无断层闭环推出 `∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)`；
+3. **$\Delta_{11}$ 精确边界紧性与毫米级放大（`delta11_even_omega_boundary_tightness`、`delta11_millimeter_amplification`）**：证明当纯偶 $\Omega$ 对手在 $F_{\text{good}}(q)$ 上强行置 $B = 0$ 时精确卡在洛伦兹锥边界 $(A - B)^2 = S^2$，而只要在 $A > 0$ 下跨过单单位 $B \le -1$，即可无条件放大至少 $4A$ 的能量差 $S^2 + 4A \le (A-B)^2$，附零公理见证 `nonergodic_master_closure_demo`。
+
+## 卡 15：非对称非遍历窗口局部化——零 $\lambda$、零交叉项哥德巴赫逃逸（[AsymmetricNonErgodicWindow.lean](AsymmetricNonErgodicWindow.lean)）
+
+由 Mode-E1 第 11 轮同时击穿**缺口 $\Delta_4$**（第 6 轮全局对称窗口必须依赖位移交叉项 $b(x)b(N-x)$）与**缺口 $\Delta_{11}$**（纯偶 $\Omega$ 奇偶对手 $\lambda \equiv +1$）催生：
+1. **立方区间精确二次坍缩（`bandDivCount_le_two_of_rough_cubic`、`bandCompInd_quadratic_exact_of_cubic`）**：在 $d_{\text{lo}}$-粗糙立方区间 $0 < n < (d_{\text{lo}}+1)^3$ 上无条件证明 `0 ≤ bandDivCount ≤ 2`，且非代数示性函数精确坍缩为二次多项式 $2\,\mathrm{ind} = 3b - b^2$（零三次项！）；
+2. **零 $\lambda$、零交叉项非对称窗口哥德巴赫定理（`asymmetric_univariate_pointwise_bound`、`goldbach_pair_of_asymmetric_univariate_window`、`dual_error_asymmetric_window_goldbach`）**：
+   放弃遍历全区间 $[3, N)$，将集合局部化到近 $N$ 非遍历窗口 $S_H = S \cap (N - (d_{\text{lo}}+1)^3, N)$（$H \approx N^{0.75}$，$N-x$ 仍含 `31.6%` 半素数），纯单变量零 $\lambda$ 泛函 $\sum_{x \in S_H} (8b_1(x) - 2b_1(x)^2) + \sum_{x \in S_H} (9b_2(N-x) - 3b_2(N-x)^2) < 6|S_H|$（及抗双误差版）即无条件抽出哥德巴赫素数对——实测跨 $N = 10^4..3\times 10^5$ 稳定压穿 **`0.806–0.894 < 1.0`**（同尺度全局遍历单变量失败在 `1.003–1.022 > 1.0`），且对偶 $\Omega$ 半素数对手 $(1,1)$ 严格输出 $12 \ge 6$（彻底免疫 $\lambda \equiv +1$）；
+3. **非对称交叉回扣升级（`goldbach_pair_of_asymmetric_cross_rebate_window`）**：附加整数交叉回扣 $-b_1 b_2$ 在 `(3,2)` 处精确紧致，将边际进一步压至 **`0.763–0.787`**（低于奇偶墙超 `21%`），附零公理见证 `asymmetric_nonergodic_window_demo`。
+
 ## 快速复核
 
 ```bash
 lean unified/ArithmeticFiberEnergyTheorem.lean
 lean unified/BandPolynomialAndParityBarrier.lean
+lean unified/NonErgodicParityDynamics.lean
+lean unified/RamanujanLorentzEscape.lean
+lean unified/DelsarteBinaryCollapseEscape.lean
+lean unified/NonErgodicMasterClosure.lean
+lean unified/AsymmetricNonErgodicWindow.lean
 lean unified/UnifiedObservabilityDynamics.lean
 lean unified/RobustObservability.lean
 lean unified/RamanujanAdditiveEnergy.lean

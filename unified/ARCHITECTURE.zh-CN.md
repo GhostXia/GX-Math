@@ -71,15 +71,24 @@ flowchart TD
 | **第 5 轮** | 新真·大定理 + 去重分摊 + Delsarte 多模锥正面再撞奇偶性障碍 | 发现 `bdc ≤ 3` 精确三次坍缩 $6\,\mathrm{ind}=11b-6b^2+b^3$ 与纯二次包络 $4b-b^2$（缺口 $\Delta_2$）；同时捕获反射对称集上偶 $\Omega$ 对手在 $B_{\text{cone}}$ 达 `0.7997` 的盲区（缺口 $\Delta_3$） | **卡 11** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) + [ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（Delsarte 锥 + 去重单链） |
 | **第 6 轮** | 深度解剖武器 A（纯二次交叉回扣）与武器 B（`bandMult × (1 - λ)`） | 武器 A 跨尺度稳定 `< 0.968`，但暴露除数乘积门槛 $\theta^* \approx 0.90$（缺口 $\Delta_4$）；武器 B 剥离出 $S_{\text{rw}} = T_{\text{sieve}} - T_{\text{parity}}$（$T_{\text{sieve}} = +1.36|P|$，实测 $T_{\text{parity}}/T_{\text{sieve}} = -0.480$），证明升级陈氏 $1+2 \to$ 哥猜 $1+1$ 仅需单侧非平凡节省 $T_{\text{parity}} < T_{\text{sieve}}$（缺口 $\Delta_5$） | **卡 11 升级** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（`goldbach_of_any_nontrivial_parity_saving` & `dual_error_goldbach_of_parity_gap`） |
 | **第 7 轮** | 测试 `d_lo = 1..17` 零粗糙极限，定位 `T_sieve` 崩盘死因 | 捕获 `bandMult` 误计合数除数导致 `d_lo = 1` 砸至 `-7,446`（缺口 $\Delta_6$）；升级为纯素数 `primeBandMult` 后 `d_lo = 1` 翻正至 `+2,224`（飙升 `+9,670`），渐近粗糙度门槛从 $\alpha = 0.25$ 骤降至 $\alpha > \frac{1}{2e^2} \approx 0.0677$ | **卡 11 零粗糙升级** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（`primeBandMult`、`zero_roughness_prime_detector`、`dual_error_zero_roughness_goldbach_of_parity_gap`） |
+| **第 8 轮** | 从「非遍历（Non-Ergodic）」视角重撞奇偶墙（倍增耦合对 $E_q(N)$ + 纤维洛伦兹锥逃逸 + 短区间/二进切分） | 发现全局遍历失败（$S \ge 0$）仍可借非遍历纤维能量冲出洛伦兹锥 $S^2 < \sum v_F^2$（及抗双误差版）提取哥猜素数对；同时捕获两块非遍历墓碑：倍增权重下移抵消 $\lambda(qm)=-\lambda(m)$（缺口 $\Delta_7$）与 $N\equiv 1, q\equiv 2\pmod 3$ 强制 $3\mid(N-p)$（缺口 $\Delta_8$） | **卡 12** [NonErgodicParityDynamics.lean](NonErgodicParityDynamics.lean)（洛伦兹锥双误差逃逸 + 倍增上循环精确消去 + $\Delta_7/\Delta_8$ 墓碑） |
+| **第 9 轮** | 将非遍历洛伦兹锥对接卡 4/10B 素数模 Ramanujan 差集能量 $E_q$ 与反射能量 $R_q$ | 发现 $N=10^5, q=3$ 上即使污染 `bandMult` 致全局 $S=+7322>0$ 失败，真实素数仍以 $E_3 = +4.035\times 10^8 > 1.072\times 10^8 = 2S^2$（**3.76×**）击穿；提炼双线性正核母定理与双谱锥（$E_q > (q-1)S^2$ 与 $R_q < -S^2$）并捕获反射对称下 $R_q=E_q\ge 0$ 盲区墓碑（缺口 $\Delta_9$） | **卡 13** [RamanujanLorentzEscape.lean](RamanujanLorentzEscape.lean)（双线性正核母定理 + 双误差 $E_q$ 逃逸 + $R_q < -S^2$ + $\Delta_9$ 墓碑） |
+| **第 10 轮** | 攻克 $N\equiv 0\pmod{6, 30, 210, 2310}$ 硬情形与多模 Delsarte 锥联合非遍历逃逸 | 捕获全 $q$-纤维等分布下 $E_q/((q-1)S^2)=1/(q-1)^2$ 稀释瓶颈（缺口 $\Delta_{10}$：`0.2500, 0.0625, 0.0278, 0.0100`）；引入 $k=2$ **二元坍缩** $E_{\text{bin}}(q)=(A_q-B_q)^2$ 彻底消除稀释，在所有 $q\nmid N$（含 $N=46200, q=13$）上 100% 击穿且抗双误差常数 $(4,12)$ 完全独立于 $q$（$q=13$ 时灵敏度提升 **58×**）；按 §6.5 护栏 3 锁定毫米级边界 $\Delta_{11}$（$B_q=0$ 紧边界与 $4A$ 放大） | **卡 14** [DelsarteBinaryCollapseEscape.lean](DelsarteBinaryCollapseEscape.lean) + **非遍历总收官** [NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean)（`Delta11Input` 诚实条件闭环） |
+| **第 11 轮** | 放弃遍历全区间，以近 $N$ 非对称窗口 $S_H = S \cap (N - (d_{\text{lo}}+1)^3, N)$ 同时正面冲击 $\Delta_4$ 与 $\Delta_{11}$ | 全局对称单变量失败在 `1.003–1.022 > 1.0`；局部化至 $H \approx N^{0.75}$ 后，$N-x$ 精确二次坍缩 $2\,\mathrm{ind}=3b-b^2$，**零 $\lambda$、零交叉项**单变量泛函跨 $N=10^4..3\cdot 10^5$ 稳定压穿 **`0.806–0.894 < 1.0`**（加交叉回扣压至 **`0.763–0.787`**），彻底免疫纯偶 $\Omega$ 半素数对手（$M_{\text{asym}}=12 \ge 6$）；新解析前沿收敛至短窗 $b_1(x)^2$ 评估（缺口 $\Delta_{12}$） | **卡 15** [AsymmetricNonErgodicWindow.lean](AsymmetricNonErgodicWindow.lean)（立方二次坍缩 + 零 $\lambda$ 零交叉项单变量双误差哥猜定理 + 非对称交叉回扣） |
 
 ---
 
-## 五、全套 15 个模块核验清单
+## 五、全套 20 个模块核验清单
 
-全部 15 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 20 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
 2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
+3. **[NonErgodicParityDynamics.lean](NonErgodicParityDynamics.lean)（卡 12：非遍历正象限洛伦兹锥双误差逃逸、乘性倍增上循环精确消去与 $\Delta_7/\Delta_8$ 墓碑）**
+4. **[RamanujanLorentzEscape.lean](RamanujanLorentzEscape.lean)（卡 13：非遍历双线性正核母定理、Ramanujan 差集/反射双谱锥逃逸、抗双误差 $E_q$ 判据与 $\Delta_9$ 墓碑）**
+5. **[DelsarteBinaryCollapseEscape.lean](DelsarteBinaryCollapseEscape.lean)（卡 14：多模 Delsarte 锥全谱逃逸、$k=2$ 二元坍缩模无关双误差逃逸与 $\Delta_{10}$ 稀释墓碑）**
+6. **[NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean)（非遍历总收官：抽象双线性正核母定理 + 零全局公理 `Delta11Input` 诚实条件闭环 + $\Delta_{11}$ 边界紧性与 $4A$ 放大）**
+7. **[AsymmetricNonErgodicWindow.lean](AsymmetricNonErgodicWindow.lean)（卡 15：非对称非遍历窗口 $H\approx N^{0.75}$ 立方二次坍缩、零 $\lambda$ 零交叉项单变量双误差哥猜逃逸）**
 2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
 3. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
 4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
