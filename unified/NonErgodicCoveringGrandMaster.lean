@@ -1,5 +1,5 @@
 /-!
-# Siphon exclusion, bipartite second-moment duality, and seven sufficient conditions
+# Three Form-I mother theorems and seven chained sufficient conditions
 
 1. **Form I — Mother Theorem A (`universal_siphon_exclusion_mother`)**:
    The topological rank-descent argument on finite closed sets yields the scale (Card 24),
@@ -9,18 +9,23 @@
    simultaneously derives BOTH dual extremes:
    - **Card 34 Reiman `K_{2,t+1}`-Free Upper Bound** (`cor_reiman_k2t_upper_bound`), and
    - **Card 32 Chiral Polarized Cherry Amplification** (`cor_chiral_polarized_cherry_bound`).
-3. **Form II — Seven Chained Sufficient Conditions (`nonergodic_grand_covering_master`)**:
+3. **Form I — Mother Theorem C (`f2_syndrome_avoidance_hyperplane_mother`, Card 39)**:
+   Dimension-independent `𝔽₂ʳ` CSS syndrome separating-hyperplane theorem (`¬ InF2Span G t ↔
+   ∃ h < 2^r, ⟨h, t⟩₂ = 1 ∧ ∀ g ∈ G, ⟨h, g⟩₂ = 0`), directly deriving BOTH:
+   - **Card 25 Chiral Mod-4 Confinement** (`cor_chiral_mod4_from_f2_mother`, `r = 1`), and
+   - **Card 38 Mod-24 Four-Subgroup Confinement** (`cor_mod24_four_subgroup_from_f2_mother`, `r = 3`).
+4. **Form II — Seven Chained Sufficient Conditions (`nonergodic_grand_covering_master`)**:
    Tests global flux, tiny-band linear flux, a Collatz–Wielandt graph potential, Legendre
    power mismatch, raw composite overflow, **Reiman factor–cofactor bipartite overflow
-   (`Regime6_ReimanFactorCofactorOverflow`, Card 29 + Card 34)**, or **Euler–Betti linear
-   cavity overflow (`Regime7_EulerBettiLinearCavity`, Card 37)** on one shared context.
+   (`Regime6_ReimanFactorCofactorOverflow`, Card 29 + Card 34)**, or **Euler–Betti / 2-Core
+   linear cavity overflow (`Regime7_EulerBettiLinearCavity`, Card 37 × Card 40)** on one shared
+   context (supporting BOTH manual `RootedForestOrientation` and zero-witness computable
+   `twoCoreIter k E_forest = []` evaporation certificates).
    - `seven_conditions_at_14` realizes all seven jointly at `N = 14`;
-   - `regime6_beats_regime5_at_140` constructs a complete context at `N = 140` where `Regime5`
-     provably fails while `Regime6` succeeds;
-   - `regime7_beats_regime5_and_regime6_at_110` constructs a complete context at `N = 110`
-     (`W_win = [79, 89, 97, 101, 103, 107]`, `B_tiny = [3, 5]`, `R_cof = [3, 5, 7, 11]`) where
-     BOTH `Regime5` AND `Regime6` provably fail, while `Regime7` (acyclic forest, `β₁ = 0`)
-     provably succeeds. Universal coverage of all even targets remains open.
+   - `regime6_beats_regime5_at_140` proves `¬ Regime5 ∧ Regime6` at `N = 140`;
+   - `regime7_beats_regime5_and_regime6_at_110` proves `¬ Regime5 ∧ ¬ Regime6 ∧ Regime7` at
+     `N = 110` using ONLY the zero-witness `twoCoreIter 2 E = []` certificate.
+   Universal coverage of all even targets remains open.
 -/
 
 namespace NonErgodicCoveringGrandMaster
@@ -1035,6 +1040,668 @@ private theorem nodup_subset_len_le {α : Type} [DecidableEq α] :
     have hle := ih C' hxs_nod hsub'
     simp; omega
 
+/-! ## Section 2D: Card 40 Automatic 2-Core Evaporation Acyclicity Certificate -/
+
+def edgeDegB (E : List (Nat × Nat)) (q : Nat) : Nat :=
+  match E with
+  | [] => 0
+  | e :: es => (if e.1 == q then 1 else 0) + edgeDegB es q
+
+def edgeDegR (E : List (Nat × Nat)) (r : Nat) : Nat :=
+  match E with
+  | [] => 0
+  | e :: es => (if e.2 == r then 1 else 0) + edgeDegR es r
+
+def IsTwoCoreSubgraph (C : List (Nat × Nat)) : Prop :=
+  ∀ e ∈ C, 2 ≤ edgeDegB C e.1 ∧ 2 ≤ edgeDegR C e.2
+
+def leafPeelStep (E : List (Nat × Nat)) : List (Nat × Nat) :=
+  E.filter (fun e => Nat.ble 2 (edgeDegB E e.1) && Nat.ble 2 (edgeDegR E e.2))
+
+def twoCoreIter : Nat → List (Nat × Nat) → List (Nat × Nat)
+  | 0, E => E
+  | k + 1, E => twoCoreIter k (leafPeelStep E)
+
+private theorem edgeDegB_mono :
+    ∀ (C E : List (Nat × Nat)) (q : Nat), C.Nodup → (∀ e ∈ C, e ∈ E) → edgeDegB C q ≤ edgeDegB E q := by
+  intro C
+  induction C with
+  | nil => intro _ _ _ _; exact Nat.zero_le _
+  | cons x xs ih =>
+    intro E q hnod hsub
+    have hx_not : x ∉ xs := (List.nodup_cons.mp hnod).1
+    have hxs_nod : xs.Nodup := (List.nodup_cons.mp hnod).2
+    have hxE : x ∈ E := hsub x List.mem_cons_self
+    let E' := E.erase x
+    have hsub' : ∀ y ∈ xs, y ∈ E' := by
+      intro y hy
+      have hne : y ≠ x := fun h => hx_not (h ▸ hy)
+      exact (List.mem_erase_of_ne hne).mpr (hsub y (List.mem_cons_of_mem x hy))
+    have hdeg_erase : ∀ (L : List (Nat × Nat)), x ∈ L →
+        edgeDegB L q = (if x.1 == q then 1 else 0) + edgeDegB (L.erase x) q := by
+      intro L hxL
+      induction L with
+      | nil => cases hxL
+      | cons z zs ihL =>
+        cases hxL with
+        | head => rw [List.erase_cons_head]; rfl
+        | tail _ hmem =>
+          cases hzx : (z == x) with
+          | true => have heq : z = x := eq_of_beq hzx; subst heq; rw [List.erase_cons_head]; rfl
+          | false =>
+            rw [List.erase_cons_tail (by simp [hzx])]
+            change (if z.1 == q then 1 else 0) + edgeDegB zs q =
+              (if x.1 == q then 1 else 0) + ((if z.1 == q then 1 else 0) + edgeDegB (zs.erase x) q)
+            rw [ihL hmem]; omega
+    have hih := ih E' q hxs_nod hsub'
+    rw [hdeg_erase E hxE]
+    change (if x.1 == q then 1 else 0) + edgeDegB xs q ≤ (if x.1 == q then 1 else 0) + edgeDegB E' q
+    omega
+
+private theorem edgeDegR_mono :
+    ∀ (C E : List (Nat × Nat)) (r : Nat), C.Nodup → (∀ e ∈ C, e ∈ E) → edgeDegR C r ≤ edgeDegR E r := by
+  intro C
+  induction C with
+  | nil => intro _ _ _ _; exact Nat.zero_le _
+  | cons x xs ih =>
+    intro E r hnod hsub
+    have hx_not : x ∉ xs := (List.nodup_cons.mp hnod).1
+    have hxs_nod : xs.Nodup := (List.nodup_cons.mp hnod).2
+    have hxE : x ∈ E := hsub x List.mem_cons_self
+    let E' := E.erase x
+    have hsub' : ∀ y ∈ xs, y ∈ E' := by
+      intro y hy
+      have hne : y ≠ x := fun h => hx_not (h ▸ hy)
+      exact (List.mem_erase_of_ne hne).mpr (hsub y (List.mem_cons_of_mem x hy))
+    have hdeg_erase : ∀ (L : List (Nat × Nat)), x ∈ L →
+        edgeDegR L r = (if x.2 == r then 1 else 0) + edgeDegR (L.erase x) r := by
+      intro L hxL
+      induction L with
+      | nil => cases hxL
+      | cons z zs ihL =>
+        cases hxL with
+        | head => rw [List.erase_cons_head]; rfl
+        | tail _ hmem =>
+          cases hzx : (z == x) with
+          | true => have heq : z = x := eq_of_beq hzx; subst heq; rw [List.erase_cons_head]; rfl
+          | false =>
+            rw [List.erase_cons_tail (by simp [hzx])]
+            change (if z.2 == r then 1 else 0) + edgeDegR zs r =
+              (if x.2 == r then 1 else 0) + ((if z.2 == r then 1 else 0) + edgeDegR (zs.erase x) r)
+            rw [ihL hmem]; omega
+    have hih := ih E' r hxs_nod hsub'
+    rw [hdeg_erase E hxE]
+    change (if x.2 == r then 1 else 0) + edgeDegR xs r ≤ (if x.2 == r then 1 else 0) + edgeDegR E' r
+    omega
+
+private theorem twoCore_preserves_subgraph :
+    ∀ (k : Nat) (C E : List (Nat × Nat)),
+      C.Nodup → (∀ e ∈ C, e ∈ E) → IsTwoCoreSubgraph C →
+      ∀ e ∈ C, e ∈ twoCoreIter k E := by
+  intro k
+  induction k with
+  | zero => intro C E _ hsub _; exact hsub
+  | succ k' ih =>
+    intro C E hnodC hsub h2c
+    apply ih C (leafPeelStep E) hnodC ?_ h2c
+    intro e heC
+    unfold leafPeelStep
+    rw [List.mem_filter]
+    refine ⟨hsub e heC, ?_⟩
+    have hdegC := h2c e heC
+    have hB := Nat.le_trans hdegC.1 (edgeDegB_mono C E e.1 hnodC hsub)
+    have hR := Nat.le_trans hdegC.2 (edgeDegR_mono C E e.2 hnodC hsub)
+    rw [Nat.ble_eq.mpr hB, Nat.ble_eq.mpr hR]; rfl
+
+private theorem edgeDegB_pos_of_mem {E : List (Nat × Nat)} {e : Nat × Nat} (he : e ∈ E) :
+    1 ≤ edgeDegB E e.1 := by
+  induction E with
+  | nil => cases he
+  | cons x xs ih =>
+    cases he with
+    | head => change (if e.1 == e.1 then 1 else 0) + edgeDegB xs e.1 ≥ 1; simp
+    | tail _ h => have h1 := ih h; change (if x.1 == e.1 then 1 else 0) + edgeDegB xs e.1 ≥ 1; omega
+
+private theorem edgeDegR_pos_of_mem {E : List (Nat × Nat)} {e : Nat × Nat} (he : e ∈ E) :
+    1 ≤ edgeDegR E e.2 := by
+  induction E with
+  | nil => cases he
+  | cons x xs ih =>
+    cases he with
+    | head => change (if e.2 == e.2 then 1 else 0) + edgeDegR xs e.2 ≥ 1; simp
+    | tail _ h => have h1 := ih h; change (if x.2 == e.2 then 1 else 0) + edgeDegR xs e.2 ≥ 1; omega
+
+private theorem edgeDegB_le_one_unique {E : List (Nat × Nat)} {e e' : Nat × Nat}
+    (hnod : E.Nodup) (he : e ∈ E) (he' : e' ∈ E) (hdeg : edgeDegB E e.1 ≤ 1) (hsame : e'.1 = e.1) :
+    e' = e := by
+  induction E with
+  | nil => cases he
+  | cons x xs ih =>
+    have hxs_nod : xs.Nodup := (List.nodup_cons.mp hnod).2
+    cases he with
+    | head =>
+      cases he' with
+      | head => rfl
+      | tail _ he'_xs =>
+        have hpos : 1 ≤ edgeDegB xs e'.1 := edgeDegB_pos_of_mem he'_xs
+        rw [hsame] at hpos; change (if e.1 == e.1 then 1 else 0) + edgeDegB xs e.1 ≤ 1 at hdeg
+        simp at hdeg; omega
+    | tail _ he_xs =>
+      cases he' with
+      | head =>
+        have hpos : 1 ≤ edgeDegB xs e.1 := edgeDegB_pos_of_mem he_xs
+        change (if e'.1 == e.1 then 1 else 0) + edgeDegB xs e.1 ≤ 1 at hdeg
+        rw [hsame] at hdeg; simp at hdeg; omega
+      | tail _ he'_xs =>
+        change (if x.1 == e.1 then 1 else 0) + edgeDegB xs e.1 ≤ 1 at hdeg
+        exact ih hxs_nod he_xs he'_xs (by omega)
+
+private theorem edgeDegR_le_one_unique {E : List (Nat × Nat)} {e e' : Nat × Nat}
+    (hnod : E.Nodup) (he : e ∈ E) (he' : e' ∈ E) (hdeg : edgeDegR E e.2 ≤ 1) (hsame : e'.2 = e.2) :
+    e' = e := by
+  induction E with
+  | nil => cases he
+  | cons x xs ih =>
+    have hxs_nod : xs.Nodup := (List.nodup_cons.mp hnod).2
+    cases he with
+    | head =>
+      cases he' with
+      | head => rfl
+      | tail _ he'_xs =>
+        have hpos : 1 ≤ edgeDegR xs e'.2 := edgeDegR_pos_of_mem he'_xs
+        rw [hsame] at hpos; change (if e.2 == e.2 then 1 else 0) + edgeDegR xs e.2 ≤ 1 at hdeg
+        simp at hdeg; omega
+    | tail _ he_xs =>
+      cases he' with
+      | head =>
+        have hpos : 1 ≤ edgeDegR xs e.2 := edgeDegR_pos_of_mem he_xs
+        change (if e'.2 == e.2 then 1 else 0) + edgeDegR xs e.2 ≤ 1 at hdeg
+        rw [hsame] at hdeg; simp at hdeg; omega
+      | tail _ he'_xs =>
+        change (if x.2 == e.2 then 1 else 0) + edgeDegR xs e.2 ≤ 1 at hdeg
+        exact ih hxs_nod he_xs he'_xs (by omega)
+
+private theorem not_mem_erase_of_nodup {α : Type} [BEq α] [LawfulBEq α] :
+    ∀ {L : List α} {x : α}, L.Nodup → x ∉ L.erase x := by
+  intro L
+  induction L with
+  | nil => intro _ _ h; cases h
+  | cons y ys ih =>
+    intro x hnod hmem
+    have hy_not : y ∉ ys := (List.nodup_cons.mp hnod).1
+    have hys_nod : ys.Nodup := (List.nodup_cons.mp hnod).2
+    cases hyx : (y == x) with
+    | true =>
+      have heq : y = x := eq_of_beq hyx; subst heq
+      rw [List.erase_cons_head] at hmem; exact hy_not hmem
+    | false =>
+      rw [List.erase_cons_tail (by simp [hyx])] at hmem
+      cases hmem with
+      | head => simp at hyx
+      | tail _ h => exact ih hys_nod h
+
+private theorem edges_ge_vertices_forces_twoCore :
+    ∀ (n : Nat) (B R : List Nat) (E : List (Nat × Nat)),
+      E.length = n → B.Nodup → R.Nodup → E.Nodup →
+      (∀ e ∈ E, e.1 ∈ B ∧ e.2 ∈ R) →
+      0 < E.length → B.length + R.length ≤ E.length →
+      ∃ K : List (Nat × Nat), K.Nodup ∧ K ≠ [] ∧ (∀ e ∈ K, e ∈ E) ∧ IsTwoCoreSubgraph K := by
+  intro n
+  induction n with
+  | zero => intro _ _ E hlen _ _ _ _ hpos _; omega
+  | succ n' ih =>
+    intro B R E hlen hnodB hnodR hnodE hvalid hpos hge
+    by_cases h2c : IsTwoCoreSubgraph E
+    · exact ⟨E, hnodE, by cases E with | nil => simp at hpos | cons _ _ => simp,
+        fun _ h => h, h2c⟩
+    · have hex : ∃ e0 ∈ E, edgeDegB E e0.1 ≤ 1 ∨ edgeDegR E e0.2 ≤ 1 := by
+        apply Classical.byContradiction
+        intro hno
+        apply h2c
+        intro e he
+        apply Classical.byContradiction
+        intro hlt
+        have hor : edgeDegB E e.1 ≤ 1 ∨ edgeDegR E e.2 ≤ 1 := by omega
+        exact hno ⟨e, he, hor⟩
+      rcases hex with ⟨e0, he0, hleafB | hleafR⟩
+      · let E' := E.erase e0
+        let B' := B.erase e0.1
+        have hlenE' : E'.length = n' := by dsimp only [E']; rw [List.length_erase_of_mem he0]; omega
+        have hlenB' : B'.length + 1 = B.length := by
+          dsimp only [B']; have hmemB := (hvalid e0 he0).1; rw [List.length_erase_of_mem hmemB]
+          have hBpos : 0 < B.length := by cases B with | nil => cases hmemB | cons _ _ => simp
+          omega
+        have hvalid' : ∀ e ∈ E', e.1 ∈ B' ∧ e.2 ∈ R := by
+          intro e he'
+          have hne : e ≠ e0 := fun heq => by subst heq; exact not_mem_erase_of_nodup hnodE he'
+          have heE : e ∈ E := List.mem_of_mem_erase he'
+          have hne1 : e.1 ≠ e0.1 := fun h1 => hne (edgeDegB_le_one_unique hnodE he0 heE hleafB h1)
+          exact ⟨(List.mem_erase_of_ne hne1).mpr (hvalid e heE).1, (hvalid e heE).2⟩
+        have hRpos : 1 ≤ R.length := by
+          have hmemR := (hvalid e0 he0).2; cases R with | nil => cases hmemR | cons _ _ => simp
+        rcases ih B' R E' hlenE' (hnodB.erase e0.1) hnodR (hnodE.erase e0) hvalid' (by omega) (by omega) with
+          ⟨K, hnodK, hneK, hsubK, h2cK⟩
+        exact ⟨K, hnodK, hneK, fun e he => List.mem_of_mem_erase (hsubK e he), h2cK⟩
+      · let E' := E.erase e0
+        let R' := R.erase e0.2
+        have hlenE' : E'.length = n' := by dsimp only [E']; rw [List.length_erase_of_mem he0]; omega
+        have hlenR' : R'.length + 1 = R.length := by
+          dsimp only [R']; have hmemR := (hvalid e0 he0).2; rw [List.length_erase_of_mem hmemR]
+          have hRpos : 0 < R.length := by cases R with | nil => cases hmemR | cons _ _ => simp
+          omega
+        have hvalid' : ∀ e ∈ E', e.1 ∈ B ∧ e.2 ∈ R' := by
+          intro e he'
+          have hne : e ≠ e0 := fun heq => by subst heq; exact not_mem_erase_of_nodup hnodE he'
+          have heE : e ∈ E := List.mem_of_mem_erase he'
+          have hne2 : e.2 ≠ e0.2 := fun h2 => hne (edgeDegR_le_one_unique hnodE he0 heE hleafR h2)
+          exact ⟨(hvalid e heE).1, (List.mem_erase_of_ne hne2).mpr (hvalid e heE).2⟩
+        have hBpos : 1 ≤ B.length := by
+          have hmemB := (hvalid e0 he0).1; cases B with | nil => cases hmemB | cons _ _ => simp
+        rcases ih B R' E' hlenE' hnodB (hnodR.erase e0.2) (hnodE.erase e0) hvalid' (by omega) (by omega) with
+          ⟨K, hnodK, hneK, hsubK, h2cK⟩
+        exact ⟨K, hnodK, hneK, fun e he => List.mem_of_mem_erase (hsubK e he), h2cK⟩
+
+/-- **Card 40 Zero-Witness Automatic Acyclicity Certificate (`twoCore_empty_implies_edges_lt_vertices`)**:
+    `twoCoreIter k E = []` automatically certifies `|E| + 1 ≤ |B| + |R|` without any manual
+    `RootedForestOrientation` witness! -/
+theorem twoCore_empty_implies_edges_lt_vertices (k : Nat) (B R : List Nat) (E : List (Nat × Nat))
+    (hnodB : B.Nodup) (hnodR : R.Nodup) (hnodE : E.Nodup)
+    (hne : B ≠ [] ∨ R ≠ [])
+    (hvalid : ∀ e ∈ E, e.1 ∈ B ∧ e.2 ∈ R)
+    (hempty : twoCoreIter k E = []) :
+    E.length + 1 ≤ B.length + R.length := by
+  cases Nat.eq_zero_or_pos E.length with
+  | inl h0 =>
+    rw [h0]
+    cases hne with
+    | inl hB => cases B with | nil => exact False.elim (hB rfl) | cons _ _ => simp; omega
+    | inr hR => cases R with | nil => exact False.elim (hR rfl) | cons _ _ => simp; omega
+  | inr hpos =>
+    apply Nat.lt_of_not_ge
+    intro hge
+    rcases edges_ge_vertices_forces_twoCore E.length B R E rfl hnodB hnodR hnodE
+        hvalid hpos hge with ⟨K, hnodK, hneK, hsubK, h2cK⟩
+    cases K with
+    | nil => exact hneK rfl
+    | cons e0 es =>
+      have hmem := twoCore_preserves_subgraph k (e0 :: es) E hnodK hsubK h2cK e0 List.mem_cons_self
+      rw [hempty] at hmem; cases hmem
+
+/-! ## Section 2E: Morphology I (Third Mother, Card 39) — `𝔽₂ʳ` Syndrome Hyperplane Unification -/
+
+def f2DotAux (fuel a b : Nat) : Bool :=
+  match fuel with
+  | 0 => false
+  | fuel' + 1 =>
+    if a == 0 then false
+    else xor ((a % 2 == 1) && (b % 2 == 1)) (f2DotAux fuel' (a / 2) (b / 2))
+
+def f2Dot (a b : Nat) : Bool := f2DotAux a a b
+
+private theorem f2DotAux_zero_left (fuel b : Nat) : f2DotAux fuel 0 b = false := by
+  cases fuel <;> rfl
+
+private theorem f2DotAux_indep : ∀ (f1 f2 a b : Nat), a ≤ f1 → a ≤ f2 →
+    f2DotAux f1 a b = f2DotAux f2 a b := by
+  intro f1
+  induction f1 with
+  | zero =>
+    intro f2 a b h1 _
+    have ha0 : a = 0 := by omega
+    subst ha0; rw [f2DotAux_zero_left, f2DotAux_zero_left]
+  | succ f1' ih =>
+    intro f2 a b h1 h2
+    cases f2 with
+    | zero =>
+      have ha0 : a = 0 := by omega
+      subst ha0; rw [f2DotAux_zero_left, f2DotAux_zero_left]
+    | succ f2' =>
+      cases a with
+      | zero => rw [f2DotAux_zero_left, f2DotAux_zero_left]
+      | succ a' =>
+        simp only [f2DotAux, Nat.succ_ne_zero, beq_iff_eq, ↓reduceIte]
+        rw [ih f2' ((a' + 1) / 2) (b / 2) (by omega) (by omega)]
+
+private theorem f2Dot_zero_right : ∀ a : Nat, f2Dot a 0 = false := by
+  have haux : ∀ fuel a : Nat, f2DotAux fuel a 0 = false := by
+    intro fuel
+    induction fuel with
+    | zero => intro _; rfl
+    | succ f ih =>
+      intro a
+      cases a with
+      | zero => rfl
+      | succ a' =>
+        simp only [f2DotAux, Nat.succ_ne_zero, beq_iff_eq, ↓reduceIte, Nat.zero_mod,
+          Nat.zero_div, ih ((a' + 1) / 2)]
+        have h01 : ((0 : Nat) == 1) = false := rfl
+        rw [h01, Bool.and_false]; rfl
+  intro a; exact haux a a
+
+private theorem f2Dot_step (a b : Nat) :
+    f2Dot a b = xor ((a % 2 == 1) && (b % 2 == 1)) (f2Dot (a / 2) (b / 2)) := by
+  cases a with
+  | zero => rfl
+  | succ a' =>
+    unfold f2Dot
+    simp only [f2DotAux, Nat.succ_ne_zero, beq_iff_eq, ↓reduceIte]
+    rw [f2DotAux_indep a' ((a' + 1) / 2) ((a' + 1) / 2) (b / 2) (by omega) (Nat.le_refl _)]
+
+private theorem f2Dot_comm : ∀ a b : Nat, f2Dot a b = f2Dot b a := by
+  intro a
+  induction a using Nat.strongRecOn with
+  | ind a ih =>
+    intro b
+    cases a with
+    | zero => rw [f2Dot_zero_right]; rfl
+    | succ a' =>
+      rw [f2Dot_step (a' + 1) b, f2Dot_step b (a' + 1)]
+      rw [ih ((a' + 1) / 2) (Nat.div_lt_self (Nat.succ_pos _) (by omega)) (b / 2)]
+      cases ((a' + 1) % 2 == 1) <;> cases (b % 2 == 1) <;> rfl
+
+private theorem f2Dot_xor_left : ∀ a b c : Nat, f2Dot (a ^^^ b) c = xor (f2Dot a c) (f2Dot b c) := by
+  have hmod2 : ∀ x y : Nat, (x ^^^ y) % 2 = (x % 2 + y % 2) % 2 := by
+    intro x y
+    have h1 : (x ^^^ y).testBit 0 = xor (x.testBit 0) (y.testBit 0) := Nat.testBit_xor x y 0
+    simp only [Nat.testBit_zero] at h1
+    have hx : x % 2 = 0 ∨ x % 2 = 1 := by omega
+    have hy : y % 2 = 0 ∨ y % 2 = 1 := by omega
+    have hxy : (x ^^^ y) % 2 = 0 ∨ (x ^^^ y) % 2 = 1 := by omega
+    rcases hx with hx | hx <;> rcases hy with hy | hy <;> rcases hxy with hxy | hxy <;>
+      simp [hx, hy, hxy] at h1 ⊢
+  have hdiv2 : ∀ x y : Nat, (x ^^^ y) / 2 = (x / 2) ^^^ (y / 2) := by
+    intro x y; apply Nat.eq_of_testBit_eq; intro i
+    rw [Nat.testBit_div_two, Nat.testBit_xor, Nat.testBit_xor, Nat.testBit_div_two, Nat.testBit_div_two]
+  have hswap4 : ∀ a b c d : Bool, xor (xor a b) (xor c d) = xor (xor a c) (xor b d) := by
+    intro a b c d; cases a <;> cases b <;> cases c <;> cases d <;> rfl
+  intro a
+  induction a using Nat.strongRecOn with
+  | ind a ih =>
+    intro b c
+    cases a with
+    | zero => simp [Nat.zero_xor, f2Dot, f2DotAux]
+    | succ a' =>
+      rw [f2Dot_step (a' + 1 ^^^ b) c, f2Dot_step (a' + 1) c, f2Dot_step b c]
+      rw [hdiv2, ih ((a' + 1) / 2) (Nat.div_lt_self (Nat.succ_pos _) (by omega)) (b / 2) (c / 2)]
+      rw [hswap4]; congr 1
+      have hm := hmod2 (a' + 1) b
+      have ha : (a' + 1) % 2 = 0 ∨ (a' + 1) % 2 = 1 := by omega
+      have hb : b % 2 = 0 ∨ b % 2 = 1 := by omega
+      have hc : c % 2 = 0 ∨ c % 2 = 1 := by omega
+      rcases ha with ha | ha <;> rcases hb with hb | hb <;> rcases hc with hc | hc <;>
+        simp [hm, ha, hb, hc]
+
+private theorem f2Dot_xor_right (a b c : Nat) : f2Dot a (b ^^^ c) = xor (f2Dot a b) (f2Dot a c) := by
+  rw [f2Dot_comm, f2Dot_xor_left, f2Dot_comm b a, f2Dot_comm c a]
+
+private theorem f2Dot_two_pow : ∀ (r v : Nat), f2Dot (2 ^ r) v = v.testBit r := by
+  intro r
+  induction r with
+  | zero =>
+    intro v; rw [Nat.pow_zero, f2Dot_step 1 v]
+    have h0 : (1 : Nat) / 2 = 0 := rfl; rw [h0]; simp only [f2Dot, f2DotAux, Bool.xor_false, Nat.testBit_zero]
+    have hv : v % 2 = 0 ∨ v % 2 = 1 := by omega
+    rcases hv with hv | hv <;> simp [hv]
+  | succ r' ih =>
+    intro v; rw [Nat.pow_succ, f2Dot_step (2 ^ r' * 2) v]
+    have hm : (2 ^ r' * 2) % 2 = 0 := by omega
+    have hd : (2 ^ r' * 2) / 2 = 2 ^ r' := Nat.mul_div_cancel (2 ^ r') (by omega)
+    rw [hm, hd]; have h01 : ((0 : Nat) == 1) = false := rfl
+    rw [h01, Bool.false_and, Bool.false_xor, ih (v / 2), Nat.testBit_div_two]
+
+private theorem testBit_top_of_lt_succ {r v : Nat} (hv : v < 2 ^ (r + 1)) :
+    v.testBit r = decide (2 ^ r ≤ v) := by
+  rw [Nat.testBit_eq_decide_div_mod_eq]
+  have hpow : 2 ^ (r + 1) = 2 ^ r * 2 := Nat.pow_succ 2 r
+  have hpos : 0 < 2 ^ r := Nat.pow_pos (by omega)
+  cases Nat.lt_or_ge v (2 ^ r) with
+  | inl hlt => rw [Nat.div_eq_of_lt hlt]; simp [Nat.not_le_of_lt hlt]
+  | inr hge =>
+    have hd1 : 1 ≤ v / 2 ^ r := (Nat.le_div_iff_mul_le hpos).mpr (by simpa using hge)
+    have hd2 : v / 2 ^ r < 2 := (Nat.div_lt_iff_lt_mul hpos).mpr (by rw [Nat.mul_comm]; omega)
+    have hdeq : v / 2 ^ r = 1 := by omega
+    rw [hdeq]; simp [hge]
+
+inductive InF2Span : List Nat → Nat → Prop
+  | zero {G} : InF2Span G 0
+  | cons_skip {g G v} : InF2Span G v → InF2Span (g :: G) v
+  | cons_take {g G v} : InF2Span G v → InF2Span (g :: G) (g ^^^ v)
+
+private theorem inF2Span_mem {G : List Nat} {g : Nat} (hg : g ∈ G) : InF2Span G g := by
+  induction G with
+  | nil => cases hg
+  | cons x xs ih =>
+    cases hg with
+    | head => simpa [Nat.xor_zero] using InF2Span.cons_take (g := g) (G := xs) InF2Span.zero
+    | tail _ h => exact InF2Span.cons_skip (ih h)
+
+private theorem inF2Span_xor {G : List Nat} {u v : Nat}
+    (hu : InF2Span G u) (hv : InF2Span G v) : InF2Span G (u ^^^ v) := by
+  induction hu generalizing v with
+  | zero => simpa [Nat.zero_xor] using hv
+  | @cons_skip g G' u' _ ih =>
+    cases hv with
+    | zero => simpa [Nat.xor_zero] using InF2Span.cons_skip ‹InF2Span G' u'›
+    | cons_skip hv' => exact InF2Span.cons_skip (ih hv')
+    | @cons_take _ _ v' hv' =>
+      have h := InF2Span.cons_take (g := g) (ih hv')
+      have heq : g ^^^ (u' ^^^ v') = u' ^^^ (g ^^^ v') := by
+        rw [Nat.xor_comm u' (g ^^^ v'), Nat.xor_assoc, Nat.xor_comm v' u']
+      rw [heq] at h; exact h
+  | @cons_take g G' u' _ ih =>
+    cases hv with
+    | zero => simpa [Nat.xor_zero] using InF2Span.cons_take ‹InF2Span G' u'›
+    | cons_skip hv' =>
+      have h := InF2Span.cons_take (g := g) (ih hv'); rw [← Nat.xor_assoc] at h; exact h
+    | @cons_take _ _ v' hv' =>
+      have h := InF2Span.cons_skip (g := g) (ih hv')
+      have heq : (g ^^^ u') ^^^ (g ^^^ v') = u' ^^^ v' := by
+        rw [Nat.xor_assoc, ← Nat.xor_assoc u' g v', Nat.xor_comm u' g,
+            Nat.xor_assoc g u' v', ← Nat.xor_assoc g g, Nat.xor_self, Nat.zero_xor]
+      rw [heq]; exact h
+
+private theorem inF2Span_of_subset {G1 G2 : List Nat} {v : Nat}
+    (hsub : ∀ x ∈ G1, InF2Span G2 x) (hv : InF2Span G1 v) : InF2Span G2 v := by
+  induction hv with
+  | zero => exact InF2Span.zero
+  | @cons_skip g G' v' _ ih => exact ih (fun x hx => hsub x (List.mem_cons_of_mem g hx))
+  | @cons_take g G' v' _ ih =>
+    exact inF2Span_xor (hsub g List.mem_cons_self) (ih (fun x hx => hsub x (List.mem_cons_of_mem g hx)))
+
+private theorem f2Dot_eq_false_of_inF2Span {G : List Nat} {h v : Nat}
+    (horth : ∀ g ∈ G, f2Dot h g = false) (hv : InF2Span G v) : f2Dot h v = false := by
+  induction hv with
+  | zero => exact f2Dot_zero_right h
+  | @cons_skip g G' v' _ ih => exact ih (fun x hx => horth x (List.mem_cons_of_mem g hx))
+  | @cons_take g G' v' _ ih =>
+    rw [f2Dot_xor_right, horth g List.mem_cons_self, ih (fun x hx => horth x (List.mem_cons_of_mem g hx))]; rfl
+
+/-- **Form-I Mother Theorem C (`f2_syndrome_avoidance_hyperplane_mother`, Card 39)**:
+    In ANY finite dimension `r : Nat`, a target syndrome `t < 2^r` lies outside `Span_{𝔽₂}(G)`
+    iff there exists a parity-check vector `h < 2^r` with `⟨h, t⟩₂ = 1` and `∀ g ∈ G, ⟨h, g⟩₂ = 0`. -/
+theorem f2_syndrome_avoidance_hyperplane_mother :
+    ∀ (r : Nat) (G : List Nat) (t : Nat),
+      (∀ g ∈ G, g < 2 ^ r) → t < 2 ^ r →
+      (¬ InF2Span G t ↔ ∃ h : Nat, h < 2 ^ r ∧ f2Dot h t = true ∧ ∀ g ∈ G, f2Dot h g = false) := by
+  intro r
+  induction r with
+  | zero =>
+    intro G t _ ht
+    have ht0 : t = 0 := by simp at ht; omega
+    subst ht0
+    exact ⟨fun hnot => False.elim (hnot InF2Span.zero),
+      fun ⟨h, _, htrue, _⟩ => by rw [f2Dot_zero_right] at htrue; cases htrue⟩
+  | succ r' ih =>
+    intro G t hG ht
+    constructor
+    · intro hnot
+      by_cases hpiv : ∃ p ∈ G, 2 ^ r' ≤ p
+      · rcases hpiv with ⟨p, hpG, hp_ge⟩
+        have hp_lt : p < 2 ^ (r' + 1) := hG p hpG
+        have hclr : ∀ u v : Nat, u < 2 ^ (r' + 1) → v < 2 ^ (r' + 1) → 2 ^ r' ≤ u → 2 ^ r' ≤ v →
+            (u ^^^ v) < 2 ^ r' := by
+          intro u v hu hv huge hvge
+          apply Nat.lt_pow_two_of_testBit; intro i hi; rw [Nat.testBit_xor]
+          cases Nat.eq_or_lt_of_le hi with
+          | inl heq => subst heq; rw [testBit_top_of_lt_succ hu, testBit_top_of_lt_succ hv]; simp [huge, hvge]
+          | inr hgt =>
+            have hpow : 2 ^ (r' + 1) ≤ 2 ^ i := Nat.pow_le_pow_right (by omega) hgt
+            rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hu hpow),
+                Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hv hpow)]; rfl
+        let elim := fun v => if 2 ^ r' ≤ v then v ^^^ p else v
+        let G' := G.map elim
+        let t' := elim t
+        have hG'_lt : ∀ g' ∈ G', g' < 2 ^ r' := by
+          intro g' hg'; rw [List.mem_map] at hg'; rcases hg' with ⟨g, hgG, rfl⟩
+          dsimp only [elim]; by_cases hge : 2 ^ r' ≤ g
+          · simp only [hge, ↓reduceIte]; exact hclr g p (hG g hgG) hp_lt hge hp_ge
+          · simp only [hge, ↓reduceIte]; omega
+        have ht'_lt : t' < 2 ^ r' := by
+          dsimp only [t', elim]; by_cases hge : 2 ^ r' ≤ t
+          · simp only [hge, ↓reduceIte]; exact hclr t p ht hp_lt hge hp_ge
+          · simp only [hge, ↓reduceIte]; omega
+        have hG'_sub : ∀ g' ∈ G', InF2Span G g' := by
+          intro g' hg'; rw [List.mem_map] at hg'; rcases hg' with ⟨g, hgG, rfl⟩
+          dsimp only [elim]; by_cases hge : 2 ^ r' ≤ g
+          · simp only [hge, ↓reduceIte]; exact inF2Span_xor (inF2Span_mem hgG) (inF2Span_mem hpG)
+          · simp only [hge, ↓reduceIte]; exact inF2Span_mem hgG
+        have ht'_not : ¬ InF2Span G' t' := by
+          intro hsp; have hspG := inF2Span_of_subset hG'_sub hsp
+          dsimp only [t', elim] at hspG; by_cases hge : 2 ^ r' ≤ t
+          · simp only [hge, ↓reduceIte] at hspG
+            have htG := inF2Span_xor hspG (inF2Span_mem hpG)
+            rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero] at htG; exact hnot htG
+          · simp only [hge, ↓reduceIte] at hspG; exact hnot hspG
+        rcases (ih G' t' hG'_lt ht'_lt).mp ht'_not with ⟨h0, hh0_lt, hh0_t', hh0_G'⟩
+        let h := if f2Dot h0 p then h0 ^^^ (2 ^ r') else h0
+        have hh_lt : h < 2 ^ (r' + 1) := by
+          dsimp only [h]; cases f2Dot h0 p with
+          | false =>
+            simp only [Bool.false_eq_true, ↓reduceIte]
+            have hpow : 2 ^ r' < 2 ^ (r' + 1) := Nat.pow_lt_pow_right (by omega) (by omega); omega
+          | true =>
+            simp only [↓reduceIte]; apply Nat.lt_pow_two_of_testBit; intro i hi; rw [Nat.testBit_xor]
+            have hpow1 : 2 ^ r' ≤ 2 ^ i := Nat.pow_le_pow_right (by omega) (by omega)
+            rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hh0_lt hpow1), Nat.testBit_two_pow]
+            have hne : r' ≠ i := by omega
+            simp [hne]
+        have hf2_2p : f2Dot (2 ^ r') p = true := by
+          rw [f2Dot_two_pow, testBit_top_of_lt_succ hp_lt]; simp [hp_ge]
+        have hh_p : f2Dot h p = false := by
+          dsimp only [h]; cases hbp : f2Dot h0 p with
+          | false => simp only [Bool.false_eq_true, ↓reduceIte]; exact hbp
+          | true => simp only [↓reduceIte]; rw [f2Dot_xor_left, hbp, hf2_2p]; rfl
+        have hh_low : ∀ v : Nat, v < 2 ^ r' → f2Dot h v = f2Dot h0 v := by
+          intro v hv; dsimp only [h]; cases f2Dot h0 p with
+          | false => rfl
+          | true =>
+            simp only [↓reduceIte]
+            rw [f2Dot_xor_left, f2Dot_two_pow, Nat.testBit_lt_two_pow hv, Bool.xor_false]
+        refine ⟨h, hh_lt, ?_, ?_⟩
+        · have ht'_eq : f2Dot h t' = true := by rw [hh_low t' ht'_lt]; exact hh0_t'
+          dsimp only [t', elim] at ht'_eq; by_cases hge : 2 ^ r' ≤ t
+          · simp only [hge, ↓reduceIte] at ht'_eq; rw [f2Dot_xor_right, hh_p, Bool.xor_false] at ht'_eq; exact ht'_eq
+          · simp only [hge, ↓reduceIte] at ht'_eq; exact ht'_eq
+        · intro g hgG
+          have hg'_mem : elim g ∈ G' := List.mem_map_of_mem hgG
+          have hg'_eq : f2Dot h (elim g) = false := by rw [hh_low (elim g) (hG'_lt _ hg'_mem)]; exact hh0_G' _ hg'_mem
+          dsimp only [elim] at hg'_eq; by_cases hge : 2 ^ r' ≤ g
+          · simp only [hge, ↓reduceIte] at hg'_eq; rw [f2Dot_xor_right, hh_p, Bool.xor_false] at hg'_eq; exact hg'_eq
+          · simp only [hge, ↓reduceIte] at hg'_eq; exact hg'_eq
+      · have hG_low : ∀ g ∈ G, g < 2 ^ r' := fun g hg => Nat.lt_of_not_ge (fun hge => hpiv ⟨g, hg, hge⟩)
+        by_cases ht_ge : 2 ^ r' ≤ t
+        · refine ⟨2 ^ r', Nat.pow_lt_pow_right (by omega) (by omega), ?_, ?_⟩
+          · rw [f2Dot_two_pow, testBit_top_of_lt_succ ht]; simp [ht_ge]
+          · intro g hg; rw [f2Dot_two_pow]; exact Nat.testBit_lt_two_pow (hG_low g hg)
+        · have ht_low : t < 2 ^ r' := by omega
+          rcases (ih G t hG_low ht_low).mp hnot with ⟨h0, hh0_lt, hh0_t, hh0_G⟩
+          have hpow : 2 ^ r' < 2 ^ (r' + 1) := Nat.pow_lt_pow_right (by omega) (by omega)
+          exact ⟨h0, by omega, hh0_t, hh0_G⟩
+    · rintro ⟨h, _, ht_true, hG_false⟩ hsp
+      have hf := f2Dot_eq_false_of_inF2Span hG_false hsp; rw [hf] at ht_true; cases ht_true
+
+/-- **Corollary 6 (Card 25 Chiral Mod-4 Confinement from Mother C at `r = 1`)**:
+    Mapping odd residues mod 4 into `𝔽₂¹` (`1 ↦ 0, 3 ↦ 1`), avoiding `3 (mod 4)` forces every
+    generator into the unique `r = 1` hyperplane `{1 (mod 4)}`! -/
+theorem cor_chiral_mod4_from_f2_mother (L : List Nat)
+    (hodd : ∀ r ∈ L, r % 2 = 1)
+    (hnot3 : ¬ InF2Span (L.map (fun r => if r % 4 == 3 then 1 else 0)) 1) :
+    ∀ r ∈ L, r % 4 = 1 := by
+  let f := fun r => if r % 4 == 3 then 1 else 0
+  have hlt : ∀ g ∈ L.map f, g < 2 ^ 1 := by
+    intro g hg; rw [List.mem_map] at hg; rcases hg with ⟨r, _, rfl⟩
+    dsimp only [f]; split <;> omega
+  rcases (f2_syndrome_avoidance_hyperplane_mother 1 (L.map f) 1 hlt (by decide)).mp hnot3
+    with ⟨h, hh_lt, hh1, horth⟩
+  have hh_eq : h = 1 := by
+    cases h with
+    | zero => simp [f2Dot, f2DotAux] at hh1
+    | succ h' => simp at hh_lt; omega
+  subst hh_eq
+  intro r hr
+  have h0 := horth (f r) (List.mem_map_of_mem hr)
+  dsimp only [f] at h0
+  have hrodd := hodd r hr
+  cases h3 : (r % 4 == 3) with
+  | true => simp [h3, f2Dot, f2DotAux] at h0
+  | false =>
+    have hne3 : r % 4 ≠ 3 := fun heq => by simp [heq] at h3
+    omega
+
+def mod24ToF2 (r : Nat) : Nat :=
+  match r % 24 with
+  | 1 => 0 | 5 => 1 | 7 => 2 | 11 => 3 | 13 => 4 | 17 => 5 | 19 => 6 | 23 => 7 | _ => 0
+
+def isUnitMod24 (r : Nat) : Bool :=
+  let m := r % 24
+  m == 1 || m == 5 || m == 7 || m == 11 || m == 13 || m == 17 || m == 19 || m == 23
+
+def inSubgroupH1 (r : Nat) : Bool := let m := r % 24; m == 1 || m == 5 || m == 7 || m == 11
+def inSubgroupH2 (r : Nat) : Bool := let m := r % 24; m == 1 || m == 5 || m == 13 || m == 17
+def inSubgroupH3 (r : Nat) : Bool := let m := r % 24; m == 1 || m == 7 || m == 13 || m == 19
+def inSubgroupH4 (r : Nat) : Bool := let m := r % 24; m == 1 || m == 11 || m == 17 || m == 19
+
+/-- **Corollary 7 (Card 38 Mod-24 Four-Subgroup Confinement from Mother C at `r = 3`)**:
+    Instantiating `f2_syndrome_avoidance_hyperplane_mother` at `r = 3, target = 7` (`23 mod 24`)
+    directly derives Card 38's four-subgroup confinement! -/
+theorem cor_mod24_four_subgroup_from_f2_mother (L : List Nat)
+    (hunits : ∀ r ∈ L, isUnitMod24 r = true)
+    (hnot7 : ¬ InF2Span (L.map mod24ToF2) 7) :
+    (∀ r ∈ L, inSubgroupH1 r = true) ∨ (∀ r ∈ L, inSubgroupH2 r = true) ∨
+    (∀ r ∈ L, inSubgroupH3 r = true) ∨ (∀ r ∈ L, inSubgroupH4 r = true) := by
+  have hlt : ∀ g ∈ L.map mod24ToF2, g < 2 ^ 3 := by
+    intro g hg; rw [List.mem_map] at hg; rcases hg with ⟨r, _, rfl⟩
+    unfold mod24ToF2; split <;> omega
+  rcases (f2_syndrome_avoidance_hyperplane_mother 3 (L.map mod24ToF2) 7 hlt (by decide)).mp hnot7
+    with ⟨h, hh_lt, hh7, horth⟩
+  have hmem_check : ∀ m : Nat, m < 24 → isUnitMod24 m = true →
+      (f2Dot 4 (mod24ToF2 m) = false → inSubgroupH1 m = true) ∧
+      (f2Dot 2 (mod24ToF2 m) = false → inSubgroupH2 m = true) ∧
+      (f2Dot 1 (mod24ToF2 m) = false → inSubgroupH3 m = true) ∧
+      (f2Dot 7 (mod24ToF2 m) = false → inSubgroupH4 m = true) := by decide
+  have hcases : h = 1 ∨ h = 2 ∨ h = 4 ∨ h = 7 := by
+    have : ∀ k < 8, f2Dot k 7 = true → k = 1 ∨ k = 2 ∨ k = 4 ∨ k = 7 := by decide
+    exact this h hh_lt hh7
+  have hmod_inv : ∀ r, mod24ToF2 (r % 24) = mod24ToF2 r := fun r => by unfold mod24ToF2; rw [Nat.mod_mod]
+  have hu_mod : ∀ r, isUnitMod24 (r % 24) = isUnitMod24 r := fun r => by unfold isUnitMod24; rw [Nat.mod_mod]
+  rcases hcases with rfl | rfl | rfl | rfl
+  · right; right; left; intro r hr
+    have h0 := horth (mod24ToF2 r) (List.mem_map_of_mem hr); rw [← hmod_inv r] at h0
+    have h1 := (hmem_check (r % 24) (Nat.mod_lt r (by omega)) (by rw [hu_mod]; exact hunits r hr)).2.2.1 h0
+    unfold inSubgroupH3 at h1 ⊢; rw [Nat.mod_mod] at h1; exact h1
+  · right; left; intro r hr
+    have h0 := horth (mod24ToF2 r) (List.mem_map_of_mem hr); rw [← hmod_inv r] at h0
+    have h1 := (hmem_check (r % 24) (Nat.mod_lt r (by omega)) (by rw [hu_mod]; exact hunits r hr)).2.1 h0
+    unfold inSubgroupH2 at h1 ⊢; rw [Nat.mod_mod] at h1; exact h1
+  · left; intro r hr
+    have h0 := horth (mod24ToF2 r) (List.mem_map_of_mem hr); rw [← hmod_inv r] at h0
+    have h1 := (hmem_check (r % 24) (Nat.mod_lt r (by omega)) (by rw [hu_mod]; exact hunits r hr)).1 h0
+    unfold inSubgroupH1 at h1 ⊢; rw [Nat.mod_mod] at h1; exact h1
+  · right; right; right; intro r hr
+    have h0 := horth (mod24ToF2 r) (List.mem_map_of_mem hr); rw [← hmod_inv r] at h0
+    have h1 := (hmem_check (r % 24) (Nat.mod_lt r (by omega)) (by rw [hu_mod]; exact hunits r hr)).2.2.2 h0
+    unfold inSubgroupH4 at h1 ⊢; rw [Nat.mod_mod] at h1; exact h1
+
 /-! ## Section 3: Seven sufficient conditions on a shared context -/
 
 def edgeInd (N p q : Nat) : Nat :=
@@ -1104,10 +1771,12 @@ def Regime6_ReimanFactorCofactorOverflow {N : Nat} (ctx : SharedTargetContext N)
     ctx.B_tiny.length * (ctx.W_win.length + t * (ctx.R_cof.length * (ctx.R_cof.length - 1))) <
       ctx.W_win.length * ctx.W_win.length
 
-/-- **Regime 7 (Fusing Card 37 Euler–Betti Linear Cavity Bound)**:
+/-- **Regime 7 (Fusing Card 37 Euler–Betti Linear Cavity × Card 40 Automatic 2-Core Evaporation)**:
     If the observable bipartite edge set `windowFactorEdges N W_win B_tiny R_cof` decomposes
-    into a rooted spanning forest `E_forest` plus feedback edges `E_cycle` (cyclomatic rank `β₁`),
-    and the linear cavity inequality `|B_tiny| + |R_cof| + |E_cycle| ≤ |W_win|` holds,
+    into an acyclic spanning forest `E_forest` (certified EITHER by a `RootedForestOrientation`
+    from Card 37 OR by zero-witness computable 2-core evaporation `twoCoreIter k E_forest = []`
+    from Card 40!) plus feedback edges `E_cycle` (cyclomatic rank `β₁`), and
+      `|B_tiny| + |R_cof| + |E_cycle| ≤ |W_win|`,
     then composite factorizations cannot cover `W_win` — strictly beating Regime 6 (`O(|B|^{1/2}|R|)`)
     in the sparse acyclic / low-`β₁` hydrogen-bond lattice regime! -/
 def Regime7_EulerBettiLinearCavity {N : Nat} (ctx : SharedTargetContext N) : Prop :=
@@ -1115,7 +1784,9 @@ def Regime7_EulerBettiLinearCavity {N : Nat} (ctx : SharedTargetContext N) : Pro
   (ctx.B_tiny ≠ [] ∨ ctx.R_cof ≠ []) ∧
   ∃ (E_forest E_cycle : List (Nat × Nat)),
     (∀ e ∈ windowFactorEdges N ctx.W_win ctx.B_tiny ctx.R_cof, e ∈ E_forest ∨ e ∈ E_cycle) ∧
-    Nonempty (RootedForestOrientation ctx.B_tiny ctx.R_cof E_forest) ∧
+    (Nonempty (RootedForestOrientation ctx.B_tiny ctx.R_cof E_forest) ∨
+     (E_forest.Nodup ∧ (∀ e ∈ E_forest, e.1 ∈ ctx.B_tiny ∧ e.2 ∈ ctx.R_cof) ∧
+      ∃ k : Nat, twoCoreIter k E_forest = [])) ∧
     ctx.B_tiny.length + ctx.R_cof.length + E_cycle.length ≤ ctx.W_win.length
 
 theorem map_sub_nodup (N : Nat) :
@@ -1332,8 +2003,8 @@ theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
     have hBR_add : B * (R + K) = R * B + B * K := by
       rw [Nat.mul_add, Nat.mul_comm B R]
     omega
-  · -- Regime 7: Euler–Betti Linear Cavity Overflow (Card 37)
-    rcases hR7 with ⟨hnodB, hneBR, E_forest, E_cycle, hcov, ⟨ori⟩, hlin⟩
+  · -- Regime 7: Euler–Betti / 2-Core Linear Cavity Overflow (Card 37 × Card 40)
+    rcases hR7 with ⟨hnodB, hneBR, E_forest, E_cycle, hcov, hacyc, hlin⟩
     have hW_le_R : ctx.W_win.length ≤ totalEdges (windowFactorAdj N ctx.W_win) ctx.B_tiny ctx.R_cof :=
       window_len_le_totalEdges_of_noGB N ctx hNoGB
     let E := windowFactorEdges N ctx.W_win ctx.B_tiny ctx.R_cof
@@ -1346,8 +2017,12 @@ theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
       intro e he
       exact List.mem_append.mpr (hcov e he)
     rw [List.length_append] at hE_sub
-    have hfor_cap : E_forest.length + 1 ≤ ctx.B_tiny.length + ctx.R_cof.length :=
-      rooted_forest_edge_cap ctx.B_tiny ctx.R_cof E_forest hnodB ctx.hCof_nodup hneBR ori
+    have hfor_cap : E_forest.length + 1 ≤ ctx.B_tiny.length + ctx.R_cof.length := by
+      rcases hacyc with ⟨ori⟩ | ⟨hnodF, hvalF, k, hempty⟩
+      · rcases ori with ⟨ori'⟩
+        exact rooted_forest_edge_cap ctx.B_tiny ctx.R_cof E_forest hnodB ctx.hCof_nodup hneBR ori'
+      · exact twoCore_empty_implies_edges_lt_vertices k ctx.B_tiny ctx.R_cof E_forest
+          hnodB ctx.hCof_nodup hnodF hneBR hvalF hempty
     omega
 
 /-- Necessary conditions for the absence of a prime complement in this list. -/
@@ -1483,15 +2158,9 @@ theorem seven_conditions_at_14 : ∃ ctx : SharedTargetContext 14,
   · exact (by decide : [3].length ≤ [3, 7, 11].length)
   · exact (by decide : [3].length * ([3, 7, 11].length + 1 * (0 * (0 - 1))) <
       [3, 7, 11].length * [3, 7, 11].length)
-  · refine ⟨(by decide : [3].Nodup), Or.inl (by decide : [3] ≠ []), [], [], ?_, ⟨{
-      owner := fun _ => true
-      rankB := fun _ => 0
-      rankR := fun _ => 1
-      hvalid := by intro e he; cases he
-      hcapB := (by decide : ∀ q ∈ [3], chargedB [] (fun _ => true) q ≤ 1)
-      hcapR := (by decide : ∀ r ∈ ([] : List Nat), chargedR [] (fun _ => true) r ≤ 1)
-      hdescB := by intro e he; cases he
-      hdescR := by intro e he; cases he }⟩,
+  · refine ⟨(by decide : [3].Nodup), Or.inl (by decide : [3] ≠ []), [], [], ?_,
+      Or.inr ⟨(by decide : ([] : List (Nat × Nat)).Nodup),
+        (by intro e he; cases he), ⟨0, rfl⟩⟩,
       (by decide : [3].length + ([] : List Nat).length + ([] : List (Nat × Nat)).length ≤
         [3, 7, 11].length)⟩
     intro e he
@@ -1719,15 +2388,10 @@ theorem regime7_beats_regime5_and_regime6_at_110 : ∃ ctx : SharedTargetContext
     omega
   have hreg7 : Regime7_EulerBettiLinearCavity ctx := by
     refine ⟨(by decide : [3, 5].Nodup), Or.inl (by decide : [3, 5] ≠ []),
-      [(3, 3), (3, 7)], [], ?_, ⟨{
-      owner := fun _ => true
-      rankB := fun _ => 0
-      rankR := fun _ => 1
-      hvalid := (by decide : ∀ e ∈ [(3, 3), (3, 7)], e.1 ∈ [3, 5] ∧ e.2 ∈ [3, 5, 7, 11])
-      hcapB := (by decide : ∀ q ∈ [3, 5], chargedB [(3, 3), (3, 7)] (fun _ => true) q ≤ 1)
-      hcapR := (by decide : ∀ r ∈ [3, 5, 7, 11], chargedR [(3, 3), (3, 7)] (fun _ => true) r ≤ 1)
-      hdescB := by intro e _ h; cases h
-      hdescR := (by decide : ∀ e ∈ [(3, 3), (3, 7)], true = true → (0 : Nat) < 1) }⟩,
+      [(3, 3), (3, 7)], [], ?_,
+      Or.inr ⟨(by decide : [(3, 3), (3, 7)].Nodup),
+        (by decide : ∀ e ∈ [(3, 3), (3, 7)], e.1 ∈ [3, 5] ∧ e.2 ∈ [3, 5, 7, 11]),
+        ⟨2, by decide⟩⟩,
       (by decide : [3, 5].length + [3, 5, 7, 11].length + ([] : List (Nat × Nat)).length ≤
         [79, 89, 97, 101, 103, 107].length)⟩
     intro e he
@@ -1745,6 +2409,10 @@ theorem regime7_beats_regime5_and_regime6_at_110 : ∃ ctx : SharedTargetContext
 #print axioms regime6_beats_regime5_at_140
 #print axioms regime7_beats_regime5_and_regime6_at_110
 #print axioms rooted_forest_edge_cap
+#print axioms twoCore_empty_implies_edges_lt_vertices
+#print axioms f2_syndrome_avoidance_hyperplane_mother
+#print axioms cor_chiral_mod4_from_f2_mother
+#print axioms cor_mod24_four_subgroup_from_f2_mother
 #print axioms bipartite_second_moment_cherry_mother
 #print axioms cor_reiman_k2t_upper_bound
 #print axioms cor_chiral_polarized_cherry_bound
