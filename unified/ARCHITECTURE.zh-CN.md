@@ -1,4 +1,4 @@
-# `unified/` 体系架构总览 · 卡 1–46
+# `unified/` 体系架构总览 · 卡 1–47
 
 [English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 52 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 53 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -108,12 +108,13 @@ flowchart TD
 | **路线 B（非光学探测器）** | 跳出 1D 线性筛，建立纯 `Int` Dirichlet 卷积环、抽象 Vaughan 恒等式与 Type-II 双线性色散消元 | $1..30$ 上 Möbius 反演与 $(U=2,V=3)$ 逐点 Vaughan 恒等式、$1..6$ Type-II 归零、双线性柯西–施瓦茨与色散拆分全部核验通过 | **卡 43** [VaughanBilinearDecomposition.lean](VaughanBilinearDecomposition.lean)（Dirichlet 卷积结合/交换律 + Vaughan 精确分解 + Type-II 色散拆分） |
 | **路线 B（特征和平方根对消）** | 对接卡 43 Type-II 色散，证出 $\mathbb{F}_p$ 二次特征完备和归零、Paley–Jacobsthal `-1` 对消与 Type-II 平方根节省 | $p=7,11,13$ 全移位 `-1` 对消、$p=11$ 方差 `30=5×6` 与 $B^2\le 11\|\alpha\|_2^2\|\beta\|_2^2$ 核验通过 | **卡 44** [CharacterSumDispersionAndSqrtCancellation.lean](CharacterSumDispersionAndSqrtCancellation.lean)（精确 `-1` 移位对消 + Paley 方差 + Type-II $\sqrt{p}$ 节省） |
 | **路线 B（Burgess $L^4$ & 三线性 $L^3$）** | 并行补齐 Weyl 移位 / Burgess $L^4$ 四元组分解与三线性 $L^3$ 圆法劣弧压制（精确分离 $k=3$ 与 $k=2$ 视界） | $p=11$ 四阶矩核验通过；$S=10, M=3, E_2=25, R=20$ 上 $k=3$ 裕度 `+125 > 0` 而 $k=2$ 为 `-5 ≤ 0` | **卡 45** [BurgessL4AmplificationAndWeylDiff.lean](BurgessL4AmplificationAndWeylDiff.lean) + **卡 46** [TrilinearL3CircleMinorArcs.lean](TrilinearL3CircleMinorArcs.lean) |
+| **路线 B（形态二端到端总定理）** | 将卡 43–46 焊接为不预设 `|F| ≤ M` 的端到端三线性圆法总定理（含双线性 $\sqrt{p}$ 与 Burgess $L^4$ 双链路） | 构造认证 `QuadCharMod 7` 实例并直接调用总定理在 $R_{\text{major}}=103 > 102$ 处证出 $0 < R_3$ | **卡 47** [RouteBTrilinearBilinearMaster.lean](RouteBTrilinearBilinearMaster.lean)（`routeB_end_to_end_trilinear_master` + `routeB_L4_burgess_trilinear_master`） |
 
 ---
 
-## 五、全套 52 个模块核验清单
+## 五、全套 53 个模块核验清单
 
-全部 52 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 53 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（三母定理：虹吸降秩 3 推论 + 二部图二阶矩 $\to$ 卡 32/34 + $\mathbb{F}_2^r$ 校验子超平面 $\to$ 卡 25/38 + 七项充分条件含卡 37/40 零见证 2-Core 蒸发区域 7）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
@@ -154,16 +155,17 @@ flowchart TD
 37. **[CharacterSumDispersionAndSqrtCancellation.lean](CharacterSumDispersionAndSqrtCancellation.lean)（卡 44 · 路线 B：二次特征和正交性、Paley–Jacobsthal `-1` 对消与 Type-II 平方根节省）**
 38. **[BurgessL4AmplificationAndWeylDiff.lean](BurgessL4AmplificationAndWeylDiff.lean)（卡 45 · 路线 B：Weyl 移位差分、$L^4$ Hölder 放大与 Burgess 四元组分解）**
 39. **[TrilinearL3CircleMinorArcs.lean](TrilinearL3CircleMinorArcs.lean)（卡 46 · 路线 B：三线性 $L^3$ 圆法劣弧压制与 $k=3$ vs $k=2$ 视界分离）**
-40. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
-41. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
-42. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
-43. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
-44. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
-45. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
-46. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
-47. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
-48. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
-49. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
-50. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
-51. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
-52. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
+40. **[RouteBTrilinearBilinearMaster.lean](RouteBTrilinearBilinearMaster.lean)（卡 47 · 路线 B 形态二端到端总定理：Vaughan × 特征和 $\sqrt{p}$ 节省 × Burgess $L^4$ × 三线性 $L^3$）**
+41. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+42. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+43. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+44. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+45. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+46. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+47. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+48. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+49. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+50. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+51. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+52. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+53. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
