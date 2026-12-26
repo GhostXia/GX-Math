@@ -155,7 +155,7 @@ Distilled directly from Mode-E1 Round 5 collisions against the Parity Barrier:
 
 ## Cards 12–54
 
-The directory has 61 standalone Lean modules, including the three synthesis modules below. The earlier V4 bundle covers the first ten cards.
+The directory has 61 standalone Lean modules, including the three synthesis modules below, and one [cross-module proof](fusion/CycleReflection.lean). The earlier V4 bundle covers the first ten cards.
 
 | Card | Module | Scope |
 |---|---|---|
@@ -234,9 +234,15 @@ The directory has 61 standalone Lean modules, including the three synthesis modu
 - **Card 53.** Black-Box Sub-Band Weighted Parity-Tax Ledger & Heavy-Core Immunity (`SubBandParityTaxLedger`): distilled from the `N = 300,000` (`d_lo = floor(N^0.10)`) black-box semiprime mass-spectrometry audit (`70.4%` in light+middle bands `α ∈ [0.10, 0.35]`, `29.6%` in heavy symmetric core `α ∈ [0.35, 0.50]`). Proves `subband_elimination_quantitative_margin`, `subband_elimination_forces_prime_pos`, `critical_ctrl_tax_savings_iff`, and `classical_two_x_sieve_blocked_when_B_ge_A` constructively (`[propext, Quot.sound]`), plus `heavy_core_immunity_breakthrough` (leaving `B_heavy` 100% untouched at full `2×` tax still forces `0 < A` whenever controllable-band savings exceed `2B - M_lower`) and certified `N = 300,000` witness `subband_parity_tax_demo_N300000`.
 - **Card 54 (60th-Module Milestone / Synthesis Master III).** Goldbach Horizon & Precipitation Grand Master (`HorizonAndPrecipitationGrandMaster`): unifies Cards 46–53 under two Form-I Mother Theorems — `universal_energy_precipitation_mother` (`[propext, Quot.sound]`, deriving Card 46/47 trilinear escape, Card 49 parallel osmosis, Card 51 GUE repulsion, and Card 53 heavy-core immunity as direct corollaries) and `universal_horizon_invariance_mother` (0 axioms, paired with Card 48's `k = 2` Parseval blockade and Card 52's quartic–cubic impossibility) — plus the Form-II `horizon_escape_four_pathway_master` over `SharedHorizonEscapeContext` and strict separation witness `horizon_precipitation_grand_demo`.
 
+## A fixed-target proof across six modules
+
+[CycleReflection.lean](fusion/CycleReflection.lean) imports `ParityCycles` and Cards 12, 17, 21, 28 and 48. Given opposite sign paths, `cycle_reflection_pair` forces a row with two negative Liouville signs and a composite larger summand. Its three largest prime factors, counted with multiplicity, seed the orbits of $\Psi_N(p)=\operatorname{gpf}(N-p)$. At any step, flux below three over a band containing all primes up to $\sqrt N$ suffices for a prime pair.
+
+For even $N$ and roughness $z\ge2$, `two_step_iff` gives an exact test on these orbits. At a current point $p$, the complement $N-p$ is prime exactly when $3\max(p,\Psi_N(p))>N$. The second certificate at $65536$ hits at step 8, one step before flux drops below three. At $47156$ all three orbits enter an eight-cycle without a hit. Choosing the factor 7 instead of 29 from $47156-263$ gives $7+47149$. General certificate construction and the choice of branches remain open.
+
 ## Research notes
 
-[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese). [ParityCycles.lean](ParityCycles.lean) proves that opposite paths with freely assigned cofactor signs force a negative pair whose larger summand is composite. Run `python unified/check_parity_cycles.py` to verify the six rows at $N=65536$ and the rational slopes used in the construction.
+[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese). [ParityCycles.lean](ParityCycles.lean) proves that opposite paths with freely assigned cofactor signs force a negative pair whose larger summand is composite. Run `python unified/check_parity_cycles.py` to verify all three certificates, their orbits and the rational slopes used in the first construction.
 
 Two further arguments are on paper. Yu's valuation bound rules out polynomial path length in $m$ at $N=16^m$ for a fixed set of coefficient primes. Green–Tao progressions yield infinitely many other targets with two shortest three-step paths and coefficients of order $\sqrt N$. Neither result gives prime pairs.
 

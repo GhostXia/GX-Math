@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 61 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 61 个独立模块和 1 个跨模块证明，使用 Lean 4.36.0，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -118,9 +118,11 @@ flowchart TD
 
 ---
 
-## 五、全套 61 个模块核验清单
+## 五、跨模块证明与核验清单
 
-全部 61 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+[CycleReflection.lean](fusion/CycleReflection.lean) 导入 `ParityCycles` 和卡 12、17、21、28、48。符号路径强制出的合数提供反射轨道的起点，通量充分条件与相邻两步充要条件作用于同一组轨道。在仓库根目录运行 `python unified/check_unified.py` 即可联编全部 62 个模块并审查传递公理依赖。
+
+下列 61 个独立模块也可逐个运行 `lean unified/<File>.lean` 核验。
 
 1. **[HorizonAndPrecipitationGrandMaster.lean](HorizonAndPrecipitationGrandMaster.lean)（卡 54 · 第 60 模块里程碑：双母定理（正向析出 + 0 公理反向视界）与四通道破壁总纲，熔合卡 46–53）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
