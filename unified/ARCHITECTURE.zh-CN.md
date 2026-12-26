@@ -1,4 +1,4 @@
-# `unified/` 体系架构总览 · 卡 1–42
+# `unified/` 体系架构总览 · 卡 1–43
 
 [English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 48 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 49 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -105,12 +105,13 @@ flowchart TD
 | **跨学科（凝聚态准晶）** | 1D Penrose/Fibonacci 切割投影 Sturmian 1-平衡与有限 Rayleigh–Beatty 零重叠零空隙互补密铺 | $(F_6,F_7,F_8)=(8,13,21)$ 上 `{1..19}` 精确不交密铺、全窗 1-平衡及二间隙 `{2,3}`/`{1,2}` 0 公理核验通过 | **卡 41** [QuasicrystalSturmianAndBeattyTiling.lean](QuasicrystalSturmianAndBeattyTiling.lean)（Sturmian 1-偏差、Beatty 精确互补划分与 Fibonacci 准晶密铺） |
 | **第 37 轮（卡 37–41 回撞奇偶墙）** | 用三母定理+七项充分条件（2-Core 渗流、CSS 校验子、准晶 Beatty 切片）回撞奇偶墙并扫测 $(\gamma,\alpha)$ 相图 | 24/24 点区域 7 全胜，但锁死 **缺口 $\Delta_{21}$**：$N=3\times 10^4\to 10^6$ 时 `2C/E` 从 `41.9%→86.4%`、$\beta_1/E$ 从 `12.9%→54.5%`；薄壳 $H\le 4 d_{\text{lo}}^2$ 保持冰晶态（`2C=0`）却使左侧 $|W_{\text{win}}|>0$ 撞上线性筛 $s\le 2$ 壁垒；有限模 CSS 校验子下奇偶差为逻辑算符 `∈ ker(H_Z)`；Beatty 切片呈无偏采样（`0.743` vs `0.756`） | 诚实边界审计记录（揭示「冻结—筛水平」守恒律：压低 $H/d_{\text{lo}}^2$ 冻结图但锁死线性筛，拉宽 $H$ 放开筛但触发渗流融化） |
 | **第 38 轮（非筛法薄壳探索）** | 检验薄二次壳 $H = 4 d_{\text{lo}}^2$ 上零筛切比雪夫对数质量守恒与固定模预筛并集界 | $N\le 10^6$ 上粗糙对数占比稳定在 `60.1%–62.8%`（零筛法给出 $P^+(N-p)>d_{\text{lo}}$），混合数 `s·r` 泄漏占 `67.6%`；固定 $\bmod 30$ 预筛压低泄漏至 `33.5%` 且并集界 `0.582<1` | **卡 42** [ChebyshevLogMassAndSmoothLeakage.lean](ChebyshevLogMassAndSmoothLeakage.lean)（光滑–粗糙精确分解 + 零筛切比雪夫质量守恒 + 混合泄漏与薄壳哥猜判据） |
+| **路线 B（非光学探测器）** | 跳出 1D 线性筛，建立纯 `Int` Dirichlet 卷积环、抽象 Vaughan 恒等式与 Type-II 双线性色散消元 | $1..30$ 上 Möbius 反演与 $(U=2,V=3)$ 逐点 Vaughan 恒等式、$1..6$ Type-II 归零、双线性柯西–施瓦茨与色散拆分全部核验通过 | **卡 43** [VaughanBilinearDecomposition.lean](VaughanBilinearDecomposition.lean)（Dirichlet 卷积结合/交换律 + Vaughan 精确分解 + Type-II 色散拆分） |
 
 ---
 
-## 五、全套 48 个模块核验清单
+## 五、全套 49 个模块核验清单
 
-全部 48 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 49 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（三母定理：虹吸降秩 3 推论 + 二部图二阶矩 $\to$ 卡 32/34 + $\mathbb{F}_2^r$ 校验子超平面 $\to$ 卡 25/38 + 七项充分条件含卡 37/40 零见证 2-Core 蒸发区域 7）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
@@ -147,16 +148,17 @@ flowchart TD
 33. **[PercolationTwoCoreAndMolloyReed.lean](PercolationTwoCoreAndMolloyReed.lean)（卡 40 · 统计物理渗流相变、二部 2-Core 剥离与 Molloy–Reed 临界判据）**
 34. **[QuasicrystalSturmianAndBeattyTiling.lean](QuasicrystalSturmianAndBeattyTiling.lean)（卡 41 · 凝聚态准晶、Sturmian 切割投影 1-偏差平衡与 Beatty 互补密铺）**
 35. **[ChebyshevLogMassAndSmoothLeakage.lean](ChebyshevLogMassAndSmoothLeakage.lean)（卡 42 · 零筛切比雪夫乘性质量守恒、光滑–粗糙分解与薄壳混合泄漏定理）**
-36. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
-37. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
-38. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
-39. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
-40. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
-41. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
-42. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
-43. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
-44. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
-45. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
-46. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
-47. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
-48. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
+36. **[VaughanBilinearDecomposition.lean](VaughanBilinearDecomposition.lean)（卡 43 · 路线 B：Dirichlet 卷积环、抽象 Vaughan 恒等式与 Type-II 双线性色散界）**
+37. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+38. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+39. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+40. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+41. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+42. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+43. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+44. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+45. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+46. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+47. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+48. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+49. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
