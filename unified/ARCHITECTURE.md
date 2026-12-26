@@ -1,4 +1,4 @@
-# `unified/` architecture · Cards 1–38
+# `unified/` architecture · Cards 1–39
 
 English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](README.md) · [True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean) · [Suite Bundle V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@ English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](
 
 ## 1. Design Principles & Genesis
 
-`GX-Math/unified/` contains 44 standalone Lean 4.36.0 modules without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
+`GX-Math/unified/` contains 45 standalone Lean 4.36.0 modules without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
 
 It was forged via the **`GX-Genesis`** Dual-Flywheel methodology:
 1. **Cross-Pillar Fusion** (`erdos-364` × `divisor-dynamics` × `parity-tools`): prime-power valuation truncation + bilinear $\tau = \zeta * \zeta$ jump.
@@ -76,9 +76,9 @@ flowchart TD
 
 ## 5. Later results and verification index
 
-The [extended guide](README.md#cards-1238) describes the hypotheses for cards 12–38. Card 14 has a complete input at $N=48$. Card 24 proves intersection with the small-prime range. Card 27 has two sufficient conditions. `NonErgodicCoveringGrandMaster` now fuses bipartite second-moment duality (Cards 32 & 34) and Card 37's Euler–Betti linear cavity bound into seven sufficient conditions (jointly realized at $N=14$, with `Regime6` strictly beating `Regime5` at $N=140$, and `Regime7` strictly beating both `Regime5` and `Regime6` at $N=110$), while `NonErgodicMasterClosure` fuses Cards 34 & 35 into constructive antipodal/mod-$d$ Lorentz-cone escape; universal coverage remains open. Card 33 proves conditional degree inequalities, Card 34 proves the $K_{2,t+1}$-free Reiman bound and mod-$d$ additive renormalization, Card 35 chains antipodal sum-avoidance with Sidon difference uniqueness, Card 36 bridges `erdos-364`/`L-erdos-p365` infinite consecutive powerful Pell orbits directly to Card 33's `DiffDomain` Chebyshev Wronskian collapse and zero-slack ABC tightness, Card 37 proves bipartite $C_4$-free Moore volume expansion and the linear Euler–Betti cavity criterion (bounding $\beta_1$ globally at $H \approx N^{0.75}$ remains open), and Card 38 proves Erdős–Straus Type-I/II & shifted-divisor parametrizations, complete mod-24 covering collapse, and the $(\mathbb{Z}/24\mathbb{Z})^\times$ four-subgroup dichotomy (`L-erdos-p242`).
+The [extended guide](README.md#cards-1239) describes the hypotheses for cards 12–39. Card 14 has a complete input at $N=48$. Card 24 proves intersection with the small-prime range. Card 27 has two sufficient conditions. `NonErgodicCoveringGrandMaster` now fuses bipartite second-moment duality (Cards 32 & 34) and Card 37's Euler–Betti linear cavity bound into seven sufficient conditions (jointly realized at $N=14$, with `Regime6` strictly beating `Regime5` at $N=140$, and `Regime7` strictly beating both `Regime5` and `Regime6` at $N=110$), while `NonErgodicMasterClosure` fuses Cards 34 & 35 into constructive antipodal/mod-$d$ Lorentz-cone escape; universal coverage remains open. Card 33 proves conditional degree inequalities, Card 34 proves the $K_{2,t+1}$-free Reiman bound and mod-$d$ additive renormalization, Card 35 chains antipodal sum-avoidance with Sidon difference uniqueness, Card 36 bridges `erdos-364`/`L-erdos-p365` infinite consecutive powerful Pell orbits directly to Card 33's `DiffDomain` Chebyshev Wronskian collapse and zero-slack ABC tightness, Card 37 proves bipartite $C_4$-free Moore volume expansion and the linear Euler–Betti cavity criterion (bounding $\beta_1$ globally at $H \approx N^{0.75}$ remains open), Card 38 proves Erdős–Straus Type-I/II & shifted-divisor parametrizations, complete mod-24 covering collapse, and the $(\mathbb{Z}/24\mathbb{Z})^\times$ four-subgroup dichotomy (`L-erdos-p242`), and Card 39 lifts Card 38 into the dimension-independent $\mathbb{F}_2^r$ CSS syndrome separating-hyperplane mother theorem with Steane `[[7,1,3]]` verification.
 
-### All 44 modules
+### All 45 modules
 
 Run `lean unified/<File>.lean` from the repository root. The [verification command](README.md#quick-verification) covers every file.
 
@@ -126,3 +126,4 @@ Run `lean unified/<File>.lean` from the repository root. The [verification comma
 42. [PellChebyshevPowerfulABC.lean](PellChebyshevPowerfulABC.lean) (Infinite consecutive powerful Pell orbits, Chebyshev differential Wronskian collapse and ABC tightness)
 43. [EulerBettiCavityAndMooreLattice.lean](EulerBettiCavityAndMooreLattice.lean) (Bipartite Moore volume expansion, rooted-forest / Euler–Betti linear edge cap and cavity criterion)
 44. [EgyptianFractionCoveringObstruction.lean](EgyptianFractionCoveringObstruction.lean) (Erdős–Straus Type-I/II & shifted-divisor engines, mod-24 covering collapse and $(\mathbb{Z}/24\mathbb{Z})^\times$ four-subgroup dichotomy)
+45. [QuantumCSSSyndromeHyperplane.lean](QuantumCSSSyndromeHyperplane.lean) (Quantum CSS stabilizer codes, symplectic commutativity and the $\mathbb{F}_2^r$ syndrome separating-hyperplane mother theorem)

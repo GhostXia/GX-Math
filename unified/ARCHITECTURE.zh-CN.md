@@ -1,4 +1,4 @@
-# `unified/` 体系架构总览 · 卡 1–38
+# `unified/` 体系架构总览 · 卡 1–39
 
 [English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 44 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 45 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -100,12 +100,13 @@ flowchart TD
 | **跨题检验（`p365` × `p931` × 卡 33）** | 无穷连续强幂 Pell 轨道 × `DiffDomain` Chebyshev 微分 Wronskian 坍缩与 ABC 极值 | $(D=8,x_0=3,y_0=1)$ 前 4 项精确生成 $(8,9),(288,289),(9800,9801),(332928,332929)$；Chebyshev 次数剖面 $(2k,0,2k,2k+1)$ 零松弛取等 | **卡 36** [PellChebyshevPowerfulABC.lean](PellChebyshevPowerfulABC.lean)（打通 `erdos-364` 与卡 33：`chebyshev_pell_identity` 0 公理、Wronskian 坍缩 `[propext]`） |
 | **氢键晶格相变（冰晶→液态水）** | 拆解冰晶氢键定向排斥与高围长中空晶格，检验二部因子图在冻结态下的线性空腔界 | $N=100{,}004$ 上 $3\nmid N$ 手征极化令 $C_4$ 降 `21×`、$C_6$ 降 `148×`；$\alpha\in[0.55,0.72]$ 呈 100% 无环森林态，线性界 `50<78` 击败 Reiman；$\alpha=0.75$（$\beta_1=2$）欧拉–Betti `72<119` 仍成立 | **卡 37** [EulerBettiCavityAndMooreLattice.lean](EulerBettiCavityAndMooreLattice.lean)（Moore 体积膨胀 + 有根森林/欧拉–Betti 线性封顶 + 空腔哥猜判据；大尺度 $\beta_1$ 界仍开放） |
 | **跨题检验（`L-erdos-p242`）** | 埃及分数 I/II 型与移位除数引擎、模 24 覆盖坍缩与 $(\mathbb{Z}/24\mathbb{Z})^\times$ 四子群禁闭 | 23/24 类无条件关闭；Mordell 模 840 幸存类精确为 6 平方 `{1,121,169,289,361,529}`；$p=73$ 见证 `(20,292,730)` | **卡 38** [EgyptianFractionCoveringObstruction.lean](EgyptianFractionCoveringObstruction.lean)（I 型/移位除数/模 24 坍缩均 `[propext, Quot.sound]`；导出 `p242_paired_sieve_core` 四子群二分） |
+| **跨学科（量子 CSS 码）** | 将卡 38 四子群与卡 25/32 手征投影统一升维为 $\mathbb{F}_2^r$ 校验子分离超平面与 CSS 稳定子码 | $(\mathbb{Z}/24\mathbb{Z})^\times\simeq\mathbb{F}_2^3$ 64 对同构核验；Steane `[[7,1,3]]` 码（$H=[85,51,15]$）全 1/2 权重检错与逻辑算符 $L=127$ 核验通过 | **卡 39** [QuantumCSSSyndromeHyperplane.lean](QuantumCSSSyndromeHyperplane.lean)（形态一母定理 `f2_syndrome_avoidance_hyperplane_mother` 一行推论化卡 38） |
 
 ---
 
-## 五、全套 44 个模块核验清单
+## 五、全套 45 个模块核验清单
 
-全部 44 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 45 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（双母定理：降秩母定理 3 推论 + 二部图二阶矩母定理 $\to$ 卡 32/34 + 七项充分条件含卡 37 欧拉–Betti 区域 7 + $N=140/110$ 严格分离见证）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
@@ -138,16 +139,17 @@ flowchart TD
 29. **[PellChebyshevPowerfulABC.lean](PellChebyshevPowerfulABC.lean)（卡 36 · Pell–Chebyshev 连续强幂轨道、微分 Wronskian 坍缩与 ABC 零松弛紧致）**
 30. **[EulerBettiCavityAndMooreLattice.lean](EulerBettiCavityAndMooreLattice.lean)（卡 37 · 氢键中空晶格、二部 Moore 体积膨胀与欧拉–Betti 线性空腔定理）**
 31. **[EgyptianFractionCoveringObstruction.lean](EgyptianFractionCoveringObstruction.lean)（卡 38 · 埃及分数参数恒等式、模 24 覆盖坍缩与四子群障碍）**
-32. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
-33. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
-34. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
-35. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
-36. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
-37. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
-38. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
-39. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
-40. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
-41. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
-42. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
-43. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
-44. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
+32. **[QuantumCSSSyndromeHyperplane.lean](QuantumCSSSyndromeHyperplane.lean)（卡 39 · 量子 CSS 稳定子码与 $\mathbb{F}_2^r$ 校验子超平面母定理）**
+33. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+34. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+35. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+36. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+37. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+38. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+39. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+40. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+41. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+42. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+43. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+44. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+45. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
