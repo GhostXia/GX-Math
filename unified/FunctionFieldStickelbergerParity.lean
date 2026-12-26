@@ -27,12 +27,12 @@ SIEVE, and proves the exact structural obstruction (Gap Δ₁₅) blocking naive
    single non-split cycle on EVERY irreducible simultaneously), pinning down the exact structural
    chasm Δ₁₅ between function-field and integer parity breaking.
 
-4. **Part IV — Zero-Axiom Concrete Witness (`function_field_stickelberger_demo`)**:
-   Certifies by `decide` (0 axioms!) 100% Stickelberger match across all 25 monic quadratics
+4. **Part IV — Concrete Witness (standard axioms) (`function_field_stickelberger_demo`)**:
+   Certifies by `decide` the Stickelberger match across all 25 monic quadratics
    in `𝔽_5[t]`, exact Goldbach correlation `-5` at `N = 2t² + t + 1`, and concrete Δ₁₅
    quadratic-residue witnesses for `a ∈ {-1, 2, 3, 5, 7}`.
 
-Zero external dependencies, `0 sorry`, standard axioms only (`0`-axiom `decide` witness included).
+Zero external dependencies, `0 sorry`, standard axioms only.
 -/
 
 namespace FunctionFieldStickelbergerParity
@@ -391,7 +391,7 @@ theorem no_universal_quadratic_nonresidue_in_Z (a : Int) :
         rw [heq]; exact hp_dvd_mint
       exact ⟨p, hp, hp_odd, fun _ => hp_not_dvd_a, hqr⟩
 
-/-! ### 4. Part IV: Zero-Axiom Concrete Witness -/
+/-! ### 4. Part IV: Concrete Witness (standard axioms) -/
 
 def legendre5 (x : Int) : Int :=
   let r := ((x % 5) + 5) % 5
@@ -408,7 +408,7 @@ def hasDoubleRoot5 (b c : Int) : Bool :=
 def muQuad5 (b c : Int) : Int :=
   if hasDoubleRoot5 b c then 0 else if hasRoot5 b c then 1 else -1
 
-/-- Zero-axiom (`decide`) witness certifying:
+/-- Kernel-checked examples using standard axioms:
     1. 100% exact Stickelberger match `muQuad5 b c == legendre5 (b² - 4c)` across ALL 25 monic
        quadratics in `𝔽_5[t]`;
     2. Exact Goldbach `μ`-correlation `-5` at `N(t) = 2t² + t + 1` in `𝔽_5[t]`;

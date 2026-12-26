@@ -1,4 +1,4 @@
-# `unified/` Architecture Overview · 10-Card Grand Unification & Parity-Barrier Spiral Siege
+# `unified/` architecture · Cards 1–34
 
 English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](README.md) · [True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean) · [Suite Bundle V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@ English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](
 
 ## 1. Design Principles & Genesis
 
-`GX-Math/unified/` is a **100% zero-dependency, pure Lean 4.36.0** theory of Arithmetic Observability, Dual-Error Robustness, and Additive-Multiplicative Ramanujan Energy (zero Mathlib, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only, paired with zero-axiom `decide` kernel witnesses).
+`GX-Math/unified/` contains 40 standalone Lean 4.36.0 modules without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
 
 It was forged via the **`GX-Genesis`** Dual-Flywheel methodology:
 1. **Cross-Pillar Fusion** (`erdos-364` × `divisor-dynamics` × `parity-tools`): prime-power valuation truncation + bilinear $\tau = \zeta * \zeta$ jump.
@@ -55,41 +55,70 @@ flowchart TD
 | **Valuation Truncation** | Card 1: Bottom truncation (`SameMTruncVal m` kills $v_p \ge m$) | Card 7A: Top projection (`top_vp_stratum_mod_p` kills $v_p < v_p(L)$) | Two-sided $p$-adic tower |
 | **Orbit Direction** | Card 1: Ascending divisibility $x_t \mid x_{t+1}$ ($\tau(x_0)+k \le m^{\omega(x_k)}$) | Card 7B: Descending shift contraction $2x_{t+1} \le x_t + 1$ ($2^{r+s}(x_r-1)+1 \le x_0$) | Multiplicative growth vs. shift contraction |
 | **Error Model** | Cards 2+3: Bounded $L^2$ error $L$ (Cauchy–Schwarz) | Cards 2+3 / 4: Arbitrarily large kernel noise $G \in \ker\mathcal{O}$ (exact annihilation) | Dual-error $Y = Z + G + L$ |
-| **Additive Kernel Sign** | Card 4: Difference energy $E_q(w) = \sum w_x w_y c_q(x-y) \ge 0$ | Cards 10A/10B: Reflected energy $R_q(w,N) = \sum w_x w_y c_q(x+y-N)$ (signed) | $|R_{p^k}| \le E_{p^k}$ & CRT $|R_{q_1 q_2}| \le E_{q_1 q_2}$ |
+| **Additive Kernel Sign** | Card 4: Difference energy $E_q(w) = \sum w_x w_y c_q(x-y) \ge 0$ | Cards 10A/10B: Reflected energy $R_q(w,N) = \sum w_x w_y c_q(x+y-N)$ (signed) | $\lvert R_{p^k}\rvert  \le E_{p^k}$ & CRT $\lvert R_{q_1 q_2}\rvert  \le E_{q_1 q_2}$ |
 | **Space Duality** | Card 6: Physical additive convolution $\sum (u *_Q v)^2$ | Card 6: Shift-autocorrelation inner product $\sum \mathrm{auto}(u,h)\mathrm{auto}(v,h)$ | Pure-`Int` Plancherel duality |
 
 ---
 
-## 4. Mode-E1 Parity Barrier 4-Round Siege Log
+## 4. Early parity-barrier experiments
 
-| Round | Direct Collision Target | Exact Gap / Counterexample Exposed | Unconditional Pure-Lean Output |
+| Round | Question | Numerical experiments and counterexamples | Corresponding Lean results |
 |---|---|---|---|
 | **Round 1** | Multiplicative Liouville rank-1 PSD vs. additive Goldbach restriction | Unrestricted $Q_{\mathbf{1}}(\lambda) \ge 0$, yet Goldbach-restricted flips to `-1` at $M=7, N=50$ (Gap $\Delta_1$); $M=40$ unweighted blindness rescued by $\chi_4$ to `16` | **Card 8** [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) |
 | **Round 2** | Four-control triage (`global 1+λ`, `rough.15`, `rough.25`, `χ₃..χ₈`) | Reflection-Liouville & short-interval Fano variance both fail against `rough.25`; band-divisor `bdc(N^0.25, N^0.5)` crushes `rough.25` (`0.000` vs `+1.051`, zero decay) | **Card 9** [RoughBandSeparation.lean](RoughBandSeparation.lean) |
 | **Round 3** | Spectral anatomy of Frontier `Type-II (3,3)` 1,400× signed cancellation | Observed exact ratio $R_p(\tau_\mu, N)/E_p(\tau_\mu) \approx +1$ ($p \mid N$) and $-1/(p-1)$ ($p \nmid N$) | **Card 10A** [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) |
-| **Round 4** | Collision-testing orthogonal decomposition & composite domination | `p = 3 ∤ N` spiked to `4,876x`, refuting naive $|R_p - R_{\text{unif}}| \le E_\perp$ and exposing the exact linear cross-term $2 p D u_\perp(N \bmod p)$; composite domination held 100% | **Card 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **Card 5B** CRT reflected domination + **V4 Bundle** |
+| **Round 4** | Collision-testing orthogonal decomposition & composite domination | `p = 3 ∤ N` spiked to `4,876x`, refuting naive $\lvert R_p - R_{\text{unif}}\rvert  \le E_\perp$ and exposing the exact linear cross-term $2 p D u_\perp(N \bmod p)$; composite domination held 100% | **Card 10B** [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) + **Card 5B** CRT reflected domination + **V4 Bundle** |
 | **Round 5** | Re-attacking Parity Barrier with True Master Theorem, cost-sharing dedup & Delsarte cone | Proved exact cubic collapse $6\,\mathrm{ind}=11b-6b^2+b^3$ & pure-quadratic envelope $4b-b^2$ (Gap $\Delta_2$); exposed reflection-symmetric even-$\Omega$ blindness in $B_{\text{cone}}$ (`0.7997`, Gap $\Delta_3$) | **Card 11** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) + [ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean) (Delsarte cone + dedup chain) |
-| **Round 6** | Parity-Wall autopsy of Weapon A (LP-optimal quadratic cross-rebate) & Weapon B (`bandMult × (1 - λ)`) | Weapon A holds `< 0.968` up to $N = 3\times 10^5$ but requires divisor-product exponent $\theta^* \approx 0.90$ (Gap $\Delta_4$); Weapon B splits cleanly into $S_{\text{rw}} = T_{\text{sieve}} - T_{\text{parity}}$ ($T_{\text{sieve}} \approx +1.36|P|$, observed $T_{\text{parity}}/T_{\text{sieve}} = -0.480$), reducing Chen $1+2 \to$ Goldbach $1+1$ to ANY one-sided saving $T_{\text{parity}} < T_{\text{sieve}}$ (Gap $\Delta_5$) | **Card 11 Upgrade** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) (`goldbach_of_any_nontrivial_parity_saving` & `dual_error_goldbach_of_parity_gap`) |
+| **Round 6** | Parity-Wall autopsy of Weapon A (LP-optimal quadratic cross-rebate) & Weapon B (`bandMult × (1 - λ)`) | Weapon A holds `< 0.968` up to $N = 3\times 10^5$ but requires divisor-product exponent $\theta^* \approx 0.90$ (Gap $\Delta_4$); Weapon B splits cleanly into $S_{\text{rw}} = T_{\text{sieve}} - T_{\text{parity}}$ ($T_{\text{sieve}} \approx +1.36\lvert P\rvert$, observed $T_{\text{parity}}/T_{\text{sieve}} = -0.480$), reducing Chen $1+2 \to$ Goldbach $1+1$ to ANY one-sided saving $T_{\text{parity}} < T_{\text{sieve}}$ (Gap $\Delta_5$) | **Card 11 Upgrade** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) (`goldbach_of_any_nontrivial_parity_saving` & `dual_error_goldbach_of_parity_gap`) |
 | **Round 7** | Probing `d_lo = 1..17` zero-roughness limit | Caught `bandMult` composite-divisor pollution crashing `d_lo = 1` to `-7,446` (Gap $\Delta_6$); switching to primes-only `primeBandMult` swings `d_lo = 1` to `+2,224` (`+9,670` gain) and drops the asymptotic roughness exponent from $\alpha = 0.25$ to $\alpha > \frac{1}{2e^2} \approx 0.0677$ | **Card 11 Zero-Roughness Upgrade** [BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) (`primeBandMult`, `zero_roughness_prime_detector`, `dual_error_zero_roughness_goldbach_of_parity_gap`) |
 
 ---
 
-## 5. Complete 15-Module Verification Index
+## 5. Later results and verification index
 
-Every module below compiles standalone via `lean unified/<File>.lean` (zero dependencies, zero `sorry`, zero local path leaks):
+The [extended guide](README.md#cards-1234) describes the hypotheses for cards 12–34. Card 14 has a complete input at $N=48$. Card 24 proves intersection with the small-prime range. Card 27 has two sufficient conditions. The later covering theorem has five, jointly realized at $N=14$, with universal coverage still open. Card 33 proves the degree calculation conditional on input degree relations. Card 34 proves the $K_{2,t+1}$-free Reiman bound and mod-$d$ completely additive power-shift identities.
+
+### All 40 modules
+
+Run `lean unified/<File>.lean` from the repository root. The [verification command](README.md#quick-verification) covers every file.
 
 1. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean) (True Grand Unified Master Theorem: Mother Theorem → 4 Corollaries + Delsarte Cone + End-to-End Dedup Chains)**
 2. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean) (Card 11: `bdc ≤ 3`, exact cubic collapse, pure-quadratic Goldbach criterion & reflection-symmetry parity barrier tombstone)**
-2. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean) (Card 1)
-3. [RobustObservability.lean](RobustObservability.lean) (Cards 2+3)
-4. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean) (Card 4)
-5. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean) (Card 5A)
-6. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean) (Card 5B: difference + reflected CRT tensor factorization & domination)
-7. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean) (Card 6)
-8. [DualValuationDynamics.lean](DualValuationDynamics.lean) (Card 7)
-9. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) (Card 8)
-10. [RoughBandSeparation.lean](RoughBandSeparation.lean) (Card 9)
-11. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) (Card 10A)
-12. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) (Card 10B)
-13. [DyadicOrderReduction.lean](DyadicOrderReduction.lean) (Dyadic-order reduction toolkit)
-14. [GrandUnificationMaster.lean](GrandUnificationMaster.lean) (V1–V4 10-Card Suite Bundle Entrypoint)
+3. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean) (Card 1)
+4. [RobustObservability.lean](RobustObservability.lean) (Cards 2+3)
+5. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean) (Card 4)
+6. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean) (Card 5A)
+7. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean) (Card 5B: difference + reflected CRT tensor factorization & domination)
+8. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean) (Card 6)
+9. [DualValuationDynamics.lean](DualValuationDynamics.lean) (Card 7)
+10. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean) (Card 8)
+11. [RoughBandSeparation.lean](RoughBandSeparation.lean) (Card 9)
+12. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean) (Card 10A)
+13. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean) (Card 10B)
+14. [DyadicOrderReduction.lean](DyadicOrderReduction.lean) (Dyadic-order reduction toolkit)
+15. [GrandUnificationMaster.lean](GrandUnificationMaster.lean) (V1–V4 10-Card Suite Bundle Entrypoint)
+16. [NonErgodicParityDynamics.lean](NonErgodicParityDynamics.lean) (Positive cone and a doubling obstruction)
+17. [RamanujanLorentzEscape.lean](RamanujanLorentzEscape.lean) (Ramanujan energies and a bilinear cone criterion)
+18. [DelsarteBinaryCollapseEscape.lean](DelsarteBinaryCollapseEscape.lean) (Binary grouping, weighted cones and dilution under equidistribution)
+19. [NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean) (Conditional prime-pair criterion with two error terms)
+20. [AsymmetricNonErgodicWindow.lean](AsymmetricNonErgodicWindow.lean) (Asymmetric windows and band counts)
+21. [ShortProductTruncatedWindow.lean](ShortProductTruncatedWindow.lean) (Truncation by divisor products)
+22. [ReflectionDescentDynamics.lean](ReflectionDescentDynamics.lean) (Reflection descent and cycles)
+23. [FunctionFieldStickelbergerParity.lean](FunctionFieldStickelbergerParity.lean) (Quadratic discriminants over odd prime fields and a residue lemma over the integers)
+24. [GlobalValuationTowerObstruction.lean](GlobalValuationTowerObstruction.lean) (Valuation bounds for products of complements)
+25. [MultiOrbitSiphonDynamics.lean](MultiOrbitSiphonDynamics.lean) (Closed sets of prime-factor transitions)
+26. [IrreversibleCollapseCore.lean](IrreversibleCollapseCore.lean) (Removal of vertices of indegree zero)
+27. [LargePrimeFluxConservation.lean](LargePrimeFluxConservation.lean) (Counting edges to large primes)
+28. [CoreColliderRigidity.lean](CoreColliderRigidity.lean) (Constraints on the remaining vertices)
+29. [SiphonConfinementAndFreeQuarks.lean](SiphonConfinementAndFreeQuarks.lean) (Every nonempty closed set under the hypotheses meets the small-prime range)
+30. [ChiralSiphonProjection.lean](ChiralSiphonProjection.lean) (Forced outgoing edges between residue classes)
+31. [CoprimeSiphonDiophantineRigidity.lean](CoprimeSiphonDiophantineRigidity.lean) (Diophantine constraints on coprime closed sets)
+32. [MultiRegimeCoveringMaster.lean](MultiRegimeCoveringMaster.lean) (Two sufficient conditions and their contrapositive)
+33. [TinyBandLinearFluxDetector.lean](TinyBandLinearFluxDetector.lean) (Linear flux on a short band)
+34. [MultiplicativeEnergyC4Obstruction.lean](MultiplicativeEnergyC4Obstruction.lean) (Multiplicative energy, four-cycles and a counting criterion)
+35. [SpectralGapAndKnockoutCollapse.lean](SpectralGapAndKnockoutCollapse.lean) (Graph potentials and rank descent)
+36. [LegendreIsotopeTomography.lean](LegendreIsotopeTomography.lean) (Modular power mismatches)
+37. [NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean) (Three rank corollaries and five sufficient conditions)
+38. [ChiralPolarizationC4Amplification.lean](ChiralPolarizationC4Amplification.lean) (Bipartite four-cycle counts under polarization)
+39. [DifferentialRamificationABC.lean](DifferentialRamificationABC.lean) (Wronskians, ramification transfer and conditional degree inequalities)
+40. [BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean) ($K_{2,t+1}$-free Reiman bipartite bound and mod-$d$ completely additive renormalization)

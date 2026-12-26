@@ -15,7 +15,7 @@ Consolidates Cards 12–14 (`NonErgodicParityDynamics`, `RamanujanLorentzEscape`
    - Card 14 Binary Collapse (`S² < (A_q - B_q)²`) & Multi-Modulus Delsarte Conic Escape.
 
 2. **Form II — Honest Zero-Global-Axiom Conditional Interface (`Delta11Input`)**:
-   Locks the exact remaining millimeter boundary (`Gap Δ₁₁`) as an explicit, non-circular
+   Packages a sufficient condition for a fixed candidate list in the explicit
    `structure Delta11Input` (dual-error binary-collapse margin `4 * (A_obs + B_obs)² + 12 * E_err <
    (A_obs - B_obs)²` under arbitrary zero-mean blind-spot noise `g_A, g_B` and `L²` error `E_err`),
    and proves gap-free closure `end_to_end_nonergodic_goldbach_from_delta11`:
@@ -31,7 +31,7 @@ Consolidates Cards 12–14 (`NonErgodicParityDynamics`, `RamanujanLorentzEscape`
 
 4. **Zero-Axiom Concrete Witness (`nonergodic_master_closure_demo`)**:
    Certifies by `decide` (0 axioms!) the Δ₁₁ exact boundary equality, millimeter amplification,
-   and polluted `N = 100000, q = 3` dual-error binary-collapse escape.
+   and a numerical margin. A separate example constructs the full input at N = 48.
 -/
 
 namespace NonErgodicMasterClosure
@@ -516,11 +516,8 @@ theorem nonergodic_bilinear_cone_master {α : Type} (idx : List α) (v : α → 
 
 /-! ### 4. Form II: Honest Zero-Global-Axiom Conditional Interface (`Delta11Input`) -/
 
-/-- **Honest Conditional Interface for Gap Δ₁₁ (`Delta11Input`)** (GX-Genesis §6.5 Guardrail 3):
-    Packages the exact remaining analytical input needed to close Goldbach via Card 14's
-    `q`-independent dual-error binary-collapse escape — with ZERO global axioms and ZERO
-    circularity (the input is strictly a noisy 2-fiber second-moment margin, not a prime-existence
-    assertion). -/
+/-- A sufficient margin on the two observed deficits. Constructing this input
+    for an arbitrary even target remains open. -/
 structure Delta11Input (N d_hi q : Nat) (P : List Nat) where
   hP : ∀ p ∈ P, IsPrime p ∧ 2 ≤ N - p ∧ N - p < (d_hi + 1) * (d_hi + 1)
   A_obs : Int
@@ -581,13 +578,13 @@ theorem end_to_end_nonergodic_goldbach_from_delta11
 /-- **Gap Δ₁₁ Exact Boundary Tightness Tombstone (`delta11_even_omega_boundary_tightness`)**:
     If an even-`Ω` adversary forces `B = 0` on `F_good(q)` while `A ≥ 0` on `F_bad(q)`, then
     `(A - B)² = (A + B)² = A²` — exact equality on the Lorentz-cone boundary!
-    Thus crossing `B < 0` on `F_good(q)` is BOTH necessary and sufficient for binary-collapse escape. -/
+    Strict escape requires opposite signs. In particular A = 0 never suffices. -/
 theorem delta11_even_omega_boundary_tightness (A B : Int) (hB0 : B = 0) :
     (A - B) * (A - B) = (A + B) * (A + B) ∧ (A - B) * (A - B) = A * A := by
   subst hB0; constructor <;> grind
 
 /-- **Gap Δ₁₁ Millimeter Amplification Theorem (`delta11_millimeter_amplification`)**:
-    Whenever the bad fiber satisfies `0 < A` (unconditionally driven positive by `q ∣ (N - p)`),
+    Assuming the additional strict inequality `0 < A` on the bad fiber,
     even a SINGLE-UNIT crossing `B ≤ -1` on the good fiber amplifies the binary-collapse gap
     by at least `4 * A`:
       `(A + B)² + 4 * A ≤ (A - B)²`! -/
@@ -600,12 +597,34 @@ theorem delta11_millimeter_amplification (A B : Int) (hA : 0 < A) (hB : B ≤ -1
     rw [Int.mul_sub, Int.mul_one] at hd; omega
   omega
 
-/-! ### 6. Zero-Axiom Concrete Witness -/
+/-! ### 6. Boundary checks and a complete instance -/
+
+/-- Divisibility alone cannot force a positive bad deficit: 12 - 3 = 3². -/
+theorem bad_deficit_can_vanish :
+    3 ∣ (12 - 3 : Nat) ∧ badDeficit 12 3 3 [3] = 0 := by decide
+
+/-- 48 - 3 = 45 contributes 2 and 48 - 43 = 5 contributes -2.
+    Adding one unit to the first observation still leaves a strict margin. -/
+theorem delta11_at_48 : ∃ p ∈ [3, 43], IsPrime p ∧ IsPrime (48 - p) := by
+  apply end_to_end_nonergodic_goldbach_from_delta11 (d_hi := 6) (q := 3)
+  exact {
+    hP := by
+      intro p hp
+      simp at hp
+      rcases hp with rfl | rfl <;> exact ⟨isPrimeB_eq_true_iff.mp (by decide), by decide⟩
+    A_obs := 3, B_obs := -2, l_A := 1, l_B := 0, E_err := 1
+    g_A := fun _ => 0, g_B := fun _ => 0
+    hA_dec := by decide
+    hB_dec := by decide
+    hker_A := by decide
+    hker_B := by decide
+    hL2 := by decide
+    hmargin := by decide }
 
 /-- Zero-axiom (`decide`) witness certifying:
     1. **Δ₁₁ Exact Boundary Tightness**: `A = 11584, B = 0 ⇒ (A - B)² = (A + B)² = 134,189,056`;
     2. **Δ₁₁ Millimeter Amplification**: `A = 1000, B = -1 ⇒ (A - B)² - (A + B)² = 4000 = 4 * A`;
-    3. **Polluted `N = 100000, q = 3` Dual-Error Binary-Collapse Margin**:
+    3. **Numerical margin only (no input data assumed)**:
        `A_obs = 11584, B_obs = -4262, E_err = 1,000,000 ⇒ 4 * (A_obs + B_obs)² + 12 * E_err < (A_obs - B_obs)²`. -/
 theorem nonergodic_master_closure_demo :
     ((11584 - 0 : Int) * (11584 - 0) = (11584 + 0) * (11584 + 0)) ∧
@@ -618,6 +637,8 @@ theorem nonergodic_master_closure_demo :
 #print axioms end_to_end_nonergodic_goldbach_from_delta11
 #print axioms delta11_even_omega_boundary_tightness
 #print axioms delta11_millimeter_amplification
+#print axioms bad_deficit_can_vanish
+#print axioms delta11_at_48
 #print axioms nonergodic_master_closure_demo
 
 end NonErgodicMasterClosure

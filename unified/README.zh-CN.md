@@ -1,8 +1,8 @@
 # `unified/` · 跨专题大融合：素幂赋值动力与算术可观测性
 
-[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（纤维母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · **[真·非遍历大定理（母定理+7域析取覆盖）](NonErgodicCoveringGrandMaster.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · **[卡 26（第 22 轮互素虹吸管丢番图刚性与 Δ₂₀ 真实互素虹吸墓碑）](CoprimeSiphonDiophantineRigidity.lean)** · **[卡 27（第 23 轮多条件分域覆盖主定理与全局高能通量鸽巢律）](MultiRegimeCoveringMaster.lean)** · **[卡 28（第 24 轮极窄带线性通量哥猜判据·零 λ 零二次项）](TinyBandLinearFluxDetector.lean)** · **[卡 29（第 27 轮和积乘性能量与二分图 C₄ 障碍·区域 6）](MultiplicativeEnergyC4Obstruction.lean)** · **[卡 30（第 29 轮敲钟谱间隙与基因敲除坍缩·黑盒手段 1&4）](SpectralGapAndKnockoutCollapse.lean)** · **[卡 31（第 30 轮 Legendre 同位素选择定则与零除法断层认证·黑盒手段 2&5）](LegendreIsotopeTomography.lean)** · **[卡 32（第 33 轮手征极化槽位压缩与二分图 C₄ 放大·100% 构造性）](ChiralPolarizationC4Amplification.lean)** · **[卡 33（跨题养理·抽象微分整环、分歧转移与 Mason–Stothers ABC 支柱）](DifferentialRamificationABC.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
+[English](README.md) · 简体中文 · [体系架构专论](ARCHITECTURE.zh-CN.md) · **[真·大定理（纤维母定理+单链）](ArithmeticFiberEnergyTheorem.lean)** · **[非遍历母定理与五个充分条件](NonErgodicCoveringGrandMaster.lean)** · [十卡套件总汇 V4](GrandUnificationMaster.lean) · [卡 1](UnifiedObservabilityDynamics.lean) · [卡 2+3](RobustObservability.lean) · [卡 4](RamanujanAdditiveEnergy.lean) · [卡 5A](RamanujanTreeCRT.lean) · [卡 5B](RamanujanTensorFactorization.lean) · [卡 6](ConvolutionAutocorrelation.lean) · [卡 7](DualValuationDynamics.lean) · [卡 8](ParityBarrierSpiral.lean) · [卡 9](RoughBandSeparation.lean) · [卡 10A](ReflectedRamanujanEnergy.lean) · [卡 10B](ReflectedEnergyDecomposition.lean) · **[卡 11（第 5 轮多项式坍缩与盲区墓碑）](BandPolynomialAndParityBarrier.lean)** · **[卡 12（第 8 轮非遍历奇偶动力与洛伦兹锥逃逸）](NonErgodicParityDynamics.lean)** · **[卡 13（第 9 轮 Ramanujan–洛伦兹谱逃逸与双线性正核母定理）](RamanujanLorentzEscape.lean)** · **[卡 14（第 10 轮多模 Delsarte 锥与二元坍缩逃逸）](DelsarteBinaryCollapseEscape.lean)** · **[非遍历总收官与 Δ₁₁ 诚实条件接口](NonErgodicMasterClosure.lean)** · **[卡 15（第 11 轮非对称非遍历窗口·零 λ 零交叉项）](AsymmetricNonErgodicWindow.lean)** · **[卡 16（第 12 轮短乘积截断·击穿 Δ₁₂ 至 D ≤ H）](ShortProductTruncatedWindow.lean)** · **[卡 17（方向 C · 确定性素数反射下降动力 Ψ_N 与 Δ₁₄ 陷阱圈）](ReflectionDescentDynamics.lean)** · **[卡 18（方向 A · 函数域 Stickelberger 代数破奇偶与 ℤ 缺口 Δ₁₅）](FunctionFieldStickelbergerParity.lean)** · **[卡 19（方向 B · 全局结式与 p-进赋值塔反证及 Δ₁₆）](GlobalValuationTowerObstruction.lean)** · **[卡 20（第 16 轮跨学科多轨反应网·图灵双通道与 Δ₁₇ 封闭虹吸管）](MultiOrbitSiphonDynamics.lean)** · **[卡 21（第 17 轮不可逆一步坍缩与负选择核剥离）](IrreversibleCollapseCore.lean)** · **[卡 22（第 18 轮残核大素数通量守恒律）](LargePrimeFluxConservation.lean)** · **[卡 23（第 19 轮残核粒子对撞刚性·泡利排斥与夸克禁闭）](CoreColliderRigidity.lean)** · **[卡 24（第 20 轮无条件虹吸管禁闭与 Δ₁₈ 自由夸克圈墓碑）](SiphonConfinementAndFreeQuarks.lean)** · **[卡 25（第 21 轮手征虹吸投影与 Δ₁₉ 奇特征哥猜零化墓碑）](ChiralSiphonProjection.lean)** · **[卡 26（第 22 轮互素虹吸管丢番图刚性与 Δ₂₀ 真实互素虹吸墓碑）](CoprimeSiphonDiophantineRigidity.lean)** · **[卡 27（第 23 轮多条件分域覆盖主定理与全局高能通量鸽巢律）](MultiRegimeCoveringMaster.lean)** · **[卡 28（第 24 轮极窄带线性通量哥猜判据·零 λ 零二次项）](TinyBandLinearFluxDetector.lean)** · **[卡 29（第 27 轮和积乘性能量与二分图 C₄ 障碍）](MultiplicativeEnergyC4Obstruction.lean)** · **[卡 30（第 29 轮敲钟谱间隙与基因敲除坍缩·黑盒手段 1&4）](SpectralGapAndKnockoutCollapse.lean)** · **[卡 31（第 30 轮 Legendre 同位素选择定则与零除法断层认证·黑盒手段 2&5）](LegendreIsotopeTomography.lean)** · **[卡 32（第 33 轮手征极化槽位压缩与二分图 C₄ 放大·100% 构造性）](ChiralPolarizationC4Amplification.lean)** · **[卡 33（跨题养理·抽象微分整环、分歧转移与 Mason–Stothers 次数不等式）](DifferentialRamificationABC.lean)** · **[卡 34（跨题养理·二分图 $K_{2,t+1}$-free Reiman 界与模 $d$ 完全加性奇偶重整化）](BipartiteIncidenceAndModDParity.lean)** · [二进与阶归约工具](DyadicOrderReduction.lean)
 
-本目录将 `GX-Math` 三个独立专题熔炼为统一的零依赖纯 Lean 4.36.0 理论：
+本目录包含 40 个独立的纯 Lean 4.36.0 模块，方法卡编号 1–34，连接以下三个专题。
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
 - [`divisor-dynamics/`](../divisor-dynamics/README.zh-CN.md)：最小公倍数整除轨道 $x_{t+1} = \operatorname{lcm}(x_t, D(x_t))$、终值重数上界 $v_p(x_k) \le m - 1$ 与不同素因子个数 $\omega(x_k)$；
 - [`parity-tools/`](../parity-tools/README.zh-CN.md)：$m$-截断 $p$-adic 赋值等价 `SameMTruncVal m`、可观测性别名核与双线性约数观测量 $\tau = \zeta * \zeta$。
@@ -176,20 +176,20 @@
 
 ## 卡 14：多模 Delsarte 锥逃逸、二元坍缩（$k=2$）与 $(q-1)^2$-稀释墓碑（[DelsarteBinaryCollapseEscape.lean](DelsarteBinaryCollapseEscape.lean)）
 
-由 Mode-E1 第 10 轮攻克最硬 $N \equiv 0 \pmod{6, 30, 210, 2310}$ 情形与 $(q-1)^2$ 稀释瓶颈催生：
+本卡研究如何避免等分布模型中的 $(q-1)^2$ 稀释。
 1. **二元坍缩（$k=2$）非遍历逃逸与模无关双误差稳健（`bad_add_good_eq_global`、`binary_collapse_escape_goldbach`、`dual_error_binary_collapse_escape_goldbach`）**：
-   将 $P$ 按 $q \mid (N-p)$ 与 $q \nmid (N-p)$ 坍缩为仅 2 个非遍历纤维（$A_q + B_q = S$ 对一切 $q$ 守恒），彻底消除 $(q-1)^2$ 稀释惩罚：$S^2 < (A_q - B_q)^2 \implies$ 哥猜素数对（在 $N = 10^5, 30000, 21000, 46200$ 的每一个 $q \nmid N$ 上全部击穿）；抗双误差版 $4 S_{\text{obs}}^2 + 12 E_{\text{err}} < (A_{\text{obs}} - B_{\text{obs}})^2$ 常数 $(4, 12)$ 完全独立于 $q$（在 $q=13$ 上较全 $q$-纤维灵敏度提升 **58×**）；
+   按 $q\mid(N-p)$ 与否把 $P$ 分成两组，$A_q+B_q=S$。在范围和素性前提下，$S^2<(A_q-B_q)^2$ 足以推出存在素数对。双误差版本另需观测分解、两组噪声和为零、误差能量上界以及 $4S_{\rm obs}^2+12E_{\rm err}<(A_{\rm obs}-B_{\rm obs})^2$。没有证明每个 $q\nmid N$ 都满足判据。
 2. **多模 Delsarte 正定锥全谱逃逸（`ramanujanGlobalSum_resDeficit_eq_global`、`delsarte_conic_full_spectral_escape_goldbach`）**：
-   对任意有限模列表 $\mathcal{Q}$ 与任意非负锥权 $a_q, b_q, c_q \ge 0$，只要 $(\sum_q (a_q(q-1)+b_q+c_q)) S^2 < \sum_q (a_q E_q - b_q R_q + c_q E_{\text{bin}}(q))$ 即无条件抽出哥德巴赫素数对；
+   在定理的范围和素性前提下，对有限模列表及非负权 $a_q,b_q,c_q$，若 $(\sum_q(a_q(q-1)+b_q+c_q))S^2<\sum_q(a_q E_q-b_q R_q+c_q E_{\rm bin}(q))$，则存在素数对。
 3. **缺口 $\Delta_{10}$ 等分布 $(q-1)^2$-稀释墓碑（`full_q_fiber_equidistributed_dilution_tombstone`）**：
-   精确证明当 $v_0 = 0$ 且其余 $q-1$ 个非零类相等为 $c$ 时，$(q-1)^2 E_q(v) = (q-1)S^2$（精确解释实测中的 `0.2500, 0.0625, 0.0278, 0.0100`），从原理上证明二元坍缩对大模 $q \nmid N$ 的严格必要性，附零公理见证 `delsarte_binary_collapse_demo`。
+   当 $v_0=0$ 且其余 $q-1$ 个非零类相等时，$(q-1)^2 E_q(v)=(q-1)S^2$。等式描述该分布模型的稀释程度。`delsarte_binary_collapse_demo` 验算指定数字。
 
 ## 非遍历总收官与 $\Delta_{11}$ 诚实条件接口（[NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean)）
 
 按 `GX-Genesis §6.5` 护栏 3（硬边界主动收敛）与 `§6.6`（形态一+形态二）对第 8–10 轮非遍历路线（卡 12–14）完成收官升维：
 1. **形态一·抽象双线性正核母定理（`nonergodic_bilinear_cone_master`）**：单一抽象正象限母定理同时统摄卡 12 洛伦兹锥、卡 13 差集/反射双谱锥与卡 14 二元坍缩/多模 Delsarte 锥；
-2. **形态二·零全局公理诚实条件接口（`Delta11Input` & `end_to_end_nonergodic_goldbach_from_delta11`）**：将剩余毫米级硬边界 $\Delta_{11}$ 显式固化为非循环 `structure Delta11Input`（含抗任意大纤维零均值噪声 $g_A, g_B$ 与 $L^2$ 误差 $E_{\text{err}}$ 的模无关二元坍缩边际 $4(A_{\text{obs}}+B_{\text{obs}})^2 + 12 E_{\text{err}} < (A_{\text{obs}}-B_{\text{obs}})^2$），无断层闭环推出 `∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)`；
-3. **$\Delta_{11}$ 精确边界紧性与毫米级放大（`delta11_even_omega_boundary_tightness`、`delta11_millimeter_amplification`）**：证明当纯偶 $\Omega$ 对手在 $F_{\text{good}}(q)$ 上强行置 $B = 0$ 时精确卡在洛伦兹锥边界 $(A - B)^2 = S^2$，而只要在 $A > 0$ 下跨过单单位 $B \le -1$，即可无条件放大至少 $4A$ 的能量差 $S^2 + 4A \le (A-B)^2$，附零公理见证 `nonergodic_master_closure_demo`。
+2. **条件接口。** `end_to_end_nonergodic_goldbach_from_delta11` 从 `Delta11Input` 推出 `∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)`。`delta11_at_48` 构造完整输入，$P=[3,43]$、$d_{\rm hi}=6$、$q=3$，真实值 $(2,-2)$，观测 $(3,-2)$，误差上界 $1$，严格余量为 $16<25$。`nonergodic_master_closure_demo` 只检验整数关系。
+3. **边界。** $B=0$ 时 $(A-B)^2=(A+B)^2$。`delta11_millimeter_amplification` 要求 $A>0$ 和 $B\le-1$，此时能量差至少为 $4A$。仅有整除性不够，`bad_deficit_can_vanish` 给出 $N=12$、$P=[3]$、$d_{\rm hi}=q=3$、$3\mid9$ 且 $A=0$。
 
 ## 卡 15：非对称非遍历窗口局部化——零 $\lambda$、零交叉项哥德巴赫逃逸（[AsymmetricNonErgodicWindow.lean](AsymmetricNonErgodicWindow.lean)）
 
@@ -224,8 +224,8 @@
 沿 `GX-Genesis` 机制 IV（跨域词典）解剖 Sawin–Shusterman 在 $\mathbb{F}_q[t]$ 上**零筛法破奇偶墙**的本质，并精准锁死翻译回整数环 $\mathbb{Z}$ 的结构鸿沟：
 1. **奇素数域 $\mathbb{F}_q$ 上二次 Stickelberger 精确代数奇偶律（`quad_disc_zero_iff_double_root`、`quad_disc_sq_iff_has_root`、`quad_stickelberger_parity_law`）**：
    对任意奇素数 $q$ 与任意首一二次多项式 $f(t) = t^2 + bt + c \in \mathbb{F}_q[t]$，无条件证明 $q \mid \Delta \iff$ 重根（$\mu=0$）、$\Delta$ 为非零平方 $\iff$ 两相异根（$\mu=+1$）、$\Delta$ 为非平方 $\iff$ 不可约（$\mu=-1$），将奇偶函数 $\mu(f)$ 精确化为纯多项式特征 $\chi_2(b^2 - 4c)$（微缩实验在 $\mathbb{F}_3, \mathbb{F}_5, \mathbb{F}_7$ 全部 1,284 个 2–4 次多项式上 100% 精确吻合）；
-2. **缺口 $\Delta_{15}$ 墓碑：整数环 $\mathbb{Z}$ 无全局二次非剩余 / 无全局 Frobenius（`no_universal_quadratic_nonresidue_in_Z`）**：
-   以极简恒等式 $(a+1)^2 - a = a^2 + a + 1$（恒奇且与 $a$ 互素）无条件证明：**对一切整数 $a \in \mathbb{Z}$，必存在不整除 $a$ 的奇素数 $p$ 使 $a$ 为模 $p$ 二次剩余**——从而证明 $\mathbb{Z}$ 中不存在任何单一整数能充当 $\mathbb{F}_q[t]$ 中同时对一切不可约因子起非分裂作用的全局 Frobenius $\mathrm{Frob}_q$，附计算见证 `function_field_stickelberger_demo`。
+2. **整数二次剩余的量词（`no_universal_quadratic_nonresidue_in_Z`）。**
+   对每个整数 $a$，存在奇素数 $p$ 和整数 $x$ 满足 $p\mid x^2-a$。当 $a\ne0$ 时还可要求 $p\nmid a$。`function_field_stickelberger_demo` 仅依赖标准公理。
 
 ## 卡 19（方向 B）：全局反射结式与 Erdős $\binom{2n}{n}$ 式 $p$-进赋值塔反证（[GlobalValuationTowerObstruction.lean](GlobalValuationTowerObstruction.lean)）
 
@@ -273,7 +273,7 @@
 
 由 Mode-E1 第 20 轮对全部 2,496 个偶数 $N \in [10, 5000]$ 做无死角压力扫描（遵循 `GX-Genesis §6.1` 防轻信小样本规律）催生：
 1. **无条件虹吸管禁闭定理（`siphon_step_enters_small_primes`、`siphon_must_intersect_small_primes`、`no_siphon_inside_large_primes`）**：
-   对任意偶数 $N \ge 6$ 与任意非哥猜封闭虹吸管 $C$，其中每个节点 $p \in C$ 必一步向 $C$ 内发射一个不大于 $d_{\text{hi}} \approx \sqrt{N}$ 的小素数因子，故**绝不存在完全落在大素数区 $C_{\text{large}}$ 内的封闭虹吸管**（100% 无例外！）；
+   设 $N$ 为不小于 6 的偶数且 $N<(d_{\rm hi}+1)^2$。非哥猜封闭虹吸管 $C$ 中的每个 $p$ 至少有一条边指向 $C$ 中不大于 $d_{\rm hi}$ 的素数。故 $C$ 必与小素数区相交，但可含大素数。例如 $N=2200$ 时 $C=\{3,13,1471\}$ 的补数为 $13^3,3^7,3^6$。
 2. **缺口 $\Delta_{18}$ 自由夸克圈墓碑（`siphon_confinement_and_free_quarks_demo`，0 公理）**：
    精准证伪朴素猜想“$C_{\text{large}}$ 恒无有向圈”——扫描发现 `53.29%` 的偶数含 1-周期自由夸克（如 $N=20, q=5$），且 `6.50%` 的 $\sqrt{N}$-光滑偶数仍含 $L \ge 2$ 自由夸克圈（如 $N = 456$ 上的真实 3-圈 `[29, 61, 79]` 全部 $> \sqrt{456}=21$），但每一步均同步向 $C_{\text{small}}$ 泄漏小素数因子（`7, 5, 13 ≤ 21`），严格服从虹吸管禁闭律。
 
@@ -281,8 +281,8 @@
 
 受粒子物理弱相互作用手征投影算符 $P_{L/R}=\frac{1}{2}(1\mp\gamma^5)$ 启发，以**非循环可计算奇 Dirichlet 特征**（$\chi_4, \chi_3$）替代不可算的 $\lambda$，并按 `GX-Genesis §6.7` 四支柱形式化审计标准落地：
 1. **无条件手征虹吸禁闭（`siphon_R4_leaks_to_L4`、`no_siphon_inside_R4`、`no_siphon_inside_R3`、`chiral_scale_triple_confinement`）**：
-   - 当 $4 \mid N$ 时，任意右手素数 $p \equiv 1 \pmod 4$ 必向左手区 $P_{L4}=\{q \equiv 3 \pmod 4\}$ 单向泄漏，故**绝无封闭虹吸管能完全驻留在 $P_{R4}$ 内**（2,496 偶数扫描 `155,916/155,916` 零例外）；
-   - 当 $3 \mid N$ 时，右手区 $P_{R3}=\{p \equiv 1 \pmod 3\}$ 同理绝对无法独立成环（`82,817/82,817` 零例外）；
+   - 当 $4\mid N$，若 $p\equiv1\pmod4$ 且 $N-p\ge3$，则 $N-p$ 必有一个模四余三的素因子。于是封闭集合不能全在右手区。仍可有反向边，如 $N=128$ 时 $3\to5$ 与 $5\to3$ 同时存在。
+   - 当 $3\mid N$ 时，封闭虹吸管也不能完全包含于 $P_{R3}=\{p\equiv1\pmod3\}$。
    - 与卡 24 叠加：当 $12 \mid N$ 时，任意封闭虹吸管同时受**尺度禁闭（必交 $C_{\text{small}}$）× 双手征禁闭（不得纯居 $P_{R4}$ 或 $P_{R3}$）**三重挤压；
 2. **缺口 $\Delta_{19}$ 奇特征哥猜零化墓碑（`reflection_antisym_sum_zero`、`chiral_current_pollution_invariant`，100% 构造性 `[propext, Quot.sound]`）**：
    同一条反射反对称律 $\chi(N-p) = -\chi(p)$ 在线性流中反而导致致命盲区：对任意奇特征 $\chi$ 与任意反射不变哥猜集 $G$，$\sum_{p\in G}\chi(p) = 0$ 恒成立，从而线性手征流 $J_\chi = \sum \chi(p)\lambda(N-p)$ 在哥猜污染下**100% 恒定不变**（$N=10^4, 3\cdot 10^4, 10^5$ 污染前后精确相等 `-6, -42, -75`），永久封死朴素线性手征流路线；
@@ -301,15 +301,14 @@
 
 ## 卡 27：多条件分域覆盖主定理与全局高能通量鸽巢律（[MultiRegimeCoveringMaster.lean](MultiRegimeCoveringMaster.lean)）
 
-按“分域覆盖（Piecewise Covering）”架构，将前 22 轮的多条正交路线在单一共享目标 $N$ 上合龙为真正的**析取覆盖主定理（$R_1 \lor R_2 \lor R_3 \lor R_4 \implies \exists p \in P_N, \mathrm{IsPrime}(N-p)$）**（非并行合取打包），并补齐全局高能通量鸽巢律：
-1. **全局高能通量下界与鸽巢律（`high_energy_flux_lower_bound`、`high_energy_flux_pigeonhole`）**：
-   任意无哥猜世界中，高能壳层 $H_N = (N/3, N-3]$ 的全部素数必须向小素数种子库 $C_{\text{small}} \subseteq [3, \lfloor\sqrt{N}\rfloor]$ 泵入至少 $|H_N|$ 条边，从而必存在小素数 $q \in C_{\text{small}}$ 吸收至少 $|H_N|/|C_{\text{small}}| = \Theta(\sqrt{N})$ 的入度通量（$N=10^5$ 时 $\ge 94.1$/点；而真实互素虹吸管在 $[3010, 10000]$ 出现率已跌至 `0.00%`）；
-2. **多条件分域覆盖主定理（`multi_regime_goldbach_covering_master`）与联合未覆盖缝隙刻画（`joint_uncovered_sliver_characterization`）**：
-   只要 **区域 1（高能通量赤字）**、**区域 2（非对称立方窗二次逃逸，实测 `0.254–0.287 < 1.0`）**、**区域 3（二元洛伦兹锥逃逸）**、**区域 4（手征 $P_{R4}$ 违规）** 四者之一触发，哥德巴赫即无条件成立；逆否命题精确锁死反例唯一可能躲藏的**联合未覆盖缝隙**；
-3. **0 公理 `decide` 实测见证（`multi_regime_covering_demo_N100`）**：
-   在 $N = 100$ 上，高能壳层 $|H_{100}| = 14$，向 $C_{\text{small}}=[3, 5, 7]$ 的真实总入通量仅 `9 < 14`，**区域 1 不检视任何哥猜对即直接触发**。
+`multi_regime_goldbach_covering_master` 在同一偶数 $N$、候选素数表 $P_N$、子表 $H,W$ 与完备小素数表下，给出两个充分条件。任一项成立都推出存在 $p\in P_N$ 使 $N-p$ 为素数。
 
-## 卡 28：极窄带线性通量哥猜判据（区域 5 · 零 $\lambda$ 零二次项）（[TinyBandLinearFluxDetector.lean](TinyBandLinearFluxDetector.lean)）
+1. **通量。** `high_energy_flux_lower_bound` 证明无解时 $H$ 向小素数表的总通量至少为 $\lvert H\rvert$。`multi_regime_covering_demo_N100` 核验了 $N=100$ 的通量 $9<14$。
+2. **窗口评分。** 调用者提供 `val` 并证明补数为合数的各项评分至少为 $2$。若总分小于 $2\lvert W\rvert$，则有解。`joint_uncovered_sliver_characterization` 给出无解时的两条必要不等式。
+
+`chiral_violation_impossible` 证明原来的模四违规分支恒空。`zero_under_failure_iff` 表明当 $B\ne0$ 时，“无解推出 $B=0$”在经典逻辑下等价于有解。两者均已移出判据。卡 14 的 $A,B$ 由实际计数定义，方向为 $(A+B)^2<(A-B)^2$。
+
+## 卡 28：极窄带线性通量哥猜判据（零 $\lambda$ 零二次项）（[TinyBandLinearFluxDetector.lean](TinyBandLinearFluxDetector.lean)）
 
 针对第 23 轮锁定的联合未覆盖缝隙（非对称立方窗内的粗糙半素数），将卡 15 的二次判据（`3b - b^2`）彻底降维为**100% 纯线性、零 $\lambda$、零交叉项**的极窄带通量判据：
 1. **极窄带压缩（$B_{\text{tiny}} = (d_{\text{lo}}, \lfloor\sqrt{H}\rfloor] \approx (N^{0.25}, N^{0.375}]$，指数宽度仅 `0.125`）**：
@@ -321,14 +320,14 @@
 3. **0 公理 `decide` 见证（`tiny_band_linear_flux_demo_N1000`）**：
    在 $N=1000$（$d_{\text{lo}}=5, H=216$）上，$B_{\text{tiny}} = [7, 11, 13]$ 仅 **3 个素数**，$|W|=17$，总通量仅 **`5 < 17`**（`3.40×` 边际）。
 
-## 卡 29：和积乘性能量与二分图 $C_4$ 障碍（区域 6）（[MultiplicativeEnergyC4Obstruction.lean](MultiplicativeEnergyC4Obstruction.lean)）
+## 卡 29：和积乘性能量与二分图 $C_4$ 障碍（[MultiplicativeEnergyC4Obstruction.lean](MultiplicativeEnergyC4Obstruction.lean)）
 
 将加性组合的**和积现象（Sum-Product）**引入粗糙立方窗 $A = \{N - p : p \in W\}$（实测非对角乘性能量 $E_\times^{\text{off}}$ 爆发 `38×–300×`，和积比 $E_+/E_\times^{\text{off}}$ 拉开 `127×–814×`）：
 1. **素数唯一分解乘性刚性（`prime_product_unique_pair`、`primes_no_offdiag_mult_collision`，100% 构造性 `[propext, Quot.sound]`）**：
    由从零证明的欧几里得引理，任意素数集绝不存在非平凡乘性碰撞 $a_1 a_2 = a_3 a_4$（$E_\times^{\text{off}}(A_{\text{GB}}) \equiv 0$）；
 2. **二分图 $C_4$ 强制乘性碰撞（`bipartite_C4_creates_mult_collision`，仅 `[propext]`）**：
    任意粗糙半素数二分图 4-环 $\{q_1 r_1, q_1 r_2, q_2 r_1, q_2 r_2\} \subseteq A$ 必产生非平凡乘性碰撞 $(q_1 r_1)(q_2 r_2) = (q_1 r_2)(q_2 r_1)$；
-3. **区域 6：粗糙合数溢出鸽巢哥猜定理（`rough_composite_overflow_goldbach`）**：
+3. **粗糙合数溢出鸽巢哥猜定理（`rough_composite_overflow_goldbach`）**：
    若窗内无重复集合 $|A|$ 超过可用粗糙合数总数 $|C|$（如 $N=30{,}000$ 实测 `182 > 131`），则无条件强制存在哥猜素数，附 0 公理见证 `mult_energy_c4_demo`。
 
 ## 卡 30：敲钟测频谱间隙（手段 1）与基因敲除坍缩（手段 4）（[SpectralGapAndKnockoutCollapse.lean](SpectralGapAndKnockoutCollapse.lean)）
@@ -348,15 +347,11 @@
    在粗糙立方窗内，若某素数 $p$ 在极窄带 $B_{\text{tiny}}$ 的全部素数上均与 $N$ 发生欧拉同位素失配，则无需做任何整除检验即可无条件认证 $N - p$ 为哥猜素数，附 $N=1000$ 上 `[863, 947, 977]` 的 0 公理 `decide` 见证 `legendre_isotope_tomography_demo_N1000`；
 3. **手段 3（侧信道四重对照实测）**：控制粗糙度后，汉明重量、$v_2(m-1)$ 与连分数长度均 **0 泄漏**；唯有 Fermat 基-2 侧信道 $2^{m-1} \bmod m = 1$ 保持 `100% vs 0.00%–0.57%` 精确分离。
 
-## 真·非遍历大定理：统一虹吸排除母定理与 7 域析取覆盖主定理（[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)）
+## 统一虹吸排除母定理与五个充分条件（[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)）
 
-严格遵循 `GX-Genesis §6.6`（**严禁并行合取 `∧` 假性融合**），将第 8–30 轮全部非遍历与 5 大黑盒拆解成果以“形态一 + 形态二”双重真融合合龙：
-1. **形态一（一统多 · 唯一母定理 $\to$ 推论化，`universal_siphon_exclusion_mother`）**：
-   单一抽象母定理（任意封闭转移系统若在枢纽集外存在进入枢纽或严格降秩的步进，则必撞击枢纽）一步实例化导出 **卡 24（尺度禁闭）**、**卡 25（手征 $P_{R4}$ 禁闭）** 与 **卡 30（基因敲除禁闭）**；
-2. **形态二（单一共享目标 $N$ 的 7 域析取覆盖主定理，`nonergodic_grand_covering_master`）**：
-   在同一共享上下文 `SharedTargetContext N` 上，**只要 7 个正交非遍历区域之一触发**（$R_1 \lor R_2 \lor R_3 \lor R_4 \lor R_5 \lor R_6 \lor R_7$：高能通量赤字 / 极窄带纯线性通量 / Collatz–Wielandt 谱间隙 / Legendre 零除法断层 / 粗糙合数溢出 / 手征 $P_{R4}$ 违规 / 二元洛伦兹锥逃逸），哥德巴赫即无条件成立；逆否命题 `grand_joint_uncovered_sliver` 精确锁死联合未覆盖缝隙；
-3. **0 公理多域实测见证（`grand_master_multi_regime_witness`）**：
-   同步认证区域 1（$N=100$：`9 < 14`）、区域 2（$N=1000$：`5 < 17`）、区域 4（$N=1000, p=863$ 零除法认证 `137`）与区域 5（$N=1000$ 双向粗糙溢出 `6 < 17`）均为非空洞触发。
+1. `universal_siphon_exclusion_mother` 对非空有限闭集使用降秩论证，导出卡 24、25、30 的三个推论。
+2. `nonergodic_grand_covering_master` 在 `SharedTargetContext N` 下，若高能通量不足、极窄带通量不足、合数补数顶点上的势函数严格下降（出邻居平均值小于当前值）、Legendre 幂余数全部失配、粗糙合数表短于窗口这五项中有一项成立，则存在 $p\in P_N$ 使 $N-p$ 为素数。前提包括窗口范围与粗糙性、候选表的覆盖及出邻居始终属于 $P_N$。`grand_joint_uncovered_sliver` 给出逆否方向。
+3. `five_conditions_at_14` 在同一上下文 $P_N=[3,5,7]$、$W=H=[7]$ 验证五项同时成立。`grand_master_multi_regime_witness` 对 $N=100,1000$ 另核验 $9<14$、$5<17$、$6<17$ 和 $p=863$ 的幂余数。没有证明五项相互独立或覆盖所有偶数。
 
 ## 卡 32：手征极化槽位压缩与二分图 $C_4$ 放大（100% 构造性）（[ChiralPolarizationC4Amplification.lean](ChiralPolarizationC4Amplification.lean)）
 
@@ -366,20 +361,27 @@
 2. **配对槽位 $> 2\times$ 压缩与纯整数柯西–施瓦茨 $C_4$ 下界放大（`chiral_pair_slot_decomposition`、`balanced_chiral_compression_gt_two`、`chiral_polarized_c4_lower_bound`）**：
    删除全部 $ab$ 个异手征配对槽后，剩余槽位数严格砍半（$> 2\times$ 压缩），使纯整数 $C_4$ 保证下界 $K(K - S) \le 2 S \cdot C_4$ 暴涨 **`3.78×–4.20×`**（$N=10^4$: `12.9 → 54.0` 贴近真实 `58`；$N=10^5$: `56.9 → 214.9` 贴近真实 `273`），附 0 公理紧致见证 `chiral_polarization_c4_demo`（含 $3 \mid N$ 边界反例 $N=300$）。
 
-## 卡 33：抽象微分整环、分歧转移与 Mason–Stothers ABC 支柱（[DifferentialRamificationABC.lean](DifferentialRamificationABC.lean)）
+## 卡 33：微分整环、分歧转移与 Mason–Stothers 次数不等式（[DifferentialRamificationABC.lean](DifferentialRamificationABC.lean)）
 
-按 `GX-Genesis §6.4`「以题养理」飞轮，因将 38 卡 `Nat` 大定理投向 ProofMesh 开放题 `L-erdos-p931`（多项式环 $\mathbb{C}[X]$ 上的同根式纤维重合）暴露出**缺失导子支柱**而专门锻造的跨环普适支柱：
-1. **0 公理抽象微分整环与 Wronskian 不变性（`DiffDomain R`、`wronskian_add_right`，0 公理）**：
-   在任意带导子 $D$（莱布尼茨律）的抽象交换整环上，无条件证出 $x + y = z \implies W(x, z) = W(x, y)$；
-2. **Mason–Stothers 多项式 ABC 定理核心（`mason_stothers_abc_bound`、`mason_stothers_abc_symmetric`）**：
-   从零证出 $\max(\deg x, \deg y, \deg z) < \deg\mathrm{rad}(xyz)$，统一解释了为何 `erdos-364`、`erdos-931` 与函数域奇偶墙（卡 18）在有导子 $D$ 的环中可击穿、而在无导子的 $\mathbb{Z}$ 中受阻；
-3. **0 公理 `L-erdos-p931` 分歧转移积律与度数守恒（`ramification_transfer_product_law`，0 公理；`ramification_degree_conservation`）**：
-   由 $D(g)A = B R$ 与 $D(f)B = A T$ 无条件推出 $R T = D(f) D(g)$ 与 $\deg R + \deg T = d_1 + d_2 - 2$，附可执行多项式见证 `differential_abc_and_p931_demo`。
+1. **Wronskian。** `wronskian_add_right` 在 `DiffDomain R` 中证明 $W(x,x+y)=W(x,y)$。
+2. **次数收尾。** `mason_stothers_abc_bound` 和 `mason_stothers_abc_symmetric` 接受六个自然数及次数关系，推出单边或对称的严格次数界。仍需从多项式建立根式与重因子的次数关系、Wronskian 非零、整除性和次数上界。完整的 Mason–Stothers 定理尚未在此形式化。
+3. **分歧转移。** `ramification_transfer_product_law` 在 $A,B\ne0$、$D(g)A=BR$、$D(f)B=AT$ 下推出 $RT=D(f)D(g)$。`ramification_degree_conservation` 另需两个次数等式及 $b,d_1,d_2\ge1$。Wronskian 加法律和转移积律无公理依赖，`differential_abc_and_p931_demo` 使用标准公理。
+
+## 卡 34：二分图 $K_{2,t+1}$-free Reiman 界与模 $d$ 完全加性奇偶重整化（[BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean)）
+
+面向两类非哥德巴赫跨领域题（`L-erdos-p1085` 极值关联几何与 `L-erdos-p436` 模 $d$ 完全加性函数），复用卡 32 的纯 `Nat` 柯西–施瓦茨与樱桃计数底座，补齐两条普适支柱：
+1. **普适 Reiman / Kővári–Sós–Turán 界（`reiman_k2t_bipartite_bound` & `reiman_c4_free_bound`，标准公理 `[propext, Classical.choice, Quot.sound]`）**：
+   对任意无重复点集 $C$ 与二部图邻接矩阵 `adj`，若任意不同点对 $c_1 \ne c_2$ 在 $B$ 中的公共邻点数 $\mathrm{codeg}_B(c_1, c_2) \le t$，则无条件满足 $R^2 \le |B| \cdot (R + t \cdot |C|(|C|-1))$；取 $t=1$ 即得 `L-erdos-p1085` 所需的 $C_4$-free Reiman 精确上界（与卡 32 的 $C_4$ 下界构成精确对偶）。
+2. **模 $d$ 完全加性奇偶与幂移位重整化（`compAdd_pow_d`、`compAdd_power_shift_renorm`、`compAdd_consecutive_triple_zero`，构造性 `[propext, Quot.sound]`）**：
+   将 $d=2$ 的 Liouville 奇偶性推广至任意模 $d \ge 1$ 的完全加性函数 `IsCompletelyAdditive d f`，证明 $f(a^d) \equiv 0 \pmod d$、幂移位重整化 $f(a^d n + 1) \equiv f(a^d n + 1) - f(a^d) \pmod d$ 及连续三项归零推论。
+3. **0 公理内核紧致见证（`reiman_and_modd_parity_demo`）**：
+   在 Fano 平面（$7 \times 7$ 关联矩阵、$R = 21$ 条边、任意两点公共邻点恒为 $1$）上验证 Reiman 界精确取等 $21^2 = 441 = 7 \cdot (21 + 42)$，并验证 $d=3$ 下的幂移位归零见证。
 
 ## 快速复核
 
 ```bash
 lean unified/NonErgodicCoveringGrandMaster.lean
+lean unified/BipartiteIncidenceAndModDParity.lean
 lean unified/DifferentialRamificationABC.lean
 lean unified/ChiralPolarizationC4Amplification.lean
 lean unified/ArithmeticFiberEnergyTheorem.lean

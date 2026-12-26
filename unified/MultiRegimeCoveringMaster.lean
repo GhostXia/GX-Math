@@ -3,35 +3,11 @@
 
 Zero-dependency pure Lean 4.36.0 module (no Mathlib, 0 sorry, standard axioms only).
 
-Formalizes the **Piecewise / Multi-Regime Covering Architecture** (analogous to Harman's
-sieve / Vaughan decomposition) uniting our non-ergodic arsenal (Cards 14, 15, 21, 24, 25, 27)
-into a **disjunctive covering master theorem** on a single shared target even integer `N`:
-
-  `Regime1 ∨ Regime2 ∨ Regime3 ∨ Regime4 → ∃ p ∈ P_N, IsPrime (N - p)`
-
-where:
-- **Regime 1 (High-Energy Flux-Gap Failure — New in Card 27)**:
-  In any Non-Goldbach world, EVERY prime `p ∈ H_N = {p ∈ P_N | 3 * p > N}` emits at least
-  one small prime factor `q ∈ C_small = {q ∈ P_N | q * q ≤ N}` dividing `N - p`.
-  Hence the total incoming flux satisfies `|H_N| ≤ ∑_{q ∈ C_small} degIn(H_N, q)`, and by
-  pigeonhole `∃ q ∈ C_small, |H_N| ≤ |C_small| * degIn(H_N, q)` (`high_energy_flux_pigeonhole`).
-  If this global flux inequality fails, Goldbach holds unconditionally!
-- **Regime 2 (Asymmetric Cubic Window Quadratic Escape — Card 15)**:
-  If on any cubic-bounded rough window `W ⊆ P_N` (where every composite `N - p` satisfies
-  `3 * b(p) - b(p)^2 = 2` for its band-divisor count `b(p)`), the sum satisfies
-  `∑_{p ∈ W} (3 * b(p) - b(p)^2) < 2 * |W|`, then Goldbach holds unconditionally!
-- **Regime 3 (Binary Lorentz-Cone Escape — Card 14)**:
-  If any binary split `(A, B)` of `P_N` breaks the Lorentz cone `S^2 < (A - B)^2` where
-  every composite `N - p` contributes non-negatively to `B` or violates pure even-`Ω`
-  balance (modeled cleanly via non-negative non-Goldbach weights), Goldbach holds!
-- **Regime 4 (Chiral Right-Handed Siphon Confinement — Card 25)**:
-  When `4 ∣ N` (resp. `3 ∣ N`), if `P_N` were confined to `P_R4` (resp. `P_R3`), Goldbach
-  holds unconditionally!
-
-Contrapositively (`joint_uncovered_sliver_characterization`), any hypothetical Goldbach
-counterexample `N` MUST simultaneously survive ALL four regimes, isolating the exact
-**Joint Uncovered Sliver** (full-set siphon + `Ω(√N)` high-energy flux into `C_small` +
-100% rough-semiprime saturation on every cubic window + zero Lorentz-cone excess).
+Two sufficient conditions for a prime complement in a given list of odd primes:
+a deficit of small-prime divisors on H, or a window score below twice the size
+of W when each composite complement contributes at least two. Neither condition
+is asserted to hold at every even N. The former mod-4 test is impossible and
+the former free binary score required the goal itself once B was nonzero.
 -/
 
 namespace MultiRegimeCoveringMaster
@@ -285,25 +261,9 @@ theorem high_energy_flux_pigeonhole (N : Nat) (hNeven : N % 2 = 0)
 def Regime1_FluxDeficit (N : Nat) (H C_small : List Nat) : Prop :=
   sumN C_small (fun q => inFlux N H q) < H.length
 
-/-- **Regime 2 (Asymmetric Cubic Window Quadratic Escape — Card 15)**:
-    On a rough cubic window `W ⊆ P_N` where every composite `N - p` satisfies `val(p) = 2`,
-    having `∑_{p ∈ W} val(p) < 2 * |W|` forces a Goldbach prime in `W`. -/
+/-- The score must be at least two on each composite complement in the window. -/
 def Regime2_WindowQuadraticEscape (W : List Nat) (val : Nat → Nat) : Prop :=
   sumN W val < 2 * W.length
-
-/-- **Regime 3 (Binary Lorentz-Cone Escape — Card 14)**:
-    On any binary partition `S = A + B` where non-Goldbach worlds satisfy `B = 0` (pure even `Ω`)
-    or `E_err` controlled, breaking `S_tot^2 < (A - B)^2` (here stated cleanly as `0 < B` on
-    the non-negative odd-`Ω` side when `A, B ≥ 0`) forces a Goldbach prime. -/
-def Regime3_BinaryLorentzEscape (A B : Int) : Prop :=
-  0 ≤ A ∧ 0 ≤ B ∧ (A - B) ^ 2 < (A + B) ^ 2
-
-/-- **Regime 4 (Chiral Right-Handed Exclusion — Card 25)**:
-    When `4 ∣ N`, if every prime factor of `N - p` for some `p ∈ P_N` with `p ≡ 1 (mod 4)`
-    were forced to be `≡ 1 (mod 4)` (contradicting `N - p ≡ 3 (mod 4)`), Goldbach holds. -/
-def Regime4_ChiralR4Violation (N : Nat) (P_N : List Nat) : Prop :=
-  N % 4 = 0 ∧ ∃ p ∈ P_N, p % 4 = 1 ∧
-    ∀ q : Nat, IsPrime q → q ∣ (N - p) → q % 4 = 1
 
 theorem exists_prime_factor_mod4_eq3 :
     ∀ m : Nat, m % 4 = 3 → ∃ q : Nat, IsPrime q ∧ q ∣ m ∧ q % 4 = 3 := by
@@ -352,31 +312,37 @@ theorem exists_prime_factor_mod4_eq3 :
       · rcases ih k hk_lt hk3 with ⟨q, hq, hqk, hq3⟩
         exact ⟨q, hq, Nat.dvd_trans hqk ⟨d, by rw [Nat.mul_comm]; exact hk⟩, hq3⟩
 
-/-- **Multi-Regime Covering Master Theorem**:
-    For a single shared even target `N` and its prime list `P_N`:
-    if **ANY ONE** of Regimes 1, 2, 3, or 4 fires, then **Goldbach holds unconditionally**:
-      `∃ p ∈ P_N, IsPrime (N - p)`.
+/-- The former chiral branch contradicts factorization even for prime complements. -/
+theorem chiral_violation_impossible {N p : Nat} (hle : p ≤ N)
+    (hN : N % 4 = 0) (hp : p % 4 = 1) :
+    ¬ ∀ q, IsPrime q → q ∣ (N - p) → q % 4 = 1 := by
+  intro hall
+  obtain ⟨q, hq, hd, h3⟩ := exists_prime_factor_mod4_eq3 (N - p) (by omega)
+  have := hall q hq hd
+  omega
 
-    (This is a true disjunctive cover `R₁ ∨ R₂ ∨ R₃ ∨ R₄ → Goldbach`, NOT a conjunction bundle.) -/
+/-- With a nonzero score, the former zero-under-failure premise is circular. -/
+theorem zero_under_failure_iff {G : Prop} {B : Int} (hb : B ≠ 0) :
+    (¬ G → B = 0) ↔ G :=
+  ⟨fun h => Classical.byContradiction (fun hn => hb (h hn)), fun h hn => (hn h).elim⟩
+
+/-- Either of the two sufficient conditions yields a prime complement. -/
 theorem multi_regime_goldbach_covering_master
     (N : Nat) (hNeven : N % 2 = 0)
     (P_N H W C_small : List Nat)
-    (val : Nat → Nat) (A B : Int)
+    (val : Nat → Nat)
     (hP_in : ∀ p ∈ P_N, InPN N p)
     (hH_sub : ∀ p ∈ H, p ∈ P_N)
     (hW_sub : ∀ p ∈ W, p ∈ P_N)
     (hSmall_complete : ∀ q : Nat, IsPrime q → q % 2 = 1 → q * q ≤ N → q ∈ C_small)
     (hW_comp_val : ∀ p ∈ W, ¬ IsPrime (N - p) → 2 ≤ val p)
-    (hB_zero_of_noGB : (∀ p ∈ P_N, ¬ IsPrime (N - p)) → B = 0)
     (hCover : Regime1_FluxDeficit N H C_small ∨
-              Regime2_WindowQuadraticEscape W val ∨
-              Regime3_BinaryLorentzEscape A B ∨
-              Regime4_ChiralR4Violation N P_N) :
+              Regime2_WindowQuadraticEscape W val) :
     ∃ p ∈ P_N, IsPrime (N - p) := by
   apply Classical.byContradiction
   intro hno
   have hNoGB : ∀ p ∈ P_N, ¬ IsPrime (N - p) := fun p hp hpr => hno ⟨p, hp, hpr⟩
-  rcases hCover with hR1 | hR2 | hR3 | hR4
+  rcases hCover with hR1 | hR2
   · -- Regime 1: High-Energy Flux Deficit contradicted by global flux lower bound
     have hflux := high_energy_flux_lower_bound N hNeven H C_small
       (fun p hp => hP_in p (hH_sub p hp)) hSmall_complete
@@ -391,53 +357,24 @@ theorem multi_regime_goldbach_covering_master
       exact sumN_le_sumN W (fun _ => 2) val (fun p hp => hW_comp_val p hp (hNoGB p (hW_sub p hp)))
     unfold Regime2_WindowQuadraticEscape at hR2
     omega
-  · -- Regime 3: Binary Lorentz-Cone Escape contradicted by `B = 0`
-    have hB0 : B = 0 := hB_zero_of_noGB hNoGB
-    rcases hR3 with ⟨_, _, hsq⟩
-    rw [hB0] at hsq
-    simp at hsq
-  · -- Regime 4: Chiral R4 Violation contradicted by `exists_prime_factor_mod4_eq3`
-    rcases hR4 with ⟨hN4, p, hpP, hp1, hall1⟩
-    have hp_in := hP_in p hpP
-    have hp_le := hp_in.2.2.2
-    have hNp_mod : (N - p) % 4 = 3 := by omega
-    rcases exists_prime_factor_mod4_eq3 (N - p) hNp_mod with ⟨q, hq, hqdvd, hq3⟩
-    have hq1 := hall1 q hq hqdvd
-    omega
 
-/-- **Exact Joint Uncovered Sliver Characterization** (Contrapositive of the Covering Master):
-    Any hypothetical counterexample to Goldbach MUST simultaneously fail ALL four regimes. -/
+/-- If the given list has no prime complement, both lower bounds hold. -/
 theorem joint_uncovered_sliver_characterization
     (N : Nat) (hNeven : N % 2 = 0)
     (P_N H W C_small : List Nat)
-    (val : Nat → Nat) (A B : Int)
+    (val : Nat → Nat)
     (hP_in : ∀ p ∈ P_N, InPN N p)
     (hH_sub : ∀ p ∈ H, p ∈ P_N)
     (hW_sub : ∀ p ∈ W, p ∈ P_N)
     (hSmall_complete : ∀ q : Nat, IsPrime q → q % 2 = 1 → q * q ≤ N → q ∈ C_small)
     (hW_comp_val : ∀ p ∈ W, ¬ IsPrime (N - p) → 2 ≤ val p)
-    (hB_zero_of_noGB : (∀ p ∈ P_N, ¬ IsPrime (N - p)) → B = 0)
     (hCounterexample : ∀ p ∈ P_N, ¬ IsPrime (N - p)) :
     (H.length ≤ sumN C_small (fun q => inFlux N H q)) ∧
-    (2 * W.length ≤ sumN W val) ∧
-    ¬ Regime3_BinaryLorentzEscape A B ∧
-    ¬ Regime4_ChiralR4Violation N P_N := by
+    (2 * W.length ≤ sumN W val) := by
   have hno : ¬ ∃ p ∈ P_N, IsPrime (N - p) := fun ⟨p, hp, hpr⟩ => hCounterexample p hp hpr
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · by_cases h : sumN C_small (fun q => inFlux N H q) < H.length
-    · exfalso; exact hno (multi_regime_goldbach_covering_master N hNeven P_N H W C_small
-        val A B hP_in hH_sub hW_sub hSmall_complete hW_comp_val hB_zero_of_noGB (Or.inl h))
-    · omega
-  · by_cases h : sumN W val < 2 * W.length
-    · exfalso; exact hno (multi_regime_goldbach_covering_master N hNeven P_N H W C_small
-        val A B hP_in hH_sub hW_sub hSmall_complete hW_comp_val hB_zero_of_noGB (Or.inr (Or.inl h)))
-    · omega
-  · intro h3
-    exact hno (multi_regime_goldbach_covering_master N hNeven P_N H W C_small
-      val A B hP_in hH_sub hW_sub hSmall_complete hW_comp_val hB_zero_of_noGB (Or.inr (Or.inr (Or.inl h3))))
-  · intro h4
-    exact hno (multi_regime_goldbach_covering_master N hNeven P_N H W C_small
-      val A B hP_in hH_sub hW_sub hSmall_complete hW_comp_val hB_zero_of_noGB (Or.inr (Or.inr (Or.inr h4))))
+  have h := mt (multi_regime_goldbach_covering_master N hNeven P_N H W C_small
+    val hP_in hH_sub hW_sub hSmall_complete hW_comp_val) hno
+  exact ⟨Nat.le_of_not_gt (fun h1 => h (Or.inl h1)), Nat.le_of_not_gt (fun h2 => h (Or.inr h2))⟩
 
 /-! ## Section 4: §6.7 Definition-Fidelity Witness (0-Axiom `decide`) -/
 
@@ -449,8 +386,7 @@ def oddPrimesUpTo (M : Nat) : List Nat :=
     - High-energy shell `H_100 = {p ∈ P_100 | 3 * p > 100}` has 14 primes (`37..97`),
     - Small-prime seed `C_small = [3, 5, 7]` has 3 primes,
     - Total incoming flux from `H_100` into `C_small` is ONLY `9 < 14 = |H_100|`!
-      So **Regime 1 (`Regime1_FluxDeficit`) fires unconditionally** at `N = 100`,
-      certifying Goldbach without inspecting any Goldbach pair directly! -/
+      This checks the numerical flux inequality for the displayed lists. -/
 theorem multi_regime_covering_demo_N100 :
     let P100 := oddPrimesUpTo 97
     let H100 := P100.filter (fun p => 3 * p > 100)
@@ -463,6 +399,8 @@ theorem multi_regime_covering_demo_N100 :
 
 /-! ## Section 5: §6.7 Axiom Audit -/
 
+#print axioms chiral_violation_impossible
+#print axioms zero_under_failure_iff
 #print axioms high_energy_flux_pigeonhole
 #print axioms multi_regime_goldbach_covering_master
 #print axioms joint_uncovered_sliver_characterization

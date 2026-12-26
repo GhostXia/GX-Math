@@ -2,9 +2,8 @@
 # Card 14 · Multi-Modulus Delsarte Conic Escape, Binary Collapse (`k = 2`), & `(q-1)²`-Dilution Tombstone
 (Mode-E1 Round 10 Formalization — Zero-Dependency Pure Lean 4.36.0)
 
-Solves the `(q - 1)²` dilution bottleneck exposed by Round 9 on hard `N ≡ 0 (mod 6, 30, 210, 2310)`
-cases, unifying Multi-Modulus Delsarte Positive-Cone Energy (`ArithmeticFiberEnergyTheorem`) with
-Binary Collapse (`k = 2` non-ergodic bad/good fiber partition) and Dual-Error Stability:
+These are sufficient tests for a given list P of primes with complements
+in [2, (d_hi + 1)²). The inequalities are hypotheses.
 
 1. **Part I — Binary Collapse Non-Ergodic Escape (`binary_collapse_escape_goldbach`,
    `dual_error_binary_collapse_escape_goldbach`)**:
@@ -12,13 +11,12 @@ Binary Collapse (`k = 2` non-ergodic bad/good fiber partition) and Dual-Error St
      `F_bad(q) = {p ∈ P : (N - p) % q = 0}`  (deficit `A_q`),
      `F_good(q) = {p ∈ P : (N - p) % q ≠ 0}` (deficit `B_q`),
    with `A_q + B_q = S` (invariant across ALL `q`!) and Binary Energy `E_bin(q) = (A_q - B_q)²`.
-   - **Exact Escape**: `S² < (A_q - B_q)² ⟹ ∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)` — completely
-     eliminating the `(q - 1)²` dilution penalty! (Empirically fires on EVERY non-dividing prime
-     `q ∤ N` across `N = 100000, 30000, 21000, 46200`, including `N ≡ 0 (mod 2310)` at `q = 13`!)
+   - **Exact Escape**: `S² < (A_q - B_q)² ⟹ ∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)`.
+     The threshold has no explicit factor depending on q.
    - **`q`-Independent Dual-Error Stability**: Under arbitrary fiberwise zero-mean noise `g_A, g_B`
      and `L²` fiber error `l_A² + l_B² ≤ E_err`:
        `4 * S_obs² + 12 * E_err < (A_obs - B_obs)² ⟹ ∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)`!
-     (A `58×` error-sensitivity reduction at `q = 13` compared to full `q`-fiber `(4q-1)S² + (4q²+2q)E_err`!)
+     At `q = 13` the coefficient `4q²+2q` is 702, compared with 12 here.
 
 2. **Part II — Multi-Modulus Delsarte Conic Spectral Escape (`delsarte_conic_binary_escape_goldbach`,
    `delsarte_conic_full_spectral_escape_goldbach`)**:
@@ -26,7 +24,7 @@ Binary Collapse (`k = 2` non-ergodic bad/good fiber partition) and Dual-Error St
    `a, b, c : Nat → Int` (`0 ≤ a q, b q, c q`):
      `(∑_{q ∈ Q} (a q * (q - 1) + b q + c q)) * S² < ∑_{q ∈ Q} (a q * E_q - b q * R_q + c q * E_bin(q))`
      `⟹ ∃ p ∈ P, IsPrime p ∧ IsPrime (N - p)`!
-   Automatically handles ALL `N mod 6, 30, 210, …` via any non-dividing prime `q ∈ Q`.
+   Coverage of all even targets by these inequalities is not established.
 
 3. **Part III — Gap Δ₁₀ Tombstone (`full_q_fiber_equidistributed_dilution_tombstone`)**:
    Formally proves the exact `1 / (q - 1)²` dilution law observed in Round 10 (`0.2500, 0.0625,
@@ -36,8 +34,8 @@ Binary Collapse (`k = 2` non-ergodic bad/good fiber partition) and Dual-Error St
 
 4. **Part IV — Zero-Axiom Concrete Witness (`delsarte_binary_collapse_demo`)**:
    Certifies by `decide` (0 axioms!) the exact `1/(q-1)²` dilution law at `q = 3, 5, 7, 11`,
-   binary-collapse escape on polluted `N = 100000, q = 3` (`A = 11584, B = -4262, S = +7322 > 0`:
-   `4 * S² + 12 * 100000 < (A - B)²`), and a multi-modulus Delsarte conic witness.
+   an illustrative margin for A = 11584, B = -4262 and E = 1000000, and a multi-modulus
+   conic inequality. The margin is a calculation on supplied integers.
 
 Zero external dependencies, `0 sorry`, standard axioms only (`0`-axiom `decide` witness included).
 -/
@@ -854,8 +852,7 @@ private theorem sumL_range_nonzero_const (q : Nat) (hq : 1 ≤ q) (c : Int) :
     Proves the exact `1 / (q - 1)²` dilution law observed in Round 10 (`0.2500, 0.0625, 0.0278,
     0.0100`): whenever `v 0 = 0` and all `q - 1` nonzero residue classes equal `c` (`q ≥ 2`),
       `S = (q - 1) * c`,  `E_q(v) = (q - 1) * c²`,  and  `(q - 1)² * E_q(v) = (q - 1) * S²`,
-    permanently trapping full `q`-fiber `E_q` inside `(q - 1) * S²` — proving WHY Binary Collapse
-    (`k = 2`) is strictly necessary for large `q ∤ N`! -/
+    so this particular full-fiber test cannot yield strict escape on those vectors. -/
 theorem full_q_fiber_equidistributed_dilution_tombstone
     (q : Nat) (hq : 2 ≤ q) (c : Int) (v : Nat → Int)
     (hv0 : v 0 = 0) (hv_nz : ∀ r ∈ List.range q, r ≠ 0 → v r = c) :
@@ -901,7 +898,7 @@ theorem full_q_fiber_equidistributed_dilution_tombstone
 /-! ### 6. Part IV: Zero-Axiom Concrete Witness -/
 
 /-- Zero-axiom (`decide`) witness certifying:
-    1. **Real-data polluted `N = 100000, q = 3` Dual-Error Binary-Collapse Escape**:
+    1. **Sample dual-error binary-collapse margin**:
        `A_obs = 11584, B_obs = -4262` (`S_obs = +7322 > 0`, global fails!), even with
        `E_err = 1,000,000` (`L²` noise up to `±1000`!), `4 * S_obs² + 12 * E_err = 226,446,736 <
        251,095,716 = (A_obs - B_obs)²`!
@@ -911,7 +908,7 @@ theorem full_q_fiber_equidistributed_dilution_tombstone
     3. **Exact `1 / (q - 1)²` Dilution Tombstone** at `q = 3, 5, 7, 11` (`c = 1`):
        `E_q = q - 1`, `S² = (q - 1)²`, `(q - 1)² * E_q = (q - 1) * S²`! -/
 theorem delsarte_binary_collapse_demo :
-    -- 1. Polluted N = 100000, q = 3: global S = +7322 > 0 FAILS, yet Dual-Error Binary Collapse SUCCEEDS!
+    -- 1. Example inputs to the inequality, independent of any choice of prime list.
     (let A : Int := 11584
      let B : Int := -4262
      let S := A + B

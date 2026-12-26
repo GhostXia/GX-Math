@@ -1,30 +1,13 @@
 /-!
-# Grand Master: Non-Ergodic 7-Regime Covering Master & Universal Siphon Exclusion Mother Theorem
+# Siphon exclusion and five sufficient conditions for a prime complement
 
-Zero-dependency pure Lean 4.36.0 module (no Mathlib, 0 sorry, standard axioms only).
+The rank argument gives the scale, chiral and knockout corollaries. The separate
+disjunctive theorem tests flux, window flux, a graph potential, residue mismatch
+or composite overflow on one context. The graph must be closed on the candidate
+list. The tests can overlap and no coverage of all even targets is assumed.
 
-Strictly obeys `GX-Genesis §6.6` (**NO Conjunction-Bundle Fake Fusion**):
-- **Morphology I (One-Rules-All Mother Theorem → Corollaries)**:
-  A single abstract `universal_siphon_exclusion_mother` theorem simultaneously yields
-  Card 24 (Scale Confinement), Card 25 (Chiral `P_R4` Confinement), Card 30 (Genetic
-  Knockout Collapse), and Card 31 (Legendre Isotope Edge-Filtering) as 1-step corollaries.
-- **Morphology II (True Disjunctive 7-Regime Covering Master on ONE Shared Target `N`)**:
-  `nonergodic_grand_covering_master` proves that on a SINGLE shared even integer `N`
-  (with shared `P_N`, rough cubic window `W ⊆ P_N`, and tiny band `B_tiny`),
-  **Goldbach holds (`∃ p ∈ P_N, IsPrime (N - p)`) if ANY ONE of 7 orthogonal regimes fires**:
-    1. High-Energy Flux Deficit (`Card 27`),
-    2. Tiny-Band Purely Linear Flux (`Card 28`, zero-λ, zero-quadratic),
-    3. Collatz–Wielandt Spectral Gap (`Card 30`, pure `Nat`, `ρ(M) < 1`),
-    4. Legendre-Isotope Zero-Division Tomography (`Card 31`),
-    5. Sum-Product Rough-Composite Overflow (`Card 29`),
-    6. Chiral Right-Handed Exclusion (`Card 25`),
-    7. Binary Lorentz-Cone Escape (`Card 14`).
-- **Exact Joint Uncovered Sliver (`grand_joint_uncovered_sliver`)**:
-  Contrapositively pins any hypothetical Goldbach counterexample into the simultaneous
-  intersection where ALL 7 orthogonal regimes fail.
-- **§6.7 0-Axiom Multi-Regime Firing Witness (`grand_master_multi_regime_witness`)**:
-  Certifies in 0 axioms that Regime 1 fires on `N = 100` (`9 < 14`), Regime 2 fires on
-  `N = 1000` (`5 < 17`), and Regime 4 fires on `N = 1000` (`p = 863` on `[7, 11, 13]`).
+The former mod-4 violation and the free binary score have been removed.
+See the two exclusion lemmas in MultiRegimeCoveringMaster.lean.
 -/
 
 namespace NonErgodicCoveringGrandMaster
@@ -371,7 +354,7 @@ theorem cor_genetic_knockout (S K : List Nat) (Step : Nat → Nat → Prop) (ran
   · exact ⟨q, hstep, Or.inl hqK⟩
   · exact ⟨q, hstep, Or.inr (hAcyclic p hpS hpNotK q hstep hqK)⟩
 
-/-! ## Section 3: Morphology II — True Disjunctive 7-Regime Covering Master on ONE Shared `N` -/
+/-! ## Section 3: Five sufficient conditions on a shared context -/
 
 def edgeInd (N p q : Nat) : Nat :=
   if (N - p) % q == 0 then 1 else 0
@@ -394,8 +377,6 @@ structure SharedTargetContext (N : Nat) where
   out_ngb : Nat → List Nat
   d_lo : Nat
   H_bound : Nat
-  A_bin : Int
-  B_bin : Int
   hP_ne : P_N ≠ []
   hP_in : ∀ p ∈ P_N, InPN N p
   hH_sub : ∀ p ∈ H_shell, p ∈ P_N
@@ -406,10 +387,8 @@ structure SharedTargetContext (N : Nat) where
   hSmall_complete : ∀ q : Nat, IsPrime q → q % 2 = 1 → q * q ≤ N → q ∈ C_small
   hTiny_complete : ∀ q : Nat, IsPrime q → d_lo < q → q * q ≤ H_bound → q ∈ B_tiny
   hRough_sub : ∀ p ∈ W_win, ¬ IsPrime (N - p) → (N - p) ∈ C_rough
-  hOut_closed_if_noGB : (∀ p ∈ P_N, ¬ IsPrime (N - p)) → ∀ p ∈ P_N, ∀ q ∈ out_ngb p, q ∈ P_N
-  hB_zero_if_noGB : (∀ p ∈ P_N, ¬ IsPrime (N - p)) → B_bin = 0
+  hOut_closed : ∀ p ∈ P_N, ∀ q ∈ out_ngb p, q ∈ P_N
 
-/-- The 7 orthogonal non-ergodic covering regimes on the shared context `ctx`. -/
 def Regime1_HighEnergyFlux {N : Nat} (ctx : SharedTargetContext N) : Prop :=
   totalFlux N ctx.H_shell ctx.C_small < ctx.H_shell.length
 
@@ -426,13 +405,6 @@ def Regime4_LegendreTomography {N : Nat} (ctx : SharedTargetContext N) : Prop :=
 
 def Regime5_RoughCompositeOverflow {N : Nat} (ctx : SharedTargetContext N) : Prop :=
   ctx.C_rough.length < ctx.W_win.length
-
-def Regime6_ChiralR4Violation {N : Nat} (ctx : SharedTargetContext N) : Prop :=
-  N % 4 = 0 ∧ ∃ p ∈ ctx.P_N, p % 4 = 1 ∧
-    ∀ q : Nat, IsPrime q → q ∣ (N - p) → q % 4 = 1
-
-def Regime7_BinaryLorentzEscape {N : Nat} (ctx : SharedTargetContext N) : Prop :=
-  0 ≤ ctx.A_bin ∧ 0 ≤ ctx.B_bin ∧ (ctx.A_bin - ctx.B_bin) ^ 2 < (ctx.A_bin + ctx.B_bin) ^ 2
 
 theorem map_sub_nodup (N : Nat) :
     ∀ (W : List Nat), W.Nodup → (∀ p ∈ W, p ≤ N) → (W.map (fun p => N - p)).Nodup := by
@@ -453,23 +425,18 @@ theorem map_sub_nodup (N : Nat) :
     have hxy : x = y := by omega
     exact hx_not (hxy ▸ hy_xs)
 
-/-- **GRAND DISJUNCTIVE COVERING MASTER THEOREM (`nonergodic_grand_covering_master`)**:
-    On a SINGLE shared even target `N` and context `ctx`:
-    if **ANY ONE** of the 7 orthogonal non-ergodic regimes fires (`R₁ ∨ R₂ ∨ R₃ ∨ R₄ ∨ R₅ ∨ R₆ ∨ R₇`),
-    then **Goldbach holds unconditionally**: `∃ p ∈ ctx.P_N, IsPrime (N - p)`. -/
+/-- Each listed condition suffices under the hypotheses of the shared context. -/
 theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
     (hCover : Regime1_HighEnergyFlux ctx ∨
               Regime2_TinyBandLinearFlux ctx ∨
               Regime3_SpectralGap ctx ∨
               Regime4_LegendreTomography ctx ∨
-              Regime5_RoughCompositeOverflow ctx ∨
-              Regime6_ChiralR4Violation ctx ∨
-              Regime7_BinaryLorentzEscape ctx) :
+              Regime5_RoughCompositeOverflow ctx) :
     ∃ p ∈ ctx.P_N, IsPrime (N - p) := by
   apply Classical.byContradiction
   intro hno
   have hNoGB : ∀ p ∈ ctx.P_N, ¬ IsPrime (N - p) := fun p hp hpr => hno ⟨p, hp, hpr⟩
-  rcases hCover with hR1 | hR2 | hR3 | hR4 | hR5 | hR6 | hR7
+  rcases hCover with hR1 | hR2 | hR3 | hR4 | hR5
   · -- Regime 1: High-Energy Flux Deficit
     have hlb : ctx.H_shell.length ≤ totalFlux N ctx.H_shell ctx.C_small := by
       unfold totalFlux inFlux
@@ -519,7 +486,7 @@ theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
     rcases exists_min_on_list ctx.P_N v ctx.hP_ne with ⟨pmin, hpmin, hmin_le⟩
     have hpin : (ctx.out_ngb pmin).length * v pmin ≤ sumN (ctx.out_ngb pmin) v :=
       sumN_ge_mul_min (ctx.out_ngb pmin) v (v pmin)
-        (fun q hq => hmin_le q (ctx.hOut_closed_if_noGB hNoGB pmin hpmin q hq))
+        (fun q hq => hmin_le q (ctx.hOut_closed pmin hpmin q hq))
     have hlt := hv pmin hpmin (hNoGB pmin hpmin)
     omega
   · -- Regime 4: Legendre-Isotope Zero-Division Tomography
@@ -543,41 +510,19 @@ theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
     rw [List.mem_map] at haA
     rcases haA with ⟨p, hpW, rfl⟩
     exact haNotC (ctx.hRough_sub p hpW (hNoGB p (ctx.hW_sub p hpW)))
-  · -- Regime 6: Chiral R4 Violation
-    rcases hR6 with ⟨hN4, p, hpP, hp1, hall1⟩
-    have hp_le := (ctx.hP_in p hpP).2.2.2
-    have hNp3 : (N - p) % 4 = 3 := by omega
-    rcases exists_prime_factor_mod4_eq3 (N - p) hNp3 with ⟨q, hq, hqdvd, hq3⟩
-    have hq1 := hall1 q hq hqdvd
-    omega
-  · -- Regime 7: Binary Lorentz-Cone Escape
-    have hB0 := ctx.hB_zero_if_noGB hNoGB
-    rcases hR7 with ⟨_, _, hsq⟩
-    rw [hB0] at hsq
-    simp at hsq
 
-/-- **Exact Joint Uncovered Sliver Characterization** (Contrapositive of the 7-Regime Master):
-    Any hypothetical Goldbach counterexample MUST simultaneously fail ALL 7 regimes. -/
+/-- Necessary conditions for the absence of a prime complement in this list. -/
 theorem grand_joint_uncovered_sliver (N : Nat) (ctx : SharedTargetContext N)
     (hCounter : ∀ p ∈ ctx.P_N, ¬ IsPrime (N - p)) :
     ¬ Regime1_HighEnergyFlux ctx ∧
     ¬ Regime2_TinyBandLinearFlux ctx ∧
     ¬ Regime3_SpectralGap ctx ∧
     ¬ Regime4_LegendreTomography ctx ∧
-    ¬ Regime5_RoughCompositeOverflow ctx ∧
-    ¬ Regime6_ChiralR4Violation ctx ∧
-    ¬ Regime7_BinaryLorentzEscape ctx := by
+    ¬ Regime5_RoughCompositeOverflow ctx := by
   have hno : ¬ ∃ p ∈ ctx.P_N, IsPrime (N - p) := fun ⟨p, hp, hpr⟩ => hCounter p hp hpr
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro h; exact hno (nonergodic_grand_covering_master N ctx (Or.inl h))
-  · intro h; exact hno (nonergodic_grand_covering_master N ctx (Or.inr (Or.inl h)))
-  · intro h; exact hno (nonergodic_grand_covering_master N ctx (Or.inr (Or.inr (Or.inl h))))
-  · intro h; exact hno (nonergodic_grand_covering_master N ctx (Or.inr (Or.inr (Or.inr (Or.inl h)))))
-  · intro h; exact hno (nonergodic_grand_covering_master N ctx (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
-  · intro h; exact hno (nonergodic_grand_covering_master N ctx (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))))
-  · intro h; exact hno (nonergodic_grand_covering_master N ctx (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))))
+  simpa only [not_or] using mt (nonergodic_grand_covering_master N ctx) hno
 
-/-! ## Section 4: §6.7 0-Axiom Multi-Regime Non-Vacuity Witness -/
+/-! ## Section 4: Examples -/
 
 def powMod (base exp m : Nat) : Nat :=
   match exp with
@@ -590,12 +535,7 @@ def isRough5 (m : Nat) : Bool :=
 def oddPrimesUpTo (M : Nat) : List Nat :=
   (List.range (M + 1)).filter (fun p => isPrimeBool p && (p % 2 == 1) && (3 ≤ p))
 
-/-- 0-axiom `decide` witness proving the Grand Master fires non-vacuously across FOUR
-    independent regimes simultaneously:
-    - Regime 1 fires at `N = 100`: `totalFlux = 9 < 14 = |H_100|`;
-    - Regime 2 fires at `N = 1000`: `totalFlux(W, [7, 11, 13]) = 5 < 17 = |W|`;
-    - Regime 4 fires at `N = 1000`: `p = 863` mismatches `1000` on ALL Euler isotopes `[7, 11, 13]`;
-    - Regime 5 (Bi-Rough Overflow) fires at `N = 1000`: `|C_bi-rough| = 6 < 17 = |W|` (`2.83×`!). -/
+/-- Numerical checks for R1 at 100 and R2, R4 and R5 at 1000 on separate lists. -/
 theorem grand_master_multi_regime_witness :
     let H100 := (oddPrimesUpTo 97).filter (fun p => 3 * p > 100)
     let W1000 := (List.range 201).map (fun i => 785 + i) |>.filter
@@ -603,14 +543,93 @@ theorem grand_master_multi_regime_witness :
     let Cbi1000 := (List.range 201).map (fun i => 15 + i) |>.filter
       (fun m => !isPrimeBool m && isRough5 m && isRough5 (1000 - m))
     let B1000 := [7, 11, 13]
-    (totalFlux 100 H100 [3, 5, 7] == 9 && totalFlux 100 H100 [3, 5, 7] < H100.length &&
+    (H100.length == 14 && W1000.length == 17 && W1000.contains 863 &&
+     totalFlux 100 H100 [3, 5, 7] == 9 && totalFlux 100 H100 [3, 5, 7] < H100.length &&
      totalFlux 1000 W1000 B1000 == 5 && totalFlux 1000 W1000 B1000 < W1000.length &&
      B1000.all (fun q => powMod 863 ((q - 1) / 2) q != powMod 1000 ((q - 1) / 2) q) &&
      isPrimeBool (1000 - 863) &&
      Cbi1000.length == 6 && Cbi1000.length < W1000.length) = true := by
   decide
 
+-- Check actual context fields as well as the individual numerical tests.
+private theorem prime_of_divisor_check (n : Nat) (hn : 2 ≤ n)
+    (h : ∀ d ∈ List.range (n + 1), d ∣ n → d = 1 ∨ d = n) : IsPrime n := by
+  refine ⟨hn, fun d hd => h d (List.mem_range.mpr ?_) hd⟩
+  exact Nat.lt_succ_of_le (Nat.le_of_dvd (by omega) hd)
+
+/-- The five conditions can overlap. The composite complement 14 - 5 = 9
+    has an edge to 3, whose complement is prime. -/
+theorem five_conditions_at_14 : ∃ ctx : SharedTargetContext 14,
+    Regime1_HighEnergyFlux ctx ∧ Regime2_TinyBandLinearFlux ctx ∧
+    Regime3_SpectralGap ctx ∧ Regime4_LegendreTomography ctx ∧
+    Regime5_RoughCompositeOverflow ctx := by
+  have h3 := prime_of_divisor_check 3 (by decide) (by decide)
+  have h5 := prime_of_divisor_check 5 (by decide) (by decide)
+  have h7 := prime_of_divisor_check 7 (by decide) (by decide)
+  have h11 := prime_of_divisor_check 11 (by decide) (by decide)
+  have small (q : Nat) (hq : q * q ≤ 14) : q < 4 := by
+    apply Nat.lt_of_not_ge
+    intro h
+    have := Nat.mul_le_mul h h
+    omega
+  let ctx : SharedTargetContext 14 := {
+    hNeven := rfl, P_N := [3, 5, 7], H_shell := [7], W_win := [7]
+    C_small := [3], B_tiny := [3], C_rough := []
+    out_ngb := fun p => if p = 5 then [3] else []
+    d_lo := 2, H_bound := 9
+    hP_ne := by decide
+    hP_in := by
+      intro p hp
+      simp at hp
+      rcases hp with rfl | rfl | rfl
+      · exact ⟨h3, by decide⟩
+      · exact ⟨h5, by decide⟩
+      · exact ⟨h7, by decide⟩
+    hH_sub := by decide
+    hW_sub := by decide
+    hW_nodup := by decide
+    hW_range := by decide
+    hW_rough := by
+      intro p hp q hq hd
+      simp at hp
+      subst p
+      have := h7.2 q hd
+      have := hq.1
+      omega
+    hSmall_complete := by
+      intro q hq hodd hsq
+      have := small q hsq
+      have := hq.1
+      simp
+      omega
+    hTiny_complete := by
+      intro q _ hlo hsq
+      have := small q (by omega)
+      simp
+      omega
+    hRough_sub := by
+      intro p hp hcomp
+      simp at hp
+      subst p
+      exact (hcomp h7).elim
+    hOut_closed := by decide }
+  refine ⟨ctx, ?_, ?_, ⟨id, ?_⟩, ⟨7, ?_, ?_⟩, ?_⟩
+  · exact (by decide : totalFlux 14 [7] [3] < [7].length)
+  · exact (by decide : totalFlux 14 [7] [3] < [7].length)
+  · intro p hp hc
+    change p ∈ [3, 5, 7] at hp
+    simp at hp
+    rcases hp with rfl | rfl | rfl
+    · exact (hc h11).elim
+    · exact (by decide : sumN [3] id < [3].length * id 5)
+    · exact (hc h7).elim
+  · exact List.mem_cons_self
+  · exact (by decide : ∀ q ∈ [3], 7 ^ ((q - 1) / 2) % q ≠ 14 ^ ((q - 1) / 2) % q)
+  · exact (by decide : ([] : List Nat).length < [7].length)
+
 /-! ## Section 5: §6.7 Axiom Audit -/
+
+#print axioms five_conditions_at_14
 
 #print axioms universal_siphon_exclusion_mother
 #print axioms nonergodic_grand_covering_master

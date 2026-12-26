@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · **[True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean)** · [Suite Bundle V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · **[Card 11 (Round 5 Poly Collapse & Barrier)](BandPolynomialAndParityBarrier.lean)** · [Dyadic-Order Reduction](DyadicOrderReduction.lean)
+English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · **[True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean)** · [Suite Bundle V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · **[Card 11 (Round 5 Poly Collapse & Barrier)](BandPolynomialAndParityBarrier.lean)** · [Dyadic-Order Reduction](DyadicOrderReduction.lean) · [Cards 12–34](#cards-1234)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -153,22 +153,51 @@ Distilled directly from Mode-E1 Round 5 collisions against the Parity Barrier:
 3. **Reflection-Symmetry Parity-Blindness Tombstone (`reflection_symmetric_fiber_eq_diff_energy`, `conic_reflection_symmetric_parity_blind`)**: any reflection-symmetric even-$\Omega$ adversary achieves $B_{\text{cone}}(w_{\text{even}}) = E_{\text{cone}}(w_{\text{even}}) \ge 0$, sealing the Gap $\Delta_3$ blind-spot;
 4. **Card 8 × Card 11 Parity-Weight Coupling, Chen-to-Goldbach Split & Zero-Roughness `primeBandMult` (`bandMult`, `primeBandMult`, `zero_roughness_prime_detector`, `goldbach_of_any_nontrivial_parity_saving`, `dual_error_zero_roughness_goldbach_of_parity_gap`)**: eliminates $p^3$ counterexamples via `bandMult`, then upgrades to primes-only `primeBandMult` to remove composite-divisor pollution (Gap $\Delta_6$; swings `d_lo = 1` from `-7,446` to `+2,224` and drops asymptotic roughness exponent to $\alpha > \frac{1}{2e^2} \approx 0.0677$), **completely eliminating `IsRough`** so ANY non-trivial one-sided saving $T_{\text{parity}} < T_{\text{sieve}}$ (surviving arbitrary zero-mean noise `g` + $L^2$ error `l`) unconditionally forces a Goldbach prime pair, paired with zero-axiom witness `round5_band_poly_and_barrier_demo`.
 
+## Cards 12–34
+
+The directory has 40 standalone Lean modules, including the two synthesis modules below. The earlier V4 bundle covers the first ten cards.
+
+| Card | Module | Scope |
+|---|---|---|
+| 12 | [NonErgodicParityDynamics](NonErgodicParityDynamics.lean) | Positive cone and a doubling obstruction |
+| 13 | [RamanujanLorentzEscape](RamanujanLorentzEscape.lean) | Ramanujan energies and a bilinear cone criterion |
+| 14 | [DelsarteBinaryCollapseEscape](DelsarteBinaryCollapseEscape.lean) | Binary grouping, weighted cones and dilution under equidistribution |
+| 12–14 | [NonErgodicMasterClosure](NonErgodicMasterClosure.lean) | Conditional prime-pair criterion with two error terms |
+| 15 | [AsymmetricNonErgodicWindow](AsymmetricNonErgodicWindow.lean) | Asymmetric windows and band counts |
+| 16 | [ShortProductTruncatedWindow](ShortProductTruncatedWindow.lean) | Truncation by divisor products |
+| 17 | [ReflectionDescentDynamics](ReflectionDescentDynamics.lean) | Reflection descent and cycles |
+| 18 | [FunctionFieldStickelbergerParity](FunctionFieldStickelbergerParity.lean) | Quadratic discriminants over odd prime fields and a residue lemma over the integers |
+| 19 | [GlobalValuationTowerObstruction](GlobalValuationTowerObstruction.lean) | Valuation bounds for products of complements |
+| 20 | [MultiOrbitSiphonDynamics](MultiOrbitSiphonDynamics.lean) | Closed sets of prime-factor transitions |
+| 21 | [IrreversibleCollapseCore](IrreversibleCollapseCore.lean) | Removal of vertices of indegree zero |
+| 22 | [LargePrimeFluxConservation](LargePrimeFluxConservation.lean) | Counting edges to large primes |
+| 23 | [CoreColliderRigidity](CoreColliderRigidity.lean) | Constraints on the remaining vertices |
+| 24 | [SiphonConfinementAndFreeQuarks](SiphonConfinementAndFreeQuarks.lean) | Every nonempty closed set under the hypotheses meets the small-prime range |
+| 25 | [ChiralSiphonProjection](ChiralSiphonProjection.lean) | Forced outgoing edges between residue classes |
+| 26 | [CoprimeSiphonDiophantineRigidity](CoprimeSiphonDiophantineRigidity.lean) | Diophantine constraints on coprime closed sets |
+| 27 | [MultiRegimeCoveringMaster](MultiRegimeCoveringMaster.lean) | Two sufficient conditions and their contrapositive |
+| 28 | [TinyBandLinearFluxDetector](TinyBandLinearFluxDetector.lean) | Linear flux on a short band |
+| 29 | [MultiplicativeEnergyC4Obstruction](MultiplicativeEnergyC4Obstruction.lean) | Multiplicative energy, four-cycles and a counting criterion |
+| 30 | [SpectralGapAndKnockoutCollapse](SpectralGapAndKnockoutCollapse.lean) | Graph potentials and rank descent |
+| 31 | [LegendreIsotopeTomography](LegendreIsotopeTomography.lean) | Modular power mismatches |
+| Synthesis | [NonErgodicCoveringGrandMaster](NonErgodicCoveringGrandMaster.lean) | Three rank corollaries and five sufficient conditions |
+| 32 | [ChiralPolarizationC4Amplification](ChiralPolarizationC4Amplification.lean) | Bipartite four-cycle counts under polarization |
+| 33 | [DifferentialRamificationABC](DifferentialRamificationABC.lean) | Wronskians, ramification transfer and conditional degree inequalities |
+| 34 | [BipartiteIncidenceAndModDParity](BipartiteIncidenceAndModDParity.lean) | $K_{2,t+1}$-free Reiman bipartite bound and mod-$d$ completely additive renormalization |
+
+### What the hypotheses establish
+
+- **Binary grouping.** `Delta11Input` requires the prime and range checks, two observation identities, vanishing fiber sums, an error budget and $4(A_{\rm obs}+B_{\rm obs})^2+12E_{\rm err}<(A_{\rm obs}-B_{\rm obs})^2$. `delta11_at_48` constructs the entire input with $P=[3,43]$, cutoff $6$, $q=3$ and observed pair $(3,-2)$, giving $16<25$. The separate amplification lemma assumes $A>0$. At $N=12$, $P=[3]$ and cutoff $q=3$, divisibility holds but $A=0$.
+- **Closed sets.** At $N=2200$, $\{3,13,1471\}$ is closed and contains a large vertex. Card 24 guarantees intersection with the small primes. Forced edges in Card 25 allow reverse edges, as $3\leftrightarrow5$ at $N=128$ shows.
+- **Card 27.** Given the list and coverage hypotheses, either a flux deficit or a window score below twice the window size suffices. Each composite complement must score at least two. A mod-four violation is impossible. With $B\ne0$, the old premise that failure forces $B=0$ is classically equivalent to success.
+- **Five conditions.** Under `SharedTargetContext N`, the disjunction tests global flux, narrow-band flux, a potential with strictly smaller outgoing average at each composite complement, modular power mismatch, or composite count overflow. The lists must meet the stated coverage, range and closure requirements. `five_conditions_at_14` realizes all five together with $P_N=[3,5,7]$ and $H=W=[7]$. The checks at $100$ and $1000$ are numerical. Neither independence nor coverage of all even integers has been proved.
+- **Card 33.** The abstract Wronskian identity and transfer product law are proved, with $A,B\ne0$ required for cancellation in the latter. Degree conservation requires additional degree equations. The Mason–Stothers lemmas finish inequalities on six natural numbers. Deriving the radical degree, divisibility, nonvanishing and degree bounds from polynomials remains open here. `differential_abc_and_p931_demo` and `function_field_stickelberger_demo` use standard axioms.
+- **Card 34.** Under `C.Nodup` and pair codegree at most $t$ in $B$, `reiman_k2t_bipartite_bound` proves $R^2 \le |B|(R + t|C|(|C|-1))$ (using standard axioms), giving `reiman_c4_free_bound` at $t=1$. For `IsCompletelyAdditive d f`, the mod-$d$ power annihilation and shift renormalization lemmas use `[propext, Quot.sound]`. `reiman_and_modd_parity_demo` checks Fano-plane equality $21^2 = 7(21+42)$ and a mod-$3$ shift witness with zero axioms.
+
 ## Quick Verification
 
-```bash
-lean unified/ArithmeticFiberEnergyTheorem.lean
-lean unified/BandPolynomialAndParityBarrier.lean
-lean unified/UnifiedObservabilityDynamics.lean
-lean unified/RobustObservability.lean
-lean unified/RamanujanAdditiveEnergy.lean
-lean unified/RamanujanTreeCRT.lean
-lean unified/RamanujanTensorFactorization.lean
-lean unified/ConvolutionAutocorrelation.lean
-lean unified/DualValuationDynamics.lean
-lean unified/ParityBarrierSpiral.lean
-lean unified/RoughBandSeparation.lean
-lean unified/ReflectedRamanujanEnergy.lean
-lean unified/ReflectedEnergyDecomposition.lean
-lean unified/GrandUnificationMaster.lean
-lean unified/DyadicOrderReduction.lean
+Run from the repository root with Lean 4.36.0.
+
+```sh
+for file in unified/*.lean; do lean "$file" || exit 1; done
 ```

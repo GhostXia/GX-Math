@@ -1,40 +1,21 @@
 /-!
-# Card 33: Abstract Differential Domain, Ramification Transfer & Mason–Stothers ABC Pillar
+# Card 33: Wronskian identities, ramification transfer and conditional degree bounds
 
-Zero-dependency pure Lean 4.36.0 module (no Mathlib, 0 sorry, standard axioms only).
+In a commutative ring with no zero divisors and a derivation, the Wronskian is
+unchanged on replacing y by x + y. With A and B nonzero the two transfer
+equations imply R*T = D(f)*D(g).
 
-Forged via `GX-Genesis §6.4` Stress-Testing Flywheel after testing our 38-card `Nat`-only
-library against `L-erdos-p931` (`rad(∏(f+i)) = rad(∏(g+j))` over `ℂ[X]`), which diagnosed
-**Missing Pillar B**: an abstract commutative integral domain equipped with a **Derivation `D`**
-satisfying the Leibniz rule `D (x * y) = x * D y + y * D x`.
-
-1. **Abstract Differential Domain (`DiffDomain R`)**:
-   Proves `D_zero`, `D_one`, `D_neg`, `D_sub`, and the **Wronskian** `W(x, y) = x * D y - y * D x`.
-
-2. **Wronskian Invariance & Mason–Stothers Polynomial ABC Core**:
-   - `wronskian_add_eq`: For `x + y = z`, `W(x, y) = W(x, z) = W(z, y)` (100% constructive!).
-   - `mason_stothers_abc_bound`: If `E` (excess multiplicity divisor) satisfies `deg E ≤ deg W(x, y)`
-     with `deg W(x, y) + 1 ≤ deg x + deg y` and `deg E + radDeg = deg x + deg y + deg z`, then
-     unconditionally **`deg z < radDeg`** (and symmetrically `max(deg x, deg y, deg z) < radDeg`)!
-   - Simultaneously unifies why `erdos-364` (consecutive powerful), `erdos-931` (equal-radical
-     consecutive products), and Card 18 (`𝔽_q[t]` parity) collapse in domains with a derivation `D`
-     while remaining open in `ℤ` (no derivation `D`).
-
-3. **`L-erdos-p931` Ramification Transfer Law (`ramification_transfer_product_law`)**:
-   In ANY `DiffDomain R`, if `A ≠ 0`, `B ≠ 0`, `D(g) * A = B * R`, and `D(f) * B = A * T`,
-   then unconditionally **`R * T = D(f) * D(g)`** (100% constructive!), together with exact
-   degree conservation `deg R + deg T = (d₁ - 1) + (d₂ - 1)` (`ramification_degree_conservation`).
-
-4. **§6.7 0-Axiom Concrete Polynomial Witness (`differential_abc_and_p931_demo`)**:
-   Executable `List Int` polynomials with `polyDeriv` and `polyWronskian` certifying
-   the Leibniz rule, `W(X, Y) = W(X, X + Y) ≠ 0`, and `p931` degree conservation at `(4, 4, 4, 5)`.
+The degree lemmas operate on natural numbers. The identities for excess
+multiplicity, divisibility by the excess factor, nonvanishing and the upper
+bounds on Wronskian degrees would need separate polynomial proofs to obtain
+Mason–Stothers. The final example checks polynomial and integer arithmetic.
 -/
 
 namespace DifferentialRamificationABC
 
 /-! ## Section 1: Abstract Commutative Integral Domain with Derivation `D` -/
 
-/-- A commutative integral domain equipped with a derivation `D` (Leibniz rule). -/
+/-- A commutative ring without zero divisors equipped with a derivation `D` (Leibniz rule). -/
 structure DiffDomain (R : Type) where
   zero : R
   one : R
@@ -142,7 +123,7 @@ theorem D_one : dom.D dom.one = dom.zero := by
     rw [← hmul, dom.add_zero]
   exact dom.add_left_cancel h
 
-/-! ## Section 2: Wronskian Invariance & Mason–Stothers Polynomial ABC Theorem -/
+/-! ## Section 2: Wronskian invariance and the final degree inequalities -/
 
 /-- **Wronskian Addition Invariance (`wronskian_add_right`, 100% Constructive)**:
     If `x + y = z`, then `W(x, z) = W(x, y)`. -/
@@ -169,13 +150,13 @@ theorem wronskian_antisymm (x y : R) :
   unfold wronskian sub
   rw [dom.neg_add_distrib, dom.neg_neg, dom.add_comm]
 
-/-- **Mason–Stothers Polynomial ABC Bound (Pure `Nat`, 100% Constructive)**:
+/-- **Conditional degree inequality (pure `Nat`)**:
     Given `degX, degY, degZ, radDeg, degE, degW : Nat` representing the degrees of
     `x, y, z, rad(xyz), E, W(x, y)` where:
     - `degE + radDeg = degX + degY + degZ` (excess multiplicity definition),
     - `degE ≤ degW` (`E ∣ W(x, y)` and `W(x, y) ≠ 0`),
     - `degW + 1 ≤ degX + degY` (degree of `x * D y - y * D x`),
-    then unconditionally **`degZ < radDeg`**! -/
+    then `degZ < radDeg`. -/
 theorem mason_stothers_abc_bound (degX degY degZ radDeg degE degW : Nat)
     (hexcess : degE + radDeg = degX + degY + degZ)
     (hdvd : degE ≤ degW)
@@ -183,7 +164,7 @@ theorem mason_stothers_abc_bound (degX degY degZ radDeg degE degW : Nat)
     degZ < radDeg := by
   omega
 
-/-- **Full Symmetric Mason–Stothers ABC Bound**:
+/-- **Symmetric degree inequality**:
     When `W(x, y) = W(x, z) = -W(y, z) ≠ 0` gives all three degree bounds,
     **`max(degX, max(degY, degZ)) < radDeg`**! -/
 theorem mason_stothers_abc_symmetric (degX degY degZ radDeg degE degW : Nat)
@@ -200,7 +181,7 @@ theorem mason_stothers_abc_symmetric (degX degY degZ radDeg degE degW : Nat)
 /-- **Universal Ramification Transfer Law (`ramification_transfer_product_law`, 100% Constructive)**:
     In ANY `DiffDomain R`, if `A ≠ 0`, `B ≠ 0`, and the ramification transfer equations
       `D(g) * A = B * R`  and  `D(f) * B = A * T`
-    hold, then unconditionally:
+    hold, then
       `R * T = D(f) * D(g)`. -/
 theorem ramification_transfer_product_law (A B f g R_pol T_pol : R)
     (hA : A ≠ dom.zero) (hB : B ≠ dom.zero)
@@ -248,7 +229,7 @@ theorem ramification_degree_conservation (a b d1 d2 degR degT : Nat)
 
 end DiffDomain
 
-/-! ## Section 4: Concrete Executable `Int` Polynomials & §6.7 0-Axiom Witness -/
+/-! ## Section 4: Concrete Executable `Int` Polynomials (standard axioms) -/
 
 def polyAdd : List Int → List Int → List Int
   | [], q => q
@@ -279,7 +260,7 @@ def polyTrim (p : List Int) : List Int :=
 def polyWronskian (p q : List Int) : List Int :=
   polyTrim (polySub (polyMul p (polyDeriv q)) (polyMul q (polyDeriv p)))
 
-/-- 0-axiom `decide` witness certifying:
+/-- Kernel-checked examples using standard axioms:
     1. Concrete Leibniz rule on `p = 1 + t²` (`[1, 0, 1]`) and `q = -t + t³` (`[0, -1, 0, 1]`);
     2. Wronskian invariance `W(p, q) = W(p, p + q) ≠ []` (`[-1, 0, 4, 0, 1]`);
     3. `p931` `deg R = 0` degree conservation at `(a=4, b=4, d₁=4, d₂=5)`:
@@ -299,6 +280,7 @@ theorem differential_abc_and_p931_demo :
 /-! ## Section 5: §6.7 Axiom Audit -/
 
 #print axioms DiffDomain.wronskian_add_right
+#print axioms DiffDomain.mason_stothers_abc_bound
 #print axioms DiffDomain.mason_stothers_abc_symmetric
 #print axioms DiffDomain.ramification_transfer_product_law
 #print axioms DiffDomain.ramification_degree_conservation
