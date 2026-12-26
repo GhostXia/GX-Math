@@ -603,6 +603,10 @@
 2. **形态二 · 四通道破壁总定理（`horizon_escape_four_pathway_master`）**：
    在单细胞 $k=2$ 被视界锁死（$R_{\min} \le E_2$）的共享上下文 `SharedHorizonEscapeContext` 上，任一通道成立即无条件破壁；附四重严格分离见证 `horizon_precipitation_grand_demo`（含通道 3 严格击败通道 2、通道 4 在 $N=300{,}000$ 真实质谱上击穿经典 `2×` 筛）。
 
+## 研究笔记
+
+[固定偶数的符号蕴含环](ParityCycles.zh-CN.md) 给出翻号路径的长度下界和两个三步见证。运行 `python unified/check_parity_cycles.py` 可复核 $N=65536$ 的六行证书。它强制无平方因子的双负号，命中的是两个三素数乘积。
+
 ## 快速复核
 
 ```bash

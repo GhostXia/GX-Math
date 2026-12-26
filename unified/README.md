@@ -234,6 +234,10 @@ The directory has 60 standalone Lean modules, including the three synthesis modu
 - **Card 53.** Black-Box Sub-Band Weighted Parity-Tax Ledger & Heavy-Core Immunity (`SubBandParityTaxLedger`): distilled from the `N = 300,000` (`d_lo = N^0.10`) black-box semiprime mass-spectrometry audit (`70.4%` in light+middle bands `α ∈ [0.10, 0.35]`, `29.6%` in heavy symmetric core `α ∈ [0.35, 0.50]`). Proves `subband_elimination_quantitative_margin`, `subband_elimination_forces_prime_pos`, `critical_ctrl_tax_savings_iff`, and `classical_two_x_sieve_blocked_when_B_ge_A` constructively (`[propext, Quot.sound]`), plus `heavy_core_immunity_breakthrough` (leaving `B_heavy` 100% untouched at full `2×` tax still forces `0 < A` whenever controllable-band savings exceed `2B - M_lower`) and certified `N = 300,000` witness `subband_parity_tax_demo_N300000`.
 - **Card 54 (60th-Module Milestone / Synthesis Master III).** Goldbach Horizon & Precipitation Grand Master (`HorizonAndPrecipitationGrandMaster`): unifies Cards 46–53 under two Form-I Mother Theorems — `universal_energy_precipitation_mother` (`[propext, Quot.sound]`, deriving Card 46/47 trilinear escape, Card 49 parallel osmosis, Card 51 GUE repulsion, and Card 53 heavy-core immunity as direct corollaries) and `universal_horizon_invariance_mother` (0 axioms, paired with Card 48's `k = 2` Parseval blockade and Card 52's quartic–cubic impossibility) — plus the Form-II `horizon_escape_four_pathway_master` over `SharedHorizonEscapeContext` and strict separation witness `horizon_precipitation_grand_demo`.
 
+## Research notes
+
+[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese) derives a length bound and gives two three-step paths. Run `python unified/check_parity_cycles.py` to verify the six rows at $N=65536$. They force two negative Möbius values, realized by two products of three distinct primes.
+
 ## Quick Verification
 
 Run from the repository root with Lean 4.36.0.
