@@ -103,6 +103,7 @@ flowchart TD
 | **跨学科（量子 CSS 码）** | 将卡 38 四子群与卡 25/32 手征投影统一升维为 $\mathbb{F}_2^r$ 校验子分离超平面与 CSS 稳定子码 | $(\mathbb{Z}/24\mathbb{Z})^\times\simeq\mathbb{F}_2^3$ 64 对同构核验；Steane `[[7,1,3]]` 码（$H=[85,51,15]$）全 1/2 权重检错与逻辑算符 $L=127$ 核验通过 | **卡 39** [QuantumCSSSyndromeHyperplane.lean](QuantumCSSSyndromeHyperplane.lean)（形态一母定理 `f2_syndrome_avoidance_hyperplane_mother` 一行推论化卡 38） |
 | **跨学科（统计物理渗流）** | 承接卡 37 冰晶→液态相变，建立二部 2-Core 剥离精确阈值与 Molloy–Reed 临界度序列泛函 | 路径 $Q_{\text{MR}}=-2$（冰晶蒸发）、$C_6+3$ 叶 $\to C_6$（$Q_{\text{MR}}=0$ 临界）、$\theta$-图 $Q_{\text{MR}}=+6$（超临界）核验通过 | **卡 40** [PercolationTwoCoreAndMolloyReed.lean](PercolationTwoCoreAndMolloyReed.lean)（卡 37 逆定理 + `twoCoreIter=[]` 自动无环证书 + 0 公理 $Q_{\text{MR}}=0$） |
 | **跨学科（凝聚态准晶）** | 1D Penrose/Fibonacci 切割投影 Sturmian 1-平衡与有限 Rayleigh–Beatty 零重叠零空隙互补密铺 | $(F_6,F_7,F_8)=(8,13,21)$ 上 `{1..19}` 精确不交密铺、全窗 1-平衡及二间隙 `{2,3}`/`{1,2}` 0 公理核验通过 | **卡 41** [QuasicrystalSturmianAndBeattyTiling.lean](QuasicrystalSturmianAndBeattyTiling.lean)（Sturmian 1-偏差、Beatty 精确互补划分与 Fibonacci 准晶密铺） |
+| **第 37 轮（卡 37–41 回撞奇偶墙）** | 用三母定理+七项充分条件（2-Core 渗流、CSS 校验子、准晶 Beatty 切片）回撞奇偶墙并扫测 $(\gamma,\alpha)$ 相图 | 24/24 点区域 7 全胜，但锁死 **缺口 $\Delta_{21}$**：$N=3\times 10^4\to 10^6$ 时 `2C/E` 从 `41.9%→86.4%`、$\beta_1/E$ 从 `12.9%→54.5%`；薄壳 $H\le 4 d_{\text{lo}}^2$ 保持冰晶态（`2C=0`）却使左侧 $|W_{\text{win}}|>0$ 撞上线性筛 $s\le 2$ 壁垒；有限模 CSS 校验子下奇偶差为逻辑算符 `∈ ker(H_Z)`；Beatty 切片呈无偏采样（`0.743` vs `0.756`） | 诚实边界审计记录（揭示「冻结—筛水平」守恒律：压低 $H/d_{\text{lo}}^2$ 冻结图但锁死线性筛，拉宽 $H$ 放开筛但触发渗流融化） |
 
 ---
 
