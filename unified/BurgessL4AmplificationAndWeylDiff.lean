@@ -17,7 +17,7 @@ and Weyl–van der Corput shift-averaging), 100% standalone pure Lean 4.36.0 (ze
      `k1=k3 ∧ k2=k4`, `k1=k4 ∧ k2=k3`, bounded by `3 * p * |K|²`) plus non-degenerate Weil quadruples
      (bounded by `|K|⁴ * W_weil`), proving:
        `∑_{x < p} (∑_{k ∈ K} χ(x + k))⁴ ≤ 3 * p * |K|² + |K|⁴ * W_weil`!
-3. **Stage 3 — Zero-Axiom Kernel Verification (`burgess_L4_weyl_demo`)**:
+3. **Stage 3 — Kernel Verification (`burgess_L4_weyl_demo`)**:
    Verifies `L⁴` Hölder amplification, exact cyclic Weyl shift-averaging on `p = 11`, and the
    exact `L⁴` Legendre moment on `p = 11, K = [0, 1, 2, 3]` vs. the Burgess bound.
 -/
@@ -412,7 +412,7 @@ theorem burgess_L4_conditional_bound (p : Nat) (K : List Nat) (χ : Nat → Int)
   rw [hrhs_eq] at hle_sum
   exact hle_sum
 
-/-! ## Section 4: Stage 3 — Zero-Axiom Kernel Verification -/
+/-! ## Section 4: Stage 3 — Kernel Verification -/
 
 def powMod (base exp m : Nat) : Nat :=
   match exp with
@@ -424,7 +424,7 @@ def legendreSym (p a : Nat) : Int :=
   else if powMod a ((p - 1) / 2) p == 1 then 1
   else -1
 
-/-- **Zero-Axiom Kernel Witness (`burgess_L4_weyl_demo`)**:
+/-- **Kernel Witness (`burgess_L4_weyl_demo`)**:
     1. Exact `L⁴` Hölder amplification on `[1, -2, 3, -4]`;
     2. Exact Weyl shift-averaging Cauchy–Schwarz on `p = 11, H = [0, 1, 2]`;
     3. Exact `L⁴` Legendre moment on `p = 11, K = [0, 1, 2, 3]` (`moment4 = 240 ≤ 3*11*16 + 256*7`). -/

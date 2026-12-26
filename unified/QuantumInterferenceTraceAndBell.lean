@@ -180,7 +180,7 @@ theorem classical_nonneg_two_step_pos (V : List Nat) (P : Nat → Nat → Int) (
 def hadamard2 (i j : Nat) : Int :=
   if i == 1 && j == 1 then -1 else 1
 
-/-- **QUANTUM DESTRUCTIVE INTERFERENCE (`quantum_hadamard_destructive_interference`, 0 axioms)**:
+/-- **QUANTUM DESTRUCTIVE INTERFERENCE (`quantum_hadamard_destructive_interference`, `[propext, Quot.sound]`)**:
     Every entry of `hadamard2` is strictly nonzero (`±1`), yet signed amplitude
     interference achieves EXACT destructive cancellation `∑_{z < 2} H(0,z) H(z,1) = 0`
     alongside constructive amplification `∑_{z < 2} H(0,z) H(z,0) = 2`. -/
@@ -443,7 +443,7 @@ theorem chsh_lhv_mixture_bound (Λ : List Nat) (w a a' b b' : Nat → Int)
   rw [sumI_mul_left] at hhi
   exact ⟨hlo, hhi⟩
 
-/-- **QUANTUM TSIRELSON SQUARED SEPARATION (`tsirelson_beats_classical_chsh_sq`, 0 axioms)**:
+/-- **QUANTUM TSIRELSON SQUARED SEPARATION (`tsirelson_beats_classical_chsh_sq`, `[propext, Quot.sound]`)**:
     In cleared-square integer arithmetic, any classical LHV correlation satisfies
     `S_CHSH² ≤ 4 · W²`, whereas the quantum Bell-singlet Tsirelson value
     `S_quantum = 2√2 · W` satisfies `S_quantum² = 8 · W² > 4 · W²` for all `W > 0`. -/

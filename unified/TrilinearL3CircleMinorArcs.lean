@@ -21,9 +21,9 @@ the Parity Horizon while `k = 2` binary Goldbach stops at the `L²` Parseval hor
      1. Normalized `k = 3` **STRICTLY SURVIVES** (`0 < S * R_major - M * E_2`),
      2. While worst-case `k = 2` at the EXACT SAME Parseval energy `E_2` **CANNOT SURVIVE**
         (`R_major - E_2 ≤ 0`, realized explicitly by a sign-flipped minor-arc spectrum!).
-4. **Stage 4 — Zero-Axiom Kernel Verification (`trilinear_L3_circle_demo`)**:
+4. **Stage 4 — Kernel Verification (`trilinear_L3_circle_demo`)**:
    Verifies concrete trilinear minor-arc domination, `k = 3` survival vs. `k = 2` cancellation,
-   and asymmetric `2 * ∑ u v w ≤ M * ∑ (v² + w²)` with **0 axioms**.
+   and asymmetric `2 * ∑ u v w ≤ M * ∑ (v² + w²)` using standard axioms.
 -/
 
 namespace TrilinearL3CircleMinorArcs
@@ -163,9 +163,9 @@ theorem trilinear_beats_bilinear_horizon (S M E_2 R_major : Int)
         omega
     omega
 
-/-! ## Section 4: Stage 4 — Zero-Axiom Kernel Verification -/
+/-! ## Section 4: Stage 4 — Kernel Verification -/
 
-/-- **Zero-Axiom Kernel Witness (`trilinear_L3_circle_demo`)**:
+/-- **Kernel Witness (`trilinear_L3_circle_demo`)**:
     Verifies:
     1. Trilinear minor-arc domination on `F = [2, -3, 1, -2, 3]` (`M = 3`, `E_2 = 27`, `|∑ F³| = 1 ≤ 81`);
     2. Exact `k = 3` survival vs. `k = 2` cancellation (`S = 10, M = 3, E_2 = 25, R_major = 20`:

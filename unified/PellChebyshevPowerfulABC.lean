@@ -37,9 +37,9 @@
        first-order Pell recurrence `T_{k+1} = x T_k + d U_{k-1}`, `U_k = x U_{k-1} + T_k`.
      - `chebyshev_pell_identity` (0 axioms): `T_k² = d * U_{k-1}² + 1` for all `k`,
        making `(A_k, C_k) = (d * U_{k-1}², T_k²)` consecutive powerful elements `A_k + 1 = C_k`.
-     - `chebyshev_deriv_law` (0 axioms): proves the coupled positive differential
+     - `chebyshev_deriv_law` (`propext`): proves the coupled positive differential
        system `D(T_k) = k • (U_{k-1} * D(x))` and `d * D(U_{k-1}) + x * U_{k-1} * D(x) = k • (T_k * D(x))`.
-     - `chebyshev_powerful_wronskian` (0 axioms): chains `wronskian_add_right` with
+     - `chebyshev_powerful_wronskian` (`propext`): chains `wronskian_add_right` with
        `chebyshev_pell_identity` and `chebyshev_deriv_law` to prove exact collapse:
          `W(d * U_{k-1}², T_k²) = - (2 * k) • (T_k * U_{k-1} * D(x))`.
      - `chebyshev_abc_degree_tightness`: certifies that the Chebyshev degree profile
@@ -506,7 +506,7 @@ theorem nsmul_two_mul (k : Nat) (a : R) :
         dom.add_assoc (dom.add (dom.nsmul m a) a) a (dom.nsmul m a),
         dom.add_comm a (dom.nsmul m a)]
 
-/-- Card 33's Wronskian addition invariance `W(a, a + b) = W(a, b)` (0 axioms). -/
+/-- Card 33's Wronskian addition invariance `W(a, a + b) = W(a, b)`. -/
 theorem wronskian_add_right (a b c : R) (hsum : dom.add a b = c) :
     dom.wronskian a c = dom.wronskian a b := by
   subst hsum

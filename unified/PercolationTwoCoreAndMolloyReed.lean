@@ -25,7 +25,7 @@ Peeling) in 100% standalone pure Lean 4.36.0 (zero Mathlib):
    - Proves criticality (`Q_MR = 0` on 2-regular cycles), supercriticality (`3 ≤ Q_MR` on any
      2-core with a branching hub `deg ≥ 3`, forcing `|V_act| + 1 ≤ |E|` i.e. `β₁ ≥ 2`), and
      the automatic Form-II Goldbach 2-core evaporation criterion `twoCore_empty_forces_goldbach`.
-4. **Stage 4 — Zero-Axiom Kernel Verification (`percolation_twoCore_and_molloy_reed_demo`)**:
+4. **Stage 4 — Kernel Verification (`percolation_twoCore_and_molloy_reed_demo`)**:
    - Verifies complete 2-core evaporation on the `N = 110` star and a 6-vertex path (`Q_MR = -2 < 0`);
    - Verifies exact 2-core stabilization on `C₆ + 3 leaves → C₆` (`Q_MR = 0`, critical point);
    - Verifies supercritical theta-graph (`C₆ + chord`, `Q_MR = +6 > 0`, liquid multi-cycle phase).
@@ -625,9 +625,9 @@ theorem twoCore_empty_forces_goldbach (N k : Nat) (W_win B_tiny R_cof : List Nat
   rcases hmap p hpW hcomp with ⟨e, heE, heq⟩
   exact hpNot (List.mem_map.mpr ⟨e, heE, heq⟩)
 
-/-! ## Section 5: Stage 4 — Zero-Axiom Kernel Verification (Ice → Critical C₆ → Liquid Theta) -/
+/-! ## Section 5: Stage 4 — Kernel Verification (Ice → Critical C₆ → Liquid Theta) -/
 
-/-- **Zero-Axiom Kernel Witness (`percolation_twoCore_and_molloy_reed_demo`)**:
+/-- **Kernel Witness (`percolation_twoCore_and_molloy_reed_demo`)**:
     1. **Subcritical Frozen Ice (`N = 110` star & 6-vertex path)**: `twoCoreIter` evaporates to `[]`,
        and Molloy–Reed `Q_MR = -2 < 0` on the 6-vertex path;
     2. **Critical Percolation Point (`C₆ + 3 dangling leaves`)**: `twoCoreIter` strips all 3 leaves

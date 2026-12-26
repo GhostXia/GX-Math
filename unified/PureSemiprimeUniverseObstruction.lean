@@ -8,8 +8,8 @@
   100% standalone pure Lean 4.36.0 — ZERO Mathlib, ZERO external imports, ZERO sorry.
 
   Mathematical & Structural Overview:
-    Inverting Goldbach (`1 + 1`) by contradiction inside a `d_lo`-rough thin
-    cubic window `W` (`N - p < (d_lo + 1)³`) forces a **100% Pure-Semiprime
+    For a window of source primes (a separate hypothesis), failure of Goldbach in a rough
+    cubic window `W` (`2 ≤ N - p < (d_lo + 1)³`) forces a **100% Pure-Semiprime
     Universe** where every complement `N - p` is a semiprime `q₁ * q₂`:
       1. Section 1 (Pure-Semiprime Universe Structural Law):
          - `pure_semiprime_has_tiny_band_prime_factor`: every `d_lo`-rough
@@ -19,7 +19,7 @@
            on `W` (pure-semiprime universe), then the tiny-band flux must satisfy
            `|W| ≤ ∑_{q ∈ B_tiny} |{p ∈ W : q ∣ (N - p)}|`; contrapositively,
            `totalTinyFlux < |W| ⟹ ∃ p ∈ W, IsPrime (N - p)`.
-      2. Section 2 (Exact Quartic–Cubic Sieve Conservation Law, 0 axioms!):
+      2. Section 2 (Exact Quartic–Cubic Sieve Conservation Law, `[propext, Quot.sound]`):
          - `quartic_cubic_sieve_impossibility`: for ALL `d_lo ≥ 1`, it is
            IMPOSSIBLE to simultaneously satisfy:
              (i)   Pure-semiprime cubic shell: `H ≤ d_lo³`;
@@ -27,11 +27,11 @@
              (iii) Short-interval Bombieri–Vinogradov cap: `D² ≤ H`.
          - `linear_sieve_forces_cubic_overflow`: whenever `d_lo² < D` and
            `D² ≤ H`, necessarily `d_lo³ < H` (and for `d_lo ≥ 3`, `(d_lo + 1)³ ≤ H`
-           cannot be excluded by `d_lo⁴ < H`), forcing 3-prime products (`Ω = 3`)
-           to enter the window.
-      3. Section 3 (Beyond-BV Breakthrough Corridor, 0 axioms!):
-         - `beyond_bv_corridor_nonempty`: for EVERY `d_lo ≥ 2`, crossing the
-           Bombieri–Vinogradov barrier (`H < D²`) immediately opens a non-empty
+           follows from `d_lo⁴ < H`). This does not prove that any three-prime products
+           occur in the window.
+      3. Section 3 (Beyond-BV Breakthrough Corridor, `[propext, Quot.sound]`):
+         - `beyond_bv_corridor_nonempty`: for EVERY `d_lo ≥ 2`, there exist
+           parameters beyond the assumed cap (`H < D²`) in the
            corridor `d_lo² < D < H ≤ d_lo³` (e.g., `D = d_lo² + 1, H = d_lo³`).
       4. Section 4 (`pure_semiprime_universe_demo`):
          - Certified witness of `d_lo = 5` quartic–cubic impossibility, the
@@ -211,9 +211,9 @@ theorem pure_semiprime_flux_deficit_forces_goldbach
     hcap hB_complete hW_shell hall
   omega
 
-/-! ## Section 2: Exact Quartic–Cubic Sieve Conservation Law (0 Axioms!) -/
+/-! ## Section 2: Exact Quartic–Cubic Sieve Conservation Law -/
 
-/-- **QUARTIC–CUBIC SIEVE IMPOSSIBILITY (`quartic_cubic_sieve_impossibility`, 0 axioms)**:
+/-- **QUARTIC–CUBIC SIEVE IMPOSSIBILITY (`quartic_cubic_sieve_impossibility`, `[propext, Quot.sound]`)**:
     For ANY `d_lo ≥ 1`, `D`, and `H`, it is IMPOSSIBLE to simultaneously have:
       (1) Pure-semiprime cubic shell: `H ≤ d_lo³`;
       (2) Linear-sieve non-emptiness (`s > 2`): `d_lo² < D`;
@@ -246,8 +246,8 @@ theorem quartic_cubic_sieve_impossibility {d_lo D H : Nat}
   omega
 
 /-- Immediate corollary: satisfying the linear-sieve + BV conditions (`d_lo² < D`
-    and `D² ≤ H`) UNCONDITIONALLY forces `d_lo³ < H` (cubic overflow, letting
-    3-prime products enter the window!). -/
+    and `D² ≤ H`) UNCONDITIONALLY forces `d_lo³ < H` (cubic overflow, without guaranteeing that
+    3-prime products enter the window). -/
 theorem linear_sieve_forces_cubic_overflow {d_lo D H : Nat}
     (hd : 1 ≤ d_lo) (hsieve : d_lo * d_lo < D) (hbv : D * D ≤ H) :
     d_lo * (d_lo * d_lo) < H := by
@@ -255,12 +255,12 @@ theorem linear_sieve_forces_cubic_overflow {d_lo D H : Nat}
   | inl hlt => exact hlt
   | inr hle => exact False.elim (quartic_cubic_sieve_impossibility hd hsieve hbv hle)
 
-/-! ## Section 3: The Beyond-BV Breakthrough Corridor (0 Axioms!) -/
+/-! ## Section 3: The Beyond-BV Breakthrough Corridor -/
 
-/-- **BEYOND-BV CORRIDOR EXISTENCE (`beyond_bv_corridor_nonempty`, 0 axioms)**:
-    For EVERY `d_lo ≥ 2`, the moment distribution crosses the short-interval
-    Bombieri–Vinogradov barrier (`H < D²`), a non-empty pure-semiprime linear-sieve
-    corridor `d_lo² < D < H ≤ d_lo³` IMMEDIATELY opens! -/
+/-- **BEYOND-BV CORRIDOR EXISTENCE (`beyond_bv_corridor_nonempty`, `[propext, Quot.sound]`)**:
+    For EVERY `d_lo ≥ 2`, there is a pair of integer parameters beyond the
+    assumed cap (`H < D²`) satisfying the other constraints. No distribution
+    estimate is proved here. -/
 theorem beyond_bv_corridor_nonempty {d_lo : Nat} (hd : 2 ≤ d_lo) :
     ∃ D H : Nat,
       d_lo * d_lo < D ∧

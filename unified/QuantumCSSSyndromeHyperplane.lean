@@ -28,7 +28,7 @@ pure Lean 4.36.0 (zero Mathlib):
      a nonzero Z-syndrome whenever every nonzero codeword in `ker(H_Z)` has weight `≥ d`.
    - `css_logical_operator_evades_checks`: characterizes logical operators (the exact coding-theory
      dual of Parity-Barrier adversaries `e ∈ ker O`).
-4. **Stage 4 — Zero-Axiom Kernel Verification (`css_syndrome_hyperplane_demo`)**:
+4. **Stage 4 — Kernel Verification (`css_syndrome_hyperplane_demo`)**:
    - Verifies the exact group isomorphism `(ℤ/24ℤ)ˣ ≃ (𝔽₂³, ^^^)` on all 64 pairs;
    - Verifies the bijection between `{h < 8 | f2Dot h 7 = true} = [1, 2, 4, 7]` and Card 38's 4 subgroups;
    - Verifies the **Steane `[[7, 1, 3]]` Quantum CSS Code** (`H = [85, 51, 15]`): all 9 stabilizer
@@ -584,9 +584,9 @@ theorem css_logical_evades_checks (r : Nat) (H_Z : List Nat) (lZ : Nat)
     ⟨e, he_lt, he_lZ, he_HZ⟩
   exact ⟨e, he_lt, fun hz hhz => by rw [f2Dot_comm]; exact he_HZ hz hhz, he_lZ⟩
 
-/-! ## Section 4: Stage 4 — Zero-Axiom Kernel Verification (Mod-24 Iso & Steane `[[7,1,3]]` Code) -/
+/-! ## Section 4: Stage 4 — Kernel Verification (Mod-24 Iso & Steane `[[7,1,3]]` Code) -/
 
-/-- **Zero-Axiom Kernel Witness (`css_syndrome_hyperplane_demo`)**:
+/-- **Kernel Witness (`css_syndrome_hyperplane_demo`)**:
     1. Exact group isomorphism `(ℤ/24ℤ)ˣ ≃ (𝔽₂³, ^^^)` verified on all `8 × 8 = 64` pairs;
     2. Exact bijection between `{h < 8 | f2Dot h 7 = true} = [1, 2, 4, 7]` and Card 38's 4 subgroups;
     3. **Steane `[[7, 1, 3]]` Quantum CSS Code** (`H = [85, 51, 15]` = `[0b1010101, 0b0110011, 0b0001111]`):

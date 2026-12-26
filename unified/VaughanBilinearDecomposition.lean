@@ -21,10 +21,10 @@ convolution & bilinear Cauchy–Schwarz):
        `(∑_{m ∈ M} ∑_{k ∈ K} α m * β k * f (m * k))² ≤ (∑_{m ∈ M} (α m)²) * ∑_{k1, k2 ∈ K} β k1 * β k2 * ∑_{m ∈ M} f (m * k1) * f (m * k2)`.
    - `typeII_dispersion_split`: splits the smooth correlation sum into diagonal (`k1 = k2`) plus
      off-diagonal (`k1 ≠ k2`) dispersion!
-4. **Stage 4 — Zero-Axiom Kernel Verification (`vaughan_bilinear_demo`)**:
+4. **Stage 4 — Kernel Verification (`vaughan_bilinear_demo`)**:
    - Verifies Möbius inversion `mu * ζ = δ₁` on `1..30`, point-by-point Vaughan's Identity at
      `U = 2, V = 3` on `1..30` (with exact Type-II vanishing on `1..6` and activation on `12..30`),
-     and the Type-II bilinear Cauchy–Schwarz + dispersion split with **0 axioms**.
+     and the Type-II bilinear Cauchy–Schwarz + dispersion split using standard axioms.
 -/
 
 namespace VaughanBilinearDecomposition
@@ -799,7 +799,7 @@ theorem typeII_dispersion_split (M K : List Nat) (β f : Nat → Int) (hnodK : K
       omega
   exact houter K (fun _ h => h)
 
-/-! ## Section 5: Stage 4 — Zero-Axiom Kernel Verification -/
+/-! ## Section 5: Stage 4 — Kernel Verification -/
 
 /-- Exact Möbius function on `1..30` via trial-factorization (pure `Nat`/`Int`). -/
 def muSmall (n : Nat) : Int :=
@@ -809,7 +809,7 @@ def muSmall (n : Nat) : Int :=
   | 26 => 1 | 29 => -1 | 30 => -1
   | _ => 0
 
-/-- **Zero-Axiom Kernel Witness (`vaughan_bilinear_demo`)**:
+/-- **Kernel Witness (`vaughan_bilinear_demo`)**:
     1. Möbius inversion `dirConv muSmall zeta n = delta1 n` holds for ALL `1 ≤ n ≤ 30`;
     2. Vaughan's Identity holds point-by-point for ALL `1 ≤ n ≤ 30` at `U = 2, V = 3`, `L(n) = n`;
     3. Type-II bilinear term vanishes for ALL `1 ≤ n ≤ 6 = U * V`, and activates strictly at `n = 12`;

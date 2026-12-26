@@ -22,7 +22,7 @@ Route B Pillar 2 (connecting directly to Card 43's Type-II Bilinear Dispersion):
    - `typeII_quadChar_sqrt_saving` (plugging into Card 43's Type-II Cauchy–Schwarz!):
        `(∑_{m < p} α m * ∑_{k ∈ K} β k * χ(m + k))² ≤ p * (∑_{m < p} (α m)²) * (∑_{k ∈ K} (β k)²)`,
      achieving the full Pólya–Vinogradov / Large-Sieve **square-root cancellation** in pure `Int`!
-4. **Stage 4 — Zero-Axiom Kernel Verification (`char_sum_dispersion_demo`)**:
+4. **Stage 4 — Kernel Verification (`char_sum_dispersion_demo`)**:
    Verifies exact Legendre sums (`= 0`), all shifted correlations (`= -1`) at `p = 7, 11, 13`,
    exact Paley–Jacobsthal variance `5 * 6 = 30` at `p = 11`, and Type-II square-root saving.
 -/
@@ -885,7 +885,7 @@ theorem typeII_quadChar_sqrt_saving {p : Nat} (Q : QuadCharMod p)
       (p : Int) * sumI (List.range p) (fun m => α m * α m) * sumI K (fun k => β k * β k) := by ac_rfl
   omega
 
-/-! ## Section 5: Stage 4 — Zero-Axiom Kernel Verification -/
+/-! ## Section 5: Stage 4 — Kernel Verification -/
 
 def powMod (base exp m : Nat) : Nat :=
   match exp with
@@ -897,7 +897,7 @@ def legendreSym (p a : Nat) : Int :=
   else if powMod a ((p - 1) / 2) p == 1 then 1
   else -1
 
-/-- **Zero-Axiom Kernel Witness (`char_sum_dispersion_demo`)**:
+/-- **Kernel Witness (`char_sum_dispersion_demo`)**:
     1. Exact complete Legendre sum `= 0` at `p = 7, 11, 13`;
     2. Exact Paley–Jacobsthal shifted correlation `∑_{x < p} χ(x)χ(x+h) = -1` for ALL `1 ≤ h < p`
        at `p = 7, 11, 13`;

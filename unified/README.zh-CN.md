@@ -399,7 +399,7 @@
    零 `gcd` 零 Mathlib 证出素数整除积引理与强幂乘平方不变性，进而对任意强幂 $D$ 与基础 Pell 解 $x_0^2 = D y_0^2 + 1$（$x_0 \ge 2, y_0 \ge 1$），证出全部迭代 $(n_k, n_k+1) = (D y_k^2, x_k^2)$ 严格递增且均为连续强幂对（对应 `L-erdos-p365` 的 $\Omega(\log X)$ 下界族）。
 2. **阶段二 · `DiffDomain R` 上的 Chebyshev–Pell 恒等式与 Wronskian 坍缩（`chebyshev_pell_identity` **0 公理**；`chebyshev_deriv_law`、`chebyshev_powerful_wronskian` 仅 `[propext]`）**：
    在任意抽象微分整环 `DiffDomain R`（$x^2 = d + 1$）中以纯正半环一阶递推定义 $(T_k, U_{k-1})$，无减法证出 $T_k^2 = d U_{k-1}^2 + 1$ 与耦合微分律 $D(T_k) = k \cdot U_{k-1} D(x)$，并经卡 33 的 `wronskian_add_right` 证出连续强幂多项式对的精确 Wronskian 坍缩 $W(d U_{k-1}^2, T_k^2) = -(2k) \cdot T_k U_{k-1} D(x)$。
-3. **阶段三 · Mason–Stothers ABC 零松弛极值与 0 公理内核见证（`chebyshev_abc_degree_tightness`、`pell_chebyshev_powerful_abc_demo` 0 公理）**：
+3. **阶段三 · Mason–Stothers ABC 零松弛极值与 0 公理内核见证（`chebyshev_abc_degree_tightness` 使用三项标准公理，`pell_chebyshev_powerful_abc_demo` 0 公理）**：
    证出 Chebyshev 次数剖面 $(2k, 0, 2k, 2k+1)$ 在卡 33 界中精确取等 $\max\deg + 1 = \deg\mathrm{rad}$；0 公理 `decide` 核验 $(D=8, x_0=3, y_0=1)$ 前 4 项精确还原 `L-erdos-p365` 的 $(8,9),(288,289),(9800,9801),(332928,332929)$。
 
 ## 卡 37：氢键中空晶格、二部 Moore 体积膨胀与欧拉–Betti 线性空腔定理（[EulerBettiCavityAndMooreLattice.lean](EulerBettiCavityAndMooreLattice.lean)）
@@ -544,7 +544,7 @@
 2. **视界 II · Selberg 线性筛奇偶对合与 $\Delta_{21}$ 薄壳全半素数律（`selberg_parity_involution_horizon` `[propext, Quot.sound]`、`thin_shell_rough_all_semiprimes`）**：
    任意在筛模上奇偶平衡的线性筛对真实分布 `w_odd + w_even` 与 **100% 零素数的纯偶 $\Omega$ 对手 `2 * w_even`** 输出完全相同；在薄立方壳 $n < (d_{\text{lo}}+1)^3$ 中，100% 的 $d_{\text{lo}}$-粗糙合数均为精确半素数 $p \cdot q$（$\Omega = 2$），阐明缺口 $\Delta_{21}$ 的冻结壳本质为纯 $\Omega=1$ vs $\Omega=2$ 对决。
 3. **视界 III · $k=2$ Parseval 视界锁死 vs $k=3$ 三线性逃逸（`k2_parseval_horizon_adversary` `[propext, Quot.sound]`、`horizon_dichotomy_k2_blocked_k3_escapes`）**：
-   在同一劣弧谱 `(m, F)` 与任意强 $L^\infty$ 节省 $|F(a)| \le M$ 下，只要 $M E_2 < S R_{\text{major}} \le S E_2$，则 $k=2$ 恒存在单位相位对抗 $\sigma$ 使 $R_2 \le 0$，而 $k=3$ 严格保证 $0 < R_3$，附三视界实证见证 `parity_horizon_master_demo`。
+   在允许自由选取符号的模型中（未要求来自实际素数谱），对同一劣弧谱 `(m, F)` 与任意强 $L^\infty$ 节省 $|F(a)| \le M$ 下，只要 $M E_2 < S R_{\text{major}} \le S E_2$，则 $k=2$ 恒存在单位相位对抗 $\sigma$ 使 $R_2 \le 0$，而 $k=3$ 严格保证 $0 < R_3$，附三视界实证见证 `parity_horizon_master_demo`。
 
 ## 卡 49：多细胞并联透析与短区间例外集析出定理（桥接卡 47 × 卡 48）（[ParallelCellOsmosisExceptionalSet.lean](ParallelCellOsmosisExceptionalSet.lean)）
 
@@ -578,15 +578,15 @@
 
 将哥猜 $1+1$ 反向置于「100% 纯半素数宇宙」中进行反证解剖，将筛法与奇偶壁垒浓缩为一行最底层的不等式冲突：
 1. **纯半素数宇宙通量守恒与溢出哥猜判据（`pure_semiprime_has_tiny_band_prime_factor`、`pure_semiprime_universe_forces_flux_ge_window`、`pure_semiprime_flux_deficit_forces_goldbach`）**：
-   在 $d_{\text{lo}}$-粗糙薄立方窗 $W$ 内若无哥猜素数（纯半素数宇宙），则极窄带总通量必满足 $|W| \le \mathrm{totalTinyFlux}$；反之通量赤字即无条件证伪纯半素数宇宙。
+   在 $d_{\text{lo}}$-粗糙薄立方窗 $W$ 内若无哥猜素数（纯半素数宇宙），则极窄带总通量必满足 $|W| \le \mathrm{totalTinyFlux}$；反之，通量赤字保证某个补数为素数。要推出素数对，还需源端 $p$ 为素数。
 2. **四次—三次不可兼得律（`quartic_cubic_sieve_impossibility`、`linear_sieve_forces_cubic_overflow`，100% 构造性 `[propext, Quot.sound]`）**：
    对任意 $d_{\text{lo}} \ge 1$，纯半素数立方壳（$H \le d_{\text{lo}}^3$）、线性筛非空条件（$d_{\text{lo}}^2 < D$）与短区间 Bombieri–Vinogradov 上限（$D^2 \le H$）三者精确矛盾（$d_{\text{lo}}^4 < D^2 \le H \le d_{\text{lo}}^3$ 不可能成立）。
 3. **超 BV 突破走廊（`beyond_bv_corridor_nonempty`、`pure_semiprime_universe_demo`，`[propext, Quot.sound]`）**：
-   对任意 $d_{\text{lo}} \ge 2$，一旦分布突破 $H < D^2$，立即打开非空走廊 $d_{\text{lo}}^2 < D < H \le d_{\text{lo}}^3$（见证：$d_{\text{lo}}=5, D=26, H=125$ 及 $N=1000$ 通量赤字 `1 < 5`）。
+   对任意 $d_{\text{lo}} \ge 2$，存在满足 $H < D^2$ 的整数参数，使得 $d_{\text{lo}}^2 < D < H \le d_{\text{lo}}^3$。取 $d_{\text{lo}}=5, D=26, H=125$ 可直接验证。另有 $N=1000$ 的通量赤字 `1 < 5`。这里没有证明素数分布估计。
 
 ## 卡 53：黑盒分带加权奇偶税账本与重硬核免疫定理（[SubBandParityTaxLedger.lean](SubBandParityTaxLedger.lean)）
 
-基于 $N = 300{,}000$（$d_{\text{lo}} = N^{0.10}$）真实黑盒半素数质谱审计（轻+中馏分 $\alpha \in [0.10, 0.35]$ 占 **`70.4%`**，重对称硬核 $\alpha \in [0.35, 0.50]$ 占 **`29.6%`**），建立精确的分带定点消除账本理论：
+基于 $N = 300{,}000$（$d_{\text{lo}} = \lfloor N^{0.10}\rfloor$）的分带计数（轻+中馏分 $\alpha \in [0.10, 0.35]$ 占 **`70.4%`**，重对称硬核 $\alpha \in [0.35, 0.50]$ 占 **`29.6%`**），建立精确的分带定点消除账本理论：
 1. **分带加权奇偶税账本（`subband_elimination_quantitative_margin`、`subband_elimination_forces_prime_pos`，`[propext, Quot.sound]`）**：
    证出 $Q M_{\text{lower}} - \sum c_j B_j \le Q A$；只要加权奇偶税总和 $< Q M_{\text{lower}}$，即无条件析出 $0 < A$。
 2. **重硬核免疫定理（`heavy_core_immunity_breakthrough`、`critical_ctrl_tax_savings_iff`）**：
@@ -601,7 +601,7 @@
    - 正向析出母定理 `universal_energy_precipitation_mother`（`[propext, Quot.sound]`）：从单一缩放赤字账本 $Q M \le Q T + D,\; D < Q M \implies 0 < T$ 直接推导出 **推论 A1（卡 46/47 $k=3$ 穿透）**、**推论 A2（卡 49 多细胞并联透析）**、**推论 A3（卡 51 GUE 谱排斥压缩）** 与 **推论 A4（卡 53 重硬核免疫）**；
    - 反向视界母定理 `universal_horizon_invariance_mother`（**0 公理**），配合精确障碍 `barrierB2_k2_single_cell_blocked`（卡 48）与 `barrierB3_quartic_cubic_impossibility`（卡 52，`[propext, Quot.sound]`）。
 2. **形态二 · 四通道破壁总定理（`horizon_escape_four_pathway_master`）**：
-   在单细胞 $k=2$ 被视界锁死（$R_{\min} \le E_2$）的共享上下文 `SharedHorizonEscapeContext` 上，任一通道成立即无条件破壁；附四重严格分离见证 `horizon_precipitation_grand_demo`（含通道 3 严格击败通道 2、通道 4 在 $N=300{,}000$ 真实质谱上击穿经典 `2×` 筛）。
+   `SharedHorizonEscapeContext` 的四条通道分别给出三次式为正、块内某个 $R_2(N)$ 为正或 $A>0$。这些量未被定义成同一给定偶数的素数对计数。数值例见 `horizon_precipitation_grand_demo`（含通道 3 严格击败通道 2、通道 4 在 $N=300{,}000$ 真实质谱上击穿经典 `2×` 筛）。
 
 ## 研究笔记
 
@@ -610,6 +610,10 @@
 另有两项纸笔推论。固定系数素因子集合时，Yu 的赋值界排除了 $N=16^m$ 上关于 $m$ 的多项式长度。借助 Green–Tao 定理，可在无穷多个其他目标上构造两条最短三步路径，系数上限为 $\Theta(\sqrt N)$。这些结果均未推出素数对。
 
 ## 快速复核
+
+在仓库根目录运行 `python unified/check_unified.py`。脚本用 Lean 4.36.0 编译独立模块及跨模块证明，在临时目录加载全部产物，并逐个检查声明的传递公理依赖。环境变量 `LEAN` 可指定可执行文件。允许的依赖为 `propext`、`Classical.choice` 和 `Quot.sound`。Lean 生成的辅助声明也计入统计。该检查不验证外部解析估计和经验数据。
+
+反审时复算了卡 53。对 $2\le p<300000$ 的素数，取 $m=300000-p>1$，排除 2、3 的倍数。按重数计，$\Omega(m)=1,2,\ge3$ 分别有 7830、12054、6111 项。半素数按最小素因子是否至多 82 分为 8489 和 3565 项。账本的 19884 只含前两类，不能用全窗计数代替。系数 1.50 是算例输入，仍需独立证明相应估计。
 
 ```bash
 lean unified/ParityCycles.lean
