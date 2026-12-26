@@ -1,4 +1,4 @@
-# `unified/` 体系架构总览 · 卡 1–49
+# `unified/` 体系架构总览 · 卡 1–51
 
 [English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 55 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 57 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -111,12 +111,13 @@ flowchart TD
 | **路线 B（形态二端到端总定理）** | 将卡 43–46 焊接为不预设 `|F| ≤ M` 的端到端三线性圆法总定理（含双线性 $\sqrt{p}$ 与 Burgess $L^4$ 双链路） | 构造认证 `QuadCharMod 7` 实例并直接调用总定理在 $R_{\text{major}}=103 > 102$ 处证出 $0 < R_3$ | **卡 47** [RouteBTrilinearBilinearMaster.lean](RouteBTrilinearBilinearMaster.lean)（`routeB_end_to_end_trilinear_master` + `routeB_L4_burgess_trilinear_master`） |
 | **路线 A（奇偶视界障碍总定理）** | 以 0 公理核不可分辨母原理统一有限模/CSS、Selberg 筛/$\Delta_{21}$ 薄壳与 $k=2$ Parseval 视界（与卡 47 精确对偶） | Steane `L=127` 致盲 `[85,51,15]`、`{5,7}` vs `{9,15}` 致盲模 4 双线性探测器、`k=2` 锁死 (`-1 ≤ 0`) vs `k=3` 逃逸 (`+118 > 0`) | **卡 48** [ParityHorizonObstructionMaster.lean](ParityHorizonObstructionMaster.lean)（0 公理母定理 + 三视界精确障碍定理） |
 | **桥接（多细胞并联透析）** | 将细胞壁浓度差析出 / Montgomery–Vaughan 例外集均摊形式化为形态二端到端主链，桥接卡 47 与卡 48 | $R_{\min}=5\le 16=E_2$（单细胞 `-11 ≤ 0` 锁死）下，5 细胞并联（`64 < 3×25 = 75`）强制至多 2 例外、至少 3 细胞严格析出 | **卡 49** [ParallelCellOsmosisExceptionalSet.lean](ParallelCellOsmosisExceptionalSet.lean)（$L^4$ 浴池压制 + Chebyshev 例外集界 + 单细胞 vs 并联击穿） |
+| **量子双线（酉干涉/迹公式 & GUE 谱排斥）** | 并行形式化带符号酉干涉/离散迹公式/Bell-CHSH 边界，并用 `[50000,51998]` 实测 GUE 负协方差（$H=32$ 压缩 `8.65×`）升级卡 49 | $2\times 2$ Hadamard 精确相消 `0`、Laplacian 迹 `4=1+3` / `10=1²+3²`；$B=[50000..50006]$ 卡 49 失效 (`100 ≤ 122`) 而卡 51 凭 `offDiagCov = -118` 强制析出 | **卡 50** [QuantumInterferenceTraceAndBell.lean](QuantumInterferenceTraceAndBell.lean) + **卡 51** [QuantumChaosRepulsionBathCompression.lean](QuantumChaosRepulsionBathCompression.lean) |
 
 ---
 
-## 五、全套 55 个模块核验清单
+## 五、全套 57 个模块核验清单
 
-全部 55 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 57 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（三母定理：虹吸降秩 3 推论 + 二部图二阶矩 $\to$ 卡 32/34 + $\mathbb{F}_2^r$ 校验子超平面 $\to$ 卡 25/38 + 七项充分条件含卡 37/40 零见证 2-Core 蒸发区域 7）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
@@ -160,16 +161,18 @@ flowchart TD
 40. **[RouteBTrilinearBilinearMaster.lean](RouteBTrilinearBilinearMaster.lean)（卡 47 · 路线 B 形态二端到端总定理：Vaughan × 特征和 $\sqrt{p}$ 节省 × Burgess $L^4$ × 三线性 $L^3$）**
 41. **[ParityHorizonObstructionMaster.lean](ParityHorizonObstructionMaster.lean)（卡 48 · 路线 A 奇偶视界障碍总定理：0 公理核不可分辨母原理 × 有限模/CSS × Selberg 筛/$\Delta_{21}$ 薄壳 × $k=2$ vs $k=3$ 视界二分）**
 42. **[ParallelCellOsmosisExceptionalSet.lean](ParallelCellOsmosisExceptionalSet.lean)（卡 49 · 多细胞并联透析：劣弧 $L^4$ 浴池压制 × Chebyshev 例外集界 × 单细胞视界击穿定理）**
-43. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
-44. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
-45. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
-46. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
-47. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
-48. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
-49. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
-50. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
-51. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
-52. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
-53. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
-54. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
-55. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
+43. **[QuantumInterferenceTraceAndBell.lean](QuantumInterferenceTraceAndBell.lean)（卡 50 · 量子酉干涉、离散谱迹公式与 Bell/CHSH 经典隐变量边界）**
+44. **[QuantumChaosRepulsionBathCompression.lean](QuantumChaosRepulsionBathCompression.lean)（卡 51 · 量子混沌能级排斥、负协方差浴池压缩与卡 49 超越定理）**
+45. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+46. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+47. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+48. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+49. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+50. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+51. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+52. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+53. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+54. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+55. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+56. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+57. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
