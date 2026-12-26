@@ -1,4 +1,4 @@
-# `unified/` architecture · Cards 1–35
+# `unified/` architecture · Cards 1–36
 
 English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](README.md) · [True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean) · [Suite Bundle V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@ English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](
 
 ## 1. Design Principles & Genesis
 
-`GX-Math/unified/` contains 41 standalone Lean 4.36.0 modules without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
+`GX-Math/unified/` contains 42 standalone Lean 4.36.0 modules without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
 
 It was forged via the **`GX-Genesis`** Dual-Flywheel methodology:
 1. **Cross-Pillar Fusion** (`erdos-364` × `divisor-dynamics` × `parity-tools`): prime-power valuation truncation + bilinear $\tau = \zeta * \zeta$ jump.
@@ -76,9 +76,9 @@ flowchart TD
 
 ## 5. Later results and verification index
 
-The [extended guide](README.md#cards-1235) describes the hypotheses for cards 12–35. Card 14 has a complete input at $N=48$. Card 24 proves intersection with the small-prime range. Card 27 has two sufficient conditions. The later covering theorem has five, jointly realized at $N=14$, with universal coverage still open. Card 33 proves the degree calculation conditional on input degree relations. Card 34 proves the $K_{2,t+1}$-free Reiman bound and mod-$d$ completely additive power-shift identities. Card 35 chains antipodal mod-$q$ sum-avoidance energy amplification with Sidon difference uniqueness to force mod-$q$ pair-sum collisions on finite intervals.
+The [extended guide](README.md#cards-1236) describes the hypotheses for cards 12–36. Card 14 has a complete input at $N=48$. Card 24 proves intersection with the small-prime range. Card 27 has two sufficient conditions. `NonErgodicCoveringGrandMaster` now fuses bipartite second-moment duality (Cards 32 & 34) with six sufficient conditions (jointly realized at $N=14$, with `Regime6` strictly beating `Regime5` at $N=140$), while `NonErgodicMasterClosure` fuses Cards 34 & 35 into constructive antipodal/mod-$d$ Lorentz-cone escape; universal coverage remains open. Card 33 proves conditional degree inequalities, Card 34 proves the $K_{2,t+1}$-free Reiman bound and mod-$d$ additive renormalization, Card 35 chains antipodal sum-avoidance with Sidon difference uniqueness, and Card 36 bridges `erdos-364`/`L-erdos-p365` infinite consecutive powerful Pell orbits directly to Card 33's `DiffDomain` Chebyshev Wronskian collapse and zero-slack ABC tightness.
 
-### All 41 modules
+### All 42 modules
 
 Run `lean unified/<File>.lean` from the repository root. The [verification command](README.md#quick-verification) covers every file.
 
@@ -100,7 +100,7 @@ Run `lean unified/<File>.lean` from the repository root. The [verification comma
 16. [NonErgodicParityDynamics.lean](NonErgodicParityDynamics.lean) (Positive cone and a doubling obstruction)
 17. [RamanujanLorentzEscape.lean](RamanujanLorentzEscape.lean) (Ramanujan energies and a bilinear cone criterion)
 18. [DelsarteBinaryCollapseEscape.lean](DelsarteBinaryCollapseEscape.lean) (Binary grouping, weighted cones and dilution under equidistribution)
-19. [NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean) (Conditional prime-pair criterion with two error terms)
+19. [NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean) (Conditional prime-pair criterion + antipodal / mod-$d$ parity Lorentz escape)
 20. [AsymmetricNonErgodicWindow.lean](AsymmetricNonErgodicWindow.lean) (Asymmetric windows and band counts)
 21. [ShortProductTruncatedWindow.lean](ShortProductTruncatedWindow.lean) (Truncation by divisor products)
 22. [ReflectionDescentDynamics.lean](ReflectionDescentDynamics.lean) (Reflection descent and cycles)
@@ -118,8 +118,9 @@ Run `lean unified/<File>.lean` from the repository root. The [verification comma
 34. [MultiplicativeEnergyC4Obstruction.lean](MultiplicativeEnergyC4Obstruction.lean) (Multiplicative energy, four-cycles and a counting criterion)
 35. [SpectralGapAndKnockoutCollapse.lean](SpectralGapAndKnockoutCollapse.lean) (Graph potentials and rank descent)
 36. [LegendreIsotopeTomography.lean](LegendreIsotopeTomography.lean) (Modular power mismatches)
-37. [NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean) (Three rank corollaries and five sufficient conditions)
+37. [NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean) (Rank & bipartite second-moment mother theorems, plus six sufficient conditions)
 38. [ChiralPolarizationC4Amplification.lean](ChiralPolarizationC4Amplification.lean) (Bipartite four-cycle counts under polarization)
 39. [DifferentialRamificationABC.lean](DifferentialRamificationABC.lean) (Wronskians, ramification transfer and conditional degree inequalities)
 40. [BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean) ($K_{2,t+1}$-free Reiman bipartite bound and mod-$d$ completely additive renormalization)
 41. [SidonAntipodalEnergyObstruction.lean](SidonAntipodalEnergyObstruction.lean) (Antipodal sum-avoidance energy amplification, Sidon packing and forced mod-$q$ pair sums)
+42. [PellChebyshevPowerfulABC.lean](PellChebyshevPowerfulABC.lean) (Infinite consecutive powerful Pell orbits, Chebyshev differential Wronskian collapse and ABC tightness)

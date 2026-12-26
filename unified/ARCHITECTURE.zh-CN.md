@@ -1,4 +1,4 @@
-# `unified/` 体系架构总览 · 卡 1–35
+# `unified/` 体系架构总览 · 卡 1–36
 
 [English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 41 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 42 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -91,20 +91,21 @@ flowchart TD
 | **第 27 轮（和积 $C_4$）** | 引入加性组合和积现象，在粗糙立方窗上对撞非对角乘性能量 $E_\times^{\text{off}}(A)$ 与和积比 $E_+/E_\times^{\text{off}}$ | 素数集 $E_\times^{\text{off}}\equiv 0$；对抗半素数因二分图 $C_4$ 爆发 `38×–300×`（和积比拉开 `127×–814×`）；$N=30{,}000$ 上 $\lvert A\rvert =182 > 131$ 直接触发粗糙合数溢出鸽巢 | **卡 29** [MultiplicativeEnergyC4Obstruction.lean](MultiplicativeEnergyC4Obstruction.lean)（全构造素数零碰撞 + `[propext]` 二分图 $C_4$ 碰撞 + 粗糙合数溢出） |
 | **第 29 轮（谱间隙&敲除）** | 拆黑盒手段 1（敲钟测频：Perron–Frobenius 谱半径）与手段 4（基因敲除：最小反馈顶点集） | $N=128$ 封闭虹吸 $\rho(M)=1.0000$ 精确钉死，真实核心谱间隙 `0.046–0.500 > 0`；仅敲除 `8 / 9 / 26` 个枢纽素数（占 $P_N$ `0.27%`）即让 1.3% 残核 100% 蒸发归零；无实数纯 `Nat` 证出 Collatz–Wielandt 谱间隙判据与基因敲除统一禁闭律 | **卡 30** [SpectralGapAndKnockoutCollapse.lean](SpectralGapAndKnockoutCollapse.lean)（全构造谱钉死 + Collatz–Wielandt 谱间隙哥猜判据 + 基因敲除统一禁闭） |
 | **第 30 轮（同位素&断层）** | 拆黑盒手段 2（断层扫描）、手段 3（侧信道四重对照）、手段 5（Legendre 同位素示踪） | 汉明重量/$v_2$/连分数 0 泄漏，Fermat 基-2 达 `100% vs 0.00%–0.57%`；Legendre 选择定则在 $C_{\text{small}}^2$ 禁绝 `49.8%–57.6%` 边（完全平方 $N=M^2$ 强制 100% 二次剩余）；多角同位素失配在 $N=1000$ 零除法直接认证 `[863, 947, 977]` 为哥猜素数 | **卡 31** [LegendreIsotopeTomography.lean](LegendreIsotopeTomography.lean)（全构造 Legendre 选择定则 + 完全平方 Paley 限制 + 零除法断层认证） |
-| **非遍历综合** | 统一降秩引理与五个充分条件 | $N=14$ 的一个完整上下文同时满足五项。$N=100,1000$ 另有数值检查 | [非遍历覆盖主定理](NonErgodicCoveringGrandMaster.lean) 在上下文及析取假设下成立，未证独立性或全体偶数覆盖 |
+| **非遍历综合（卡 32/34/35 真融合）** | 双母定理（虹吸降秩 + 二部图二阶矩）+ 六项充分条件 + 对径/模 $d$ 奇偶洛伦兹逃逸 | $N=14$ 同时实现六项；$N=140$（`4 > 3`）形式化证出区域 6 严格胜过区域 5；模 3 对径回避下 `S < |A|` 直接触发洛伦兹逃逸 | [NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean) 与 [NonErgodicMasterClosure.lean](NonErgodicMasterClosure.lean) 同步升级（仍未宣称全体偶数覆盖） |
 | **第 33 轮（手征×$C_4$）** | 由大定理反推双向粗糙池 $C_{\text{bi-rough}}$，打通手征分裂（卡 25）与和积 $C_4$ 碰撞（卡 29） | 15/15 全尺度双向粗糙溢出（`1.64×–7.00×`）；$3 \nmid N$ 时 100% 樱桃同手征（`0/265` 异手征），配对槽砍半（`>2×` 压缩）令纯整数 $C_4$ 保证下界暴涨 **`3.78×–4.20×`** | **卡 32** [ChiralPolarizationC4Amplification.lean](ChiralPolarizationC4Amplification.lean)（全构造：同手征樱桃律 + 槽位 $>2\times$ 压缩 + 柯西–施瓦茨 $C_4$ 放大） |
 | **跨题检验** | 抽象微分整环与分歧转移 | 积律要求 $A,B\ne0$，次数守恒另需次数等式 | [卡 33](DifferentialRamificationABC.lean) 证明 Wronskian 恒等式、转移积律与六个自然数上的次数推论。多项式到这些次数前提的桥接尚未给出 |
 | **第 34–36 轮（反例与频域审计）** | 多素数极化 $\frac{s-2}{s-3}$、Mellin 频域 $F(t)=\sum(N-p)^{it}$ 与 $N\in[1000,30000]$ 全量 14,501 偶数扫描 | $\bmod 3$ 为唯一确定性排斥极点（$s\ge 5$ 增益仅 `+1.7%–6%`）；Mellin $L^4$ 对角项 $N^{1.5}$ 压过非对角 $N^{1.25}$，解析估计须先扣对角项；双向粗糙溢出（$\lvert C_{\text{bi}}\rvert<\lvert W\rvert$）在 14,501 个偶数中出现唯一例外 **$N=2228$**（`11=11`），同点极窄带线性通量为 `4<11`（`0.364`），二者联合失效为 `0/14,501` | 数值审计记录（$N=2228$ 仅说明单条充分条件在有限尺度存在例外，不构成对哥德巴赫猜想本身的反例） |
 | **跨题检验（`p1085` × `p436`）** | 极值二部图 $K_{2,t+1}$-free Reiman 界与模 $d$ 完全加性奇偶重整化 | Fano 平面（$7\times 7, R=21$）精确取等 $21^2=441=7(21+42)$；$d=3$ 幂移位归零验证通过 | **卡 34** [BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean)（Reiman 界与卡 32 的 $C_4$ 下界对偶；模 $d$ 完全加性重整化推广 Liouville $d=2$） |
 | **跨题检验（`p1103`）** | 对径和回避能量放大（破 $\Delta_{10}$ 稀释）× Sidon 差集唯一性单链消元 | `[1,2,6,13]` 在 $q=9$ 对径放大精确取等 `160=160`；`[1,5]` 在 $q=4$ 实现 4 倍压缩取等；`[1,2,5,11,19,24,26]` 由 $44<49$ 强制 $3^2\mid(x+y)$ | **卡 35** [SidonAntipodalEnergyObstruction.lean](SidonAntipodalEnergyObstruction.lean)（形态二单链：对径模能量下界 + Sidon 模能量上界 $\to$ 强制模 $q$/平方和碰撞判据） |
+| **跨题检验（`p365` × `p931` × 卡 33）** | 无穷连续强幂 Pell 轨道 × `DiffDomain` Chebyshev 微分 Wronskian 坍缩与 ABC 极值 | $(D=8,x_0=3,y_0=1)$ 前 4 项精确生成 $(8,9),(288,289),(9800,9801),(332928,332929)$；Chebyshev 次数剖面 $(2k,0,2k,2k+1)$ 零松弛取等 | **卡 36** [PellChebyshevPowerfulABC.lean](PellChebyshevPowerfulABC.lean)（打通 `erdos-364` 与卡 33：`chebyshev_pell_identity` 0 公理、Wronskian 坍缩 `[propext]`） |
 
 ---
 
-## 五、全套 41 个模块核验清单
+## 五、全套 42 个模块核验清单
 
-全部 41 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 42 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
-1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（降秩母定理的三个推论、五项充分条件与逆否命题）**
+1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（双母定理：降秩母定理 3 推论 + 二部图二阶矩母定理 $\to$ 卡 32/34 + 六项充分条件 + $N=140$ 严格分离见证）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
 3. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
 4. **[NonErgodicParityDynamics.lean](NonErgodicParityDynamics.lean)（卡 12：非遍历正象限洛伦兹锥双误差逃逸、乘性倍增上循环精确消去与 $\Delta_7/\Delta_8$ 墓碑）**
@@ -132,16 +133,17 @@ flowchart TD
 26. **[DifferentialRamificationABC.lean](DifferentialRamificationABC.lean)（卡 33 · Wronskian、分歧转移与条件次数不等式）**
 27. **[BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean)（卡 34 · 二部图 $K_{2,t+1}$-free Reiman 界与模 $d$ 完全加性奇偶重整化）**
 28. **[SidonAntipodalEnergyObstruction.lean](SidonAntipodalEnergyObstruction.lean)（卡 35 · 对径和回避能量放大、Sidon 差集装填与强制模 $q$ 和障碍）**
-29. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
-30. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
-31. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
-32. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
-33. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
-34. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
-35. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
-36. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
-37. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
-38. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
-39. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
-40. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
-41. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
+29. **[PellChebyshevPowerfulABC.lean](PellChebyshevPowerfulABC.lean)（卡 36 · Pell–Chebyshev 连续强幂轨道、微分 Wronskian 坍缩与 ABC 零松弛紧致）**
+30. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+31. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+32. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+33. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+34. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+35. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+36. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+37. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+38. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+39. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+40. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+41. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+42. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）

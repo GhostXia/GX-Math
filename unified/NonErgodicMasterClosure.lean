@@ -32,6 +32,13 @@ Consolidates Cards 12–14 (`NonErgodicParityDynamics`, `RamanujanLorentzEscape`
 4. **Zero-Axiom Concrete Witness (`nonergodic_master_closure_demo`)**:
    Certifies by `decide` (0 axioms!) the Δ₁₁ exact boundary equality, millimeter amplification,
    and a numerical margin. A separate example constructs the full input at N = 48.
+
+5. **Form II Cross-Type Spectral–Parity–Sidon Fusion (Section 7 — Fusing Cards 34 & 35)**:
+   Chains **Card 34 Pillar 2 (`IsCompletelyAdditive d f`)** → **Card 35 (`antipodal_nontrivial_energy_amplification`)**
+   → **Card 13/14 Lorentz-Cone Escape** to structurally defeat Card 14's Gap `Δ₁₀` equidistribution
+   dilution whenever pairwise sums (or mod-`d` completely additive product parities) avoid `0 (mod q)`:
+   - `antipodal_sum_avoidance_lorentz_escape` & `chiral_mod3_lorentz_escape` (`q = 3`: `S < |A|` suffices!);
+   - `liouville_product_avoidance_impossible` (`d = 2`) & `mod_d_parity_product_avoidance_lorentz_escape` (`d ≥ 2`).
 -/
 
 namespace NonErgodicMasterClosure
@@ -633,10 +640,438 @@ theorem nonergodic_master_closure_demo :
      (11584 - (-4262) : Int) * (11584 - (-4262))) := by
   decide
 
+/-! ### 7. Form II Cross-Type Fusion: Antipodal & Mod-`d` Parity Lorentz Escape (Cards 34 × 35) -/
+
+def sumN (L : List Nat) (f : Nat → Nat) : Nat :=
+  match L with
+  | [] => 0
+  | x :: xs => f x + sumN xs f
+
+def sumI (lo : Nat) : Nat → (Nat → Nat) → Nat
+  | 0, _ => 0
+  | n + 1, f => sumI lo n f + f (lo + n)
+
+def sumRange (k : Nat) (f : Nat → Nat) : Nat :=
+  sumI 0 k f
+
+def fiberCountN (A : List Nat) (q r : Nat) : Nat :=
+  sumN A (fun x => if x % q == r then 1 else 0)
+
+def modEnergyN (A : List Nat) (q : Nat) : Nat :=
+  sumRange q (fun r => fiberCountN A q r * fiberCountN A q r)
+
+/-- Mod-`d` completely additive parity map (Card 34 Pillar 2, from `L-erdos-p436`). -/
+def IsCompletelyAdditive (d : Nat) (f : Nat → Nat) : Prop :=
+  ∀ a b : Nat, 0 < a → 0 < b → f (a * b) % d = (f a + f b) % d
+
+private theorem sumI_le_sumI (lo n : Nat) (f g : Nat → Nat)
+    (h : ∀ i, i < n → f (lo + i) ≤ g (lo + i)) : sumI lo n f ≤ sumI lo n g := by
+  induction n with
+  | zero => exact Nat.le_refl 0
+  | succ k ih =>
+    have hk := h k (Nat.lt_succ_self k)
+    have hp := ih (fun i hi => h i (Nat.lt_trans hi (Nat.lt_succ_self k)))
+    change sumI lo k f + f (lo + k) ≤ sumI lo k g + g (lo + k); omega
+
+private theorem sumI_congr (lo n : Nat) (f g : Nat → Nat)
+    (h : ∀ i, i < n → f (lo + i) = g (lo + i)) : sumI lo n f = sumI lo n g :=
+  Nat.le_antisymm (sumI_le_sumI lo n f g (fun i hi => Nat.le_of_eq (h i hi)))
+    (sumI_le_sumI lo n g f (fun i hi => Nat.le_of_eq (h i hi).symm))
+
+private theorem sumI_const (lo n c : Nat) : sumI lo n (fun _ => c) = n * c := by
+  induction n with
+  | zero => simp [sumI]
+  | succ k ih => change sumI lo k (fun _ => c) + c = (k + 1) * c; rw [ih, Nat.add_mul, Nat.one_mul]
+
+private theorem sumI_cons (lo n : Nat) (f : Nat → Nat) :
+    sumI lo (n + 1) f = f lo + sumI (lo + 1) n f := by
+  induction n with
+  | zero => change 0 + f (lo + 0) = f lo + 0; simp
+  | succ k ih =>
+    change sumI lo (k + 1) f + f (lo + (k + 1)) = f lo + (sumI (lo + 1) k f + f ((lo + 1) + k))
+    rw [ih]; have hidx : lo + (k + 1) = (lo + 1) + k := by omega
+    rw [hidx]; omega
+
+private theorem sumRange_succ_left (n : Nat) (g : Nat → Nat) :
+    sumRange (n + 1) g = g 0 + sumRange n (fun j => g (j + 1)) := by
+  unfold sumRange; rw [sumI_cons 0 n g]
+  have hc : sumI 1 n g = sumI 0 n (fun j => g (j + 1)) := by
+    induction n with
+    | zero => rfl
+    | succ k ih =>
+      simp only [sumI, Nat.zero_add]; rw [ih]
+      have hidx : 1 + k = k + 1 := by omega
+      rw [hidx]
+  rw [hc]
+
+private theorem beq_false_of_ne_nat {a b : Nat} (h : a ≠ b) : (a == b) = false := by
+  cases hb : (a == b) with
+  | false => rfl
+  | true => exact False.elim (h (Nat.eq_of_beq_eq_true hb))
+
+private theorem beq_true_of_eq_nat {a b : Nat} (h : a = b) : (a == b) = true := by
+  subst h; exact Nat.beq_refl a
+
+private theorem sumRange_delta (k t : Nat) (g : Nat → Nat) (ht : t < k) :
+    sumRange k (fun r => if t == r then g r else 0) = g t := by
+  unfold sumRange
+  induction k with
+  | zero => omega
+  | succ m ih =>
+    simp only [sumI, Nat.zero_add]
+    cases Nat.decEq t m with
+    | isTrue htm =>
+      rw [← htm]
+      have hzero : sumI 0 t (fun r => if t == r then g r else 0) = 0 := by
+        have hz : sumI 0 t (fun r => if t == r then g r else 0) = sumI 0 t (fun _ => 0) :=
+          sumI_congr 0 t _ _ (fun i hi => by rw [beq_false_of_ne_nat (by omega)]; rfl)
+        rw [hz, sumI_const]; simp
+      rw [hzero, beq_true_of_eq_nat rfl]; simp
+    | isFalse htm =>
+      rw [beq_false_of_ne_nat htm]
+      simp only [Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
+      exact ih (by omega)
+
+private theorem sumN_add (L : List Nat) (f g : Nat → Nat) :
+    sumN L (fun x => f x + g x) = sumN L f + sumN L g := by
+  induction L with
+  | nil => rfl
+  | cons x xs ih => change (f x + g x) + _ = (f x + _) + (g x + _); rw [ih]; omega
+
+private theorem sumN_const_nat (L : List Nat) (c : Nat) :
+    sumN L (fun _ => c) = L.length * c := by
+  induction L with
+  | nil => simp [sumN]
+  | cons _ xs ih => change c + _ = (xs.length + 1) * c; rw [ih, Nat.add_mul, Nat.one_mul]; omega
+
+private theorem sumRange_fiberCountN_eq_length (A : List Nat) (q : Nat) (hq : 0 < q) :
+    sumRange q (fiberCountN A q) = A.length := by
+  unfold fiberCountN sumRange
+  have hswap : ∀ k, sumI 0 k (fun r => sumN A (fun x => if x % q == r then 1 else 0)) =
+      sumN A (fun x => sumI 0 k (fun r => if x % q == r then 1 else 0)) := by
+    intro k; induction k with
+    | zero => simp only [sumI]; rw [sumN_const_nat]; simp
+    | succ m ih => simp only [sumI, Nat.zero_add]; rw [sumN_add, ih]
+  rw [hswap q]
+  have h1 : ∀ L : List Nat,
+      sumN L (fun x => sumI 0 q (fun r => if x % q == r then 1 else 0)) = sumN L (fun _ => 1) := by
+    intro L; induction L with
+    | nil => rfl
+    | cons x xs ih =>
+      change sumRange q (fun r => if x % q == r then 1 else 0) + _ = 1 + _
+      rw [sumRange_delta q (x % q) (fun _ => 1) (Nat.mod_lt x hq), ih]
+  rw [h1 A, sumN_const_nat]; omega
+
+private theorem cauchy_schwarz_sumRange (k : Nat) (g : Nat → Nat) :
+    sumRange k g * sumRange k g ≤ k * sumRange k (fun i => g i * g i) := by
+  have hpair : ∀ x y : Nat, 2 * (y * x) ≤ x * x + y * y := by
+    intro x y
+    cases Nat.le_total x y with
+    | inl hxy =>
+      have hd : y = x + (y - x) := by omega
+      have hexp : x * x + y * y = 2 * (y * x) + (y - x) * (y - x) := by
+        calc x * x + y * y
+            = x * x + (x + (y - x)) * (x + (y - x)) := by rw [← hd]
+          _ = x * x + (x * x + x * (y - x) + ((y - x) * x + (y - x) * (y - x))) := by
+              rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]
+          _ = 2 * (y * x) + (y - x) * (y - x) := by
+              have h1 : x * (y - x) + x * x = y * x := by
+                rw [← Nat.mul_add, Nat.sub_add_cancel hxy, Nat.mul_comm]
+              have h2 : (y - x) * x + x * x = y * x := by rw [Nat.mul_comm (y - x) x, h1]
+              omega
+      omega
+    | inr hyx =>
+      have hd : x = y + (x - y) := by omega
+      have hexp : x * x + y * y = 2 * (y * x) + (x - y) * (x - y) := by
+        calc x * x + y * y
+            = (y + (x - y)) * (y + (x - y)) + y * y := by rw [← hd]
+          _ = y * y + y * (x - y) + ((x - y) * y + (x - y) * (x - y)) + y * y := by
+              rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]
+          _ = 2 * (y * x) + (x - y) * (x - y) := by
+              have h1 : y * (x - y) + y * y = y * x := by
+                rw [← Nat.mul_add, Nat.sub_add_cancel hyx]
+              have h2 : (x - y) * y + y * y = y * x := by rw [Nat.mul_comm (x - y) y, h1]
+              omega
+      omega
+  have hcross_all : ∀ (m a : Nat),
+      2 * (sumI 0 m g * a) ≤ m * (a * a) + sumI 0 m (fun i => g i * g i) := by
+    intro m a; induction m with
+    | zero => simp [sumI]
+    | succ n ihn =>
+      simp only [sumI, Nat.zero_add]
+      have hp := hpair a (g n)
+      have hmul : 2 * ((sumI 0 n g + g n) * a) = 2 * (sumI 0 n g * a) + 2 * (g n * a) := by
+        rw [Nat.add_mul, Nat.mul_add]
+      have hm1 : (n + 1) * (a * a) = n * (a * a) + a * a := by rw [Nat.add_mul, Nat.one_mul]
+      omega
+  unfold sumRange
+  induction k with
+  | zero => simp [sumI]
+  | succ m ih =>
+    simp only [sumI, Nat.zero_add]
+    let S := sumI 0 m g
+    let Q := sumI 0 m (fun i => g i * g i)
+    let a := g m
+    change (S + a) * (S + a) ≤ (m + 1) * (Q + a * a)
+    have hcross : 2 * (S * a) ≤ m * (a * a) + Q := hcross_all m a
+    have hexp1 : (S + a) * (S + a) = S * S + 2 * (S * a) + a * a := by
+      calc (S + a) * (S + a)
+          = S * S + S * a + (a * S + a * a) := by rw [Nat.add_mul, Nat.mul_add, Nat.mul_add]
+        _ = S * S + 2 * (S * a) + a * a := by rw [Nat.mul_comm a S]; omega
+    have hexp2 : (m + 1) * (Q + a * a) = m * Q + Q + m * (a * a) + a * a := by
+      rw [Nat.mul_add, Nat.add_mul, Nat.add_mul, Nat.one_mul, Nat.one_mul]; omega
+    have hih : S * S ≤ m * Q := ih
+    omega
+
+private theorem sumI_fold_even (h : Nat) :
+    ∀ (lo : Nat) (f : Nat → Nat),
+      sumI lo (2 * h) f = sumRange h (fun j => f (lo + j) + f (lo + 2 * h - 1 - j)) := by
+  induction h with
+  | zero => intro _ _; rfl
+  | succ k ih =>
+    intro lo f
+    have hlen : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
+    have hstep : sumI lo (2 * (k + 1)) f = sumI lo (2 * k + 1) f + f (lo + (2 * k + 1)) := by
+      rw [hlen]; rfl
+    rw [hstep, sumI_cons lo (2 * k) f, ih (lo + 1) f, sumRange_succ_left k]
+    have h0 : lo + 2 * (k + 1) - 1 - 0 = lo + (2 * k + 1) := by omega
+    rw [h0]; simp only [Nat.add_zero]
+    have hmid : sumRange k (fun j => f (lo + 1 + j) + f (lo + 1 + 2 * k - 1 - j)) =
+        sumRange k (fun j => f (lo + (j + 1)) + f (lo + 2 * (k + 1) - 1 - (j + 1))) :=
+      sumI_congr 0 k _ _ (fun i _ => by
+        have h1 : lo + 1 + (0 + i) = lo + (0 + i + 1) := by omega
+        have h2 : lo + 1 + 2 * k - 1 - (0 + i) = lo + 2 * (k + 1) - 1 - (0 + i + 1) := by omega
+        rw [h1, h2])
+    rw [hmid]; omega
+
+private theorem sumI_fold_odd (h : Nat) :
+    ∀ (lo : Nat) (f : Nat → Nat),
+      sumI lo (2 * h + 1) f =
+        f (lo + h) + sumRange h (fun j => f (lo + j) + f (lo + 2 * h - j)) := by
+  induction h with
+  | zero => intro lo f; change 0 + f (lo + 0) = f (lo + 0) + 0; omega
+  | succ k ih =>
+    intro lo f
+    have hlen : 2 * (k + 1) + 1 = (2 * k + 2) + 1 := by omega
+    have hstep : sumI lo (2 * (k + 1) + 1) f = sumI lo (2 * k + 2) f + f (lo + (2 * k + 2)) := by
+      rw [hlen]; rfl
+    rw [hstep, sumI_cons lo (2 * k + 1) f, ih (lo + 1) f, sumRange_succ_left k]
+    have h0 : lo + 2 * (k + 1) - 0 = lo + (2 * k + 2) := by omega
+    have hc : lo + 1 + k = lo + (k + 1) := by omega
+    rw [h0, hc]; simp only [Nat.add_zero]
+    have hmid : sumRange k (fun j => f (lo + 1 + j) + f (lo + 1 + 2 * k - j)) =
+        sumRange k (fun j => f (lo + (j + 1)) + f (lo + 2 * (k + 1) - (j + 1))) :=
+      sumI_congr 0 k _ _ (fun i _ => by
+        have h1 : lo + 1 + (0 + i) = lo + (0 + i + 1) := by omega
+        have h2 : lo + 1 + 2 * k - (0 + i) = lo + 2 * (k + 1) - (0 + i + 1) := by omega
+        rw [h1, h2])
+    rw [hmid]; omega
+
+private theorem sumRange_antipodal_fold (q : Nat) (f : Nat → Nat) (hq : 1 ≤ q)
+    (hf0 : f 0 = 0) (hfmid : q % 2 = 0 → f (q / 2) = 0) :
+    sumRange q f = sumRange ((q - 1) / 2) (fun j => f (j + 1) + f (q - 1 - j)) := by
+  unfold sumRange
+  have h1 : sumI 0 q f = f 0 + sumI 1 (q - 1) f := by
+    cases q with
+    | zero => omega
+    | succ m =>
+      have hm : m + 1 - 1 = m := by omega
+      rw [hm]
+      exact sumI_cons 0 m f
+  rw [h1, hf0, Nat.zero_add]
+  cases hpar : (q - 1) % 2 with
+  | zero =>
+    let h := (q - 1) / 2
+    have hm : q - 1 = 2 * h := by omega
+    have hh : 2 * h / 2 = h := by omega
+    rw [hm, sumI_fold_even h 1 f, hh]; unfold sumRange
+    apply sumI_congr; intro i _
+    have ha : 1 + (0 + i) = 0 + i + 1 := by omega
+    have hb : 1 + 2 * h - 1 - (0 + i) = 2 * h - (0 + i) := by omega
+    rw [ha, hb]
+  | succ _ =>
+    let h := (q - 1) / 2
+    have hm : q - 1 = 2 * h + 1 := by omega
+    have hh : (2 * h + 1) / 2 = h := by omega
+    have hq_even : q % 2 = 0 := by omega
+    have hq_half : 1 + h = q / 2 := by omega
+    rw [hm, sumI_fold_odd h 1 f, hq_half, hfmid hq_even, Nat.zero_add, hh]; unfold sumRange
+    apply sumI_congr; intro i _
+    have ha : 1 + (0 + i) = 0 + i + 1 := by omega
+    have hb : 1 + 2 * h - (0 + i) = 2 * h + 1 - (0 + i) := by omega
+    rw [ha, hb]
+
+private theorem exists_mem_of_fiberCountN_pos (A : List Nat) (q r : Nat)
+    (hpos : 0 < fiberCountN A q r) : ∃ x ∈ A, x % q = r := by
+  unfold fiberCountN at hpos
+  induction A with
+  | nil => simp [sumN] at hpos
+  | cons x xs ih =>
+    change 0 < (if x % q == r then 1 else 0) + sumN xs _ at hpos
+    cases hbeq : (x % q == r) with
+    | true => exact ⟨x, List.mem_cons_self, Nat.eq_of_beq_eq_true hbeq⟩
+    | false =>
+      rw [hbeq] at hpos; simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_add] at hpos
+      obtain ⟨y, hy, hyr⟩ := ih hpos; exact ⟨y, List.mem_cons_of_mem x hy, hyr⟩
+
+private theorem antipodal_modEnergy_lower (A : List Nat) (q : Nat) (hq : 1 ≤ q)
+    (havoid : ∀ x ∈ A, ∀ y ∈ A, (x + y) % q ≠ 0) :
+    A.length * A.length ≤ ((q - 1) / 2) * modEnergyN A q := by
+  have hdisj : ∀ r s, (r + s) % q = 0 → fiberCountN A q r = 0 ∨ fiberCountN A q s = 0 := by
+    intro r s hrs
+    cases hcr : fiberCountN A q r with
+    | zero => exact Or.inl rfl
+    | succ _ =>
+      cases hcs : fiberCountN A q s with
+      | zero => exact Or.inr rfl
+      | succ _ =>
+        obtain ⟨x, hxA, hxr⟩ := exists_mem_of_fiberCountN_pos A q r (by omega)
+        obtain ⟨y, hyA, hys⟩ := exists_mem_of_fiberCountN_pos A q s (by omega)
+        have hm : (x + y) % q = 0 := by rw [Nat.add_mod, hxr, hys, hrs]
+        exact False.elim (havoid x hxA y hyA hm)
+  have hc0 : fiberCountN A q 0 = 0 := by cases hdisj 0 0 (by simp) <;> assumption
+  have hcmid : q % 2 = 0 → fiberCountN A q (q / 2) = 0 := by
+    intro he
+    have hs : (q / 2 + q / 2) % q = 0 := by
+      have ht : q / 2 + q / 2 = q * 1 := by omega
+      rw [ht, Nat.mul_mod_right]
+    cases hdisj (q / 2) (q / 2) hs <;> assumption
+  have hmass : A.length =
+      sumRange ((q - 1) / 2) (fun j => fiberCountN A q (j + 1) + fiberCountN A q (q - 1 - j)) := by
+    rw [← sumRange_fiberCountN_eq_length A q hq]
+    exact sumRange_antipodal_fold q (fiberCountN A q) hq hc0 hcmid
+  have henergy : modEnergyN A q =
+      sumRange ((q - 1) / 2) (fun j =>
+        (fiberCountN A q (j + 1) + fiberCountN A q (q - 1 - j)) *
+          (fiberCountN A q (j + 1) + fiberCountN A q (q - 1 - j))) := by
+    unfold modEnergyN
+    rw [sumRange_antipodal_fold q (fun r => fiberCountN A q r * fiberCountN A q r) hq
+      (by rw [hc0]) (by intro he; rw [hcmid he])]
+    apply sumI_congr; intro i _
+    let r := 0 + i + 1
+    let s := q - 1 - (0 + i)
+    have hrs : (r + s) % q = 0 := by
+      have hs : r + s = q * 1 := by dsimp only [r, s]; omega
+      rw [hs, Nat.mul_mod_right]
+    change fiberCountN A q r * fiberCountN A q r + fiberCountN A q s * fiberCountN A q s =
+      (fiberCountN A q r + fiberCountN A q s) * (fiberCountN A q r + fiberCountN A q s)
+    cases hdisj r s hrs with
+    | inl hr0 => rw [hr0]; simp
+    | inr hs0 => rw [hs0]; simp
+  rw [hmass, henergy]
+  exact cauchy_schwarz_sumRange ((q - 1) / 2)
+    (fun j => fiberCountN A q (j + 1) + fiberCountN A q (q - 1 - j))
+
+/-- **Form II Chained Escape (`antipodal_sum_avoidance_lorentz_escape`, Card 35 → Card 13/14)**:
+    Whenever `2 ≤ q` and `A` avoids mod-`q` pairwise sums (`(x + y) % q ≠ 0`), any defect bound
+    `(q - 1)² * S² < (q + 1) * |A|²` **unconditionally forces Lorentz-cone spectral escape**
+    `(q - 1) * S² < q * modEnergyN A q - |A|²`, structurally defeating Card 14's Gap `Δ₁₀`
+    equidistribution dilution with zero external spectral assumption! -/
+theorem antipodal_sum_avoidance_lorentz_escape (A : List Nat) (q S : Nat)
+    (hq : 2 ≤ q)
+    (havoid : ∀ x ∈ A, ∀ y ∈ A, (x + y) % q ≠ 0)
+    (hS : (q - 1) * ((q - 1) * (S * S)) < (q + 1) * (A.length * A.length)) :
+    (q - 1) * (S * S) < q * modEnergyN A q - A.length * A.length := by
+  have hlow := antipodal_modEnergy_lower A q (by omega) havoid
+  have h2 : 2 * ((q - 1) / 2) ≤ q - 1 := by omega
+  have hmul : 2 * (A.length * A.length) ≤ (q - 1) * modEnergyN A q := by
+    calc 2 * (A.length * A.length)
+        ≤ 2 * (((q - 1) / 2) * modEnergyN A q) := Nat.mul_le_mul_left 2 hlow
+      _ = (2 * ((q - 1) / 2)) * modEnergyN A q := by rw [Nat.mul_assoc]
+      _ ≤ (q - 1) * modEnergyN A q := Nat.mul_le_mul_right _ h2
+  have hcs_full : A.length * A.length ≤ q * modEnergyN A q := by
+    rw [← sumRange_fiberCountN_eq_length A q (by omega)]
+    exact cauchy_schwarz_sumRange q (fiberCountN A q)
+  let N2 := A.length * A.length
+  let E := modEnergyN A q
+  have hsub : (q - 1) * (q * E - N2) = q * ((q - 1) * E) - (q - 1) * N2 := by
+    rw [Nat.mul_sub_left_distrib]
+    have hcomm : (q - 1) * (q * E) = q * ((q - 1) * E) := by
+      rw [← Nat.mul_assoc, Nat.mul_comm (q - 1) q, Nat.mul_assoc]
+    rw [hcomm]
+  have hqmul : q * (2 * N2) ≤ q * ((q - 1) * E) := Nat.mul_le_mul_left q hmul
+  have halg : (q + 1) * N2 + (q - 1) * N2 = q * (2 * N2) := by
+    have hqq : (q + 1) + (q - 1) = 2 * q := by omega
+    calc (q + 1) * N2 + (q - 1) * N2
+        = ((q + 1) + (q - 1)) * N2 := by rw [← Nat.add_mul]
+      _ = (2 * q) * N2 := by rw [hqq]
+      _ = q * (2 * N2) := by rw [Nat.mul_comm 2 q, Nat.mul_assoc]
+  have hamp : (q + 1) * N2 ≤ (q - 1) * (q * E - N2) := by omega
+  have hlt_mul : (q - 1) * ((q - 1) * (S * S)) < (q - 1) * (q * E - N2) :=
+    Nat.lt_of_lt_of_le hS hamp
+  cases Nat.lt_or_ge ((q - 1) * (S * S)) (q * E - N2) with
+  | inl hlt => exact hlt
+  | inr hge =>
+    have hbad := Nat.mul_le_mul_left (q - 1) hge
+    omega
+
+/-- **Mod-3 Chiral Lorentz Escape (`q = 3`, `(3-1)² = 3+1 = 4`)**:
+    When `A` avoids mod-3 pair sums, `S < |A|` ALONE suffices for `2 * S² < 3 * modEnergyN A 3 - |A|²`! -/
+theorem chiral_mod3_lorentz_escape (A : List Nat) (S : Nat)
+    (havoid3 : ∀ x ∈ A, ∀ y ∈ A, (x + y) % 3 ≠ 0)
+    (hS : S < A.length) :
+    2 * (S * S) < 3 * modEnergyN A 3 - A.length * A.length := by
+  have hsq : S * S < A.length * A.length := by
+    cases A with
+    | nil => simp at hS
+    | cons _ xs =>
+      have h1 : S * S ≤ S * (xs.length + 1) := Nat.mul_le_mul_left S (by simp at hS ⊢; omega)
+      have h2 : S * (xs.length + 1) < (xs.length + 1) * (xs.length + 1) :=
+        Nat.mul_lt_mul_of_pos_right hS (by omega)
+      exact Nat.lt_of_le_of_lt h1 h2
+  exact antipodal_sum_avoidance_lorentz_escape A 3 S (by omega) havoid3 (by omega)
+
+/-- **Liouville (`d = 2`) Product-Parity Avoidance Impossibility (Card 34 × Card 35)**:
+    For ANY mod-2 completely additive parity map `IsCompletelyAdditive 2 f`, no nonempty list
+    of positive integers can have all pairwise products `x * y` of odd `f`-parity! -/
+theorem liouville_product_avoidance_impossible (f : Nat → Nat) (X : List Nat)
+    (hf : IsCompletelyAdditive 2 f) (hpos : ∀ x ∈ X, 0 < x)
+    (hprod : ∀ x ∈ X, ∀ y ∈ X, f (x * y) % 2 ≠ 0) :
+    X = [] := by
+  have havoid : ∀ a ∈ X.map f, ∀ b ∈ X.map f, (a + b) % 2 ≠ 0 := by
+    intro a ha b hb
+    rw [List.mem_map] at ha hb
+    rcases ha with ⟨x, hx, rfl⟩
+    rcases hb with ⟨y, hy, rfl⟩
+    rw [← hf x y (hpos x hx) (hpos y hy)]
+    exact hprod x hx y hy
+  have h0 := antipodal_modEnergy_lower (X.map f) 2 (by omega) havoid
+  have hz : (2 - 1) / 2 = 0 := rfl
+  rw [hz, Nat.zero_mul, List.length_map] at h0
+  cases X with
+  | nil => rfl
+  | cons x xs => simp at h0
+
+/-- **Mod-`d` Additive Parity Product-Avoidance Lorentz Escape (Card 34 → Card 35 → Card 13/14)**:
+    For ANY `IsCompletelyAdditive d f` (`2 ≤ d`), if all pairwise products in `X` (`0 < x`) avoid
+    the zero-`f`-parity shell (`f (x * y) % d ≠ 0`), then `(d - 1)² * S² < (d + 1) * |X|²`
+    unconditionally forces Lorentz-cone escape on the mod-`d` parity fibers of `X.map f`! -/
+theorem mod_d_parity_product_avoidance_lorentz_escape (d S : Nat) (f : Nat → Nat) (X : List Nat)
+    (hd : 2 ≤ d) (hf : IsCompletelyAdditive d f) (hpos : ∀ x ∈ X, 0 < x)
+    (hprod : ∀ x ∈ X, ∀ y ∈ X, f (x * y) % d ≠ 0)
+    (hS : (d - 1) * ((d - 1) * (S * S)) < (d + 1) * (X.length * X.length)) :
+    (d - 1) * (S * S) < d * modEnergyN (X.map f) d - X.length * X.length := by
+  have havoid : ∀ a ∈ X.map f, ∀ b ∈ X.map f, (a + b) % d ≠ 0 := by
+    intro a ha b hb
+    rw [List.mem_map] at ha hb
+    rcases ha with ⟨x, hx, rfl⟩
+    rcases hb with ⟨y, hy, rfl⟩
+    rw [← hf x y (hpos x hx) (hpos y hy)]
+    exact hprod x hx y hy
+  have hlen : (X.map f).length = X.length := List.length_map _
+  have hesc := antipodal_sum_avoidance_lorentz_escape (X.map f) d S hd havoid
+    (by rw [hlen]; exact hS)
+  rw [hlen] at hesc
+  exact hesc
+
 #print axioms nonergodic_bilinear_cone_master
 #print axioms end_to_end_nonergodic_goldbach_from_delta11
 #print axioms delta11_even_omega_boundary_tightness
 #print axioms delta11_millimeter_amplification
+#print axioms antipodal_sum_avoidance_lorentz_escape
+#print axioms chiral_mod3_lorentz_escape
+#print axioms liouville_product_avoidance_impossible
+#print axioms mod_d_parity_product_avoidance_lorentz_escape
 #print axioms bad_deficit_can_vanish
 #print axioms delta11_at_48
 #print axioms nonergodic_master_closure_demo
