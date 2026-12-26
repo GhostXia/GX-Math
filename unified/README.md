@@ -155,7 +155,7 @@ Distilled directly from Mode-E1 Round 5 collisions against the Parity Barrier:
 
 ## Cards 12–54
 
-The directory has 60 standalone Lean modules, including the three synthesis modules below. The earlier V4 bundle covers the first ten cards.
+The directory has 61 standalone Lean modules, including the three synthesis modules below. The earlier V4 bundle covers the first ten cards.
 
 | Card | Module | Scope |
 |---|---|---|
@@ -236,7 +236,9 @@ The directory has 60 standalone Lean modules, including the three synthesis modu
 
 ## Research notes
 
-[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese) derives a length bound and gives two three-step paths. Run `python unified/check_parity_cycles.py` to verify the six rows at $N=65536$. They force two negative Möbius values, realized by two products of three distinct primes.
+[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese). [ParityCycles.lean](ParityCycles.lean) proves that opposite paths with freely assigned cofactor signs force a negative pair whose larger summand is composite. Run `python unified/check_parity_cycles.py` to verify the six rows at $N=65536$ and the rational slopes used in the construction.
+
+Two further arguments are on paper. Yu's valuation bound rules out polynomial path length in $m$ at $N=16^m$ for a fixed set of coefficient primes. Green–Tao progressions yield infinitely many other targets with two shortest three-step paths and coefficients of order $\sqrt N$. Neither result gives prime pairs.
 
 ## Quick Verification
 

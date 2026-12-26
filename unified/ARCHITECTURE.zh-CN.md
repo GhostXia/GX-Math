@@ -1,4 +1,4 @@
-# `unified/` 体系架构总览 · 卡 1–54（60 模块里程碑）
+# `unified/` 体系架构总览 · 卡 1–54 与符号蕴含环研究
 
 [English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [视界与析出总纲（第 60 模块）](HorizonAndPrecipitationGrandMaster.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 60 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 61 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -118,12 +118,11 @@ flowchart TD
 
 ---
 
-## 五、全套 60 个模块核验清单
+## 五、全套 61 个模块核验清单
 
-全部 60 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 61 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[HorizonAndPrecipitationGrandMaster.lean](HorizonAndPrecipitationGrandMaster.lean)（卡 54 · 第 60 模块里程碑：双母定理（正向析出 + 0 公理反向视界）与四通道破壁总纲，熔合卡 46–53）**
-2. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（三母定理：虹吸降秩 3 推论 + 二部图二阶矩 $\to$ 卡 32/34 + $\mathbb{F}_2^r$ 校验子超平面 $\to$ 卡 25/38 + 七项充分条件含卡 37/40 零见证 2-Core 蒸发区域 7）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
 3. **[BandPolynomialAndParityBarrier.lean](BandPolynomialAndParityBarrier.lean)（卡 11：粗糙四次区间 `bdc ≤ 3`、精确三次多项式坍缩、纯二次哥德巴赫判据与反射对称奇偶盲区墓碑）**
 4. **[NonErgodicParityDynamics.lean](NonErgodicParityDynamics.lean)（卡 12：非遍历正象限洛伦兹锥双误差逃逸、乘性倍增上循环精确消去与 $\Delta_7/\Delta_8$ 墓碑）**
@@ -182,3 +181,5 @@ flowchart TD
 57. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
 58. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
 59. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
+60. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（三母定理：虹吸降秩 3 推论 + 二部图二阶矩 $\to$ 卡 32/34 + $\mathbb{F}_2^r$ 校验子超平面 $\to$ 卡 25/38 + 七项充分条件含卡 37/40 零见证 2-Core 蒸发区域 7）**
+61. [ParityCycles.lean](ParityCycles.lean)（符号蕴含路径、合数障碍与二次恒等式）
