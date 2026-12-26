@@ -1,4 +1,4 @@
-# `unified/` 体系架构总览 · 卡 1–36
+# `unified/` 体系架构总览 · 卡 1–37
 
 [English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 42 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 43 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -98,12 +98,13 @@ flowchart TD
 | **跨题检验（`p1085` × `p436`）** | 极值二部图 $K_{2,t+1}$-free Reiman 界与模 $d$ 完全加性奇偶重整化 | Fano 平面（$7\times 7, R=21$）精确取等 $21^2=441=7(21+42)$；$d=3$ 幂移位归零验证通过 | **卡 34** [BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean)（Reiman 界与卡 32 的 $C_4$ 下界对偶；模 $d$ 完全加性重整化推广 Liouville $d=2$） |
 | **跨题检验（`p1103`）** | 对径和回避能量放大（破 $\Delta_{10}$ 稀释）× Sidon 差集唯一性单链消元 | `[1,2,6,13]` 在 $q=9$ 对径放大精确取等 `160=160`；`[1,5]` 在 $q=4$ 实现 4 倍压缩取等；`[1,2,5,11,19,24,26]` 由 $44<49$ 强制 $3^2\mid(x+y)$ | **卡 35** [SidonAntipodalEnergyObstruction.lean](SidonAntipodalEnergyObstruction.lean)（形态二单链：对径模能量下界 + Sidon 模能量上界 $\to$ 强制模 $q$/平方和碰撞判据） |
 | **跨题检验（`p365` × `p931` × 卡 33）** | 无穷连续强幂 Pell 轨道 × `DiffDomain` Chebyshev 微分 Wronskian 坍缩与 ABC 极值 | $(D=8,x_0=3,y_0=1)$ 前 4 项精确生成 $(8,9),(288,289),(9800,9801),(332928,332929)$；Chebyshev 次数剖面 $(2k,0,2k,2k+1)$ 零松弛取等 | **卡 36** [PellChebyshevPowerfulABC.lean](PellChebyshevPowerfulABC.lean)（打通 `erdos-364` 与卡 33：`chebyshev_pell_identity` 0 公理、Wronskian 坍缩 `[propext]`） |
+| **氢键晶格相变（冰晶→液态水）** | 拆解冰晶氢键定向排斥与高围长中空晶格，检验二部因子图在冻结态下的线性空腔界 | $N=100{,}004$ 上 $3\nmid N$ 手征极化令 $C_4$ 降 `21×`、$C_6$ 降 `148×`；$\alpha\in[0.55,0.72]$ 呈 100% 无环森林态，线性界 `50<78` 击败 Reiman；$\alpha=0.75$（$\beta_1=2$）欧拉–Betti `72<119` 仍成立 | **卡 37** [EulerBettiCavityAndMooreLattice.lean](EulerBettiCavityAndMooreLattice.lean)（Moore 体积膨胀 + 有根森林/欧拉–Betti 线性封顶 + 空腔哥猜判据；大尺度 $\beta_1$ 界仍开放） |
 
 ---
 
-## 五、全套 42 个模块核验清单
+## 五、全套 43 个模块核验清单
 
-全部 42 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 43 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（双母定理：降秩母定理 3 推论 + 二部图二阶矩母定理 $\to$ 卡 32/34 + 六项充分条件 + $N=140$ 严格分离见证）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
@@ -134,16 +135,17 @@ flowchart TD
 27. **[BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean)（卡 34 · 二部图 $K_{2,t+1}$-free Reiman 界与模 $d$ 完全加性奇偶重整化）**
 28. **[SidonAntipodalEnergyObstruction.lean](SidonAntipodalEnergyObstruction.lean)（卡 35 · 对径和回避能量放大、Sidon 差集装填与强制模 $q$ 和障碍）**
 29. **[PellChebyshevPowerfulABC.lean](PellChebyshevPowerfulABC.lean)（卡 36 · Pell–Chebyshev 连续强幂轨道、微分 Wronskian 坍缩与 ABC 零松弛紧致）**
-30. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
-31. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
-32. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
-33. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
-34. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
-35. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
-36. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
-37. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
-38. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
-39. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
-40. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
-41. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
-42. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
+30. **[EulerBettiCavityAndMooreLattice.lean](EulerBettiCavityAndMooreLattice.lean)（卡 37 · 氢键中空晶格、二部 Moore 体积膨胀与欧拉–Betti 线性空腔定理）**
+31. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+32. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+33. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+34. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+35. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+36. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+37. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+38. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+39. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+40. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+41. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+42. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+43. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
