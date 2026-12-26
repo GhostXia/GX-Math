@@ -1,6 +1,6 @@
 # `unified/` · Grand Unification: Prime-Power Valuation Dynamics & Arithmetic Observability
 
-English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · **[True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean)** · [Suite Bundle V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · **[Card 11 (Round 5 Poly Collapse & Barrier)](BandPolynomialAndParityBarrier.lean)** · [Dyadic-Order Reduction](DyadicOrderReduction.lean) · [Cards 12–34](#cards-1234)
+English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · **[True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean)** · [Suite Bundle V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · **[Card 11 (Round 5 Poly Collapse & Barrier)](BandPolynomialAndParityBarrier.lean)** · [Dyadic-Order Reduction](DyadicOrderReduction.lean) · [Cards 12–35](#cards-1235)
 
 This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
@@ -153,9 +153,9 @@ Distilled directly from Mode-E1 Round 5 collisions against the Parity Barrier:
 3. **Reflection-Symmetry Parity-Blindness Tombstone (`reflection_symmetric_fiber_eq_diff_energy`, `conic_reflection_symmetric_parity_blind`)**: any reflection-symmetric even-$\Omega$ adversary achieves $B_{\text{cone}}(w_{\text{even}}) = E_{\text{cone}}(w_{\text{even}}) \ge 0$, sealing the Gap $\Delta_3$ blind-spot;
 4. **Card 8 × Card 11 Parity-Weight Coupling, Chen-to-Goldbach Split & Zero-Roughness `primeBandMult` (`bandMult`, `primeBandMult`, `zero_roughness_prime_detector`, `goldbach_of_any_nontrivial_parity_saving`, `dual_error_zero_roughness_goldbach_of_parity_gap`)**: eliminates $p^3$ counterexamples via `bandMult`, then upgrades to primes-only `primeBandMult` to remove composite-divisor pollution (Gap $\Delta_6$; swings `d_lo = 1` from `-7,446` to `+2,224` and drops asymptotic roughness exponent to $\alpha > \frac{1}{2e^2} \approx 0.0677$), **completely eliminating `IsRough`** so ANY non-trivial one-sided saving $T_{\text{parity}} < T_{\text{sieve}}$ (surviving arbitrary zero-mean noise `g` + $L^2$ error `l`) unconditionally forces a Goldbach prime pair, paired with zero-axiom witness `round5_band_poly_and_barrier_demo`.
 
-## Cards 12–34
+## Cards 12–35
 
-The directory has 40 standalone Lean modules, including the two synthesis modules below. The earlier V4 bundle covers the first ten cards.
+The directory has 41 standalone Lean modules, including the two synthesis modules below. The earlier V4 bundle covers the first ten cards.
 
 | Card | Module | Scope |
 |---|---|---|
@@ -184,6 +184,7 @@ The directory has 40 standalone Lean modules, including the two synthesis module
 | 32 | [ChiralPolarizationC4Amplification](ChiralPolarizationC4Amplification.lean) | Bipartite four-cycle counts under polarization |
 | 33 | [DifferentialRamificationABC](DifferentialRamificationABC.lean) | Wronskians, ramification transfer and conditional degree inequalities |
 | 34 | [BipartiteIncidenceAndModDParity](BipartiteIncidenceAndModDParity.lean) | $K_{2,t+1}$-free Reiman bipartite bound and mod-$d$ completely additive renormalization |
+| 35 | [SidonAntipodalEnergyObstruction](SidonAntipodalEnergyObstruction.lean) | Antipodal sum-avoidance energy amplification, Sidon packing and forced mod-$q$ pair sums |
 
 ### What the hypotheses establish
 
@@ -193,6 +194,7 @@ The directory has 40 standalone Lean modules, including the two synthesis module
 - **Five conditions.** Under `SharedTargetContext N`, the disjunction tests global flux, narrow-band flux, a potential with strictly smaller outgoing average at each composite complement, modular power mismatch, or composite count overflow. The lists must meet the stated coverage, range and closure requirements. `five_conditions_at_14` realizes all five together with $P_N=[3,5,7]$ and $H=W=[7]$. The checks at $100$ and $1000$ are numerical. Neither independence nor coverage of all even integers has been proved.
 - **Card 33.** The abstract Wronskian identity and transfer product law are proved, with $A,B\ne0$ required for cancellation in the latter. Degree conservation requires additional degree equations. The Mason–Stothers lemmas finish inequalities on six natural numbers. Deriving the radical degree, divisibility, nonvanishing and degree bounds from polynomials remains open here. `differential_abc_and_p931_demo` and `function_field_stickelberger_demo` use standard axioms.
 - **Card 34.** Under `C.Nodup` and pair codegree at most $t$ in $B$, `reiman_k2t_bipartite_bound` proves $R^2 \le |B|(R + t|C|(|C|-1))$ (using standard axioms), giving `reiman_c4_free_bound` at $t=1$. For `IsCompletelyAdditive d f`, the mod-$d$ power annihilation and shift renormalization lemmas use `[propext, Quot.sound]`. `reiman_and_modd_parity_demo` checks Fano-plane equality $21^2 = 7(21+42)$ and a mod-$3$ shift witness with zero axioms.
+- **Card 35.** Under pairwise sum avoidance $(x+y) \bmod q \ne 0$ ($q \ge 1$), `antipodal_modEnergy_lower_bound` and `antipodal_nontrivial_energy_amplification` prove $|A|^2 \le \lfloor(q-1)/2\rfloor \cdot \mathrm{modEnergyN}(A,q)$ and $(q+1)|A|^2 \le (q-1)(q \cdot \mathrm{modEnergyN}(A,q) - |A|^2)$ using `[propext, Quot.sound]`. For `Nodup` Sidon subsets $A \subseteq [0,M]$, `sidon_interval_packing_bound` proves $|A|(|A|-1) \le 2M$ (`[propext, Quot.sound]`), while `sidon_modEnergy_upper_bound` and the chained bounds $|A|^2 \le \lfloor(q-1)/2\rfloor(|A| + 2\lfloor M/q \rfloor)$, $|A|(|A|-1) \le 2\lfloor M/4 \rfloor$ ($q=4$), and `sidon_forces_divisible_pair_sum` use standard axioms. This provides a finite obstruction at fixed $(M, q)$ rather than the open asymptotic superpolynomial growth conjecture of `L-erdos-p1103`. `sidon_antipodal_energy_demo` verifies all four sharpness and forced-$3^2$ collision witnesses with zero axioms.
 
 ## Quick Verification
 

@@ -1,4 +1,4 @@
-# `unified/` 体系架构总览 · 卡 1–34
+# `unified/` 体系架构总览 · 卡 1–35
 
 [English](ARCHITECTURE.md) · 简体中文 · [返回 `unified/` 首页](README.zh-CN.md) · [真·大定理（形态一+二）](ArithmeticFiberEnergyTheorem.lean) · [十卡套件总汇 V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 40 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 41 个独立的纯 Lean 4.36.0 模块，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -96,12 +96,13 @@ flowchart TD
 | **跨题检验** | 抽象微分整环与分歧转移 | 积律要求 $A,B\ne0$，次数守恒另需次数等式 | [卡 33](DifferentialRamificationABC.lean) 证明 Wronskian 恒等式、转移积律与六个自然数上的次数推论。多项式到这些次数前提的桥接尚未给出 |
 | **第 34–36 轮（反例与频域审计）** | 多素数极化 $\frac{s-2}{s-3}$、Mellin 频域 $F(t)=\sum(N-p)^{it}$ 与 $N\in[1000,30000]$ 全量 14,501 偶数扫描 | $\bmod 3$ 为唯一确定性排斥极点（$s\ge 5$ 增益仅 `+1.7%–6%`）；Mellin $L^4$ 对角项 $N^{1.5}$ 压过非对角 $N^{1.25}$，解析估计须先扣对角项；双向粗糙溢出（$\lvert C_{\text{bi}}\rvert<\lvert W\rvert$）在 14,501 个偶数中出现唯一例外 **$N=2228$**（`11=11`），同点极窄带线性通量为 `4<11`（`0.364`），二者联合失效为 `0/14,501` | 数值审计记录（$N=2228$ 仅说明单条充分条件在有限尺度存在例外，不构成对哥德巴赫猜想本身的反例） |
 | **跨题检验（`p1085` × `p436`）** | 极值二部图 $K_{2,t+1}$-free Reiman 界与模 $d$ 完全加性奇偶重整化 | Fano 平面（$7\times 7, R=21$）精确取等 $21^2=441=7(21+42)$；$d=3$ 幂移位归零验证通过 | **卡 34** [BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean)（Reiman 界与卡 32 的 $C_4$ 下界对偶；模 $d$ 完全加性重整化推广 Liouville $d=2$） |
+| **跨题检验（`p1103`）** | 对径和回避能量放大（破 $\Delta_{10}$ 稀释）× Sidon 差集唯一性单链消元 | `[1,2,6,13]` 在 $q=9$ 对径放大精确取等 `160=160`；`[1,5]` 在 $q=4$ 实现 4 倍压缩取等；`[1,2,5,11,19,24,26]` 由 $44<49$ 强制 $3^2\mid(x+y)$ | **卡 35** [SidonAntipodalEnergyObstruction.lean](SidonAntipodalEnergyObstruction.lean)（形态二单链：对径模能量下界 + Sidon 模能量上界 $\to$ 强制模 $q$/平方和碰撞判据） |
 
 ---
 
-## 五、全套 40 个模块核验清单
+## 五、全套 41 个模块核验清单
 
-全部 40 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
+全部 41 个 `.lean` 模块均可直接用 `lean unified/<File>.lean` 独立编译通过（零外部依赖、零 `sorry`、零本机路径泄露）：
 
 1. **[NonErgodicCoveringGrandMaster.lean](NonErgodicCoveringGrandMaster.lean)（降秩母定理的三个推论、五项充分条件与逆否命题）**
 2. **[ArithmeticFiberEnergyTheorem.lean](ArithmeticFiberEnergyTheorem.lean)（真·大定理：单一纤维母定理 $\to$ 4 推论 + Delsarte 多模锥 + 抗双误差去重单链）**
@@ -130,16 +131,17 @@ flowchart TD
 25. **[ChiralPolarizationC4Amplification.lean](ChiralPolarizationC4Amplification.lean)（卡 32 · 全构造手征极化槽位 $>2\times$ 压缩与二分图 $C_4$ 下界 `3.78×–4.20×` 放大）**
 26. **[DifferentialRamificationABC.lean](DifferentialRamificationABC.lean)（卡 33 · Wronskian、分歧转移与条件次数不等式）**
 27. **[BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean)（卡 34 · 二部图 $K_{2,t+1}$-free Reiman 界与模 $d$ 完全加性奇偶重整化）**
-28. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
-29. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
-30. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
-31. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
-32. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
-33. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
-34. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
-35. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
-36. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
-37. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
-38. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
-39. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
-40. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）
+28. **[SidonAntipodalEnergyObstruction.lean](SidonAntipodalEnergyObstruction.lean)（卡 35 · 对径和回避能量放大、Sidon 差集装填与强制模 $q$ 和障碍）**
+29. [UnifiedObservabilityDynamics.lean](UnifiedObservabilityDynamics.lean)（卡 1）
+30. [RobustObservability.lean](RobustObservability.lean)（卡 2+3）
+31. [RamanujanAdditiveEnergy.lean](RamanujanAdditiveEnergy.lean)（卡 4）
+32. [RamanujanTreeCRT.lean](RamanujanTreeCRT.lean)（卡 5A）
+33. [RamanujanTensorFactorization.lean](RamanujanTensorFactorization.lean)（卡 5B：差集 + 反射 CRT 张量分解与控制）
+34. [ConvolutionAutocorrelation.lean](ConvolutionAutocorrelation.lean)（卡 6）
+35. [DualValuationDynamics.lean](DualValuationDynamics.lean)（卡 7）
+36. [ParityBarrierSpiral.lean](ParityBarrierSpiral.lean)（卡 8）
+37. [RoughBandSeparation.lean](RoughBandSeparation.lean)（卡 9）
+38. [ReflectedRamanujanEnergy.lean](ReflectedRamanujanEnergy.lean)（卡 10A）
+39. [ReflectedEnergyDecomposition.lean](ReflectedEnergyDecomposition.lean)（卡 10B）
+40. [DyadicOrderReduction.lean](DyadicOrderReduction.lean)（二进与乘法阶初等归约工具）
+41. [GrandUnificationMaster.lean](GrandUnificationMaster.lean)（V1–V4 十卡套件合取总汇）

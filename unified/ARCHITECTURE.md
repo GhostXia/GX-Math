@@ -1,4 +1,4 @@
-# `unified/` architecture · Cards 1–34
+# `unified/` architecture · Cards 1–35
 
 English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](README.md) · [True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean) · [Suite Bundle V4](GrandUnificationMaster.lean)
 
@@ -6,7 +6,7 @@ English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](
 
 ## 1. Design Principles & Genesis
 
-`GX-Math/unified/` contains 40 standalone Lean 4.36.0 modules without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
+`GX-Math/unified/` contains 41 standalone Lean 4.36.0 modules without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
 
 It was forged via the **`GX-Genesis`** Dual-Flywheel methodology:
 1. **Cross-Pillar Fusion** (`erdos-364` × `divisor-dynamics` × `parity-tools`): prime-power valuation truncation + bilinear $\tau = \zeta * \zeta$ jump.
@@ -76,9 +76,9 @@ flowchart TD
 
 ## 5. Later results and verification index
 
-The [extended guide](README.md#cards-1234) describes the hypotheses for cards 12–34. Card 14 has a complete input at $N=48$. Card 24 proves intersection with the small-prime range. Card 27 has two sufficient conditions. The later covering theorem has five, jointly realized at $N=14$, with universal coverage still open. Card 33 proves the degree calculation conditional on input degree relations. Card 34 proves the $K_{2,t+1}$-free Reiman bound and mod-$d$ completely additive power-shift identities.
+The [extended guide](README.md#cards-1235) describes the hypotheses for cards 12–35. Card 14 has a complete input at $N=48$. Card 24 proves intersection with the small-prime range. Card 27 has two sufficient conditions. The later covering theorem has five, jointly realized at $N=14$, with universal coverage still open. Card 33 proves the degree calculation conditional on input degree relations. Card 34 proves the $K_{2,t+1}$-free Reiman bound and mod-$d$ completely additive power-shift identities. Card 35 chains antipodal mod-$q$ sum-avoidance energy amplification with Sidon difference uniqueness to force mod-$q$ pair-sum collisions on finite intervals.
 
-### All 40 modules
+### All 41 modules
 
 Run `lean unified/<File>.lean` from the repository root. The [verification command](README.md#quick-verification) covers every file.
 
@@ -122,3 +122,4 @@ Run `lean unified/<File>.lean` from the repository root. The [verification comma
 38. [ChiralPolarizationC4Amplification.lean](ChiralPolarizationC4Amplification.lean) (Bipartite four-cycle counts under polarization)
 39. [DifferentialRamificationABC.lean](DifferentialRamificationABC.lean) (Wronskians, ramification transfer and conditional degree inequalities)
 40. [BipartiteIncidenceAndModDParity.lean](BipartiteIncidenceAndModDParity.lean) ($K_{2,t+1}$-free Reiman bipartite bound and mod-$d$ completely additive renormalization)
+41. [SidonAntipodalEnergyObstruction.lean](SidonAntipodalEnergyObstruction.lean) (Antipodal sum-avoidance energy amplification, Sidon packing and forced mod-$q$ pair sums)
