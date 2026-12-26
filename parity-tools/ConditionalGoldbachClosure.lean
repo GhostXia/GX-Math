@@ -2,18 +2,16 @@
   parity-tools/ConditionalGoldbachClosure.lean
   Pure Lean 4.36.0 (zero external dependencies, zero sorry, standard axioms only).
 
-  **Honest Conditional Goldbach Parity-Closure Master Theorem**:
-  Keeps the entire algebraic, convolution, Cauchy-Schwarz, and Large-Sieve Gram-duality
-  machinery 100% UNCONDITIONAL, and isolates the open analytic input (sieve main-term gap
-  + Type-II off-diagonal Gram cancellation) inside an explicit `structure` parameter
-  (`GoldbachAnalyticInput`, NOT a global axiom).
+  Conditional Goldbach witness extraction. The caller supplies a sound indicator,
+  a lower bound for its count via the decomposition, and the analytic estimates.
+  These hypotheses are not established for all even N.
 
   Chain proved end-to-end:
     Concrete Dirichlet convolution `E = ∑_{n < N} (α * β)(n) W(n)`
       → Exact bilinear reformulation `∑_{a < N} α(a) ∑_{b < N} β(b) K_N(W, a, b)`
       → Cauchy-Schwarz + Large-Sieve Schur-Gram Duality: `E² ≤ Δ * ‖α‖₂² * ‖β‖₂²`
       → Parity Closure: if `Δ * ‖α‖₂² * ‖β‖₂² < (L - U)²`, then `0 < R_main - R_semi + E`
-      → Witness Extraction: `0 < ∑_{p < N} (if isPrimePair N p then 1 else 0) → ∃ p < N, isPrimePair N p = true`.
+      → Positive indicator sum and soundness give `∃ p < N, IsPrime p ∧ IsPrime (N - p)`.
 -/
 
 namespace ParityTools.ConditionalGoldbach
@@ -391,6 +389,9 @@ theorem exists_witness_of_indicator_sum_pos (N : Nat) (pred : Nat → Bool)
   have ⟨p, hp, hpt⟩ := haux (List.range N) hpos
   exact ⟨p, List.mem_range.mp hp, hpt⟩
 
+def IsPrime (n : Nat) : Prop :=
+  2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n
+
 /-- **Explicit Conditional Analytic Input for Binary Goldbach Parity Closure**:
     Bundles the exact open analytic estimates (sieve lower bound `L`, semiprime upper
     bound `U < L`, Type-II Gram cancellation `Δ`, and margin `Δ * ‖α‖₂² * ‖β‖₂² < (L - U)²`)
@@ -398,6 +399,7 @@ theorem exists_witness_of_indicator_sum_pos (N : Nat) (pred : Nat → Bool)
 structure GoldbachAnalyticInput where
   N : Nat
   isPrimePair : Nat → Bool
+  hPair_sound : ∀ p < N, isPrimePair p = true → IsPrime p ∧ IsPrime (N - p)
   α : Nat → Int
   β : Nat → Int
   W : Nat → Int
@@ -431,11 +433,9 @@ theorem abs_lt_of_sq_lt (e m : Int) (hm : 0 < m) (hsq : e * e < m * m) :
       have h2 : m * m ≤ e * e := Int.mul_le_mul h1 h1 (by omega) (by omega)
       omega
 
-/-- **End-to-End Conditional Goldbach Parity-Closure Master Theorem**:
-    Given ANY `H : GoldbachAnalyticInput`, unconditionally proves:
-      `∃ p < H.N, H.isPrimePair p = true`. -/
+/-- The decomposition and bounds force a positive count of certified prime pairs. -/
 theorem goldbach_witness_of_analytic_input (H : GoldbachAnalyticInput) :
-    ∃ p < H.N, H.isPrimePair p = true := by
+    ∃ p < H.N, IsPrime p ∧ IsPrime (H.N - p) := by
   let E := sumL (List.range H.N) (fun n => dConv H.α H.β n * H.W n)
   have hls : E * E ≤ H.Δ * normSqN H.N H.α * normSqN H.N H.β :=
     typeII_conv_large_sieve_bound H.α H.β H.W H.hα0 H.hβ0 H.N H.Δ H.hgram
@@ -449,7 +449,40 @@ theorem goldbach_witness_of_analytic_input (H : GoldbachAnalyticInput) :
     have hU := H.hU
     dsimp only [E] at hlo
     omega
-  exact exists_witness_of_indicator_sum_pos H.N H.isPrimePair hpos
+  obtain ⟨p, hp, h⟩ := exists_witness_of_indicator_sum_pos H.N H.isPrimePair hpos
+  exact ⟨p, hp, H.hPair_sound p hp h⟩
+
+/-- A flag selecting zero cannot certify a prime pair. -/
+example (H : GoldbachAnalyticInput) (h : 0 < H.N) : H.isPrimePair 0 ≠ true := by
+  intro h0
+  have := (H.hPair_sound 0 h h0).1.1
+  omega
+
+/-- Concrete instance of all hypotheses for 4 = 2 + 2. -/
+example : ∃ p < 4, IsPrime p ∧ IsPrime (4 - p) := by
+  have h2 : IsPrime 2 := by
+    refine ⟨by decide, fun d hd => ?_⟩
+    have := Nat.le_of_dvd (by decide : 0 < 2) hd
+    have hd0 : d ≠ 0 := by rintro rfl; simp at hd
+    omega
+  exact goldbach_witness_of_analytic_input {
+    N := 4, isPrimePair := fun p => p == 2
+    hPair_sound := by
+      intro p _ hp
+      have : p = 2 := by simpa using hp
+      subst p
+      exact ⟨h2, h2⟩
+    α := fun _ => 0, β := fun _ => 0, W := fun _ => 0
+    hα0 := rfl, hβ0 := rfl, R_main := 1, R_semi := 0, L := 1, U := 0, Δ := 0
+    hL := by decide
+    hU := by decide
+    hgap := by decide
+    hgram := by
+      intro b hb
+      have : b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by omega
+      rcases this with rfl | rfl | rfl | rfl <;> decide
+    hmargin := by decide
+    hdecomp := by decide }
 
 end ParityTools.ConditionalGoldbach
 

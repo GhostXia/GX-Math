@@ -6,10 +6,11 @@
   Exact Cleared-Denominator Maynard-Tao Variational Sieve Certificate (dimension k = 5):
   - Symmetric polynomial basis (7D): ['1', 's1', 's1^2', 's2', 's1^3', 's1*s2', 's3']
   - Common matrix denominator: D = 11975040
-  - Optimal rationalized integer witness c = [372, -1000, 778, 684, -165, -578, -41]
+  - Rationalized integer witness c = [372, -1000, 778, 684, -165, -578, -41]
   - Exact Rayleigh quotient:
-      c^T B_Z c / c^T A_Z c = 270602810 / 135106464 ~= 2.002886 > 2002/1000 > 2!
-  - Strictly crosses the 1D Selberg/GPY parity ceiling (M_k^(1D) < 2) via 5D variational lift!
+      c^T B_Z c / c^T A_Z c = 270602810 / 135106464 > 2002/1000
+  - Python integrates the basis. Lean checks the supplied matrices and vector.
+    No bound on other trial spaces or prime counts is certified here.
 -/
 
 namespace ParityTools.MaynardRayleigh
@@ -29,7 +30,7 @@ def quadForm (M : List (List Int)) (v : List Int) : Int :=
     If `0 < quadForm A c` and `p * quadForm A c < q * quadForm B c` (with `q > 0`),
     then the exact variational Rayleigh quotient `Q_B(c) / Q_A(c)` strictly exceeds `p / q`. -/
 def rayleighExceeds (A B : List (List Int)) (c : List Int) (p q : Int) : Prop :=
-  0 < quadForm A c ∧ p * quadForm A c < q * quadForm B c
+  0 < q ∧ 0 < quadForm A c ∧ p * quadForm A c < q * quadForm B c
 
 /-- Cleared-denominator L2-norm matrix `A_Z = 11975040 * I_5` on the 7D symmetric basis. -/
 def matA_k5 : List (List Int) :=
@@ -59,15 +60,15 @@ def matB_k5 : List (List Int) :=
 def witnessC_k5 : List Int :=
   [372, (-1000), 778, 684, (-165), (-578), (-41)]
 
-/-- **Zero-Axiom Maynard-Tao k = 5 Breakthrough Certificate (`M_5 > 2`)**:
+/-- **Zero-Axiom matrix certificate (k = 5, quotient > 2)**:
     Proves `0 < c^T A_Z c` AND `2 * (c^T A_Z c) < c^T B_Z c` with ZERO axioms! -/
 theorem maynard_k5_rayleigh_gt_two :
     rayleighExceeds matA_k5 matB_k5 witnessC_k5 2 1 := by
   unfold rayleighExceeds
   decide
 
-/-- **Zero-Axiom Sharp Threshold Certificate (`M_5 > 2002/1000`)**:
-    Certifies the exact sharper bound `2002 * (c^T A_Z c) < 1000 * (c^T B_Z c)` with ZERO axioms! -/
+/-- **Zero-Axiom matrix certificate (quotient > 2002/1000)**:
+    Certifies `2002 * (c^T A_Z c) < 1000 * (c^T B_Z c)`. -/
 theorem maynard_k5_rayleigh_gt_sharp :
     rayleighExceeds matA_k5 matB_k5 witnessC_k5 2002 1000 := by
   unfold rayleighExceeds

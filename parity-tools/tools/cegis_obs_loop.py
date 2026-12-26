@@ -7,19 +7,19 @@ Zero-Axiom Dual-Ledger Lean 4 Compiler.
 Pure Python 3 standard library (exact `fractions.Fraction`, zero external dependencies).
 
 What it does:
-1. Starts from ALL squarefree divisibility observables O_sf(N) = {d <= N : d squarefree}
+1. Starts from ALL squarefree divisibility observables O_sf(N) = {1 <= d < N : d squarefree}
    on prime candidates P(N) = {p < N : p prime} with complement c = N - p and target
    t(p) = 1_{N - p is prime}.
 2. Runs multi-round iterative CEGIS expansion:
    - Extracts exact RREF nullspace ker(O_k) and counts target-splitting basis vectors.
-   - Picks the sparsest target-splitting alias witness delta in ker(O_k), splits into
+   - Picks a sparsest target-splitting RREF basis vector delta and splits it into
      non-negative (f, g) with O_k*f = O_k*g yet <target, f> != <target, g>.
    - Selects the lowest-cost extra non-squarefree modulus (p^2, p^3, ...) that breaks delta.
    - Iterates until the target-splitting kernel collapses to 0, then computes the EXACT
      cleared-denominator recovery identity `D * target = sum y_i * r_i`.
-3. Runs Loop C multi-scale sweep across N in [30..300] to:
-   - Measure the scaling law of squarefree aliasing kernel vs prime-power expansion rounds;
-   - Hunt the SMALLEST late-onset even N where EVEN O_sf U O_{p^2} (all squarefree +
+3. Runs Loop C on sample sizes 32, 40, 60, 100, 146 and searches even N in [10, 120]:
+   - Compare squarefree aliasing kernels and expansion rounds.
+   - Hunt the first sampled even N in [10, 120] where EVEN O_sf U O_{p^2} (all squarefree +
      all prime squares!) STILL has a target-splitting alias (e.g. q vs q^3)!
 4. Emits `parity-tools/CegisObsChainCerts.lean` containing BOTH:
    - Zero-axiom Tombstone Certificate (late-onset p^2-blind alias unrecoverability);
@@ -313,7 +313,7 @@ def run_cegis_loop_for_n(n_val: int, include_all_squarefree: bool = True) -> Dic
 def hunt_first_p2_blind_n(n_max: int = 200) -> Optional[Dict[str, object]]:
     """
     Loop C Late-Onset Counterexample Hunter:
-    Find the SMALLEST even N where EVEN (all squarefree moduli U all prime squares p^2)
+    Find the first even N in [10, n_max] where EVEN (all squarefree moduli U all prime squares p^2)
     STILL admits a target-splitting alias pair (e.g. prime q vs prime cube q^3)!
     """
     for n_val in range(10, n_max + 1, 2):
@@ -347,13 +347,7 @@ def hunt_first_p2_blind_n(n_max: int = 200) -> Optional[Dict[str, object]]:
             delta = splitting[0]
             f = [max(x, 0) for x in delta]
             g = [max(-x, 0) for x in delta]
-            # Also find minimal p^3 breaker
-            breaker = None
-            for d in range(2, n_val):
-                r_extra = build_div_row(complements, d)
-                if dot(r_extra, delta) != 0:
-                    breaker = d
-                    break
+            breakers = [d for d in range(2, n_val) if dot(build_div_row(complements, d), delta)]
             return {
                 "N": n_val,
                 "primes": primes,
@@ -365,7 +359,8 @@ def hunt_first_p2_blind_n(n_max: int = 200) -> Optional[Dict[str, object]]:
                 "g": g,
                 "target_f": dot(target, f),
                 "target_g": dot(target, g),
-                "breaker": breaker,
+                "breaker": breakers[0] if breakers else None,
+                "breakers": breakers,
             }
     return None
 
@@ -399,18 +394,16 @@ def emit_dual_ledger_lean(p2_blind: Dict[str, object], cegis_res: Dict[str, obje
 
   Dual-Ledger Kernel Certificates:
   1. **Tombstone Certificate (Loop C Late-Onset Counterexample, N = {N_tomb})**:
-     `p2_blind_unrecoverable_N{N_tomb}` proves with ZERO axioms that EVEN using ALL
-     squarefree moduli AND ALL prime squares p² < {N_tomb} (moduli {p2_blind["moduli"]}),
-     there exists a non-negative alias pair (f, g) with `obsVec O f = obsVec O g` yet
-     `⟨target, f⟩ = {p2_blind["target_f"]} ≠ {p2_blind["target_g"]} = ⟨target, g⟩`
-     (broken only by prime cube d = {p2_blind["breaker"]})!
-     Hence NO decoder `R : List Int → Int` (linear or nonlinear) from `O_sf ∪ O_{{p²}}`
-     can recover the prime-complement count!
+     Python builds the distinct nonzero rows for squarefree moduli and prime squares
+     below {N_tomb} (representatives {p2_blind["moduli"]}). For this pair, the separating
+     moduli in [2, {N_tomb}) are {p2_blind["breakers"]}, with minimum {p2_blind["breaker"]}.
+     Given these rows, Lean proves that no decoder can return both target values
+     {p2_blind["target_f"]} and {p2_blind["target_g"]} from the identical observations.
   2. **Positive CEGIS Closure Certificate (Loop A Exact Recovery, N = {N_pos})**:
-     After CEGIS injects the minimal non-squarefree moduli {cegis_res["added_moduli"]},
+     After CEGIS injects the non-squarefree moduli {cegis_res["added_moduli"]},
      `cegis_exact_recovery_N{N_pos}` proves with ZERO axioms the exact cleared-denominator
      linear recovery identity `linComb yStar activeRows = vecScale {scale} target`
-     using active moduli {pos_moduli}!
+     using active moduli {pos_moduli}. This identity gives no positivity estimate.
 -/
 
 namespace ParityTools.CegisObsChain
@@ -460,7 +453,7 @@ def aliasG_N{N_tomb} : List Int :=
   {fmt_vec(p2_blind["g"])}
 
 /-- **Zero-Axiom Tombstone Certificate (N = {N_tomb})**:
-    Even ALL squarefree moduli + ALL prime squares p² cannot separate `aliasF_N{N_tomb}`
+    The supplied rows cannot separate `aliasF_N{N_tomb}`
     from `aliasG_N{N_tomb}`, so NO decoder (linear or nonlinear) can recover `target_N{N_tomb}`! -/
 theorem p2_blind_unrecoverable_N{N_tomb} :
     ¬ ∃ R : List Int → Int,
@@ -484,7 +477,7 @@ def cegisTarget_N{N_pos} : List Int :=
   {fmt_vec(cegis_res["target"])}
 
 /-- **Zero-Axiom Positive CEGIS Closure Certificate (N = {N_pos})**:
-    After injecting the CEGIS-discovered minimal prime-power moduli {cegis_res["added_moduli"]},
+    After injecting the CEGIS-discovered moduli {cegis_res["added_moduli"]},
     the exact cleared-denominator linear combination recovers `{scale} * target` identically! -/
 theorem cegis_exact_recovery_N{N_pos} :
     linComb cegisCoeffs_N{N_pos} cegisActiveRows_N{N_pos} = vecScale {scale} cegisTarget_N{N_pos} := by
@@ -528,14 +521,15 @@ def main() -> int:
             f"init_target_split_dim={init_split} | CEGIS_injected={res['added_moduli']} ({n_rounds} rounds)"
         )
 
-    print("\n=== Loop C: Hunting SMALLEST Even N Where O_sf U O_{p^2} STILL Fails ===")
+    print("\n=== Loop C: Searching even N in [10, 120] where O_sf U O_{p^2} STILL Fails ===")
     p2_blind = hunt_first_p2_blind_n(n_max=120)
     assert p2_blind is not None, "Expected a p^2-blind even N <= 120"
+    assert (p2_blind["N"], p2_blind["breakers"]) == (56, [27, 45])
     print(
-        f"  FOUND smallest p^2-blind N = {p2_blind['N']} "
+        f"  First p^2-blind N in [10, 120] = {p2_blind['N']} "
         f"(|O_sf U O_{{p^2}}| = {len(p2_blind['moduli'])}, "
         f"<t,f>={p2_blind['target_f']} != <t,g>={p2_blind['target_g']}, "
-        f"first breaker d = {p2_blind['breaker']})"
+        f"separating moduli below N = {p2_blind['breakers']})"
     )
 
     assert cegis_n60 is not None

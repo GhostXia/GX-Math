@@ -5,10 +5,10 @@
   (Direction K: small-constant explicit `abc`, exact epsilon calibration, and
   finite-search / discriminant-sieve nonexistence templates).
 
-  This file lives in `erdos-364/if/`. EVERY nonexistence theorem below is
-  CONDITIONAL on an explicit `abc` hypothesis (or on an explicit finite search /
-  sieve coverage hypothesis). It does NOT prove an unconditional proof of Erdős
-  Problem #364, and it does NOT prove any small-constant explicit `abc` bound.
+  This file gives conditional reductions for Erdős #364. The final section proves
+  that Nitaj's triple REFUTES the small global abc premises used below.
+  For q = 3, 4, 5 it excludes K ≤ 131, 1134, 4129 respectively. The numerical
+  cutoffs remain arithmetic calibrations only. Larger K require separate proofs.
 
   ============================================================================
   1. THE INTERFACE: EXACT EXPONENT MATCHING FOR ε = p / q
@@ -95,7 +95,7 @@
                  alone gives `K ≤ 7`).
       These reproduce the Task 4A calibration (`work/abc/report.md`) exactly.
 
-  (E) Two sharp small-`K` global closures (single explicit `abc` instance, NO
+  (E) Two implications with refuted premises (single explicit `abc` instance, NO
       finite check, NO Entry 022, NO sieve coverage):
         * `global_nonexistence_of_explicitABC_K7_eps_one_fifth`:
               `ExplicitAbcAt 1 5 7` alone ⇒ `∀ x, ¬ IsPowerfulTriple x`.
@@ -107,9 +107,9 @@
           Proof: `(a*b)^5 (x+1) < 8^8` with `x+1 ≥ 28` gives `a*b ≤ 14`;
           forced residues leave `(a,b) = (7,1)`; then `x+1 ≤ 998` forces `s = 1`,
           so `x + 2 = 345 = t^2`, impossible by `not_square_345`.
-      Both are conditional on small-`K` `abc`, which is NOT proved in this
-      repository.  (They are stronger, as hypotheses, than the Entry 022 closure
-      below, but they need no external finite certificate at all.)
+      Both implications are vacuous. See `not_explicitAbcAt_one_fifth` and
+      `not_explicitAbcAt_one_quarter` below. Their local bounds can be reused
+      if established separately on a restricted family.
 
   (F) Global nonexistence templates:
         * `global_nonexistence_of_explicitABC_and_finiteCheck`:
@@ -127,7 +127,7 @@
           `..._225` (`K ≤ 6`), ALL explicitly conditional on the coverage
           hypothesis (see the caveat below).
 
-  (G) Entry 022 instantiation (honest): `Entry022CertifiedB1` is exactly the
+  (G) Entry 022 instantiation (counterfactual for these K): `Entry022CertifiedB1` is exactly the
       statement of `CertifiedB1.no_b1_triple_up_to_1e13` in
       `erdos-364/lean/pure/CertifiedB1.lean` (no triple with square upper
       endpoint `x+2 = t^2` and `x+1 ≤ 10^13`). Under the `K ≤ 56` cutoff
@@ -147,15 +147,15 @@
         small-exponent rewriting, never by evaluating the huge tower.
         The concrete thresholds `K = 56`, `42`, `14`, `9`, `8`, `7`, `630`, `398`,
         `17` are therefore enormously smaller than the MIT/Alpöge tower constants,
-        but they are HYPOTHESES.
+        and all the displayed small global premises are false.
 
   ============================================================================
   3. HONEST BOUNDARY (READ BEFORE CITING ANY RESULT)
   ============================================================================
 
-  * Explicit `abc` with ANY of the small constants used here (`K = 56, 42, 14,
-    9, 8, 7, 630, 398, 17, 6`) is NOT proved, not in this file and not in this
-    repository. Every theorem taking `ExplicitAbcAt ...` is conditional on it.
+  * The last section disproves `ExplicitAbcAt 1 q K` for each small K used
+    in its respective example. This includes the K=6 and K=42 assumptions
+    combined with Entry 022. No conclusion about the tower bounds follows.
   * The MIT-verified Alpöge–Anonymous–Claude `abc` gives the huge towers
         K = tower 3 126 at ε = 1/4,   K = tower 3 114 at ε = 1/3,
     not the small constants calibrated here. In our normalization, Alpöge's
@@ -212,9 +212,9 @@
         040/043 kill `s = 1, 7`; `(1,17)` and `(1,23)` are the open branches of
         Entries 041/047. It is Entry 022, not Entry 040 alone, that closes
         `(7,1)` for `X ≤ 10^13`.)
-      - The K=7 / K=8 closures avoid finite search and coverage entirely, at
-        the cost of assuming the stronger small-`K` abc hypotheses
-        `ExplicitAbcAt 1 5 7` / `ExplicitAbcAt 1 4 8`.
+      - The K=7 and K=8 implications use the refuted global hypotheses
+        `ExplicitAbcAt 1 5 7` and `ExplicitAbcAt 1 4 8`. Neither can yield
+        an unconditional proof of nonexistence.
   * `ExplicitAbcAt` is an effective `abc` statement in pure `Nat`; it does not
     assert the `abc` conjecture itself beyond the stated finite constant.
 
@@ -1899,7 +1899,7 @@ theorem discSieveCoverage_225_of_entry022
     simpa using h
   exact entry022_no_triple_of_square_upper h022 hdata.triple hsq (hX x hdata.triple)
 
-/-- **Rigorous sieve closure at the `225` threshold.**
+/-- **Conditional implication at 225 with two refuted global abc premises.**
     The three explicit hypotheses
       * `ExplicitAbcAt 1 3 6`  (`(a*b)^2 < 216`, so `ab ≤ 14`),
       * `ExplicitAbcAt 1 4 42` (`x + 1 < 42^8 < 10^13`),
@@ -2130,7 +2130,7 @@ theorem alpoge_interface_agrees (n : Nat) :
 #print axioms tower_three_114_cube_gt_900
 #print axioms concrete_cutoffs_below_alpoge_towers
 
-/-! ### 11. General CubePair Bound and Two Sharp Small-`K` Closures -/
+/-! ### 11. General CubePair Bound and Implications with Refuted Small Constants -/
 
 /-- Every powerful triple has `x + 1 ≥ 28`: the squarefree cube part `a` of the
     lower endpoint satisfies `a ≡ 3` or `7 (mod 8)`, hence `a ≥ 3`, so
@@ -2324,7 +2324,7 @@ theorem ab_le_14_of_cubePair_bound_K8 {a b X : Nat} (hX : 28 ≤ X)
     have hbig : 8 ^ 8 < 15 ^ 5 * 28 := by decide
     omega
 
-/-- **Sharp closure at `ε = 1/5`, `K ≤ 7`**: `ExplicitAbcAt 1 5 7` alone implies
+/-- **Vacuous implication at `ε = 1/5`, `K ≤ 7`**: `ExplicitAbcAt 1 5 7` implies
     that no three consecutive powerful numbers exist — no finite check, no
     Entry 022, no sieve-coverage hypothesis.
 
@@ -2394,7 +2394,7 @@ theorem global_nonexistence_of_explicitABC_K7_eps_one_fifth {K : Nat} (hK : K �
       have h63 : 7 * 9 ≤ a * b := Nat.mul_le_mul ha7' h9
       omega
 
-/-- **Sharp closure at `ε = 1/4`, `K ≤ 8`**: `ExplicitAbcAt 1 4 8` alone implies
+/-- **Vacuous implication at `ε = 1/4`, `K ≤ 8`**: `ExplicitAbcAt 1 4 8` implies
     that no three consecutive powerful numbers exist.  The only residual case is
     the explicit arithmetic check that `345 = 7^3 + 2` is not a square.
 
@@ -2747,4 +2747,43 @@ theorem threshold_900_at_eps_one_fifth_sharp :
 #print axioms cutoff_1e14_of_K_le_630_at_eps_one_fifth
 #print axioms alpoge_interface_agrees
 
+/-! ### Nitaj's counterexample to the small global constants
+
+3^18 · 23 · 2269 + 17^3 · 29 · 31^8 = 2^10 · 5^2 · 7^15.
+Source: https://pub.math.leidenuniv.nl/~smitbde/abc/index.php?set=2 (entry 10).
+Divisibility by a power gives the needed radical bound without trial division. -/
+private theorem nitaj_rad_bound :
+    rad (20218313059443 * 121517356341481357 * 121537574654540800) ≤ 167490523410 := by
+  let r : Nat := 167490523410
+  let x : Nat := 20218313059443 * 121517356341481357 * 121537574654540800
+  have hdiv : x ∣ r ^ 32 := by decide
+  have hr : 0 < r := by decide
+  have h : rad x ∣ rad (r ^ 32) := by
+    apply rad_dvd_of_prime_dvd (by decide) (by decide)
+    exact fun _ _ hd => Nat.dvd_trans hd hdiv
+  have heq (n : Nat) : rad (r ^ (n + n)) = rad (r ^ n) := by
+    rw [Nat.pow_add, rad_sq_eq (Nat.pow_pos hr)]
+  rw [show 32 = 16 + 16 from rfl, heq 16, heq 8, heq 4, heq 2, heq 1, Nat.pow_one] at h
+  exact Nat.le_of_dvd hr (Nat.dvd_trans h (rad_dvd_self hr))
+
+private theorem not_explicitAbcAt_of_nitaj {q K k : Nat} (hk : K ≤ k)
+    (hlt : k ^ q * 167490523410 ^ (q + 1) < 121537574654540800 ^ q) :
+    ¬ ExplicitAbcAt 1 q K := by
+  intro h
+  have h0 := h 20218313059443 121517356341481357 121537574654540800
+    (by decide) (by decide) (by decide) (by decide)
+  exact Nat.not_le_of_lt hlt (Nat.le_trans h0
+    (Nat.mul_le_mul (Nat.pow_le_pow_left hk q) (Nat.pow_le_pow_left nitaj_rad_bound (q + 1))))
+
+theorem not_explicitAbcAt_one_third {K : Nat} (hk : K ≤ 131) : ¬ ExplicitAbcAt 1 3 K :=
+  not_explicitAbcAt_of_nitaj hk (by decide)
+
+theorem not_explicitAbcAt_one_quarter {K : Nat} (hk : K ≤ 1134) : ¬ ExplicitAbcAt 1 4 K :=
+  not_explicitAbcAt_of_nitaj hk (by decide)
+
+theorem not_explicitAbcAt_one_fifth {K : Nat} (hk : K ≤ 4129) : ¬ ExplicitAbcAt 1 5 K :=
+  not_explicitAbcAt_of_nitaj hk (by decide)
+#print axioms not_explicitAbcAt_one_third
+#print axioms not_explicitAbcAt_one_quarter
+#print axioms not_explicitAbcAt_one_fifth
 end P364ExplicitABCNonexistence

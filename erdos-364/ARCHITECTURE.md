@@ -29,7 +29,8 @@ flowchart TD
     subgraph PC["Pillar C · Strictly Isolated Conditional Interfaces (if/, 12 Modules)"]
         C1["Track 1 · MIT 41/41 (Directions I & J)\nRational abc (tower 3 126, FC-bridged) · Fields abc · Mordell · Siegel (g=1) · Superelliptic"]
         C2["Track 2 · openai/math (Core, A–G, L)\nCutoffs, Vojta, Zilber-Pink, Family 385 EMW (61 pairs kernel-killed)"]
-        C3["Direction K & SieveCoverage6 (Direction H)\nSmall-K abc calibration · 8-disjunct SieveCoverage6 (030–062 + 071 cube-scaling)"]
+        C3["Direction H · SieveCoverage6 is equivalent to bounded exclusion"]
+        CK["Stage 2C · Direction K calibration\nNitaj counterexample refutes the listed small global abc constants"]
     end
 
     G["Three Minimal Open Gaps\n1. Effective analytic height bound (e.g. Section 15 hypergeometric Padé)\n2. Remaining 19 small endpoints (incl. genus-1 (1,17), (1,23))\n3. Uniform powerfulness exclusion for W_p(y) when p does not divide y"]
@@ -66,7 +67,8 @@ flowchart TD
 
 - **Track 1 (MIT 41/41, Directions I & J)**: [`P364FromAlpogeClaudeABC.lean`](if/P364FromAlpogeClaudeABC.lean) (`AbcInequalityRationals`, FC-bridged) and [`P364FromAlpogeMordellAndFields.lean`](if/P364FromAlpogeMordellAndFields.lean) (`AbcInequalityFields`, `MordellPlaneCurves`, and `EffectiveMordellSharp` `Siegel` + `Superelliptic` — none FC-bridged; bounds remain far beyond physical compute).
 - **Track 2 (`openai/math`, Core + A–G, L)**: Analytic cutoffs, Vojta/Bombieri–Lang, Zilber–Pink, and Direction L [`P364FromOpenAIEMW.lean`](if/P364FromOpenAIEMW.lean) (unconditional pure-`Nat` Lucas–Pratt kernel elimination of all 46 step-1 and 15 step-2 pairs).
-- **Closed-Loop Bridge & Calibration (Directions H & K)**: [`P364SieveClosureBridge.lean`](if/P364SieveClosureBridge.lean) (now upgraded to 8-disjunct **`SieveCoverage6`**, [`no_powerful_triple_of_coverage6`](if/P364SieveClosureBridge.lean#L11827), including `Entry071CubeScaleKills`) and [`P364ExplicitABCNonexistence.lean`](if/P364ExplicitABCNonexistence.lean).
+- **Direction H.** `SieveCoverage6 C` is equivalent to excluding all instances of `CubePairData` with `PowerfulMiddle` and $(ab)^2<C$. The eight exclusion lemmas are proved. Coverage in this range still requires a separate proof. [`sieveCoverage6_iff_bounded_exclusion`](if/P364SieveClosureBridge.lean#L11847)
+- **Direction K.** Global `ExplicitAbcAt 1 q K` is false for $K\le131,1134,4129$ at $q=3,4,5$ respectively. The listed small-constant implications are vacuous. [`not_explicitAbcAt_one_third`](if/P364ExplicitABCNonexistence.lean#L2778)
 
 ## Exact Three Minimal Open Gaps
 

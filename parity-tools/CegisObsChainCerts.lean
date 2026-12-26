@@ -5,18 +5,16 @@
 
   Dual-Ledger Kernel Certificates:
   1. **Tombstone Certificate (Loop C Late-Onset Counterexample, N = 56)**:
-     `p2_blind_unrecoverable_N56` proves with ZERO axioms that EVEN using ALL
-     squarefree moduli AND ALL prime squares p² < 56 (moduli [1, 2, 3, 5, 7, 9, 11, 13, 15, 17, 19, 25, 37, 39, 43, 53]),
-     there exists a non-negative alias pair (f, g) with `obsVec O f = obsVec O g` yet
-     `⟨target, f⟩ = 1 ≠ 0 = ⟨target, g⟩`
-     (broken only by prime cube d = 27)!
-     Hence NO decoder `R : List Int → Int` (linear or nonlinear) from `O_sf ∪ O_{p²}`
-     can recover the prime-complement count!
+     Python builds the distinct nonzero rows for squarefree moduli and prime squares
+     below 56 (representatives [1, 2, 3, 5, 7, 9, 11, 13, 15, 17, 19, 25, 37, 39, 43, 53]). For this pair, the separating
+     moduli in [2, 56) are [27, 45], with minimum 27.
+     Given these rows, Lean proves that no decoder can return both target values
+     1 and 0 from the identical observations.
   2. **Positive CEGIS Closure Certificate (Loop A Exact Recovery, N = 60)**:
-     After CEGIS injects the minimal non-squarefree moduli [49],
+     After CEGIS injects the non-squarefree moduli [49],
      `cegis_exact_recovery_N60` proves with ZERO axioms the exact cleared-denominator
      linear recovery identity `linComb yStar activeRows = vecScale 1 target`
-     using active moduli [2, 3, 7, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 49]!
+     using active moduli [2, 3, 7, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 49]. This identity gives no positivity estimate.
 -/
 
 namespace ParityTools.CegisObsChain
@@ -83,7 +81,7 @@ def aliasG_N56 : List Int :=
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0]
 
 /-- **Zero-Axiom Tombstone Certificate (N = 56)**:
-    Even ALL squarefree moduli + ALL prime squares p² cannot separate `aliasF_N56`
+    The supplied rows cannot separate `aliasF_N56`
     from `aliasG_N56`, so NO decoder (linear or nonlinear) can recover `target_N56`! -/
 theorem p2_blind_unrecoverable_N56 :
     ¬ ∃ R : List Int → Int,
@@ -123,7 +121,7 @@ def cegisTarget_N60 : List Int :=
   [0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
 
 /-- **Zero-Axiom Positive CEGIS Closure Certificate (N = 60)**:
-    After injecting the CEGIS-discovered minimal prime-power moduli [49],
+    After injecting the CEGIS-discovered moduli [49],
     the exact cleared-denominator linear combination recovers `1 * target` identically! -/
 theorem cegis_exact_recovery_N60 :
     linComb cegisCoeffs_N60 cegisActiveRows_N60 = vecScale 1 cegisTarget_N60 := by

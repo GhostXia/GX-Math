@@ -47,7 +47,7 @@ def sha256_file(path: Path) -> str:
 
 
 def run_lean_and_extract_axioms(lean_bin: Path, lean_file: Path) -> Tuple[int, str, List[str], Set[str]]:
-    proc = subprocess.run([str(lean_bin), str(lean_file)], capture_output=True, text=True)
+    proc = subprocess.run([str(lean_bin), str(lean_file)], capture_output=True, encoding="utf-8")
     combined = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
     # Collapse multi-line `#print axioms` output before parsing
     normalized = re.sub(r",\s*\n\s*", ", ", combined)
@@ -101,6 +101,22 @@ def main() -> int:
         bad_axioms = sorted(axioms - ALLOWED_AXIOMS)
         has_warning = "warning:" in output.lower()
 
+        try:
+            source = checker._strip_lean_comments(lf.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            print(f"  [FAIL] {lf.name}: {exc}")
+            failures += 1
+            continue
+        # Modules use one fully qualified name per command. Lean may reorder reports.
+        requested = re.findall(r"(?m)^[ \t]*#print\s+axioms\s+(\S+)", source)
+        if not requested or sorted(requested) != sorted(decls):
+            print(f"  [FAIL] {lf.name}: missing or mismatched #print axioms reports "
+                  f"(requested={requested}, reported={decls})")
+            if output:
+                print(output)
+            failures += 1
+            continue
+
         # Build a 725-compatible meta.json in the same directory temporarily to invoke
         # check_lean_kit.check_meta_and_consumer verbatim without leaving stray files.
         meta = {
@@ -114,7 +130,7 @@ def main() -> int:
             "reference_pattern": "ProofMesh#828",
             "consumer_file": lf.name,
             "source_sha256": sha256_file(lf),
-            "declaration": decls[0] if decls else lf.stem,
+            "declaration": decls[0],
             "declarations_verified": decls,
             "dependency_tier": "unconditional",
             "declared_constants": decls,

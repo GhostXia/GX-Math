@@ -29,7 +29,8 @@ flowchart TD
     subgraph PC["支柱 C · 严格隔离的条件证明接口 (if/，12 个模块)"]
         C1["轨道 1 · MIT 41/41（方向 I & J）\n有理 abc（tower 3 126，有 FC 桥）· Fields abc · Mordell · Siegel（亏格 1）· Superelliptic"]
         C2["轨道 2 · openai/math（Core, A–G, L）\n门槛、Vojta、Zilber-Pink、Family 385 EMW（61 对内核全清）"]
-        C3["方向 K 与 SieveCoverage6（方向 H）\n小 K 显式 abc 校准 · 八析取 SieveCoverage6（030–062 + 071 立方缩放）"]
+        C3["方向 H · SieveCoverage6 等价于有界排除目标"]
+        CK["阶段 2C · 方向 K 的数值校准\nNitaj 反例已否定列出的小常数全局 abc 前提"]
     end
 
     G["三道精确最小开放缺口\n1. 可落地的无条件有效解析高度界（如 Section 15 超几何 Padé）\n2. 1 ≤ b, s ≤ 30 剩余 19 个开放对（含亏格 1 的 (1,17)、(1,23)）\n3. 奇素数 p 不整除 y 时 W_p(y) 的一致强幂排除"]
@@ -66,7 +67,8 @@ flowchart TD
 
 - **轨道 1（MIT 41/41，方向 I & J）**：[`P364FromAlpogeClaudeABC.lean`](if/P364FromAlpogeClaudeABC.lean)（`AbcInequalityRationals`，有 FC 桥接）与 [`P364FromAlpogeMordellAndFields.lean`](if/P364FromAlpogeMordellAndFields.lean)（`AbcInequalityFields`、`MordellPlaneCurves` 与 `EffectiveMordellSharp` 的 `Siegel` + `Superelliptic`——均无 FC 桥接，且受限于有限算力暂无法枚举）。
 - **轨道 2（`openai/math`，Core + A–G、L）**：解析门槛、Vojta/Bombieri–Lang、Zilber–Pink 以及方向 L [`P364FromOpenAIEMW.lean`](if/P364FromOpenAIEMW.lean)（纯 `Nat` Lucas–Pratt 内核无条件证伪全部 46 对步长 1 与 15 对步长 2 候选）。
-- **闭环桥与显式校准（方向 H & K）**：[`P364SieveClosureBridge.lean`](if/P364SieveClosureBridge.lean)（现已升级为八析取 **`SieveCoverage6`**，[`no_powerful_triple_of_coverage6`](if/P364SieveClosureBridge.lean#L11827)，纳入 `Entry071CubeScaleKills`）与 [`P364ExplicitABCNonexistence.lean`](if/P364ExplicitABCNonexistence.lean)。
+- **方向 H。** `SieveCoverage6 C` 等价于排除 $(ab)^2<C$ 内同时满足 `CubePairData` 与 `PowerfulMiddle` 的对象。八个排除引理已证，范围内的覆盖仍须独立证明。 [`sieveCoverage6_iff_bounded_exclusion`](if/P364SieveClosureBridge.lean#L11847)
+- **方向 K。** 全局 `ExplicitAbcAt 1 q K` 在 $q=3,4,5$ 时分别对 $K\le131,1134,4129$ 为假。所列小常数蕴含均为空真。 [`not_explicitAbcAt_one_third`](if/P364ExplicitABCNonexistence.lean#L2778)
 
 ## 精确剩余的三道最小开放缺口
 

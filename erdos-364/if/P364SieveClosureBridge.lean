@@ -2,14 +2,14 @@
   P364SieveClosureBridge.lean
   ---------------------------
   Zero-dependency pure Lean 4.36.0 conditional proof module for Erdos Problem #364
-  (Direction H: OAI critical discriminant bound + unconditional sieve coverage =>
-  closed-loop exclusion template).
+  (Direction H: critical discriminant bound and an explicit coverage hypothesis.
+  Coverage 6 is equivalent to the bounded exclusion goal, as proved at the end.)
 
   STATUS NOTICE:
   This file lives in `erdos-364/if/`. Its top-level template theorems are CONDITIONAL on:
     * `OpenAIExplicitABCBound 1 3 C` (external effective-abc hypothesis matching
       `OAI.NumberTheory.ABC.Effective.Main`, OpenAI, December 2026; unreviewed);
-    * `SieveCoverage C` ... `SieveCoverage5 C`, the arithmetic coverage hypotheses that
+    * `SieveCoverage C` ... `SieveCoverage6 C`, the arithmetic coverage hypotheses that
       every powerful-middle CubePair datum below the direction-D discriminant bound
       `(a * b)^2 < C` is killed by one of the unconditional sieves.
   It does NOT claim an unconditional proof of Erdos Problem #364.
@@ -11780,7 +11780,7 @@ theorem sieveCoverage6_of_coverage5 {C : Nat} (hcov : SieveCoverage5 C) :
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h60)))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h62))))))
 
-/-- Unconditional sieve closure below `C` with coverage 6. -/
+/-- Conditional exclusion below `C`. The converse is proved at the end of this file. -/
 theorem no_powerfulMiddle_cubePair_below_coverage6 {C : Nat}
     (hcov : SieveCoverage6 C) :
     ∀ a b s t : Nat, CubePairData a b s t → PowerfulMiddle a s →
@@ -11841,5 +11841,17 @@ theorem no_powerful_triple_of_coverage6 {C : Nat}
 #print axioms no_powerfulMiddle_cubePair_of_coverage6
 #print axioms no_powerfulMiddle_cubePairSolution_of_coverage6
 #print axioms no_powerful_triple_of_coverage6
+
+/-- Coverage 6 already assumes a powerful middle term in its antecedent.
+    It has exactly the strength of the bounded exclusion goal. -/
+theorem sieveCoverage6_iff_bounded_exclusion (C : Nat) :
+    SieveCoverage6 C ↔ (∀ a b s t, CubePairData a b s t → PowerfulMiddle a s →
+      (a * b) ^ 2 < C → False) := by
+  constructor
+  · exact no_powerfulMiddle_cubePair_below_coverage6
+  · intro h a b s t hdata hmid hlt
+    exact False.elim (h a b s t hdata hmid hlt)
+
+#print axioms sieveCoverage6_iff_bounded_exclusion
 
 end P364SieveClosureBridge

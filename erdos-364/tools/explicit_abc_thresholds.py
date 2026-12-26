@@ -23,9 +23,9 @@ Writing eps = p/q this is exactly  c <= K * rad(abc)^(1+eps).
 For p = 1 and q = n+1 it is Alpoge's `AlpogeAbcInequalityAt n`:
     c^(n+1) <= (alpogeK n)^(n+1) * rad(a*b*c)^(n+2).
 
-The hypothesis is monotone in K: if it holds for K it holds for every K' <= K.
+The hypothesis is monotone in K: if it holds for K it holds for every K' >= K.
 Throughout, "threshold" K_max means the *largest* integer K for which the
-derived bound still forces the target; any K <= K_max works, and K = K_max+1
+derived bound still forces the target; any K <= K_max gives that cutoff, and K = K_max+1
 admits a boundary value that the bare inequality no longer excludes.
 
 Run
@@ -724,7 +724,14 @@ def main():
         idx = sys.argv.index("--json")
         json_out = Path(sys.argv[idx + 1])
 
-    result = {}
+    # Nitaj's triple, also checked in P364ExplicitABCNonexistence.lean.
+    a, b, c = 3**18 * 23 * 2269, 17**3 * 29 * 31**8, 2**10 * 5**2 * 7**15
+    r = 2 * 3 * 5 * 7 * 17 * 23 * 29 * 31 * 2269
+    assert a + b == c and gcd(a, b) == 1 and r**32 % (a*b*c) == 0
+    excluded = {q: iroot((c**q - 1) // r**(q+1), q) for q in (3, 4, 5)}
+    assert excluded == {3: 131, 4: 1134, 5: 4129}
+    print("Nitaj's triple refutes ExplicitAbcAt 1 q K up to these K by q:", excluded)
+    result = {"refuted_global_K_up_to_by_q": excluded}
     result["triple"] = section_triple()
     result["disc"] = section_disc()
     result["finite"] = section_finite()
@@ -749,7 +756,7 @@ def main():
      eps=1/5 : (ab)^6 X^2 < K^10   K<=7 ab-only; K<=17 coupled
                with Entry 030: K<=28
 
-  Clean closure targets:
+  Counterfactual implications (the listed global abc premises are false):
      ExplicitAbcAt 1 4 8   => no triple (only (7,1) with s<=1; 7^3+2=345 not square)
      ExplicitAbcAt 1 4 14  => no triple (only (7,1) s<=15, (3,5) s<=8; none solve)
      ExplicitAbcAt 1 5 7   => no triple (only (7,1) possible, X>=344 contradicts)

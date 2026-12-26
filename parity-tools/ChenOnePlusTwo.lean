@@ -2,22 +2,10 @@
   parity-tools/ChenOnePlusTwo.lean
   Pure Lean 4.36.0 (zero external dependencies, zero sorry, standard axioms only).
 
-  Unconditional Chen (1+2) Sieve Witness-Extraction Skeleton:
-  Combines:
-  1. Exact Buchstab recursion on shifted prime candidates `p < N` (`N - p` sifted by `P(z)`);
-  2. Exact Chen (1973) `1+2` decomposition: every `p < N` with `N - p` sifted by `P(z)`
-     either is a Chen `1+2` witness (`N - p ∈ P_2`, i.e. prime or semiprime) OR has
-     at least 3 prime factors `≥ z` (the `p_1 p_2 p_3` triple-product pollution term);
-  3. Cleared-denominator Chen-Harman positivity criterion (`chen_one_plus_two_witness`):
-     given:
-     - Linear-sieve lower bound `L_main ≤ D * S(dom, base)` (e.g. `6931` scaled by `10^4`),
-     - Buchstab subtraction upper bound `D * B_sub ≤ U_buch` (e.g. `2100`),
-     - Role-reversal `p_1 p_2 p_3` upper bound `D * T_triple ≤ U_triple` (e.g. `1132`),
-     - And positive net margin `U_buch + U_triple < L_main` (e.g. `2100 + 1132 < 6931`),
-     unconditionally extracts a concrete witness:
-       `∃ p ∈ dom, isChenP2 p = true`!
-  4. `chen_1973_scaled_margin_demo` (0 axioms): concrete kernel-verified instantiation
-     with Chen's classic 10000x-scaled constants `6931 - 2100 - 1132 = 3699 > 0`.
+  The Buchstab identity and chen_count_witness apply to abstract flags.
+  The arithmetic corollary chen_one_plus_two_witness uses the actual shift N - p
+  and requires soundness of each selected candidate. The sieve estimates
+  and coverage remain inputs. The numerical margin alone supplies none of them.
 -/
 
 namespace ParityTools.ChenOnePlusTwo
@@ -115,11 +103,7 @@ theorem buchstab_shift_identity (dom : List Nat) (shiftVal : Nat → Nat) :
     unfold buchstabShiftSub
     omega
 
-/-- **Chen P₂ Partition Inequality**:
-    Suppose every `p ∈ dom` whose shifted value `shiftVal p` survives the sifted list `fullPs`
-    is EITHER a Chen `P₂` witness (`isP2 p = true`) OR a triple-factor pollution term
-    (`isTriple p = true`). Then:
-      `siftedShiftCount dom fullPs shiftVal ≤ count(isP2) + count(isTriple)`. -/
+/-- Covering the survivors by two flags bounds their count by the sum of flag counts. -/
 theorem chen_p2_partition_bound (dom fullPs : List Nat) (shiftVal : Nat → Nat)
     (isP2 isTriple : Nat → Bool)
     (hcover : ∀ p ∈ dom,
@@ -157,19 +141,10 @@ theorem exists_mem_of_count_pos (dom : List Nat) (pred : Nat → Bool)
       have ⟨p, hp, hpt⟩ := ih (by omega)
       exact ⟨p, List.mem_cons_of_mem _ hp, hpt⟩
 
-/-! ### 2. Unconditional Chen (1+2) Master Witness-Extraction Theorem -/
+/-! ### 2. Counting and arithmetic witnesses -/
 
-/-- **Unconditional Cleared-Denominator Chen (1+2) Master Theorem**:
-    For any finite candidate list `dom`, shifted value `shiftVal : Nat → Nat` (e.g. `N - p`),
-    base sieve `base`, intermediate Buchstab primes `ps`, and common denominator `D > 0`:
-    If:
-    1. Every survivor of `ps.reverse ++ base` is either a `P₂` witness or a triple-factor term,
-    2. `L_main ≤ D * S(dom, base)` (linear-sieve lower bound),
-    3. `D * buchstabShiftSub dom base shiftVal ps ≤ U_buch` (Buchstab subtraction upper bound),
-    4. `D * count(isTriple) ≤ U_triple` (Chen role-reversal upper bound),
-    5. `U_buch + U_triple < L_main` (strict positive Chen margin),
-    then there unconditionally exists a concrete Chen `1+2` witness `p ∈ dom` with `isP2 p = true`! -/
-theorem chen_one_plus_two_witness
+/-- A positive margin forces the first flag on some candidate. -/
+theorem chen_count_witness
     (dom base ps : List Nat) (shiftVal : Nat → Nat)
     (isP2 isTriple : Nat → Bool)
     (D L_main U_buch U_triple : Int)
@@ -213,12 +188,58 @@ theorem chen_one_plus_two_witness
       omega
   exact exists_mem_of_count_pos dom isP2 hp2_pos
 
-/-- Concrete Chen (1973) 10000x-scaled margin check (`6931 - 2100 - 1132 = 3699 > 0`, 0 axioms). -/
+def IsPrime (n : Nat) : Prop :=
+  2 ≤ n ∧ ∀ d : Nat, d ∣ n → d = 1 ∨ d = n
+
+/-- A prime or a product of two primes, allowing repeated factors. -/
+def IsP2 (n : Nat) : Prop :=
+  IsPrime n ∨ ∃ a b, IsPrime a ∧ IsPrime b ∧ n = a * b
+
+/-- Conditional 1+2 criterion for the actual complement of a prime. -/
+theorem chen_one_plus_two_witness
+    (N : Nat) (dom base ps : List Nat) (isP2 isTriple : Nat → Bool)
+    (D L_main U_buch U_triple : Int)
+    (hSound : ∀ p ∈ dom, isP2 p = true → IsPrime p ∧ IsP2 (N - p))
+    (hD : 0 < D)
+    (hcover : ∀ p ∈ dom,
+      (ps.reverse ++ base).all (fun q => !dividesB q (N - p)) = true →
+      isP2 p = true ∨ isTriple p = true)
+    (hMain : L_main ≤ D * siftedShiftCount dom base (fun p => N - p))
+    (hBuch : D * buchstabShiftSub dom base (fun p => N - p) ps ≤ U_buch)
+    (hTrip : D * sumL dom (fun p => if isTriple p then (1 : Int) else 0) ≤ U_triple)
+    (hMargin : U_buch + U_triple < L_main) :
+    ∃ p ∈ dom, IsPrime p ∧ IsP2 (N - p) := by
+  obtain ⟨p, hp, h⟩ := chen_count_witness dom base ps (fun p => N - p) isP2 isTriple
+    D L_main U_buch U_triple hD hcover hMain hBuch hTrip hMargin
+  exact ⟨p, hp, hSound p hp h⟩
+
+example : ∃ p ∈ [2], IsPrime p ∧ IsP2 (6 - p) := by
+  have h2 : IsPrime 2 := by
+    refine ⟨by decide, fun d hd => ?_⟩
+    have := Nat.le_of_dvd (by decide : 0 < 2) hd
+    have hd0 : d ≠ 0 := by rintro rfl; simp at hd
+    omega
+  apply chen_one_plus_two_witness 6 [2] [] [] (fun _ => true) (fun _ => false) 1 1 0 0
+  · intro p hp _
+    have : p = 2 := by simpa using hp
+    subst p
+    exact ⟨h2, Or.inr ⟨2, 2, h2, h2, rfl⟩⟩
+  · decide
+  · exact fun _ _ _ => Or.inl rfl
+  all_goals decide
+
+example : ¬ (IsPrime 4 ∧ IsP2 (12 - 4)) := by
+  intro h
+  have := h.1.2 2 (by decide)
+  omega
+
+/-- Arithmetic check of a sample margin only. -/
 theorem chen_1973_margin_positive : 2100 + 1132 < (6931 : Int) := by decide
 
 end ParityTools.ChenOnePlusTwo
 
 #print axioms ParityTools.ChenOnePlusTwo.buchstab_shift_identity
 #print axioms ParityTools.ChenOnePlusTwo.chen_p2_partition_bound
+#print axioms ParityTools.ChenOnePlusTwo.chen_count_witness
 #print axioms ParityTools.ChenOnePlusTwo.chen_one_plus_two_witness
 #print axioms ParityTools.ChenOnePlusTwo.chen_1973_margin_positive

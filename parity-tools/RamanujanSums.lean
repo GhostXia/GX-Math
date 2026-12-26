@@ -21,7 +21,7 @@
      - equals `p * (p - 1) > 0` when `p ∣ N`,
      - equals `p * (p - 2) > 0` when `p ≥ 3` and `¬(p ∣ N)`,
      - equals `2` when `p = 2, 2 ∣ N`, and `0` when `p = 2, ¬(2 ∣ N)`.
-  8. `ramanujan_table_demo` (0 axioms): concrete kernel-checked values of `c_q(n)` & `φ(q)`.
+  8. `ramanujan_table_demo` (propext, Quot.sound): concrete kernel-checked values of `c_q(n)` & `φ(q)`.
 -/
 
 namespace ParityTools.Ramanujan
@@ -657,7 +657,7 @@ theorem goldbach_odd_prime_factor_pos (p N : Nat) (hp : IsPrimeNat p) (hodd : 3 
     have h2 : (0 : Int) < (p : Int) - 2 := by omega
     exact Int.mul_pos h1 h2
 
-/-! ### 4. Concrete Kernel-Verified Ramanujan & Totient Table (Zero Axioms) -/
+/-! ### 4. Concrete Kernel-Verified Ramanujan & Totient Table (standard axioms) -/
 
 theorem ramanujan_table_demo :
     totient 1 = 1 ∧ totient 2 = 1 ∧ totient 6 = 2 ∧ totient 12 = 4 ∧

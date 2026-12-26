@@ -12,14 +12,14 @@ What it does:
    Zero floating-point integration error!
 2. Uses a symmetric polynomial basis in (s1, s2, s3) where s_r = sum_{i=1}^k t_i^r
    for k = 5:
-   - 1D GPY subspace: {1, s1, s1^2, s1^3} -> max Rayleigh quotient strictly < 2;
-   - 5D Maynard-Tao space: {1, s1, s1^2, s2, s1^3, s1*s2, s3} -> strictly crosses M_5 > 2!
+   - {1, s1, s1^2, s1^3}: floating comparison on four functions, no global upper bound.
+   - {1, s1, s1^2, s2, s1^3, s1*s2, s3}: exact witness with quotient > 2.
 3. Solves the generalized eigenvalue problem B c = lambda A c via pure-Python power
-   iteration on A^{-1} B, rationalizes the optimal eigenvector c* to a compact exact
+   iteration on A^{-1} B, rationalizes the approximate eigenvector to a compact exact
    integer vector, clears denominators of A and B to exact integer matrices A_Z, B_Z,
    and verifies:
        0 < c^T A_Z c   AND   2 * (c^T A_Z c) < c^T B_Z c
-   (plus tighter rational threshold, e.g. 204/100).
+   (plus a strict rational threshold with denominator 1000).
 4. Emits a standalone, zero-dependency, zero-`sorry`, ZERO-AXIOM Lean 4.36.0 certificate
    file (`parity-tools/MaynardRayleighCert.lean`) and optionally
    kernel-checks it via `--verify-lean`.
@@ -232,10 +232,11 @@ def emit_lean_cert(
   Exact Cleared-Denominator Maynard-Tao Variational Sieve Certificate (dimension k = {k}):
   - Symmetric polynomial basis ({len(basis_names)}D): {basis_names}
   - Common matrix denominator: D = {denom}
-  - Optimal rationalized integer witness c = {c_int}
+  - Rationalized integer witness c = {c_int}
   - Exact Rayleigh quotient:
-      c^T B_Z c / c^T A_Z c = {num_val} / {den_val} ~= {num_val / den_val:.6f} > {thresh_num}/{thresh_den} > 2!
-  - Strictly crosses the 1D Selberg/GPY parity ceiling (M_k^(1D) < 2) via 5D variational lift!
+      c^T B_Z c / c^T A_Z c = {num_val} / {den_val} > {thresh_num}/{thresh_den}
+  - Python integrates the basis. Lean checks the supplied matrices and vector.
+    No bound on other trial spaces or prime counts is certified here.
 -/
 
 namespace ParityTools.MaynardRayleigh
@@ -255,7 +256,7 @@ def quadForm (M : List (List Int)) (v : List Int) : Int :=
     If `0 < quadForm A c` and `p * quadForm A c < q * quadForm B c` (with `q > 0`),
     then the exact variational Rayleigh quotient `Q_B(c) / Q_A(c)` strictly exceeds `p / q`. -/
 def rayleighExceeds (A B : List (List Int)) (c : List Int) (p q : Int) : Prop :=
-  0 < quadForm A c ∧ p * quadForm A c < q * quadForm B c
+  0 < q ∧ 0 < quadForm A c ∧ p * quadForm A c < q * quadForm B c
 
 /-- Cleared-denominator L2-norm matrix `A_Z = {denom} * I_{k}` on the {len(basis_names)}D symmetric basis. -/
 def matA_k{k} : List (List Int) :=
@@ -269,15 +270,15 @@ def matB_k{k} : List (List Int) :=
 def witnessC_k{k} : List Int :=
   {fmt_vec(c_int)}
 
-/-- **Zero-Axiom Maynard-Tao k = {k} Breakthrough Certificate (`M_{k} > 2`)**:
+/-- **Zero-Axiom matrix certificate (k = {k}, quotient > 2)**:
     Proves `0 < c^T A_Z c` AND `2 * (c^T A_Z c) < c^T B_Z c` with ZERO axioms! -/
 theorem maynard_k{k}_rayleigh_gt_two :
     rayleighExceeds matA_k{k} matB_k{k} witnessC_k{k} 2 1 := by
   unfold rayleighExceeds
   decide
 
-/-- **Zero-Axiom Sharp Threshold Certificate (`M_{k} > {thresh_num}/{thresh_den}`)**:
-    Certifies the exact sharper bound `{thresh_num} * (c^T A_Z c) < {thresh_den} * (c^T B_Z c)` with ZERO axioms! -/
+/-- **Zero-Axiom matrix certificate (quotient > {thresh_num}/{thresh_den})**:
+    Certifies `{thresh_num} * (c^T A_Z c) < {thresh_den} * (c^T B_Z c)`. -/
 theorem maynard_k{k}_rayleigh_gt_sharp :
     rayleighExceeds matA_k{k} matB_k{k} witnessC_k{k} {thresh_num} {thresh_den} := by
   unfold rayleighExceeds
@@ -323,7 +324,7 @@ def main() -> int:
     A1, B1 = build_maynard_matrices(k, basis_1d)
     lam_1d, _ = top_generalized_eigenvector(A1, B1)
     print(f"=== Maynard-Tao Variational Sieve (k = {k}) ===")
-    print(f"  1D GPY subspace {{1, s1, s1^2, s1^3}} max M_{k}^(1D) = {lam_1d:.6f} (< 2.000000 ceiling!)")
+    print(f"  Power iteration on {{1, s1, s1^2, s1^3}} (float) = {lam_1d:.6f}")
 
     # Now 5D symmetric polynomial basis {1, s1, s1^2, s2, s1^3, s1*s2, s3}
     basis_names = ["1", "s1", "s1^2", "s2", "s1^3", "s1*s2", "s3"]
@@ -343,14 +344,14 @@ def main() -> int:
     Az, Bz, denom = clear_two_matrices(A, B)
     qA = sum(c_int[i] * sum(Az[i][j] * c_int[j] for j in range(len(c_int))) for i in range(len(c_int)))
     qB = sum(c_int[i] * sum(Bz[i][j] * c_int[j] for j in range(len(c_int))) for i in range(len(c_int)))
-    ratio = qB / qA
+    if qA <= 0 or qB <= 2 * qA:
+        raise ValueError(f"Expected a positive denominator and quotient > 2, got {qB}/{qA}")
     thresh_den = 1000
-    thresh_num = int(math.floor(ratio * thresh_den))
+    thresh_num = (qB * thresh_den - 1) // qA
 
-    print(f"  {len(basis_kd)}D symmetric basis max M_{k} (float)      = {lam_kd:.6f}")
+    print(f"  Power iteration on {len(basis_kd)} symmetric functions (float) = {lam_kd:.6f}")
     print(f"  Integer witness c = {c_int}")
-    print(f"  Exact cleared-denom ratio M_{k}(c)            = {ratio:.6f} > {thresh_num}/{thresh_den} > 2!")
-    assert qA > 0 and qB > 2 * qA, f"Expected M_{k}(c) > 2, got {ratio}"
+    print(f"  Exact matrix quotient = {qB}/{qA} > {thresh_num}/{thresh_den}")
 
     emit_lean_cert(k, basis_names, Az, Bz, denom, c_int, qB, qA, thresh_num, thresh_den, args.out_lean)
     print(f"Emitted Zero-Axiom Lean 4 certificate -> {args.out_lean}")
