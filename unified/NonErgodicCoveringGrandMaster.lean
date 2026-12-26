@@ -1,5 +1,5 @@
 /-!
-# Siphon exclusion, bipartite second-moment duality, and six sufficient conditions
+# Siphon exclusion, bipartite second-moment duality, and seven sufficient conditions
 
 1. **Form I — Mother Theorem A (`universal_siphon_exclusion_mother`)**:
    The topological rank-descent argument on finite closed sets yields the scale (Card 24),
@@ -9,13 +9,18 @@
    simultaneously derives BOTH dual extremes:
    - **Card 34 Reiman `K_{2,t+1}`-Free Upper Bound** (`cor_reiman_k2t_upper_bound`), and
    - **Card 32 Chiral Polarized Cherry Amplification** (`cor_chiral_polarized_cherry_bound`).
-3. **Form II — Six Chained Sufficient Conditions (`nonergodic_grand_covering_master`)**:
+3. **Form II — Seven Chained Sufficient Conditions (`nonergodic_grand_covering_master`)**:
    Tests global flux, tiny-band linear flux, a Collatz–Wielandt graph potential, Legendre
-   power mismatch, raw composite overflow, or **Reiman factor–cofactor bipartite overflow
-   (`Regime6_ReimanFactorCofactorOverflow`, chaining Card 29 + Card 34)** on one shared context.
-   `six_conditions_at_14` realizes all six jointly at `N = 14`, and `regime6_beats_regime5_at_140`
-   constructs a complete context at `N = 140` (`|C_rough| = 4 > 3 = |W_win|`) where `Regime5`
-   provably fails while `Regime6` succeeds. Universal coverage of all even targets remains open.
+   power mismatch, raw composite overflow, **Reiman factor–cofactor bipartite overflow
+   (`Regime6_ReimanFactorCofactorOverflow`, Card 29 + Card 34)**, or **Euler–Betti linear
+   cavity overflow (`Regime7_EulerBettiLinearCavity`, Card 37)** on one shared context.
+   - `seven_conditions_at_14` realizes all seven jointly at `N = 14`;
+   - `regime6_beats_regime5_at_140` constructs a complete context at `N = 140` where `Regime5`
+     provably fails while `Regime6` succeeds;
+   - `regime7_beats_regime5_and_regime6_at_110` constructs a complete context at `N = 110`
+     (`W_win = [79, 89, 97, 101, 103, 107]`, `B_tiny = [3, 5]`, `R_cof = [3, 5, 7, 11]`) where
+     BOTH `Regime5` AND `Regime6` provably fail, while `Regime7` (acyclic forest, `β₁ = 0`)
+     provably succeeds. Universal coverage of all even targets remains open.
 -/
 
 namespace NonErgodicCoveringGrandMaster
@@ -695,7 +700,342 @@ theorem cor_chiral_polarized_cherry_bound (adj : Nat → Nat → Bool) (B C : Li
   rw [bipartite_second_moment_cherry_mother adj B C hnodC, heq] at hcs
   exact hcs
 
-/-! ## Section 3: Six sufficient conditions on a shared context -/
+/-! ## Section 2C: Card 37 Euler–Forest & Cyclomatic Betti Linear Edge Cap -/
+
+def chargedB (E : List (Nat × Nat)) (owner : Nat × Nat → Bool) (q : Nat) : Nat :=
+  match E with
+  | [] => 0
+  | e :: es => (if !owner e && (e.1 == q) then 1 else 0) + chargedB es owner q
+
+def chargedR (E : List (Nat × Nat)) (owner : Nat × Nat → Bool) (r : Nat) : Nat :=
+  match E with
+  | [] => 0
+  | e :: es => (if owner e && (e.2 == r) then 1 else 0) + chargedR es owner r
+
+private theorem sumN_add (L : List Nat) (f g : Nat → Nat) :
+    sumN L (fun x => f x + g x) = sumN L f + sumN L g := by
+  induction L with
+  | nil => rfl
+  | cons x xs ih =>
+    change (f x + g x) + sumN xs (fun y => f y + g y) = (f x + sumN xs f) + (g x + sumN xs g)
+    rw [ih]; omega
+
+private theorem sumN_congr (L : List Nat) (f g : Nat → Nat) (h : ∀ x ∈ L, f x = g x) :
+    sumN L f = sumN L g := by
+  induction L with
+  | nil => rfl
+  | cons x xs ih =>
+    change f x + sumN xs f = g x + sumN xs g
+    rw [h x List.mem_cons_self, ih (fun y hy => h y (List.mem_cons_of_mem x hy))]
+
+private theorem sumN_extract_mem (L : List Nat) (f : Nat → Nat) (x0 : Nat)
+    (hnod : L.Nodup) (hx0 : x0 ∈ L) :
+    sumN L f = f x0 + sumN L (fun x => if x == x0 then 0 else f x) := by
+  induction L with
+  | nil => cases hx0
+  | cons z zs ih =>
+    have hz_not : z ∉ zs := (List.nodup_cons.mp hnod).1
+    have hzs_nod : zs.Nodup := (List.nodup_cons.mp hnod).2
+    change f z + sumN zs f =
+      f x0 + ((if z == x0 then 0 else f z) + sumN zs (fun x => if x == x0 then 0 else f x))
+    cases Nat.decEq z x0 with
+    | isTrue hzx =>
+      subst hzx
+      have htail : sumN zs (fun x => if x == z then 0 else f x) = sumN zs f :=
+        sumN_congr zs _ _ (fun y hy => by
+          have hne : y ≠ z := fun h => hz_not (h ▸ hy)
+          rw [beq_false_of_ne hne]; rfl)
+      rw [beq_true_of_eq rfl, htail]; simp
+    | isFalse hzx =>
+      have hx_zs : x0 ∈ zs := by
+        cases hx0 with
+        | head => exact False.elim (hzx rfl)
+        | tail _ h => exact h
+      rw [beq_false_of_ne hzx]
+      simp only [Bool.false_eq_true, ↓reduceIte]
+      have hrec := ih hzs_nod hx_zs
+      omega
+
+private theorem sumN_eq_ind_of_mem (L : List Nat) (x : Nat) (hnod : L.Nodup) (hx : x ∈ L) :
+    sumN L (fun y => if x == y then 1 else 0) = 1 := by
+  induction L with
+  | nil => cases hx
+  | cons z zs ih =>
+    have hz_not : z ∉ zs := (List.nodup_cons.mp hnod).1
+    have hzs_nod : zs.Nodup := (List.nodup_cons.mp hnod).2
+    change (if x == z then 1 else 0) + sumN zs (fun y => if x == y then 1 else 0) = 1
+    cases Nat.decEq x z with
+    | isTrue hxz =>
+      subst hxz
+      have h0 : sumN zs (fun y => if x == y then 1 else 0) = 0 := by
+        have hz : sumN zs (fun y => if x == y then 1 else 0) = sumN zs (fun _ => 0) :=
+          sumN_congr zs _ _ (fun y hy => by
+            have hne : x ≠ y := fun h => hz_not (h ▸ hy)
+            rw [beq_false_of_ne hne]; rfl)
+        rw [hz, sumN_const]; simp
+      rw [beq_true_of_eq rfl, h0]; rfl
+    | isFalse hxz =>
+      have hx_zs : x ∈ zs := by
+        cases hx with
+        | head => exact False.elim (hxz rfl)
+        | tail _ h => exact h
+      rw [beq_false_of_ne hxz]
+      simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_add]
+      exact ih hzs_nod hx_zs
+
+theorem total_charged_eq_edges (B R : List Nat) (E : List (Nat × Nat))
+    (owner : Nat × Nat → Bool)
+    (hnodB : B.Nodup) (hnodR : R.Nodup)
+    (hvalid : ∀ e ∈ E, e.1 ∈ B ∧ e.2 ∈ R) :
+    sumN B (chargedB E owner) + sumN R (chargedR E owner) = E.length := by
+  induction E with
+  | nil =>
+    have hB0 : sumN B (chargedB [] owner) = 0 := by
+      change sumN B (fun _ => 0) = 0; rw [sumN_const]; simp
+    have hR0 : sumN R (chargedR [] owner) = 0 := by
+      change sumN R (fun _ => 0) = 0; rw [sumN_const]; simp
+    rw [hB0, hR0]; rfl
+  | cons e es ih =>
+    have he := hvalid e List.mem_cons_self
+    have hes := ih (fun e' he' => hvalid e' (List.mem_cons_of_mem e he'))
+    have hB_step : sumN B (chargedB (e :: es) owner) =
+        sumN B (fun q => if !owner e && (e.1 == q) then 1 else 0) + sumN B (chargedB es owner) :=
+      sumN_add B (fun q => if !owner e && (e.1 == q) then 1 else 0) (chargedB es owner)
+    have hR_step : sumN R (chargedR (e :: es) owner) =
+        sumN R (fun r => if owner e && (e.2 == r) then 1 else 0) + sumN R (chargedR es owner) :=
+      sumN_add R (fun r => if owner e && (e.2 == r) then 1 else 0) (chargedR es owner)
+    rw [hB_step, hR_step]
+    cases hown : owner e with
+    | false =>
+      have hB1 : sumN B (fun q => if !false && (e.1 == q) then 1 else 0) = 1 := by
+        simpa using sumN_eq_ind_of_mem B e.1 hnodB he.1
+      have hR0 : sumN R (fun r => if false && (e.2 == r) then 1 else 0) = 0 := by
+        have hz : sumN R (fun r => if false && (e.2 == r) then 1 else 0) = sumN R (fun _ => 0) :=
+          sumN_congr R _ _ (fun _ _ => rfl)
+        rw [hz, sumN_const]; simp
+      rw [hB1, hR0]
+      change 1 + sumN B (chargedB es owner) + (0 + sumN R (chargedR es owner)) = es.length + 1
+      omega
+    | true =>
+      have hB0 : sumN B (fun q => if !true && (e.1 == q) then 1 else 0) = 0 := by
+        have hz : sumN B (fun q => if !true && (e.1 == q) then 1 else 0) = sumN B (fun _ => 0) :=
+          sumN_congr B _ _ (fun _ _ => rfl)
+        rw [hz, sumN_const]; simp
+      have hR1 : sumN R (fun r => if true && (e.2 == r) then 1 else 0) = 1 := by
+        simpa using sumN_eq_ind_of_mem R e.2 hnodR he.2
+      rw [hB0, hR1]
+      change 0 + sumN B (chargedB es owner) + (1 + sumN R (chargedR es owner)) = es.length + 1
+      omega
+
+/-- A rooted acyclic forest orientation on bipartite `(B, R, E)` (Card 37):
+    every edge is charged to one endpoint (`≤ 1` edge per vertex) and descends a rank. -/
+structure RootedForestOrientation (B R : List Nat) (E : List (Nat × Nat)) where
+  owner : Nat × Nat → Bool
+  rankB : Nat → Nat
+  rankR : Nat → Nat
+  hvalid : ∀ e ∈ E, e.1 ∈ B ∧ e.2 ∈ R
+  hcapB : ∀ q ∈ B, chargedB E owner q ≤ 1
+  hcapR : ∀ r ∈ R, chargedR E owner r ≤ 1
+  hdescB : ∀ e ∈ E, owner e = false → rankR e.2 < rankB e.1
+  hdescR : ∀ e ∈ E, owner e = true → rankB e.1 < rankR e.2
+
+private theorem sumN_le_len_sub_one (L : List Nat) (f : Nat → Nat) (x0 : Nat)
+    (hnod : L.Nodup) (hx0 : x0 ∈ L) (hcap : ∀ x ∈ L, f x ≤ 1) (hz : f x0 = 0) :
+    sumN L f + 1 ≤ L.length := by
+  have hex := sumN_extract_mem L f x0 hnod hx0
+  have h1 : L.length = 1 + sumN L (fun x => if x == x0 then 0 else 1) := by
+    have hl : L.length = sumN L (fun _ => 1) := by rw [sumN_const]; omega
+    rw [hl]
+    exact sumN_extract_mem L (fun _ => 1) x0 hnod hx0
+  have hle : sumN L (fun x => if x == x0 then 0 else f x) ≤
+      sumN L (fun x => if x == x0 then 0 else 1) := by
+    apply sumN_le_sumN
+    intro x hx
+    cases (x == x0) with
+    | true => exact Nat.le_refl 0
+    | false => exact hcap x hx
+  omega
+
+/-- **Card 37 Euler–Forest Linear Edge Cap (`rooted_forest_edge_cap`)**:
+    Every rooted forest on nonempty bipartite `(B, R)` satisfies `|E| + 1 ≤ |B| + |R|`. -/
+theorem rooted_forest_edge_cap (B R : List Nat) (E : List (Nat × Nat))
+    (hnodB : B.Nodup) (hnodR : R.Nodup)
+    (hne : B ≠ [] ∨ R ≠ [])
+    (ori : RootedForestOrientation B R E) :
+    E.length + 1 ≤ B.length + R.length := by
+  have htot := total_charged_eq_edges B R E ori.owner hnodB hnodR ori.hvalid
+  have hleB : sumN B (chargedB E ori.owner) ≤ B.length := by
+    have h1 : B.length = sumN B (fun _ => 1) := by rw [sumN_const]; omega
+    rw [h1]; exact sumN_le_sumN B _ _ ori.hcapB
+  have hleR : sumN R (chargedR E ori.owner) ≤ R.length := by
+    have h1 : R.length = sumN R (fun _ => 1) := by rw [sumN_const]; omega
+    rw [h1]; exact sumN_le_sumN R _ _ ori.hcapR
+  have hzeroB : ∀ (L : List (Nat × Nat)) (q0 : Nat),
+      (∀ e ∈ L, ori.owner e = false → e.1 ≠ q0) → chargedB L ori.owner q0 = 0 := by
+    intro L q0 hno
+    induction L with
+    | nil => rfl
+    | cons e es ih =>
+      change (if !ori.owner e && (e.1 == q0) then 1 else 0) + chargedB es ori.owner q0 = 0
+      have htail := ih (fun e' he' => hno e' (List.mem_cons_of_mem e he'))
+      cases ho : ori.owner e with
+      | true => simp [htail]
+      | false =>
+        have hne_q := hno e List.mem_cons_self ho
+        rw [beq_false_of_ne hne_q]; simp [htail]
+  have hzeroR : ∀ (L : List (Nat × Nat)) (r0 : Nat),
+      (∀ e ∈ L, ori.owner e = true → e.2 ≠ r0) → chargedR L ori.owner r0 = 0 := by
+    intro L r0 hno
+    induction L with
+    | nil => rfl
+    | cons e es ih =>
+      change (if ori.owner e && (e.2 == r0) then 1 else 0) + chargedR es ori.owner r0 = 0
+      have htail := ih (fun e' he' => hno e' (List.mem_cons_of_mem e he'))
+      cases ho : ori.owner e with
+      | false => simp [htail]
+      | true =>
+        have hne_r := hno e List.mem_cons_self ho
+        rw [beq_false_of_ne hne_r]; simp [htail]
+  cases B with
+  | nil =>
+    have hRne : R ≠ [] := by cases hne with | inl h => exact False.elim (h rfl) | inr h => exact h
+    rcases exists_min_on_list R ori.rankR hRne with ⟨r0, hr0, _⟩
+    have hzR : chargedR E ori.owner r0 = 0 :=
+      hzeroR E r0 (fun e he _ => False.elim (List.not_mem_nil (ori.hvalid e he).1))
+    have hR1 := sumN_le_len_sub_one R (chargedR E ori.owner) r0 hnodR hr0 ori.hcapR hzR
+    omega
+  | cons b bs =>
+    cases R with
+    | nil =>
+      rcases exists_min_on_list (b :: bs) ori.rankB (by simp) with ⟨q0, hq0, _⟩
+      have hzB : chargedB E ori.owner q0 = 0 :=
+        hzeroB E q0 (fun e he _ => False.elim (List.not_mem_nil (ori.hvalid e he).2))
+      have hB1 := sumN_le_len_sub_one (b :: bs) (chargedB E ori.owner) q0 hnodB hq0 ori.hcapB hzB
+      omega
+    | cons r rs =>
+      rcases exists_min_on_list (b :: bs) ori.rankB (by simp) with ⟨q0, hq0, hminB⟩
+      rcases exists_min_on_list (r :: rs) ori.rankR (by simp) with ⟨r0, hr0, hminR⟩
+      cases Nat.le_total (ori.rankB q0) (ori.rankR r0) with
+      | inl hBR =>
+        have hzB : chargedB E ori.owner q0 = 0 := by
+          apply hzeroB E q0
+          intro e he hown heq
+          have hlt := ori.hdescB e he hown
+          have hr_ge := hminR e.2 (ori.hvalid e he).2
+          rw [heq] at hlt
+          omega
+        have hB1 := sumN_le_len_sub_one (b :: bs) (chargedB E ori.owner) q0 hnodB hq0 ori.hcapB hzB
+        omega
+      | inr hRB =>
+        have hzR : chargedR E ori.owner r0 = 0 := by
+          apply hzeroR E r0
+          intro e he hown heq
+          have hlt := ori.hdescR e he hown
+          have hq_ge := hminB e.1 (ori.hvalid e he).1
+          rw [heq] at hlt
+          omega
+        have hR1 := sumN_le_len_sub_one (r :: rs) (chargedR E ori.owner) r0 hnodR hr0 ori.hcapR hzR
+        omega
+
+/-- Factor-cofactor incidence indicator defined purely from `(N, W)` (zero mention of primality):
+    `q` and `r` are adjacent iff `q * r = N - p` for some `p ∈ W`. -/
+def windowFactorAdj (N : Nat) (W : List Nat) (q r : Nat) : Bool :=
+  W.any (fun p => q * r == N - p)
+
+/-- Observable bipartite edge list of `windowFactorAdj N W` on `B × R`. -/
+def windowFactorEdges (N : Nat) (W B R : List Nat) : List (Nat × Nat) :=
+  B.flatMap (fun b => (R.filter (fun r => windowFactorAdj N W b r)).map (fun r => (b, r)))
+
+private theorem windowFactorEdges_length (N : Nat) (W B R : List Nat) :
+    (windowFactorEdges N W B R).length = totalEdges (windowFactorAdj N W) B R := by
+  induction B with
+  | nil => rfl
+  | cons b bs ih =>
+    unfold windowFactorEdges totalEdges degB
+    simp only [List.flatMap_cons, List.length_append, List.length_map]
+    change (R.filter (fun r => windowFactorAdj N W b r)).length +
+        (windowFactorEdges N W bs R).length =
+      sumN R (fun r => adj01 (windowFactorAdj N W) b r) +
+        totalEdges (windowFactorAdj N W) bs R
+    rw [ih]
+    have hflt : ∀ L : List Nat,
+        (L.filter (fun r => windowFactorAdj N W b r)).length =
+          sumN L (fun r => adj01 (windowFactorAdj N W) b r) := by
+      intro L
+      induction L with
+      | nil => rfl
+      | cons r rs ihr =>
+        simp only [List.filter_cons]
+        change (if windowFactorAdj N W b r = true then r :: _ else _).length =
+          (if windowFactorAdj N W b r = true then 1 else 0) +
+            sumN rs (fun r => adj01 (windowFactorAdj N W) b r)
+        cases windowFactorAdj N W b r <;> simp [ihr]; omega
+    rw [hflt R]
+
+private theorem windowFactorEdges_nodup (N : Nat) (W B R : List Nat)
+    (hnodB : B.Nodup) (hnodR : R.Nodup) :
+    (windowFactorEdges N W B R).Nodup := by
+  induction B with
+  | nil => simp [windowFactorEdges]
+  | cons b bs ih =>
+    have hb_not : b ∉ bs := (List.nodup_cons.mp hnodB).1
+    have hbs_nod : bs.Nodup := (List.nodup_cons.mp hnodB).2
+    unfold windowFactorEdges
+    rw [List.flatMap_cons, List.nodup_append]
+    refine ⟨?_, ih hbs_nod, ?_⟩
+    · have hmap_nod : ∀ M : List Nat, M.Nodup → (M.map (fun r => (b, r))).Nodup := by
+        intro M hM
+        induction M with
+        | nil => simp
+        | cons r rs ihr =>
+          have hr_not : r ∉ rs := (List.nodup_cons.mp hM).1
+          have hrs_nod : rs.Nodup := (List.nodup_cons.mp hM).2
+          rw [List.map_cons, List.nodup_cons]
+          refine ⟨?_, ihr hrs_nod⟩
+          intro hmem
+          rw [List.mem_map] at hmem
+          rcases hmem with ⟨r', hr', heq⟩
+          have hrr' : r' = r := congrArg Prod.snd heq
+          exact hr_not (hrr' ▸ hr')
+      exact hmap_nod _ (hnodR.filter _)
+    · intro e1 he1 e2 he2 heq
+      subst heq
+      rw [List.mem_map] at he1
+      rcases he1 with ⟨r1, _, rfl⟩
+      rw [List.mem_flatMap] at he2
+      rcases he2 with ⟨b2, hb2_bs, he2_map⟩
+      rw [List.mem_map] at he2_map
+      rcases he2_map with ⟨r2, _, heq2⟩
+      have hbb2 : b2 = b := congrArg Prod.fst heq2
+      exact hb_not (hbb2 ▸ hb2_bs)
+
+private theorem nodup_subset_len_le {α : Type} [DecidableEq α] :
+    ∀ (A C : List α), A.Nodup → (∀ a ∈ A, a ∈ C) → A.length ≤ C.length := by
+  intro A
+  induction A with
+  | nil => intro _ _ _; exact Nat.zero_le _
+  | cons x xs ih =>
+    intro C hnod hsub
+    have hx_not : x ∉ xs := (List.nodup_cons.mp hnod).1
+    have hxs_nod : xs.Nodup := (List.nodup_cons.mp hnod).2
+    have hxC : x ∈ C := hsub x List.mem_cons_self
+    let C' := C.erase x
+    have hlen_C' : C'.length + 1 = C.length := by
+      dsimp only [C']
+      have h := List.length_erase_of_mem hxC
+      have hpos : 0 < C.length := by
+        cases C with
+        | nil => cases hxC
+        | cons _ _ => simp
+      omega
+    have hsub' : ∀ y ∈ xs, y ∈ C' := by
+      intro y hy
+      have hne : y ≠ x := fun h => hx_not (h ▸ hy)
+      exact (List.mem_erase_of_ne hne).mpr (hsub y (List.mem_cons_of_mem x hy))
+    have hle := ih C' hxs_nod hsub'
+    simp; omega
+
+/-! ## Section 3: Seven sufficient conditions on a shared context -/
 
 def edgeInd (N p q : Nat) : Nat :=
   if (N - p) % q == 0 then 1 else 0
@@ -705,11 +1045,6 @@ def inFlux (N : Nat) (A : List Nat) (q : Nat) : Nat :=
 
 def totalFlux (N : Nat) (A B : List Nat) : Nat :=
   sumN B (fun q => inFlux N A q)
-
-/-- Factor-cofactor incidence indicator defined purely from `(N, W)` (zero mention of primality):
-    `q` and `r` are adjacent iff `q * r = N - p` for some `p ∈ W`. -/
-def windowFactorAdj (N : Nat) (W : List Nat) (q r : Nat) : Bool :=
-  W.any (fun p => q * r == N - p)
 
 /-- Shared arithmetic context for a SINGLE even target `N`. -/
 structure SharedTargetContext (N : Nat) where
@@ -769,6 +1104,20 @@ def Regime6_ReimanFactorCofactorOverflow {N : Nat} (ctx : SharedTargetContext N)
     ctx.B_tiny.length * (ctx.W_win.length + t * (ctx.R_cof.length * (ctx.R_cof.length - 1))) <
       ctx.W_win.length * ctx.W_win.length
 
+/-- **Regime 7 (Fusing Card 37 Euler–Betti Linear Cavity Bound)**:
+    If the observable bipartite edge set `windowFactorEdges N W_win B_tiny R_cof` decomposes
+    into a rooted spanning forest `E_forest` plus feedback edges `E_cycle` (cyclomatic rank `β₁`),
+    and the linear cavity inequality `|B_tiny| + |R_cof| + |E_cycle| ≤ |W_win|` holds,
+    then composite factorizations cannot cover `W_win` — strictly beating Regime 6 (`O(|B|^{1/2}|R|)`)
+    in the sparse acyclic / low-`β₁` hydrogen-bond lattice regime! -/
+def Regime7_EulerBettiLinearCavity {N : Nat} (ctx : SharedTargetContext N) : Prop :=
+  ctx.B_tiny.Nodup ∧
+  (ctx.B_tiny ≠ [] ∨ ctx.R_cof ≠ []) ∧
+  ∃ (E_forest E_cycle : List (Nat × Nat)),
+    (∀ e ∈ windowFactorEdges N ctx.W_win ctx.B_tiny ctx.R_cof, e ∈ E_forest ∨ e ∈ E_cycle) ∧
+    Nonempty (RootedForestOrientation ctx.B_tiny ctx.R_cof E_forest) ∧
+    ctx.B_tiny.length + ctx.R_cof.length + E_cycle.length ≤ ctx.W_win.length
+
 theorem map_sub_nodup (N : Nat) :
     ∀ (W : List Nat), W.Nodup → (∀ p ∈ W, p ≤ N) → (W.map (fun p => N - p)).Nodup := by
   intro W hnod hle
@@ -788,6 +1137,89 @@ theorem map_sub_nodup (N : Nat) :
     have hxy : x = y := by omega
     exact hx_not (hxy ▸ hy_xs)
 
+/-- Shared injection lemma for Regimes 6 & 7: under `hNoGB`, every `p ∈ W_win` maps to a
+    distinct product `q * r = N - p` in `B_tiny × R_cof`, forcing `|W_win| ≤ totalEdges`. -/
+private theorem window_len_le_totalEdges_of_noGB (N : Nat) (ctx : SharedTargetContext N)
+    (hNoGB : ∀ p ∈ ctx.P_N, ¬ IsPrime (N - p)) :
+    ctx.W_win.length ≤ totalEdges (windowFactorAdj N ctx.W_win) ctx.B_tiny ctx.R_cof := by
+  let adj := windowFactorAdj N ctx.W_win
+  have hpt_le : ∀ q r : Nat,
+      sumN ctx.W_win (fun p => if q * r == N - p then 1 else 0) ≤ adj01 adj q r := by
+    intro q r
+    have hle_any : ∀ (L : List Nat), L.Nodup → (∀ p ∈ L, p ≤ N) →
+        sumN L (fun p => if q * r == N - p then 1 else 0) ≤
+          (if L.any (fun p => q * r == N - p) then 1 else 0) := by
+      intro L hnodL hleN
+      induction L with
+      | nil => simp [sumN]
+      | cons x xs ih =>
+        have hx_not : x ∉ xs := (List.nodup_cons.mp hnodL).1
+        have hxs_nod : xs.Nodup := (List.nodup_cons.mp hnodL).2
+        have hx_le : x ≤ N := hleN x List.mem_cons_self
+        have hxs_le : ∀ p ∈ xs, p ≤ N := fun p hp => hleN p (List.mem_cons_of_mem x hp)
+        change (if q * r == N - x then 1 else 0) +
+            sumN xs (fun p => if q * r == N - p then 1 else 0) ≤
+          (if ((q * r == N - x) || xs.any (fun p => q * r == N - p)) then 1 else 0)
+        cases hqx : (q * r == N - x) with
+        | false =>
+          simp only [Bool.false_eq_true, ↓reduceIte, Bool.false_or, Nat.zero_add]
+          exact ih hxs_nod hxs_le
+        | true =>
+          have hqr_eq : q * r = N - x := Nat.eq_of_beq_eq_true hqx
+          have htail0 : sumN xs (fun p => if q * r == N - p then 1 else 0) = 0 := by
+            clear ih hxs_nod hnodL hleN
+            induction xs with
+            | nil => rfl
+            | cons y ys ihy =>
+              have hy_le : y ≤ N := hxs_le y List.mem_cons_self
+              have hne_qr : q * r ≠ N - y := by
+                intro heq
+                have hxy : x = y := by omega
+                exact hx_not (hxy ▸ List.mem_cons_self)
+              change (if q * r == N - y then 1 else 0) + _ = 0
+              rw [beq_false_of_ne hne_qr]
+              simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_add]
+              exact ihy (fun hm => hx_not (List.mem_cons_of_mem y hm))
+                (fun p hp => hxs_le p (List.mem_cons_of_mem y hp))
+          rw [htail0]; simp
+    exact hle_any ctx.W_win ctx.hW_nodup
+      (fun p hp => by have h := (ctx.hP_in p (ctx.hW_sub p hp)).2.2.2; omega)
+  have h1 : ctx.W_win.length = sumN ctx.W_win (fun _ => 1) := by rw [sumN_const]; omega
+  have h2 : sumN ctx.W_win (fun _ => 1) ≤
+      sumN ctx.W_win (fun p => sumN ctx.B_tiny (fun q =>
+        sumN ctx.R_cof (fun r => if q * r == N - p then 1 else 0))) := by
+    apply sumN_le_sumN
+    intro p hpW
+    rcases ctx.hCof_complete p hpW (hNoGB p (ctx.hW_sub p hpW)) with
+      ⟨q, hqB, hqdvd, hrCof⟩
+    apply sumN_pos_of_mem hqB
+    apply sumN_pos_of_mem hrCof
+    have hmul_eq : q * ((N - p) / q) = N - p := Nat.mul_div_cancel' hqdvd
+    rw [beq_true_of_eq hmul_eq]; simp
+  have hswap : sumN ctx.W_win (fun p => sumN ctx.B_tiny (fun q =>
+        sumN ctx.R_cof (fun r => if q * r == N - p then 1 else 0))) =
+      sumN ctx.B_tiny (fun q => sumN ctx.R_cof (fun r =>
+        sumN ctx.W_win (fun p => if q * r == N - p then 1 else 0))) := by
+    rw [sumN_swap ctx.W_win ctx.B_tiny]
+    have haux : ∀ L : List Nat,
+        sumN L (fun q => sumN ctx.W_win (fun p => sumN ctx.R_cof (fun r => if q * r == N - p then 1 else 0))) =
+          sumN L (fun q => sumN ctx.R_cof (fun r => sumN ctx.W_win (fun p => if q * r == N - p then 1 else 0))) := by
+      intro L; induction L with
+      | nil => rfl
+      | cons q qs ih =>
+        change sumN ctx.W_win _ + _ = sumN ctx.R_cof _ + _
+        rw [sumN_swap ctx.W_win ctx.R_cof, ih]
+    exact haux ctx.B_tiny
+  have h3 : sumN ctx.B_tiny (fun q => sumN ctx.R_cof (fun r =>
+        sumN ctx.W_win (fun p => if q * r == N - p then 1 else 0))) ≤
+      totalEdges adj ctx.B_tiny ctx.R_cof := by
+    unfold totalEdges degB
+    apply sumN_le_sumN; intro q _
+    apply sumN_le_sumN; intro r _
+    exact hpt_le q r
+  dsimp only [adj] at h3
+  omega
+
 /-- Each listed condition suffices under the hypotheses of the shared context. -/
 theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
     (hCover : Regime1_HighEnergyFlux ctx ∨
@@ -795,12 +1227,13 @@ theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
               Regime3_SpectralGap ctx ∨
               Regime4_LegendreTomography ctx ∨
               Regime5_RoughCompositeOverflow ctx ∨
-              Regime6_ReimanFactorCofactorOverflow ctx) :
+              Regime6_ReimanFactorCofactorOverflow ctx ∨
+              Regime7_EulerBettiLinearCavity ctx) :
     ∃ p ∈ ctx.P_N, IsPrime (N - p) := by
   apply Classical.byContradiction
   intro hno
   have hNoGB : ∀ p ∈ ctx.P_N, ¬ IsPrime (N - p) := fun p hp hpr => hno ⟨p, hp, hpr⟩
-  rcases hCover with hR1 | hR2 | hR3 | hR4 | hR5 | hR6
+  rcases hCover with hR1 | hR2 | hR3 | hR4 | hR5 | hR6 | hR7
   · -- Regime 1: High-Energy Flux Deficit
     have hlb : ctx.H_shell.length ≤ totalFlux N ctx.H_shell ctx.C_small := by
       unfold totalFlux inFlux
@@ -878,86 +1311,7 @@ theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
     rcases hR6 with ⟨t, hk2t, hBW, hstrict⟩
     let adj := windowFactorAdj N ctx.W_win
     let R := totalEdges adj ctx.B_tiny ctx.R_cof
-    -- Step 1: Under `hNoGB`, every `p ∈ W_win` injects a distinct product `q * r = N - p`
-    -- into `B_tiny × R_cof`, forcing `|W_win| ≤ R`!
-    have hpt_le : ∀ q r : Nat,
-        sumN ctx.W_win (fun p => if q * r == N - p then 1 else 0) ≤ adj01 adj q r := by
-      intro q r
-      have hle_any : ∀ (L : List Nat), L.Nodup → (∀ p ∈ L, p ≤ N) →
-          sumN L (fun p => if q * r == N - p then 1 else 0) ≤
-            (if L.any (fun p => q * r == N - p) then 1 else 0) := by
-        intro L hnodL hleN
-        induction L with
-        | nil => simp [sumN]
-        | cons x xs ih =>
-          have hx_not : x ∉ xs := (List.nodup_cons.mp hnodL).1
-          have hxs_nod : xs.Nodup := (List.nodup_cons.mp hnodL).2
-          have hx_le : x ≤ N := hleN x List.mem_cons_self
-          have hxs_le : ∀ p ∈ xs, p ≤ N := fun p hp => hleN p (List.mem_cons_of_mem x hp)
-          change (if q * r == N - x then 1 else 0) +
-              sumN xs (fun p => if q * r == N - p then 1 else 0) ≤
-            (if ((q * r == N - x) || xs.any (fun p => q * r == N - p)) then 1 else 0)
-          cases hqx : (q * r == N - x) with
-          | false =>
-            simp only [Bool.false_eq_true, ↓reduceIte, Bool.false_or, Nat.zero_add]
-            exact ih hxs_nod hxs_le
-          | true =>
-            have hqr_eq : q * r = N - x := Nat.eq_of_beq_eq_true hqx
-            have htail0 : sumN xs (fun p => if q * r == N - p then 1 else 0) = 0 := by
-              clear ih hxs_nod hnodL hleN
-              induction xs with
-              | nil => rfl
-              | cons y ys ihy =>
-                have hy_le : y ≤ N := hxs_le y List.mem_cons_self
-                have hne_qr : q * r ≠ N - y := by
-                  intro heq
-                  have hxy : x = y := by omega
-                  exact hx_not (hxy ▸ List.mem_cons_self)
-                change (if q * r == N - y then 1 else 0) + _ = 0
-                rw [beq_false_of_ne hne_qr]
-                simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_add]
-                exact ihy (fun hm => hx_not (List.mem_cons_of_mem y hm))
-                  (fun p hp => hxs_le p (List.mem_cons_of_mem y hp))
-            rw [htail0]; simp
-      exact hle_any ctx.W_win ctx.hW_nodup
-        (fun p hp => by have h := (ctx.hP_in p (ctx.hW_sub p hp)).2.2.2; omega)
-    have hW_le_R : ctx.W_win.length ≤ R := by
-      have h1 : ctx.W_win.length = sumN ctx.W_win (fun _ => 1) := by rw [sumN_const]; omega
-      have h2 : sumN ctx.W_win (fun _ => 1) ≤
-          sumN ctx.W_win (fun p => sumN ctx.B_tiny (fun q =>
-            sumN ctx.R_cof (fun r => if q * r == N - p then 1 else 0))) := by
-        apply sumN_le_sumN
-        intro p hpW
-        rcases ctx.hCof_complete p hpW (hNoGB p (ctx.hW_sub p hpW)) with
-          ⟨q, hqB, hqdvd, hrCof⟩
-        apply sumN_pos_of_mem hqB
-        apply sumN_pos_of_mem hrCof
-        have hmul_eq : q * ((N - p) / q) = N - p := Nat.mul_div_cancel' hqdvd
-        rw [beq_true_of_eq hmul_eq]; simp
-      have hswap : sumN ctx.W_win (fun p => sumN ctx.B_tiny (fun q =>
-            sumN ctx.R_cof (fun r => if q * r == N - p then 1 else 0))) =
-          sumN ctx.B_tiny (fun q => sumN ctx.R_cof (fun r =>
-            sumN ctx.W_win (fun p => if q * r == N - p then 1 else 0))) := by
-        rw [sumN_swap ctx.W_win ctx.B_tiny]
-        have haux : ∀ L : List Nat,
-            sumN L (fun q => sumN ctx.W_win (fun p => sumN ctx.R_cof (fun r => if q * r == N - p then 1 else 0))) =
-              sumN L (fun q => sumN ctx.R_cof (fun r => sumN ctx.W_win (fun p => if q * r == N - p then 1 else 0))) := by
-          intro L; induction L with
-          | nil => rfl
-          | cons q qs ih =>
-            change sumN ctx.W_win _ + _ = sumN ctx.R_cof _ + _
-            rw [sumN_swap ctx.W_win ctx.R_cof, ih]
-        exact haux ctx.B_tiny
-      have h3 : sumN ctx.B_tiny (fun q => sumN ctx.R_cof (fun r =>
-            sumN ctx.W_win (fun p => if q * r == N - p then 1 else 0))) ≤ R := by
-        dsimp only [R]
-        unfold totalEdges degB
-        apply sumN_le_sumN; intro q _
-        apply sumN_le_sumN; intro r _
-        exact hpt_le q r
-      omega
-    -- Step 2: Reiman upper bound `R * R ≤ |B_tiny| * (R + K)` contradicts `|B_tiny| ≤ |W_win| ≤ R`
-    -- and `|B_tiny| * (|W_win| + K) < |W_win| * |W_win|`!
+    have hW_le_R : ctx.W_win.length ≤ R := window_len_le_totalEdges_of_noGB N ctx hNoGB
     have hreiman : R * R ≤
         ctx.B_tiny.length * (R + t * (ctx.R_cof.length * (ctx.R_cof.length - 1))) :=
       cor_reiman_k2t_upper_bound adj ctx.B_tiny ctx.R_cof t ctx.hCof_nodup hk2t
@@ -978,6 +1332,23 @@ theorem nonergodic_grand_covering_master (N : Nat) (ctx : SharedTargetContext N)
     have hBR_add : B * (R + K) = R * B + B * K := by
       rw [Nat.mul_add, Nat.mul_comm B R]
     omega
+  · -- Regime 7: Euler–Betti Linear Cavity Overflow (Card 37)
+    rcases hR7 with ⟨hnodB, hneBR, E_forest, E_cycle, hcov, ⟨ori⟩, hlin⟩
+    have hW_le_R : ctx.W_win.length ≤ totalEdges (windowFactorAdj N ctx.W_win) ctx.B_tiny ctx.R_cof :=
+      window_len_le_totalEdges_of_noGB N ctx hNoGB
+    let E := windowFactorEdges N ctx.W_win ctx.B_tiny ctx.R_cof
+    have hE_len : E.length = totalEdges (windowFactorAdj N ctx.W_win) ctx.B_tiny ctx.R_cof :=
+      windowFactorEdges_length N ctx.W_win ctx.B_tiny ctx.R_cof
+    have hE_nod : E.Nodup :=
+      windowFactorEdges_nodup N ctx.W_win ctx.B_tiny ctx.R_cof hnodB ctx.hCof_nodup
+    have hE_sub : E.length ≤ (E_forest ++ E_cycle).length := by
+      apply nodup_subset_len_le E (E_forest ++ E_cycle) hE_nod
+      intro e he
+      exact List.mem_append.mpr (hcov e he)
+    rw [List.length_append] at hE_sub
+    have hfor_cap : E_forest.length + 1 ≤ ctx.B_tiny.length + ctx.R_cof.length :=
+      rooted_forest_edge_cap ctx.B_tiny ctx.R_cof E_forest hnodB ctx.hCof_nodup hneBR ori
+    omega
 
 /-- Necessary conditions for the absence of a prime complement in this list. -/
 theorem grand_joint_uncovered_sliver (N : Nat) (ctx : SharedTargetContext N)
@@ -987,7 +1358,8 @@ theorem grand_joint_uncovered_sliver (N : Nat) (ctx : SharedTargetContext N)
     ¬ Regime3_SpectralGap ctx ∧
     ¬ Regime4_LegendreTomography ctx ∧
     ¬ Regime5_RoughCompositeOverflow ctx ∧
-    ¬ Regime6_ReimanFactorCofactorOverflow ctx := by
+    ¬ Regime6_ReimanFactorCofactorOverflow ctx ∧
+    ¬ Regime7_EulerBettiLinearCavity ctx := by
   have hno : ¬ ∃ p ∈ ctx.P_N, IsPrime (N - p) := fun ⟨p, hp, hpr⟩ => hCounter p hp hpr
   simpa only [not_or] using mt (nonergodic_grand_covering_master N ctx) hno
 
@@ -1026,13 +1398,14 @@ private theorem prime_of_divisor_check (n : Nat) (hn : 2 ≤ n)
   refine ⟨hn, fun d hd => h d (List.mem_range.mpr ?_) hd⟩
   exact Nat.lt_succ_of_le (Nat.le_of_dvd (by omega) hd)
 
-/-- All six conditions can hold simultaneously on one `SharedTargetContext 14`
+/-- All seven conditions can hold simultaneously on one `SharedTargetContext 14`
     (`P_N = [3, 5, 7, 11]`, `W_win = [3, 7, 11]`, `H_shell = [7, 11]`, `B_tiny = [3]`). -/
-theorem six_conditions_at_14 : ∃ ctx : SharedTargetContext 14,
+theorem seven_conditions_at_14 : ∃ ctx : SharedTargetContext 14,
     Regime1_HighEnergyFlux ctx ∧ Regime2_TinyBandLinearFlux ctx ∧
     Regime3_SpectralGap ctx ∧ Regime4_LegendreTomography ctx ∧
     Regime5_RoughCompositeOverflow ctx ∧
-    Regime6_ReimanFactorCofactorOverflow ctx := by
+    Regime6_ReimanFactorCofactorOverflow ctx ∧
+    Regime7_EulerBettiLinearCavity ctx := by
   have h3 := prime_of_divisor_check 3 (by decide) (by decide)
   have h5 := prime_of_divisor_check 5 (by decide) (by decide)
   have h7 := prime_of_divisor_check 7 (by decide) (by decide)
@@ -1092,7 +1465,7 @@ theorem six_conditions_at_14 : ∃ ctx : SharedTargetContext 14,
       · exact (hcomp h7).elim
       · exact (hcomp h3).elim
     hOut_closed := by decide }
-  refine ⟨ctx, ?_, ?_, ⟨id, ?_⟩, ⟨7, ?_, ?_⟩, ?_, ⟨1, ?_, ?_, ?_⟩⟩
+  refine ⟨ctx, ?_, ?_, ⟨id, ?_⟩, ⟨7, ?_, ?_⟩, ?_, ⟨1, ?_, ?_, ?_⟩, ?_⟩
   · exact (by decide : totalFlux 14 [7, 11] [3] < [7, 11].length)
   · exact (by decide : totalFlux 14 [3, 7, 11] [3] < [3, 7, 11].length)
   · intro p hp hc
@@ -1110,6 +1483,21 @@ theorem six_conditions_at_14 : ∃ ctx : SharedTargetContext 14,
   · exact (by decide : [3].length ≤ [3, 7, 11].length)
   · exact (by decide : [3].length * ([3, 7, 11].length + 1 * (0 * (0 - 1))) <
       [3, 7, 11].length * [3, 7, 11].length)
+  · refine ⟨(by decide : [3].Nodup), Or.inl (by decide : [3] ≠ []), [], [], ?_, ⟨{
+      owner := fun _ => true
+      rankB := fun _ => 0
+      rankR := fun _ => 1
+      hvalid := by intro e he; cases he
+      hcapB := (by decide : ∀ q ∈ [3], chargedB [] (fun _ => true) q ≤ 1)
+      hcapR := (by decide : ∀ r ∈ ([] : List Nat), chargedR [] (fun _ => true) r ≤ 1)
+      hdescB := by intro e he; cases he
+      hdescR := by intro e he; cases he }⟩,
+      (by decide : [3].length + ([] : List Nat).length + ([] : List (Nat × Nat)).length ≤
+        [3, 7, 11].length)⟩
+    intro e he
+    have hedge : windowFactorEdges 14 [3, 7, 11] [3] [] = [] := by decide
+    change e ∈ windowFactorEdges 14 [3, 7, 11] [3] [] at he
+    rw [hedge] at he; cases he
 
 /-- **Strict Regime Separation Certificate (`regime6_beats_regime5_at_140`)**:
     Constructs a complete `SharedTargetContext 140` (`d_lo = 2, H_bound = 25`,
@@ -1212,12 +1600,151 @@ theorem regime6_beats_regime5_at_140 : ∃ ctx : SharedTargetContext 140,
     exact (by decide : ∀ a ∈ [3, 5, 7], ∀ b ∈ [3, 5, 7], a ≠ b →
       codegC (windowFactorAdj 140 [127, 131, 137]) [3, 5] a b ≤ 0) r1 hr1 r2 hr2 hne
   exact ⟨ctx, hnot5, hreg6,
-    nonergodic_grand_covering_master 140 ctx (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hreg6)))))⟩
+    nonergodic_grand_covering_master 140 ctx (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hreg6))))))⟩
+
+/-- **Strict Regime-7 Separation Certificate (`regime7_beats_regime5_and_regime6_at_110`)**:
+    Constructs a complete `SharedTargetContext 110` (`d_lo = 2, H_bound = 35`,
+    `W_win = [79, 89, 97, 101, 103, 107]` containing composite complements `110 - 101 = 9 = 3 * 3`
+    and `110 - 89 = 21 = 3 * 7`, `B_tiny = [3, 5]`, `R_cof = [3, 5, 7, 11]`,
+    `C_rough = [9, 15, 21, 25, 27, 33]`) where:
+    - **`Regime5` provably fails** (`|C_rough| = 6 ≥ 6 = |W_win|`),
+    - **`Regime6` provably fails** (`codegC(3, 7) = 1` forces `t ≥ 1`, so
+      `2 * (6 + t * 12) ≥ 36 = 6²`),
+    - **`Regime7` provably succeeds** (the observable bipartite edge list `[(3, 3), (3, 7)]` is
+      an acyclic rooted forest with `β₁ = 0`, and `|B_tiny| + |R_cof| + 0 = 6 ≤ 6 = |W_win|`)
+      and extracts a Goldbach prime complement! -/
+theorem regime7_beats_regime5_and_regime6_at_110 : ∃ ctx : SharedTargetContext 110,
+    ¬ Regime5_RoughCompositeOverflow ctx ∧
+    ¬ Regime6_ReimanFactorCofactorOverflow ctx ∧
+    Regime7_EulerBettiLinearCavity ctx ∧
+    (∃ p ∈ ctx.P_N, IsPrime (110 - p)) := by
+  have h3 := prime_of_divisor_check 3 (by decide) (by decide)
+  have h7 := prime_of_divisor_check 7 (by decide) (by decide)
+  have h13 := prime_of_divisor_check 13 (by decide) (by decide)
+  have h31 := prime_of_sqrt_check 31 6 (by decide) (by decide) (by decide)
+  have h79 := prime_of_sqrt_check 79 9 (by decide) (by decide) (by decide)
+  have h89 := prime_of_sqrt_check 89 9 (by decide) (by decide) (by decide)
+  have h97 := prime_of_sqrt_check 97 10 (by decide) (by decide) (by decide)
+  have h101 := prime_of_sqrt_check 101 10 (by decide) (by decide) (by decide)
+  have h103 := prime_of_sqrt_check 103 10 (by decide) (by decide) (by decide)
+  have h107 := prime_of_sqrt_check 107 10 (by decide) (by decide) (by decide)
+  have small110 (q : Nat) (hq : q * q ≤ 110) : q < 11 := by
+    apply Nat.lt_of_not_ge; intro h; have := Nat.mul_le_mul h h; omega
+  have small35 (q : Nat) (hq : q * q ≤ 35) : q < 6 := by
+    apply Nat.lt_of_not_ge; intro h; have := Nat.mul_le_mul h h; omega
+  let ctx : SharedTargetContext 110 := {
+    hNeven := rfl
+    P_N := [3, 79, 89, 97, 101, 103, 107]
+    H_shell := [79, 89, 97, 101, 103, 107]
+    W_win := [79, 89, 97, 101, 103, 107]
+    C_small := [3, 5, 7]
+    B_tiny := [3, 5]
+    C_rough := [9, 15, 21, 25, 27, 33]
+    R_cof := [3, 5, 7, 11]
+    out_ngb := fun p => if p = 89 ∨ p = 101 then [3] else []
+    d_lo := 2, H_bound := 35
+    hP_ne := by decide
+    hP_in := by
+      intro p hp; simp at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact ⟨h3, by decide⟩
+      · exact ⟨h79, by decide⟩
+      · exact ⟨h89, by decide⟩
+      · exact ⟨h97, by decide⟩
+      · exact ⟨h101, by decide⟩
+      · exact ⟨h103, by decide⟩
+      · exact ⟨h107, by decide⟩
+    hH_sub := by decide
+    hW_sub := by decide
+    hW_nodup := by decide
+    hW_range := by decide
+    hW_rough := by
+      intro p hp q hq hd; simp at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
+      · have := h31.2 q hd; have := hq.1; omega
+      · have hne2 : q ≠ 2 := by intro h2; rw [h2] at hd; rcases hd with ⟨k, hk⟩; omega
+        have := hq.1; omega
+      · have := h13.2 q hd; have := hq.1; omega
+      · have hne2 : q ≠ 2 := by intro h2; rw [h2] at hd; rcases hd with ⟨k, hk⟩; omega
+        have := hq.1; omega
+      · have := h7.2 q hd; have := hq.1; omega
+      · have := h3.2 q hd; have := hq.1; omega
+    hSmall_complete := by
+      intro q hq hodd hsq
+      have hlt := small110 q hsq
+      have hge := hq.1
+      have hne9 : q ≠ 9 := by
+        intro h9; rw [h9] at hq
+        rcases hq.2 3 ⟨3, rfl⟩ with h | h <;> omega
+      simp; omega
+    hTiny_complete := by
+      intro q hq hlo hsq
+      have hlt := small35 q hsq
+      have hne4 : q ≠ 4 := by
+        intro h4; rw [h4] at hq
+        rcases hq.2 2 ⟨2, rfl⟩ with h | h <;> omega
+      simp; omega
+    hRough_sub := by
+      intro p hp hcomp; simp at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
+      · exact (hcomp h31).elim
+      · simp
+      · exact (hcomp h13).elim
+      · simp
+      · exact (hcomp h7).elim
+      · exact (hcomp h3).elim
+    hCof_nodup := by decide
+    hCof_complete := by
+      intro p hp hcomp; simp at hp
+      rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
+      · exact (hcomp h31).elim
+      · refine ⟨3, by simp, ⟨7, rfl⟩, by simp⟩
+      · exact (hcomp h13).elim
+      · refine ⟨3, by simp, ⟨3, rfl⟩, by simp⟩
+      · exact (hcomp h7).elim
+      · exact (hcomp h3).elim
+    hOut_closed := by decide }
+  have hnot5 : ¬ Regime5_RoughCompositeOverflow ctx :=
+    (by decide : ¬ ([9, 15, 21, 25, 27, 33].length < [79, 89, 97, 101, 103, 107].length))
+  have hnot6 : ¬ Regime6_ReimanFactorCofactorOverflow ctx := by
+    intro hreg6
+    rcases hreg6 with ⟨t, hk2t, _, hstrict⟩
+    have hcodeg : codegC (windowFactorAdj 110 [79, 89, 97, 101, 103, 107]) [3, 5] 3 7 = 1 := by
+      decide
+    have htle : 1 ≤ t := by
+      have h1 := hk2t 3 (by simp [ctx]) 7 (by simp [ctx]) (by decide)
+      change codegC (windowFactorAdj 110 [79, 89, 97, 101, 103, 107]) [3, 5] 3 7 ≤ t at h1
+      omega
+    change 2 * (6 + t * (4 * (4 - 1))) < 6 * 6 at hstrict
+    omega
+  have hreg7 : Regime7_EulerBettiLinearCavity ctx := by
+    refine ⟨(by decide : [3, 5].Nodup), Or.inl (by decide : [3, 5] ≠ []),
+      [(3, 3), (3, 7)], [], ?_, ⟨{
+      owner := fun _ => true
+      rankB := fun _ => 0
+      rankR := fun _ => 1
+      hvalid := (by decide : ∀ e ∈ [(3, 3), (3, 7)], e.1 ∈ [3, 5] ∧ e.2 ∈ [3, 5, 7, 11])
+      hcapB := (by decide : ∀ q ∈ [3, 5], chargedB [(3, 3), (3, 7)] (fun _ => true) q ≤ 1)
+      hcapR := (by decide : ∀ r ∈ [3, 5, 7, 11], chargedR [(3, 3), (3, 7)] (fun _ => true) r ≤ 1)
+      hdescB := by intro e _ h; cases h
+      hdescR := (by decide : ∀ e ∈ [(3, 3), (3, 7)], true = true → (0 : Nat) < 1) }⟩,
+      (by decide : [3, 5].length + [3, 5, 7, 11].length + ([] : List (Nat × Nat)).length ≤
+        [79, 89, 97, 101, 103, 107].length)⟩
+    intro e he
+    have hedge : windowFactorEdges 110 [79, 89, 97, 101, 103, 107] [3, 5] [3, 5, 7, 11] =
+        [(3, 3), (3, 7)] := by decide
+    change e ∈ windowFactorEdges 110 [79, 89, 97, 101, 103, 107] [3, 5] [3, 5, 7, 11] at he
+    rw [hedge] at he
+    exact Or.inl he
+  exact ⟨ctx, hnot5, hnot6, hreg7,
+    nonergodic_grand_covering_master 110 ctx (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hreg7))))))⟩
 
 /-! ## Section 5: §6.7 Axiom Audit -/
 
-#print axioms six_conditions_at_14
+#print axioms seven_conditions_at_14
 #print axioms regime6_beats_regime5_at_140
+#print axioms regime7_beats_regime5_and_regime6_at_110
+#print axioms rooted_forest_edge_cap
 #print axioms bipartite_second_moment_cherry_mother
 #print axioms cor_reiman_k2t_upper_bound
 #print axioms cor_chiral_polarized_cherry_bound
