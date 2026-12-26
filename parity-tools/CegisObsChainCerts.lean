@@ -10,7 +10,8 @@
      moduli in [2, 56) are [27, 45], with minimum 27.
      Given these rows, Lean proves that no decoder can return both target values
      1 and 0 from the identical observations.
-  2. **Positive CEGIS Closure Certificate (Loop A Exact Recovery, N = 60)**:
+     Lean also checks the N = 56 inputs, mixed-moment failures, and two recovery identities.
+  2. **Exact CEGIS Recovery (Loop A, N = 60)**:
      After CEGIS injects the non-squarefree moduli [49],
      `cegis_exact_recovery_N60` proves with ZERO axioms the exact cleared-denominator
      linear recovery identity `linComb yStar activeRows = vecScale 1 target`
@@ -93,7 +94,74 @@ theorem p2_blind_unrecoverable_N56 :
     decide
   exact unrecoverable_of_obsVec_eq obsSfAndP2_N56 target_N56 aliasF_N56 aliasG_N56 heq hdiff
 
-/-! ### 2. Loop A Positive Certificate: Exact CEGIS Closure After Injecting [49] (N = 60) -/
+/-! ### 1a. Distinguishing a pair vs. recovering a target on mixtures -/
+
+def complements56 : List Nat := [54, 53, 51, 49, 45, 43, 39, 37, 33, 27, 25, 19, 15, 13, 9, 3]
+
+def divRow (xs : List Nat) (d : Nat) : List Int :=
+  xs.map fun x => if x % d = 0 then 1 else 0
+
+def divisorCount (x : Nat) : Nat :=
+  (((List.range x).map Nat.succ).filter fun d => x % d == 0).length
+
+def tau56 : List Int := complements56.map fun x => (divisorCount x : Int)
+def tauSq56 : List Int := tau56.map fun t => t * t
+
+/-- Check the domain, primality flags and supplied representatives against divisibility. -/
+theorem inputs_N56 :
+    complements56 = ((List.range 56).filter fun p => divisorCount p == 2).map (56 - ·) ∧
+    target_N56 = tau56.map (fun t => if t = 2 then 1 else 0) ∧
+    obsSfAndP2_N56 = ([1, 2, 3, 5, 7, 9, 11, 13, 15, 17, 19, 25, 37, 39, 43, 53] : List Nat).map (divRow complements56) := by
+  decide
+
+def aliasH_N56 : List Int := complements56.map fun x => if x = 9 ∨ x = 15 then 1 else 0
+
+def separating (n : Nat) (xs : List Nat) (f g : List Int) : List Nat :=
+  ((List.range (n - 1)).map Nat.succ).filter fun d =>
+    let row := divRow xs d
+    decide (dot row f ≠ dot row g)
+
+/-- M1 misses F vs G. Among all 1 ≤ d < 56, only 45 separates F vs H. -/
+theorem mixed_aliases_N56 :
+    dot tau56 aliasF_N56 = dot tau56 aliasG_N56 ∧
+    obsVec obsSfAndP2_N56 aliasF_N56 = obsVec obsSfAndP2_N56 aliasH_N56 ∧
+    dot target_N56 aliasF_N56 = 1 ∧ dot target_N56 aliasH_N56 = 0 ∧
+    separating 56 complements56 aliasF_N56 aliasG_N56 = [27, 45] ∧
+    separating 56 complements56 aliasF_N56 aliasH_N56 = [45] := by
+  decide
+
+/-- M2 alone also fails on nonnegative integer weights. -/
+theorem second_moment_alias_N56 :
+    let f : List Int := complements56.map fun x => if x = 9 then 8 else if x = 45 ∨ x = 3 then 7 else 0
+    let g : List Int := complements56.map fun x => if x = 27 then 15 else if x = 15 then 7 else 0
+    obsVec (tauSq56 :: obsSfAndP2_N56) f = obsVec (tauSq56 :: obsSfAndP2_N56) g ∧
+    separating 56 complements56 f g = [27, 45] ∧ dot target_N56 f = 7 ∧ dot target_N56 g = 0 := by
+  decide
+
+/-- Two exact identities. Neither implies a positive lower bound. -/
+theorem exact_repairs_N56 :
+    linComb [1, -1, -1, -1, -1, -1, -1, 1]
+      ([1, 5, 7, 9, 11, 17, 39, 45].map (divRow complements56)) = target_N56 ∧
+    linComb [1, -7, 18, -20, -6, -6, -6, -6, -6, -6]
+      (tauSq56 :: tau56 :: [1, 2, 5, 7, 9, 11, 17, 39].map (divRow complements56)) = vecScale 8 target_N56 := by
+  decide
+
+/-- The joint repair fails at N = 110 even with the third moment.
+    The six listed coordinates are the union of the supports. -/
+theorem three_moment_alias_N110 :
+    let xs : List Nat := [3, 9, 21, 27, 63, 81]
+    let f : List Int := [1, 0, 0, 7, 1, 0]
+    let g : List Int := [0, 4, 1, 0, 0, 4]
+    let counts := xs.map fun x => (divisorCount x : Int)
+    let target := counts.map fun t => if t = 2 then (1 : Int) else 0
+    let moments := [counts, counts.map (fun t => t*t), counts.map (fun t => t*t*t)]
+    (xs.map (fun x => divisorCount (110 - x))) = [2, 2, 2, 2, 2, 2] ∧
+    separating 110 xs f g = [27, 63, 81] ∧
+    obsVec moments f = [36, 152, 672] ∧ obsVec moments g = [36, 152, 672] ∧
+    dot target f = 1 ∧ dot target g = 0 := by
+  decide
+
+/-! ### 2. Loop A Exact CEGIS Recovery After Injecting [49] (N = 60) -/
 
 def cegisActiveRows_N60 : List (List Int) :=
   [
@@ -120,7 +188,7 @@ def cegisCoeffs_N60 : List Int :=
 def cegisTarget_N60 : List Int :=
   [0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]
 
-/-- **Zero-Axiom Positive CEGIS Closure Certificate (N = 60)**:
+/-- **Zero-Axiom CEGIS Recovery Certificate (N = 60)**:
     After injecting the CEGIS-discovered moduli [49],
     the exact cleared-denominator linear combination recovers `1 * target` identically! -/
 theorem cegis_exact_recovery_N60 :
@@ -130,4 +198,9 @@ theorem cegis_exact_recovery_N60 :
 end ParityTools.CegisObsChain
 
 #print axioms ParityTools.CegisObsChain.p2_blind_unrecoverable_N56
+#print axioms ParityTools.CegisObsChain.inputs_N56
+#print axioms ParityTools.CegisObsChain.mixed_aliases_N56
+#print axioms ParityTools.CegisObsChain.second_moment_alias_N56
+#print axioms ParityTools.CegisObsChain.exact_repairs_N56
+#print axioms ParityTools.CegisObsChain.three_moment_alias_N110
 #print axioms ParityTools.CegisObsChain.cegis_exact_recovery_N60

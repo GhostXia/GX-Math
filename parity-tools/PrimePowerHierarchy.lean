@@ -3,12 +3,11 @@
   Pure Lean 4.36.0 (zero external dependencies, zero sorry, standard axioms only).
 
   **Universal `m`-Free Divisibility Observability Hierarchy Theorem**
-  (Born from GX-Genesis Loop C's late-onset `N = 56` `p²`-blind counterexample and
-   distilled to arbitrary level `m ≥ 2`):
+  (On unrestricted positive integers. A fixed finite window need not contain these witnesses.)
 
   Define `IsMFree m d` ("`d` is `m`-free"): `0 < d ∧ ∀ p, IsPrime p → ¬(p ^ m ∣ d)`.
   - `m = 2`: squarefree observables (Selberg / Brun / linear sieves);
-  - `m = 3`: cubefree observables (squarefree ∪ prime squares `p²`);
+  - `m = 3`: cubefree moduli, strictly including squarefree moduli and prime squares (e.g. 45);
   - General `m`: all moduli with `v_p(d) ≤ m - 1` for every prime `p`.
 
   Main Unconditional Theorems:

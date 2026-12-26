@@ -1,6 +1,6 @@
 # `parity-tools/` · 奇偶性障碍与双线性色散形式化工具箱
 
-[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [算术可观测性与高阶矩降核理论](ObservabilityKernel.lean) · [根式等价、素幂盲区与双线性降核](RadicalObservability.lean) · [m-无幂可观测性无限阶梯定理](PrimePowerHierarchy.lean) · [双线性跳跃定理（跨越无限素幂阶梯）](BilinearJumpTheorem.lean) · [自动发现的 N=60 可观测性零公理证书](ObservabilityCerts.lean) · [CEGIS 双台账链证书 N=56/60](CegisObsChainCerts.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Möbius 反演与无条件 Heath-Brown](MobiusInversion.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [实 Dirichlet 特征正交与不完全特征和](QuadraticCharOrthogonality.lean) · [Ramanujan 和与哥德巴赫奇异级数局部因子](RamanujanSums.lean) · [Selberg Λ²-筛与加权 Schur 大筛法](SelbergSieve.lean) · [组合筛、Buchstab 恒等式与 Brun 纯筛](CombinatorialSieve.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [Maynard–Tao 矩阵商证书](MaynardRayleighCert.lean) · [725 CEGIS 障碍内核证书](Bench725CegisCerts.lean) · [725 双重表示与 Lichtman 缺口证书](Bench725DualRepCerts.lean) · [725 张量刚性阴性墓碑证书](Bench725TensorCerts.lean) · [条件哥德巴赫奇偶闭环主定理](ConditionalGoldbachClosure.lean) · [陈氏 1+2 条件见证定理](ChenOnePlusTwo.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py) · [725 CEGIS→Lean 桥接脚本](tools/cegis_to_lean.py) · [725 DualRep→Lean 桥接脚本](tools/dual_rep_to_lean.py) · [725 Tensor→Lean 桥接脚本](tools/tensor_to_lean.py)
+[双线性色散与 Farkas 核验器](BilinearDispersion.lean) · [算术可观测性与高阶矩降核理论](ObservabilityKernel.lean) · [根式等价、素幂盲区与双线性降核](RadicalObservability.lean) · [m-无幂可观测性无限阶梯定理](PrimePowerHierarchy.lean) · [双线性跳跃定理（相邻素幂差值）](BilinearJumpTheorem.lean) · [自动发现的 N=60 可观测性零公理证书](ObservabilityCerts.lean) · [CEGIS 双台账链证书 N=56/60](CegisObsChainCerts.lean) · [Vaughan 与任意阶 Heath-Brown 恒等式](VaughanHeathBrown.lean) · [具体 Dirichlet 卷积环与支集截断](DirichletConvRing.lean) · [具体 Möbius 反演与无条件 Heath-Brown](MobiusInversion.lean) · [具体 Type-II 双线性色散闭环](TypeIIDispersion.lean) · [大筛法 Gram 对偶与模正交方差](LargeSieveOrthogonality.lean) · [实 Dirichlet 特征正交与不完全特征和](QuadraticCharOrthogonality.lean) · [Ramanujan 和与哥德巴赫奇异级数局部因子](RamanujanSums.lean) · [Selberg Λ²-筛与加权 Schur 大筛法](SelbergSieve.lean) · [组合筛、Buchstab 恒等式与 Brun 纯筛](CombinatorialSieve.lean) · [三维锥面 Hecke 相位恒等式](ConePhaseIdentity.lean) · [Harman–Buchstab 证书核验器](HarmanCert.lean) · [12 分支 Harman 自动生成证书](HarmanMultiBranchCert.lean) · [Maynard–Tao 矩阵商证书](MaynardRayleighCert.lean) · [725 CEGIS 障碍内核证书](Bench725CegisCerts.lean) · [725 双重表示与 Lichtman 缺口证书](Bench725DualRepCerts.lean) · [725 张量刚性阴性墓碑证书](Bench725TensorCerts.lean) · [条件哥德巴赫奇偶闭环主定理](ConditionalGoldbachClosure.lean) · [陈氏 1+2 条件见证定理](ChenOnePlusTwo.lean) · [Farkas 障碍脚本](tools/farkas_cert.py) · [Harman 证书生成脚本](tools/harman_lp_cert.py) · [725 CEGIS→Lean 桥接脚本](tools/cegis_to_lean.py) · [725 DualRep→Lean 桥接脚本](tools/dual_rep_to_lean.py) · [725 Tensor→Lean 桥接脚本](tools/tensor_to_lean.py)
 
 本专题承接 `Parity-Lab 1218` 的非遍历研究思路，专注于**零依赖纯 Lean 4.36.0 形式化工具**：
 1. **通用双线性色散骨架与 Farkas 核验器**（`BilinearDispersion.lean`）：精确整数 Cauchy–Schwarz、双线性平方的对角/非对角精确拆分、精确整数 Farkas 对偶障碍证书核验器以及奇偶闭环归约接口；
@@ -8,7 +8,7 @@
 3. **三维锥面 Hecke 相位恒等式与门 3 反例**（`ConePhaseIdentity.lean`）：无条件形式化 $P_{\text{cone}}(p) \equiv 0$（奇素数逐点零化）、Brahmagupta–Fibonacci 半素数精确展开与 $101 \cdot 197$ 符号不定反例；
 4. **任意维 Harman–Buchstab 筛法证书核验器**（`HarmanCert.lean`）：清分母精确整数上下界核验器，支持外部 LP 求解器生成的任意维 Buchstab 分支证书一键内核验证；
 5. **具体 Dirichlet 卷积交换环与精确支集截断**（`DirichletConvRing.lean`）：在具体算术函数 `ArithFn` 上构造零依赖 Dirichlet 卷积环（证明结合律、交换律、单位元与分配律），并将抽象 Heath-Brown 恒等式落地为逐点精确截断定理 `pow_vanishes_below` 与 `heath_brown_exact_below_pow`（当 $n < (U+1)^k$ 时余项 $R^k(n) \equiv 0$）；
-6. **具体 Möbius 函数、精确反演与无条件 Heath-Brown 恒等式**（`MobiusInversion.lean`）：用燃料结构递归定义内核可计算的 `mu`（`mu_values_demo` 零公理核验 `mu 1..12, 30`），无条件证明 $\mu * \zeta = \delta$（`mu_mul_zeta`）、精确 Möbius 反演 `g = f * ζ ↔ f = g * μ`、唯一性 `mu_unique`、截断余项消去 `truncMu_remainder_vanishes`，并导出**零前提的无条件 $k$-重 Heath-Brown 恒等式** `unconditional_heath_brown`；
+6. **Möbius 反演、整除观测与 Heath-Brown 恒等式**（`MobiusInversion.lean`）。`mu_mul_zeta`、`mobius_inversion` 与 `mu_unique` 给出卷积逆元、精确反演及唯一性。`truncMu_remainder_vanishes` 用于证明 `unconditional_heath_brown`。`divisibility_recovery_iff` 证明在 $1,\ldots,B$ 的任意非负整数权重上，整除观测决定整数值目标 $t$ 当且仅当保留所有 $(t*\mu)(d)\ne0$ 的模数 $1\le d\le B$。限制到补数子集时，充分性保留，必要性要重新检验。
 7. **具体 Type-II 卷积双线性色散与奇偶闭环**（`TypeIIDispersion.lean`）：将具体卷积 `dConv α β` 精确改写为截断双线性核 `cutoffKernel` 和式（`typeII_conv_as_bilinear`），直接导出具体对角/非对角色散上界（`typeII_dispersion_bound`）与端到端奇偶闭环归约（`typeII_parity_closure`）；
 8. **离散大筛法、Schur–Gram 对偶与模剩余类方差**（`LargeSieveOrthogonality.lean`）：纯整数证明 Gram 矩阵行和界直接导出大筛法对偶界 `large_sieve_gram_bound`、双线性大筛法 `typeII_bilinear_large_sieve`（$\le \Delta \|\alpha\|_2^2 \|\beta\|_2^2$）、正交系 Bessel 不等式 `bessel_orthogonal_bound` 与模 $q$ 剩余类方差精确恒等式 `ap_variance_identity`；
 9. **Selberg $\Lambda^2$-筛与加权 Schur / Montgomery–Vaughan 大筛法**（`SelbergSieve.lean`）：无条件清分母 Selberg 上界筛定理 `selberg_lambda_sq_upper_bound`、主项/余项精确拆分 `selberg_main_rem_split`、非均匀权重的加权 Schur 大筛法 `weighted_schur_large_sieve` 以及 $\{1..30\}$ 筛去 $\{2,3,5\}$ 的内核验证示例 `selberg_sifted_demo_30`；
@@ -22,10 +22,10 @@
 17. **实 Dirichlet 特征正交性、不完全特征和界与 Gram 精确对角化**（`QuadraticCharOrthogonality.lean`）：通过模 $q$ 有限双射不变性 `sumL_range_bijection` 无条件证明任意非平凡实特征完整和为零（`char_complete_sum_zero`）、任意截断不完全和界 $|\sum_{n<N}\chi(n)| \le N \bmod q < q$（`char_incomplete_sum_bound`）、两两正交性 `real_char_orthogonality` 与整周期 Gram 矩阵精确对角化 `real_char_gram_offdiag_zero`（附 $\chi_3, \chi_4, \chi_5, \chi_8$ 零公理核验）；
 18. **精确整数 Ramanujan 和 $c_q(n)$、Gauss 欧拉函数定理与哥德巴赫局部因子**（`RamanujanSums.lean`）：以 Kluyver–Möbius 卷积 $c_q(n) = (g_n * \mu)(q)$ 构造精确整数 Ramanujan 和，无条件证明除数正交恒等式 $\sum_{d \mid q} c_d(n) = q \cdot \mathbf{1}_{q \mid n}$、Gauss 定理 $\sum_{d \mid q} \varphi(d) = q$、周期性、互素取值 $c_q(n)=\mu(q)$、素数精确公式 $c_p(n) = (p-1)\mathbf{1}_{p \mid n} - \mathbf{1}_{p \nmid n}$，以及哥德巴赫奇异级数局部因子精确展开与奇素数严格正性 `goldbach_odd_prime_factor_pos`；
 19. **算术可观测性与非线性高阶矩降核理论**（`ObservabilityKernel.lean` + `RadicalObservability.lean` + `ObservabilityCerts.lean` + `tools/obs_ablation_finder.py`）：全新信息论公理化框架——证明别名核等价、任意解码器不可恢复主定理、消融必要性、筛权 $2k$-阶矩与分段例外集界；进一步在 `RadicalObservability.lean` 无条件证明**根式等价定理**（无平方因子整除观测系的精确别名商即根式商 $\mathbb{N}_{>0}/\mathrm{rad}$）、**素幂盲区定理**（$\forall d$ 无平方因子，$d \mid p^e \iff d \mid p$）、观测核反单调/严格降核以及**对称双线性缺口精确充要条件** $Q_M(f) \ne Q_M(g) \iff \langle f-g,\, M(f+g)\rangle \ne 0$；配套精确有理数 RREF 自动发现器在 $N=60$ 导出零公理内核证书；
-20. **CEGIS 观测证书**（`tools/cegis_obs_loop.py` 与 `CegisObsChainCerts.lean`）。Python 从 $N=10$ 开始扫描偶数，用无平方因子模和素数平方构造矩阵。首个反例在 $N=56$，对所选别名对，$1\le d<56$ 中的全部分离模数是 $27$ 和 $45$。Lean 对给定行验证 `p2_blind_unrecoverable_N56` 和 $N=60$ 的线性组合 `cegis_exact_recovery_N60`。后者不保证恢复值严格为正。
+20. **CEGIS 观测证书**（`tools/cegis_obs_loop.py` 与 `CegisObsChainCerts.lean`）。对 $X_N=\{N-p:p<N,\ p\text{ 为素数}\}$ 上的非负权重，目标为素数坐标的权重和。基准包括所有无平方因子模和素数平方。$N=56$ 时 $27,45$ 都能区分第一对反例，只有 $45$ 能单独恢复目标。`exact_repairs_N56` 还验证前两阶约数矩合用可恢复。`three_moment_alias_N110` 给出前三阶矩都相同、目标分别为 $1,0$ 的两组输入。数值恢复本身不保证正下界。
 21. **Maynard–Tao 矩阵商证书**（`tools/maynard_rayleigh_cert.py` 与 `MaynardRayleighCert.lean`）。Python 用有理数计算 $k=5$ 的单纯形积分。四个试函数 $1,s_1,s_1^2,s_1^3$ 的浮点迭代值 $1.965288$ 不构成全空间上界。Lean 对七个基函数对应的给定整数矩阵和向量验证分母为正、商 $270602810/135106464>2002/1000>2$。按 [Maynard 命题 4.2–4.3](https://arxiv.org/pdf/1311.4600#page=5)，无条件下可用 $M_k>4$ 保证两个素数，本例未达到该门槛。
-22. **通用 $m$-无幂可观测性无限严格降核阶梯定理**（`PrimePowerHierarchy.lean`）：将 `N=56` 晚发 $p^2$ 盲区反例升格为对任意阶 $m \ge 2$ 成立的通用结构定理——证明任意 $m$-无幂模对 $(p^{m-1}, p^m)$ 均完全盲区（`mFree_dvd_prime_pow_iff`）、别名核链 $\ker \mathcal{O}_{2\text{-free}} \supsetneq \ker \mathcal{O}_{3\text{-free}} \supsetneq \cdots$ 严格无限递降（`mFree_strict_hierarchy_witness`），以及一般 $m$-截断 $p$-adic 赋值商定理（`mFree_dvd_iff_of_same_m_trunc`）；
-23. **双线性跳跃主定理**（`BilinearJumpTheorem.lean`）：无条件证明单一固定二次双线性卷积观测量 $\tau = \zeta * \zeta$（`divCount`）满足 $\tau(p^k) = k + 1$，从而**一步跨越整条无限 $m$-无幂线性整除阶梯**（对全体 $m \ge 2$ 与素数 $p$ 同时满足 $\tau(p^m) - \tau(p^{m-1}) = 1$）；并证明非对称背景下的二次矩精确跳跃公式 $Q(v + e_i) - Q(v + e_j) = 2(v_i - v_j)$。
+22. **$m$-无幂模与素幂**（`PrimePowerHierarchy.lean`）。在正整数域上，所有 $m$-无幂模均无法区分 $p^{m-1}$ 和 $p^m$，而下一层允许 $p^m$，由此得到严格递降的核链。$m=3$ 允许全部无立方因子模，严格包含无平方因子模和素数平方的并集，例如 $45=3^2\cdot5$。
+23. **相邻素幂上的跳跃**（`BilinearJumpTheorem.lean`）。约数个数满足 $\tau(p^m)-\tau(p^{m-1})=1$。混合输入的差可能抵消，例如 $N=56$ 时 $\tau(45)+\tau(3)=\tau(27)+\tau(15)=8$。平方和公式 $Q(b+e_i)-Q(b+e_j)=2(b_i-b_j)$ 则要求同一背景，且只有 $b_i\ne b_j$ 才能分离。
 
 ## 目录结构
 
@@ -35,12 +35,12 @@
 | [ObservabilityKernel.lean](ObservabilityKernel.lean) | 算术可观测性别名核、任意解码器不可恢复主定理、消融必要性、筛权 $2k$-阶矩/分段例外集界与矩降核演示 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [RadicalObservability.lean](RadicalObservability.lean) | 根式等价定理（$\mathbb{N}_{>0}/\mathrm{rad}$）、素幂盲区定理、严格降核与对称双线性破别名充要恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [PrimePowerHierarchy.lean](PrimePowerHierarchy.lean) | 通用 $m$-无幂素幂盲区定理、严格无限降核阶梯 $\ker \mathcal{O}_{m\text{-free}} \supsetneq \ker \mathcal{O}_{(m+1)\text{-free}}$ 与 $m$-截断赋值商定理 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
-| [BilinearJumpTheorem.lean](BilinearJumpTheorem.lean) | 双线性跳跃主定理（单一卷积 $\tau = \zeta * \zeta$ 一步跨越无限 $m$-无幂阶梯）与非对称背景二次矩精确跳跃 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [BilinearJumpTheorem.lean](BilinearJumpTheorem.lean) | 相邻素幂的约数个数差与非对称背景的二次矩增量 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [ObservabilityCerts.lean](ObservabilityCerts.lean) | 由 `obs_ablation_finder.py` 在 $N=60$ 自动发现并导出的零公理不可恢复 + 二次矩降核证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
-| [CegisObsChainCerts.lean](CegisObsChainCerts.lean) | 由 `cegis_obs_loop.py` 自动编译的双台账零公理证书（$N=56$ 晚发 $p^2$ 盲区墓碑 + $N=60$ 正向恢复） | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [CegisObsChainCerts.lean](CegisObsChainCerts.lean) | $N=56,110$ 混合输入反例与 $N=56,60$ 恢复等式，七项核验均不依赖公理 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [VaughanHeathBrown.lean](VaughanHeathBrown.lean) | 抽象交换环 4 项 Vaughan 恒等式（零公理）、任意阶 $k$-重 Heath-Brown 恒等式与反证法共谋删点下界 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [DirichletConvRing.lean](DirichletConvRing.lean) | 具体算术函数 Dirichlet 卷积交换环、支集截断引理 `pow_vanishes_below` 与逐点精确 Heath-Brown 展开 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
-| [MobiusInversion.lean](MobiusInversion.lean) | 具体可计算 $\mu$、$\mu * \zeta = \delta$、精确 Möbius 反演、截断余项消去与零前提无条件 $k$-重 Heath-Brown 恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [MobiusInversion.lean](MobiusInversion.lean) | 精确 Möbius 反演、完整区间的整除观测充要判据与 $k$ 重 Heath-Brown 恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [TypeIIDispersion.lean](TypeIIDispersion.lean) | 具体 Dirichlet 卷积到双线性核的精确改写、Type-II 对角/非对角色散上界与端到端奇偶闭环归约 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [LargeSieveOrthogonality.lean](LargeSieveOrthogonality.lean) | 精确整数大筛法 Schur–Gram 对偶、双线性大筛法、正交系 Bessel 不等式与模 $q$ 剩余类方差恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [QuadraticCharOrthogonality.lean](QuadraticCharOrthogonality.lean) | 实 Dirichlet 特征完整和零化、不完全和界、两两正交与整周期 Gram 精确对角化（含 $\chi_3,\chi_4,\chi_5,\chi_8$） | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
@@ -63,7 +63,7 @@
 | [tools/tensor_to_lean.py](tools/tensor_to_lean.py) | 打通 725 `research/front2/tensor_sandbox.py`（张量刚性沙盒）与 Lean 4.36.0 内核的墓碑证书脚本 | 本地可复现 Python |
 | [tools/audit_725_compliance.py](tools/audit_725_compliance.py) | 调用 725 官方 `check_lean_kit.py` + `lean.exe` 对全套模块执行公理与合规联合审计。每个文件须有全限定名的 `#print axioms`，报告缺失或不匹配即失败 | 本地可复现 Python |
 | [tools/obs_ablation_finder.py](tools/obs_ablation_finder.py) | 精确有理数 RREF 别名核自动发现、最小破别名除数消融与零公理 Lean 4 证书编译器 | 本地可复现 Python |
-| [tools/cegis_obs_loop.py](tools/cegis_obs_loop.py) | GX-Genesis 闭环 A+C 多轮 CEGIS 扩张引擎、晚发反例猎手与双台账零公理 Lean 4 编译器 | 本地可复现 Python |
+| [tools/cegis_obs_loop.py](tools/cegis_obs_loop.py) | 优先检验单行恢复，生成 Lean 证书。`--scan-moments` 统计 $10\le N\le1000$ 的 496 个偶数窗口，并独立核验 $N=8\,156\,260$ 的七阶矩反例，不写入文件 | 本地可复现 Python |
 | [tools/maynard_rayleigh_cert.py](tools/maynard_rayleigh_cert.py) | GX-Genesis 闭环 B 精确单纯形积分 Maynard–Tao 广义特征值优化与零公理 Lean 4 编译器 | 本地可复现 Python |
 | [tools/parity_four_control_probe.py](tools/parity_four_control_probe.py) | 四组对照的数值实验 | 探索脚本 |
 | [tools/parity_round2_probe.py](tools/parity_round2_probe.py) | 第二轮奇偶性数值实验 | 探索脚本 |
@@ -114,6 +114,7 @@ python parity-tools/tools/dual_rep_to_lean.py --verify-lean
 python parity-tools/tools/tensor_to_lean.py --verify-lean
 python parity-tools/tools/obs_ablation_finder.py --n 60 --verify-lean
 python parity-tools/tools/cegis_obs_loop.py --verify-lean
+python parity-tools/tools/cegis_obs_loop.py --scan-moments
 python parity-tools/tools/maynard_rayleigh_cert.py --k 5 --verify-lean
 python parity-tools/tools/audit_725_compliance.py
 python parity-tools/tools/farkas_cert.py

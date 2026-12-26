@@ -2,7 +2,7 @@
   parity-tools/BilinearJumpTheorem.lean
   Pure Lean 4.36.0 (zero external dependencies, zero sorry, standard axioms only).
 
-  **The Bilinear Jump Theorem (Crossing the Infinite `m`-Free Divisibility Hierarchy)**:
+  **The Bilinear Jump Theorem for adjacent prime powers**:
   Unifies `PrimePowerHierarchy.lean`, `ObservabilityKernel.lean`, and `DirichletConvRing.lean`
   by proving unconditionally that:
   1. `divCount n := ∑_{1 ≤ d ≤ n, d ∣ n} 1` (the exact degree-2 bilinear Dirichlet convolution
@@ -20,7 +20,8 @@
      indices `i ≠ j` where `base[i] ≠ base[j]`, adding a single unit impulse at `i` vs `j`
      produces an exact quadratic-moment gap:
        `quadMoment (addUnit base i) - quadMoment (addUnit base j) = 2 * (base_i - base_j) ≠ 0`,
-     jumping across ANY linear aliasing kernel containing `e_i - e_j`.
+     distinguishing this particular pair. Neither theorem asserts recovery on mixtures.
+     The map from input weights to their weighted sum of divisor counts is linear.
 -/
 
 namespace ParityTools.BilinearJump

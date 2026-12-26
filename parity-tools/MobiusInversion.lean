@@ -15,6 +15,7 @@
      discharging the exact truncation hypothesis of `DirichletConvRing.heath_brown_exact_below_pow`
      and yielding the **unconditional concrete `k`-fold Heath-Brown identity** for all `n < (U+1)^k`.
   6. `mu_values_demo`: kernel-verified concrete values of `mu` on `1..12` and `30` (zero axioms).
+  7. `divisibility_recovery_iff`: exact observation support for weighted targets on 1..B.
 -/
 
 namespace ParityTools.Mobius
@@ -666,6 +667,111 @@ theorem mu_values_demo :
     [1, -1, -1, 0, -1, 1, -1, 0, 0, 1, -1, 0, -1] := by
   decide
 
+/-! ### 4. Exact observation support on an initial interval -/
+
+/-- A divisibility row, with coordinate zero ignored as in §0. -/
+def divIndicator (d : Nat) : ArithFn :=
+  ⟨fun x => if 0 < x ∧ 0 < d ∧ x % d = 0 then 1 else 0, by simp⟩
+
+def weighted (B : Nat) (t : ArithFn) (f : Nat → Nat) : Int :=
+  sumL (List.range (B + 1)) fun x => t.val x * (f x : Int)
+
+private theorem expand_zeta (c : ArithFn) (B x : Nat) (hx : x ≤ B) :
+    (ArithFn.mul c ArithFn.zeta).val x =
+      sumL (List.range (B + 1)) (fun d => c.val d * (divIndicator d).val x) := by
+  by_cases h : 0 < x
+  · change dConvVal c ArithFn.zeta x = _
+    rw [dConvVal_zeta c x h, sumL_range_extend (x + 1) (B + 1) (by omega)]
+    · apply sumL_congr
+      intro d _
+      by_cases hdiv : 0 < d ∧ x % d = 0 <;> simp [divIndicator, h, hdiv]
+    · intro d hd
+      split
+      · rename_i hdvd
+        have := Nat.le_of_dvd h (Nat.dvd_of_mod_eq_zero hdvd.2)
+        omega
+      · rfl
+  · have : x = 0 := by omega
+    subst x
+    rw [ArithFn.zero_eq]
+    simp [divIndicator, sumL_zero]
+
+private theorem divIndicator_coeff (d m : Nat) (hd : 0 < d) :
+    (ArithFn.mul (divIndicator d) ArithFn.mu).val m = if m = d then 1 else 0 := by
+  let a : ArithFn := ⟨fun i => if i = d then 1 else 0, by simp [Nat.ne_of_lt hd]⟩
+  have h : divIndicator d = ArithFn.mul a ArithFn.zeta := by
+    apply ArithFn.ext
+    intro x
+    rw [expand_zeta a (x + d) x (by omega)]
+    refine Eq.trans (sumL_range_ite_eq (x + d + 1) d (by omega)
+      (fun i => (divIndicator i).val x)).symm ?_
+    apply sumL_congr
+    intro i _
+    by_cases hi : i = d <;> simp [a, hi]
+  rw [← (mobius_inversion a (divIndicator d)).mp h]
+
+/-- On all nonnegative integer weights on 1..B, the target is determined by
+    the observed divisibility rows iff they include the support of t * μ there.
+    The forward implication allows arbitrary decoders. -/
+theorem divisibility_recovery_iff (B : Nat) (t : ArithFn) (S : Nat → Prop) :
+    (∀ f g : Nat → Nat, (∀ d, 0 < d → d ≤ B → S d →
+        weighted B (divIndicator d) f = weighted B (divIndicator d) g) →
+      weighted B t f = weighted B t g) ↔
+    ∀ m, 0 < m → m ≤ B → (ArithFn.mul t ArithFn.mu).val m ≠ 0 → S m := by
+  constructor
+  · intro recover m hm hB ht
+    -- The m-th dual vector split into nonnegative parts.
+    let w := fun x => sumL (List.range (B + 1)) fun y =>
+      if x * y = m then ArithFn.mu.val y else 0
+    let f := fun x => (w x).toNat
+    let g := fun x => (-(w x)).toNat
+    have gap (z : ArithFn) :
+        weighted B z f = (ArithFn.mul z ArithFn.mu).val m + weighted B z g := by
+      change _ = dConvVal z ArithFn.mu m + _
+      unfold weighted
+      rw [dConvVal_eq_range z ArithFn.mu m (B + 1) (by omega), ← sumL_add]
+      apply sumL_congr
+      intro x _
+      have hfg : (f x : Int) = w x + (g x : Int) := by dsimp only [f, g]; omega
+      rw [hfg, Int.mul_add]
+      unfold w
+      rw [← sumL_mul_left]
+      congr 1
+      apply sumL_congr
+      intro y _
+      split <;> simp
+    apply Classical.byContradiction
+    intro hmiss
+    have heq := recover f g (by
+      intro d hd _ hs
+      have hne : m ≠ d := fun h => hmiss (h.symm ▸ hs)
+      rw [gap, divIndicator_coeff d m hd, ite_eq_right hne, Int.zero_add])
+    have := gap t
+    omega
+  · intro covers f g agree
+    let c := ArithFn.mul t ArithFn.mu
+    have factor : t = ArithFn.mul c ArithFn.zeta := (mobius_inversion c t).mpr rfl
+    have expand (u : Nat → Nat) : weighted B t u =
+        sumL (List.range (B + 1)) (fun d => c.val d * weighted B (divIndicator d) u) := by
+      unfold weighted
+      conv => lhs; rw [factor]
+      refine Eq.trans ?_ (Eq.trans (sumL_comm (List.range (B + 1)) (List.range (B + 1))
+        (fun x d => c.val d * ((divIndicator d).val x * (u x : Int)))) ?_)
+      · apply sumL_congr
+        intro x hx
+        have := List.mem_range.mp hx
+        rw [expand_zeta c B x (by omega), ← sumL_mul_right]
+        simp only [Int.mul_assoc]
+      · simp only [sumL_mul_left]
+    rw [expand f, expand g]
+    apply sumL_congr
+    intro d hd
+    by_cases hz : c.val d = 0
+    · simp [hz]
+    · have hp : 0 < d := Nat.pos_of_ne_zero (fun he => hz (he.symm ▸ c.zero_eq))
+      have hB : d ≤ B := Nat.le_of_lt_succ (List.mem_range.mp hd)
+      rw [agree d hp hB (covers d hp hB hz)]
+
 end ParityTools.Mobius
 
 #print axioms ParityTools.Mobius.mu_mul_zeta
@@ -674,3 +780,4 @@ end ParityTools.Mobius
 #print axioms ParityTools.Mobius.truncMu_remainder_vanishes
 #print axioms ParityTools.Mobius.unconditional_heath_brown
 #print axioms ParityTools.Mobius.mu_values_demo
+#print axioms ParityTools.Mobius.divisibility_recovery_iff

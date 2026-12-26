@@ -14,16 +14,13 @@ What it does:
    - Extracts exact RREF nullspace ker(O_k) and counts target-splitting basis vectors.
    - Picks a sparsest target-splitting RREF basis vector delta and splits it into
      non-negative (f, g) with O_k*f = O_k*g yet <target, f> != <target, g>.
-   - Selects the lowest-cost extra non-squarefree modulus (p^2, p^3, ...) that breaks delta.
-   - Iterates until the target-splitting kernel collapses to 0, then computes the EXACT
+   - Prefers a single row recovering the target, then the cheapest row breaking delta.
+   - Iterates until the target annihilates the remaining kernel, then computes the exact
      cleared-denominator recovery identity `D * target = sum y_i * r_i`.
-3. Runs Loop C on sample sizes 32, 40, 60, 100, 146 and searches even N in [10, 120]:
+3. Samples 32, 40, 56, 60, 100, 146 and searches even N in [10, 120]:
    - Compare squarefree aliasing kernels and expansion rounds.
-   - Hunt the first sampled even N in [10, 120] where EVEN O_sf U O_{p^2} (all squarefree +
-     all prime squares!) STILL has a target-splitting alias (e.g. q vs q^3)!
-4. Emits `parity-tools/CegisObsChainCerts.lean` containing BOTH:
-   - Zero-axiom Tombstone Certificate (late-onset p^2-blind alias unrecoverability);
-   - Zero-axiom Positive Recovery Certificate (exact cleared-denominator CEGIS closure).
+   - Find the first even N where all squarefree and prime-square rows miss the target.
+4. Emits Lean certificates for the mixed aliases, their repair, and exact N=60 recovery.
 """
 
 from __future__ import annotations
@@ -35,7 +32,7 @@ import subprocess
 import sys
 from fractions import Fraction
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Iterator, List, Optional, Tuple
 
 
 def is_prime(n: int) -> bool:
@@ -229,7 +226,7 @@ def run_cegis_loop_for_n(n_val: int, include_all_squarefree: bool = True) -> Dic
     added_moduli: List[int] = []
     obs_set = set(obs_moduli)
 
-    # Candidate non-squarefree moduli sorted by simplicity (p^2 < p^3 < ...)
+    # Use structural cost to break ties between candidates with the same effect.
     cand_moduli = sorted(
         [d for d in range(2, n_val) if d not in obs_set],
         key=prime_power_cost,
@@ -268,13 +265,20 @@ def run_cegis_loop_for_n(n_val: int, include_all_squarefree: bool = True) -> Dic
         f = [max(x, 0) for x in delta]
         g = [max(-x, 0) for x in delta]
 
-        # Pick lowest-cost candidate modulus breaking delta
+        # On ker(A), one new row suffices iff it is a nonzero multiple of the
+        # target there. Use delta as pivot and compare by cross multiplication.
+        target_gap = dot(target, delta)
         chosen: Optional[int] = None
         for d in cand_moduli:
             if d in obs_set:
                 continue
-            r_cand = build_div_row(complements, d)
-            if dot(r_cand, delta) != 0:
+            row = build_div_row(complements, d)
+            gap = dot(row, delta)
+            if not gap:
+                continue
+            if chosen is None:
+                chosen = d
+            if all(target_gap * dot(row, v) == gap * dot(target, v) for v in null_basis):
                 chosen = d
                 break
 
@@ -310,13 +314,14 @@ def run_cegis_loop_for_n(n_val: int, include_all_squarefree: bool = True) -> Dic
         rows.append(build_div_row(complements, chosen))
 
 
-def hunt_first_p2_blind_n(n_max: int = 200) -> Optional[Dict[str, object]]:
-    """
-    Loop C Late-Onset Counterexample Hunter:
-    Find the first even N in [10, n_max] where EVEN (all squarefree moduli U all prime squares p^2)
-    STILL admits a target-splitting alias pair (e.g. prime q vs prime cube q^3)!
-    """
-    for n_val in range(10, n_max + 1, 2):
+def is_baseline_modulus(d: int) -> bool:
+    root = math.isqrt(d)
+    return is_squarefree(d) or (root * root == d and is_prime(root))
+
+
+def p2_blind_cases(n_min: int, n_max: int) -> Iterator[Dict[str, object]]:
+    """Even windows where the squarefree and prime-square rows miss the target."""
+    for n_val in range(n_min + n_min % 2, n_max + 1, 2):
         primes = [p for p in range(2, n_val) if is_prime(p)]
         complements = [n_val - p for p in primes]
         target = [1 if is_prime(c) else 0 for c in complements]
@@ -325,12 +330,7 @@ def hunt_first_p2_blind_n(n_max: int = 200) -> Optional[Dict[str, object]]:
         moduli: List[int] = []
         rows: List[List[int]] = []
         for d in range(1, n_val):
-            # Allow ALL squarefree moduli AND all prime squares p^2
-            is_psq = False
-            rt = math.isqrt(d)
-            if rt * rt == d and is_prime(rt):
-                is_psq = True
-            if not (is_squarefree(d) or is_psq):
+            if not is_baseline_modulus(d):
                 continue
             r = build_div_row(complements, d)
             if any(r):
@@ -348,7 +348,8 @@ def hunt_first_p2_blind_n(n_max: int = 200) -> Optional[Dict[str, object]]:
             f = [max(x, 0) for x in delta]
             g = [max(-x, 0) for x in delta]
             breakers = [d for d in range(2, n_val) if dot(build_div_row(complements, d), delta)]
-            return {
+            yield {
+                "kernel": null_basis,
                 "N": n_val,
                 "primes": primes,
                 "complements": complements,
@@ -362,7 +363,84 @@ def hunt_first_p2_blind_n(n_max: int = 200) -> Optional[Dict[str, object]]:
                 "breaker": breakers[0] if breakers else None,
                 "breakers": breakers,
             }
-    return None
+
+
+def hunt_first_p2_blind_n(n_max: int = 200) -> Optional[Dict[str, object]]:
+    return next(p2_blind_cases(10, n_max), None)
+
+
+def scan_moments(n_min: int, n_max: int) -> None:
+    """Count failures of exact recovery, testing added rows only on the old kernel."""
+    tau = [0] * n_max
+    for d in range(1, n_max):
+        for x in range(d, n_max, d):
+            tau[x] += 1
+    failures = {name: [] for name in ("baseline", "M1", "M2", "M1+M2", "M1+M2+M3")}
+    for case in p2_blind_cases(n_min, n_max):
+        failures["baseline"].append(case["N"])
+        counts = [tau[x] for x in case["complements"]]
+        t = [dot(case["target"], v) for v in case["kernel"]]
+        powers = (counts, [x * x for x in counts], [x ** 3 for x in counts])
+        moments = [[dot(row, v) for v in case["kernel"]] for row in powers]
+        for name, added in (("M1", moments[:1]), ("M2", moments[1:2]),
+                            ("M1+M2", moments[:2]), ("M1+M2+M3", moments)):
+            if solve_row_combination(added, t) is None:
+                failures[name].append(case["N"])
+    print(f"Even N in [{n_min}, {n_max}]")
+    for name, ns in failures.items():
+        print(f"  {name}: {len(ns)} failures, first = {ns[0] if ns else None}")
+
+
+def check_n56(case: Dict[str, object]) -> None:
+    """Check the entire baseline kernel, independently of the RREF basis order."""
+    xs, rows, target = case["complements"], case["rows"], case["target"]
+    rank, _ = exact_rref_nullspace(rows)
+    assert (len(xs), rank) == (16, 14)
+    u = [int(x == 9) - int(x == 27) for x in xs]
+    v = [int(x in (45, 3)) - int(x in (15, 9)) for x in xs]
+    assert all(dot(row, u) == dot(row, v) == 0 for row in rows)
+    assert (dot(target, u), dot(target, v)) == (0, 1)
+    div_rows = [build_div_row(xs, d) for d in range(1, 56)]
+    assert [d for d, row in enumerate(div_rows, 1) if dot(row, v)] == [45]
+    tau = list(map(sum, zip(*div_rows)))
+    tau2 = [a * a for a in tau]
+    for row, response in ((tau, (-1, 1)), (tau2, (-7, 15)),
+                          (div_rows[26], (-1, 0)), (div_rows[44], (0, 1))):
+        assert (dot(row, u), dot(row, v)) == response
+        assert (solve_row_combination(rows + [row], target) is not None) == (response == (0, 1))
+    assert solve_row_combination(rows + [tau, tau2], target) is not None
+    print("  N=56: rank 14/16. Only d=45 suffices alone. Joint moments M1,M2 suffice.")
+
+
+def check_single_repairs() -> None:
+    """An indispensable row and a sufficient one-row repair are different tests."""
+    for n, expected in ((56, [45]), (74, [27]), (110, [63]), (140, [])):
+        case = next(p2_blind_cases(n, n))
+        basis = case["kernel"]
+        t = [dot(case["target"], v) for v in basis]
+        repairs = []
+        for d in range(1, n):
+            row = build_div_row(case["complements"], d)
+            if solve_row_combination([[dot(row, v) for v in basis]], t) is not None:
+                repairs.append(d)
+        assert repairs == expected, (n, repairs)
+
+
+def check_seven_moment_alias() -> None:
+    """Verify a sparse witness directly. Rows above max(xs) vanish on both inputs."""
+    n = 8_156_260
+    xs = [3 ** j for j in range(1, 10)] + [3 * 181, 9 * 181]
+    delta = [(-1) ** i * math.comb(8, i) + int(i == 2) - int(i == 4) for i in range(9)] + [-1, 1]
+    assert all(is_prime(n - x) for x in xs)
+    assert [w for x, w in zip(xs, delta) if is_prime(x)] == [1]
+    tau = [0] * len(xs)
+    for d in range(1, max(xs) + 1):
+        row = build_div_row(xs, d)
+        tau = [a + b for a, b in zip(tau, row)]
+        if dot(row, delta):
+            assert not is_baseline_modulus(d)
+    assert [dot([t ** k for t in tau], delta) for k in range(9)] == [0] * 8 + [40320]
+    print("  N=8156260: baseline and M1 through M7 agree, targets 1 and 0, M8 gap 40320.")
 
 
 def fmt_int(v: int) -> str:
@@ -399,7 +477,8 @@ def emit_dual_ledger_lean(p2_blind: Dict[str, object], cegis_res: Dict[str, obje
      moduli in [2, {N_tomb}) are {p2_blind["breakers"]}, with minimum {p2_blind["breaker"]}.
      Given these rows, Lean proves that no decoder can return both target values
      {p2_blind["target_f"]} and {p2_blind["target_g"]} from the identical observations.
-  2. **Positive CEGIS Closure Certificate (Loop A Exact Recovery, N = {N_pos})**:
+     Lean also checks the N = 56 inputs, mixed-moment failures, and two recovery identities.
+  2. **Exact CEGIS Recovery (Loop A, N = {N_pos})**:
      After CEGIS injects the non-squarefree moduli {cegis_res["added_moduli"]},
      `cegis_exact_recovery_N{N_pos}` proves with ZERO axioms the exact cleared-denominator
      linear recovery identity `linComb yStar activeRows = vecScale {scale} target`
@@ -465,7 +544,74 @@ theorem p2_blind_unrecoverable_N{N_tomb} :
     decide
   exact unrecoverable_of_obsVec_eq obsSfAndP2_N{N_tomb} target_N{N_tomb} aliasF_N{N_tomb} aliasG_N{N_tomb} heq hdiff
 
-/-! ### 2. Loop A Positive Certificate: Exact CEGIS Closure After Injecting {cegis_res["added_moduli"]} (N = {N_pos}) -/
+/-! ### 1a. Distinguishing a pair vs. recovering a target on mixtures -/
+
+def complements56 : List Nat := {p2_blind["complements"]}
+
+def divRow (xs : List Nat) (d : Nat) : List Int :=
+  xs.map fun x => if x % d = 0 then 1 else 0
+
+def divisorCount (x : Nat) : Nat :=
+  (((List.range x).map Nat.succ).filter fun d => x % d == 0).length
+
+def tau56 : List Int := complements56.map fun x => (divisorCount x : Int)
+def tauSq56 : List Int := tau56.map fun t => t * t
+
+/-- Check the domain, primality flags and supplied representatives against divisibility. -/
+theorem inputs_N56 :
+    complements56 = ((List.range 56).filter fun p => divisorCount p == 2).map (56 - ·) ∧
+    target_N56 = tau56.map (fun t => if t = 2 then 1 else 0) ∧
+    obsSfAndP2_N56 = ({p2_blind["moduli"]} : List Nat).map (divRow complements56) := by
+  decide
+
+def aliasH_N56 : List Int := complements56.map fun x => if x = 9 ∨ x = 15 then 1 else 0
+
+def separating (n : Nat) (xs : List Nat) (f g : List Int) : List Nat :=
+  ((List.range (n - 1)).map Nat.succ).filter fun d =>
+    let row := divRow xs d
+    decide (dot row f ≠ dot row g)
+
+/-- M1 misses F vs G. Among all 1 ≤ d < 56, only 45 separates F vs H. -/
+theorem mixed_aliases_N56 :
+    dot tau56 aliasF_N56 = dot tau56 aliasG_N56 ∧
+    obsVec obsSfAndP2_N56 aliasF_N56 = obsVec obsSfAndP2_N56 aliasH_N56 ∧
+    dot target_N56 aliasF_N56 = 1 ∧ dot target_N56 aliasH_N56 = 0 ∧
+    separating 56 complements56 aliasF_N56 aliasG_N56 = [27, 45] ∧
+    separating 56 complements56 aliasF_N56 aliasH_N56 = [45] := by
+  decide
+
+/-- M2 alone also fails on nonnegative integer weights. -/
+theorem second_moment_alias_N56 :
+    let f : List Int := complements56.map fun x => if x = 9 then 8 else if x = 45 ∨ x = 3 then 7 else 0
+    let g : List Int := complements56.map fun x => if x = 27 then 15 else if x = 15 then 7 else 0
+    obsVec (tauSq56 :: obsSfAndP2_N56) f = obsVec (tauSq56 :: obsSfAndP2_N56) g ∧
+    separating 56 complements56 f g = [27, 45] ∧ dot target_N56 f = 7 ∧ dot target_N56 g = 0 := by
+  decide
+
+/-- Two exact identities. Neither implies a positive lower bound. -/
+theorem exact_repairs_N56 :
+    linComb [1, -1, -1, -1, -1, -1, -1, 1]
+      ([1, 5, 7, 9, 11, 17, 39, 45].map (divRow complements56)) = target_N56 ∧
+    linComb [1, -7, 18, -20, -6, -6, -6, -6, -6, -6]
+      (tauSq56 :: tau56 :: [1, 2, 5, 7, 9, 11, 17, 39].map (divRow complements56)) = vecScale 8 target_N56 := by
+  decide
+
+/-- The joint repair fails at N = 110 even with the third moment.
+    The six listed coordinates are the union of the supports. -/
+theorem three_moment_alias_N110 :
+    let xs : List Nat := [3, 9, 21, 27, 63, 81]
+    let f : List Int := [1, 0, 0, 7, 1, 0]
+    let g : List Int := [0, 4, 1, 0, 0, 4]
+    let counts := xs.map fun x => (divisorCount x : Int)
+    let target := counts.map fun t => if t = 2 then (1 : Int) else 0
+    let moments := [counts, counts.map (fun t => t*t), counts.map (fun t => t*t*t)]
+    (xs.map (fun x => divisorCount (110 - x))) = [2, 2, 2, 2, 2, 2] ∧
+    separating 110 xs f g = [27, 63, 81] ∧
+    obsVec moments f = [36, 152, 672] ∧ obsVec moments g = [36, 152, 672] ∧
+    dot target f = 1 ∧ dot target g = 0 := by
+  decide
+
+/-! ### 2. Loop A Exact CEGIS Recovery After Injecting {cegis_res["added_moduli"]} (N = {N_pos}) -/
 
 def cegisActiveRows_N{N_pos} : List (List Int) :=
   {fmt_rows(pos_rows)}
@@ -476,7 +622,7 @@ def cegisCoeffs_N{N_pos} : List Int :=
 def cegisTarget_N{N_pos} : List Int :=
   {fmt_vec(cegis_res["target"])}
 
-/-- **Zero-Axiom Positive CEGIS Closure Certificate (N = {N_pos})**:
+/-- **Zero-Axiom CEGIS Recovery Certificate (N = {N_pos})**:
     After injecting the CEGIS-discovered moduli {cegis_res["added_moduli"]},
     the exact cleared-denominator linear combination recovers `{scale} * target` identically! -/
 theorem cegis_exact_recovery_N{N_pos} :
@@ -486,6 +632,11 @@ theorem cegis_exact_recovery_N{N_pos} :
 end ParityTools.CegisObsChain
 
 #print axioms ParityTools.CegisObsChain.p2_blind_unrecoverable_N{N_tomb}
+#print axioms ParityTools.CegisObsChain.inputs_N56
+#print axioms ParityTools.CegisObsChain.mixed_aliases_N56
+#print axioms ParityTools.CegisObsChain.second_moment_alias_N56
+#print axioms ParityTools.CegisObsChain.exact_repairs_N56
+#print axioms ParityTools.CegisObsChain.three_moment_alias_N110
 #print axioms ParityTools.CegisObsChain.cegis_exact_recovery_N{N_pos}
 """
     out_path.write_text(lean_src, encoding="utf-8")
@@ -506,25 +657,36 @@ def main() -> int:
         default=default_lean,
     )
     parser.add_argument("--verify-lean", action="store_true")
+    parser.add_argument("--scan-moments", action="store_true",
+                        help="Test divisor-count moments on even N through 1000, without emitting Lean.")
     args = parser.parse_args()
+    check_seven_moment_alias()
+    if args.scan_moments:
+        scan_moments(10, 120)
+        scan_moments(122, 1000)
+        return 0
 
-    print("=== Loop C: Multi-Scale Squarefree -> CEGIS Prime-Power Expansion Scaling Law ===")
+    print("=== Loop C: Squarefree baseline and CEGIS expansion ===")
     cegis_n60 = None
-    for n_val in (32, 40, 60, 100, 146):
+    for n_val in (32, 40, 56, 60, 100, 146):
         res = run_cegis_loop_for_n(n_val, include_all_squarefree=True)
+        if n_val == 56:
+            assert res["added_moduli"] == [9, 45]
         if n_val == 60:
             cegis_n60 = res
         init_split = res["rounds"][0]["splitting_dim"]
         n_rounds = len(res["added_moduli"])
         print(
             f"  N={n_val:3d} | |P|={res['num_candidates']:2d} | init_sf_rows={res['initial_sf_count']:2d} | "
-            f"init_target_split_dim={init_split} | CEGIS_injected={res['added_moduli']} ({n_rounds} rounds)"
+            f"initial_splitting_basis_count={init_split} | CEGIS_injected={res['added_moduli']} ({n_rounds} rounds)"
         )
 
     print("\n=== Loop C: Searching even N in [10, 120] where O_sf U O_{p^2} STILL Fails ===")
     p2_blind = hunt_first_p2_blind_n(n_max=120)
     assert p2_blind is not None, "Expected a p^2-blind even N <= 120"
     assert (p2_blind["N"], p2_blind["breakers"]) == (56, [27, 45])
+    check_n56(p2_blind)
+    check_single_repairs()
     print(
         f"  First p^2-blind N in [10, 120] = {p2_blind['N']} "
         f"(|O_sf U O_{{p^2}}| = {len(p2_blind['moduli'])}, "
