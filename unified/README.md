@@ -155,7 +155,7 @@ Distilled directly from Mode-E1 Round 5 collisions against the Parity Barrier:
 
 ## Cards 12–54
 
-The directory has 61 standalone Lean modules, including the three synthesis modules below, and two cross-module proofs on [reflection](fusion/CycleReflection.lean) and [finite switching](fusion/FiniteSwitching.lean). The earlier V4 bundle covers the first ten cards.
+The directory has 61 standalone Lean modules, including the three synthesis modules below, and three cross-module proofs on [reflection](fusion/CycleReflection.lean), [finite switching](fusion/FiniteSwitching.lean) and [reseeding](fusion/Reseeding.lean). The earlier V4 bundle covers the first ten cards.
 
 | Card | Module | Scope |
 |---|---|---|
@@ -246,9 +246,13 @@ For even $N$ and roughness $z\ge2$, `two_step_iff` gives an exact test on these 
 
 The three sources at $47156$ each need exactly one switch. Starting from 3 at $94$ requires two. At $6142$ the first certificate forces sources in a set closed under every prime-factor edge. No switching strategy can reach a pair from them. Changing the forward path permits a fresh start at 23 and a switch to 29. Section 10 of the [research note](ParityCycles.zh-CN.md) gives the hypotheses and witnesses.
 
+## Rebuilding a sign path
+
+[Reseeding.lean](fusion/Reseeding.lean) proves that at $128$ one fixed closed set without a hit contains every seed from either side of every admissible double-negative row with a composite summand. The example uses auxiliary rows with repeated factors. At $6142$, splitting just one row through $\gcd(319,341)=11$ places an outside prime in the larger summand of the new double-negative row. Section 11 of the [research note](ParityCycles.zh-CN.md) gives the local sign criterion and the limits of the bounded construction.
+
 ## Research notes
 
-[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese). [ParityCycles.lean](ParityCycles.lean) proves that opposite paths with freely assigned cofactor signs force a negative pair whose larger summand is composite. Run `python unified/check_parity_cycles.py` to verify six certificates, the branch choices, closed sets and the rational slopes used in the first construction.
+[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese). [ParityCycles.lean](ParityCycles.lean) proves that opposite paths with freely assigned cofactor signs force a negative pair whose larger summand is composite. Run `python unified/check_parity_cycles.py` to verify seven squarefree certificates, the local replacement, branch choices, closed sets and the rational slopes used in the first construction.
 
 Two further arguments are on paper. Yu's valuation bound rules out polynomial path length in $m$ at $N=16^m$ for a fixed set of coefficient primes. Green–Tao progressions yield infinitely many other targets with two shortest three-step paths and coefficients of order $\sqrt N$. Neither result gives prime pairs.
 

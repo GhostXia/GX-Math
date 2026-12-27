@@ -6,7 +6,7 @@ English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](
 
 ## 1. Design Principles & Genesis
 
-`GX-Math/unified/` contains 61 standalone modules and two cross-module proofs in Lean 4.36.0 without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
+`GX-Math/unified/` contains 61 standalone modules and three cross-module proofs in Lean 4.36.0 without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
 
 It was forged via the **`GX-Genesis`** Dual-Flywheel methodology:
 1. **Cross-Pillar Fusion** (`erdos-364` × `divisor-dynamics` × `parity-tools`): prime-power valuation truncation + bilinear $\tau = \zeta * \zeta$ jump.
@@ -82,7 +82,9 @@ The [extended guide](README.md#cards-1254) describes the hypotheses for cards 12
 
 [CycleReflection.lean](fusion/CycleReflection.lean) imports `ParityCycles` and Cards 12, 17, 21, 28 and 48. The forced composite provides the prime factors used to initialize the reflection map. The flux test and the two-step criterion both apply to those same orbits.
 
-[FiniteSwitching.lean](fusion/FiniteSwitching.lean) adds the prime divisor lemmas of Card 1 and the full edge relation of Card 20 to this proof. It bounds switching costs for reachable targets and verifies a closed set that defeats every branch choice. Run `python unified/check_unified.py` from the repository root to build all 63 modules and audit their dependencies.
+[FiniteSwitching.lean](fusion/FiniteSwitching.lean) adds the prime divisor lemmas of Card 1 and the full edge relation of Card 20 to this proof. It bounds switching costs for reachable targets and verifies a closed set that defeats every branch choice.
+
+[Reseeding.lean](fusion/Reseeding.lean) bounds every prime divisor of a rough negative composite and uses the bound to trap all rebuilt seeds at $128$. It also certifies a local replacement at $6142$ using the outside factor selector. Run `python unified/check_unified.py` from the repository root to build all modules and audit their dependencies.
 
 ### The 61 standalone modules
 

@@ -233,7 +233,7 @@ private theorem mem_prod {L : List Nat} (prime : ∀ a ∈ L, isPrimeB a = true)
         (isPrimeB_eq_true_iff.mp (prime a List.mem_cons_self)) ha))
     · exact List.mem_cons.mpr (.inr (ih (fun b hb => prime b (List.mem_cons_of_mem _ hb)) hl))
 
-private theorem covered {L : List Nat} (prime : ∀ a ∈ L, isPrimeB a = true)
+theorem covered {L : List Nat} (prime : ∀ a ∈ L, isPrimeB a = true)
     (div : N-p ∣ L.prod ^ 4) (edge : crnEdge N p q) : q ∈ L :=
   mem_prod prime edge.1 (prime_dvd_of_dvd_pow edge.1 4 (Nat.dvd_trans edge.2 div))
 

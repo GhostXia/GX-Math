@@ -56,6 +56,36 @@ def negatives(rows):
     return [(x, y) for _, _, x, y in rows if mu(x) == mu(y) == -1]
 
 
+def splice(target, r, t, a, b, pivot, cap, budget):
+    """Try a bounded number of odd solutions per side of a squarefree negative row."""
+    assert target == a*r + b*t and mu(a*r) == mu(b*t) == -1
+    assert target % 2 == 0 and pivot > 1 and pivot % 2 == 1 and budget > 0
+    step = 2*pivot
+    if gcd(r*t, step) != 1:
+        return None
+
+    def legs(base, old, direction):
+        # base*u + pivot*v = target with v odd, 1 <= u,v <= cap.
+        residue = (target-pivot)*pow(base, -1, step) % step
+        lo = max(1, (target-cap*pivot+base-1)//base)
+        hi = min(cap, (target-pivot)//base)
+        u = lo+(residue-lo) % step if direction > 0 else hi-(hi-residue) % step
+        for _ in range(budget):
+            if not lo <= u <= hi:
+                break
+            v = (target-base*u)//pivot
+            if (mu(u) == mu(old) and mu(base*u) and mu(pivot*v)
+                    and gcd(base*u, pivot*v) == 1):
+                yield u, v
+            u += direction*step
+
+    right = {mu(d): (d, c) for c, d in legs(t, b, 1)}
+    for u, v in legs(r, a, -1):
+        if -mu(v) in right:
+            return u, v, *right[-mu(v)]
+    return None
+
+
 immediate = [
     *path(N, 307, +1, [307, 371, 199, 307], [89, 145, 155], [103, 59, 113]),
     *path(N, 307, -1, [307, 293, 619, 307], [35, 61, 29], [187, 77, 155]),
@@ -159,9 +189,10 @@ def check_closed(n, vertices, seeds):
 
 
 # Bożek, arXiv:1909.09900, figures 7(b) and 4. Every outgoing edge is checked.
+back6142 = ([15, 13, 15], [133, 79], [319, 341])
 rows6142 = [
     *path(6142, 15, +1, [15, 7, 15], [283, 1], [271, 409], bounds=(1, 409), wheel=2),
-    *path(6142, 15, -1, [15, 13, 15], [133, 79], [319, 341], bounds=(1, 409), wheel=2),
+    *path(6142, 15, -1, *back6142, bounds=(1, 409), wheel=2),
 ]
 assert negatives(rows6142) == [(7, 6135)] and factors(6135) == [3, 5, 409]
 closed6142 = {3, 5, 7, 13, 17, 19, 157, 227, 409, 877}
@@ -181,6 +212,26 @@ seed = select_exit(2737, prod(closed6142))
 assert seed == 23 and factors(2737) == [7, 17, 23]
 branch = select_exit(6142-seed, prod(closed6142))
 assert branch == 29 and factors(6142-seed) == [29, 211] and factors(6142-branch) == [6113]
+
+# Generate the replacement before testing the new seed's complement.
+pivot = select_exit(gcd(*back6142[2]), prod(closed6142))
+r, t, x, y = rows6142[1]
+assert splice(6142, r, t, x//r, y//t, pivot, 409, 4) is None
+u, v, d, c = splice(6142, r, t, x//r, y//t, pivot, 409, 5)
+repaired = [
+    *path(6142, 15, +1, [15, r, pivot, t], [283, u, d], [271, v, c],
+          bounds=(2, 409), wheel=2),
+    *rows6142[2:],
+]
+assert repaired[0] == rows6142[0] and negatives(repaired) == [(3157, 2985)]
+assert pivot in factors(3157) and pivot not in closed6142 and factors(6142-pivot) == [6131]
+print(f"Replaced one edge through {pivot} with coefficients {(u, v, d, c)}.")
+
+# Only the small-prime cover and the eight vertices need checking for the obstruction.
+core128 = {3, 5, 7, 11, 13, 23, 29, 41}
+check_closed(128, core128, {q for q in range(3, (128-2)//9+1) if factors(q) == [q]})
+assert 53 not in core128 and set(factors(128-53)) <= core128
+assert factors(128-19) == [109]
 
 # The larger summand in every row is 3-rough. Some smaller summands contain 3.
 rows1718 = [
