@@ -1,4 +1,5 @@
 import fusion.Reseeding
+import fusion.Choice
 import GlobalValuationTowerObstruction
 import RobustObservability
 import ArithmeticFiberEnergyTheorem
@@ -250,10 +251,6 @@ theorem margin_iff (gap : Int) : Margin gap ↔ 0 < gap := by
     refine ⟨[0], fun _ => gap, fun _ => gap, fun _ => 0, fun _ => 0, fun _ => 1,
       0, 0, 1, 0, ?_⟩
     simp [innerD, normSqD, GXMath.Unified.Robust.sumL, pos, Int.mul_pos pos pos]
-
--- Repeated coordinates count as repeated measurements.
-def distance {ι α : Type} [DecidableEq α] (D : List ι) (u v : ι → α) : Nat :=
-  (D.filter (fun i => decide (u i ≠ v i))).length
 
 variable {W ι α : Type} [DecidableEq α]
 

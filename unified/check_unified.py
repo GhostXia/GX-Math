@@ -65,7 +65,11 @@ run_cmd do
   unless seen.size == modules.size do throwError "missing modules {seen.size}"
   logInfo m!"modules {seen.size}, constants {n}, theorem entries {ts}, without axioms {axiomFree}, axioms {used}"
   -- Only count local constants actually referenced by a statement or proof.
-  for root in [`Unified.unified_master, `Unified.Example6142.sharp] do
+  for root in [`Unified.unified_master, `Unified.Example6142.sharp, `CyclicFactorTest.blind,
+      `Unified.Choice.failure_iff, `Unified.Choice.hitting_iff, `Unified.Choice.noisy_iff,
+      `Unified.Choice.query_bound, `Unified.Choice.Ports.bank_iff,
+      `Unified.Choice.Rows6142.realized, `Unified.Choice.Rows6142.legal,
+      `Unified.Choice.Rows6142.sharp] do
     let mut todo := [root]
     let mut visited : NameSet := {}
     let mut deps : NameSet := {}
@@ -81,6 +85,7 @@ run_cmd do
       let some info := env.find? name | continue
       todo := info.getUsedConstantsAsSet.toList ++ todo
     if deps.isEmpty then throwError "missing theorem {root}"
+    logInfo m!"{root} axioms {← Lean.collectAxioms root}"
     logInfo m!"{root} references {deps.toList.length} local modules {deps.toList}"
 """, encoding="utf-8")
     subprocess.run([lean[0], audit], env=env, check=True)
