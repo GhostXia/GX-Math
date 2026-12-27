@@ -1,65 +1,168 @@
-# 统一定理尚缺的中间项目
+# GX-Math 普适研究交接书 · 七个中间项目
 
-[主定理说明](Unified.zh-CN.md) · [全库架构](ARCHITECTURE.zh-CN.md)
+> **新对话从这里开始。** 先做 A 与 C。第一轮要回答的具体问题是，两个实例给出相同读数、各自都有成功动作时，怎样判定能否只凭读数选出一个两边都有效的动作？先复核第 4 节的反例，再做有限模型的证明。后续依次接入 B、F、D、E，并用 G 检验迁移。每轮都要回到原问题，报告新增了什么可独立验证的结论。
 
-**最先做 A 和 B。** 在同一个偶数上，先证明一个可构造的小窗口必落在每个包含允许起点的封闭集合内，再用因子图或缺陷上界证明窗口中有命中。这样可以直接调用 `Encloses.pay`。若这个条件过强，则允许根据封闭集合改变窗口，并明确构造要读哪些信息。
+[现有算术定理说明](Unified.zh-CN.md) · [符号路径与重构数据](ParityCycles.zh-CN.md) · [架构总览](ARCHITECTURE.zh-CN.md)
 
-记 $P$ 为容纳全部起点且对每条素因子边封闭的奇素数集合，$M_N(P)=\sum_{p\in P}(3\Psi_N(p)-N)_+$。下面每项都列出需要新增的数学结果和可判定的验收条件。项目编号表示内容分组。
+## 1　当前基线与研究纪律
 
-## A　保留可达性的窗口
+本文件替代旧版七项计划。算术研究基线为 [GX-Math 06dedbb](https://github.com/GhostXia/GX-Math/tree/06dedbba6af7f0d03d26584d97a4fa17a0d6e6c0/unified)。本轮只修订计划。新项目 A–G 尚未完成。继续工作前先看当前分支和差异，若已有后续提交，先更新基线，勿覆盖他人改动。
 
-- **缺口**　已有不对称窗口、短乘积和分带判据在给定候选集上成立。全体素数上的收获可能全部落在起点到不了的地方。
-- **中间定理**　从实际符号路径的因子和少量已知边构造 $W$，证明对当前 $P$ 有 $W\subseteq P$。将每种缺陷上界变成 `Window` 的去重缺陷余量，或直接给出 $\exists p\in W,\ \operatorname{Prime}(N-p)$。若计数只给总体下界，还需扣除 $P$ 外的最大贡献。
-- **验收**　原版 $6142$ 不能用外部的 11 通过。修复版须给出 11 属于窗口的证明。再在每行平方自由、避开 2 和 3、$H^2<N$ 的路径上做独立实例，不能沿用 $6142$ 的宽松参数。
+方法依据固定到 GX-Genesis 的已提交版本 `5a2cdb9`。参见[第五章阶段 6](https://github.com/GhostXia/GX-Genesis/blob/5a2cdb9aca9823d417730705a565934f73064c65/chapters/05-operational-playbook.zh-CN.md#L94)、[第六章 §6.4–6.5](https://github.com/GhostXia/GX-Genesis/blob/5a2cdb9aca9823d417730705a565934f73064c65/chapters/06-grand-unification-and-stress-testing.zh-CN.md#L179)和[§6.6–6.7](https://github.com/GhostXia/GX-Genesis/blob/5a2cdb9aca9823d417730705a565934f73064c65/chapters/06-grand-unification-and-stress-testing.zh-CN.md#L263)。下文的模型、项目编号和验收例是 GX-Math 对这些原则的具体落实。
 
-## B　把因子图限制在同一个封闭集合
+| 状态 | 可以沿用的结论 | 边界 |
+|---|---|---|
+| Lean 已证 | `Unified.unified_master` 将容差内的逐实例成功，等价地写成每个封闭集合上的正余量条件 | `Problem` 固定为偶数和奇素数起点。`Wins` 允许起点随实例改变 |
+| Lean 已证 | `closure_duality`、`Encloses.mass_iff` 联系有界切换、反射结式与高于 $N/3$ 的入边 | 允许检查全部封闭集合，尚无一般的低成本构造 |
+| Lean 已证 | `Example6142.sharp` 给出预选 5 和 11 两个单起点实例的补测阈值 | 第 4 节比较的是两组多起点证书，量词和读数均已变化 |
+| 条件与等价改写 | `Four` 需要将解析输出控制在同一封闭集合的质量内。`margin_iff` 允许把已知正余量直接作为读数。`Encloses.local_iff` 的逆向使用已知的素数补数 | 这些构造不能独立证明查询更少，也没有给出无条件的素数对存在证明 |
 
-- **缺口**　七项总纲已有相应的局部判据。其他文件独立定义了顶点、邻接、重数、分量和删点操作。全图的下界或最小度在限制到子图后可能失效。
-- **中间定理**　将 $p\in W$ 的补数编码为因子与余因子组成的边，证明编码的去重条件、余因子覆盖和删点后仍保留的边数。将估计送入 `SharedTargetContext` 的第 6 或 7 项。谱隙和手性判据须核对方向及所有出边。
-- **验收**　给出一个不预设命中点的实例，直接从子图数据构造 `Seven`。用 $94$ 检验默认周期漏边，用 $128$ 检验全分支封闭的负例。将未知可达性作为输入不算完成。
+**普适性验收。** 允许保留算术特例。母定理的基本定义应能脱离素数、最大素因子、特定模数和 $N/3$。命名为统一大定理前，至少做到以下一项。
 
-## C　原值恢复与起点区分
+1. **一条母定理推出多个特例。** 说明母对象的参数、原定理如何实例化、哪些独立假设仍需证明。用不同问题的实例检查抽象有没有丢失内容。
+2. **同一输入上的端到端推导。** 前一步结论实际供下一步使用，展示任何单张方法卡未给出的新结论。只将各卡并列或增大导入数，记作工具索引。
 
-- **缺口**　模压缩丢失的信息可以恢复到什么程度，取决于原值的允许范围。$6142$ 的两种起点只需要两层。任意多条重构路径可能共享同一余数与部分原值。
-- **中间定理**　在给定读数预算下，从候选起点的支持集证明每个失败实例与参考读数至少相差 $t+1$ 个位置。或构造一个成功实例与一个失败实例，它们在全部允许读数下相同。还需说明取得原值质量的成本。
-- **验收**　先复现 `CyclicFactorTest.blind` 和 `Example6142.sharp`。再在一个余数有至少三个可能原值的场景中给出有证明的必要补测数。不得把补数是否为素数当作原始读数。
+对等价前提、空前提和依赖答案的选择逐项反审。计算节省须分别报告预处理、查询次数、每次查询成本、切换次数、免费段长度和核验证书的成本。把全域枚举移到预处理阶段，仍按全域枚举记录。
 
-## D　从能量上界提取带方向的余量
+## 2　共享模型与关键量词
 
-- **缺口**　差分能量非负、反射能量绝对值受控以及卷积恒等式都允许方向不利或恰好为零。它们单独不能给出 `Margin` 要求的严格分离。
-- **中间定理**　对同一域、同一权重和同一反射中心证明核分量正交，再由素幂、CRT 或自相关估计推出 $\|y\|^2 E<(\langle y,Y\rangle-m)^2$ 且 $\langle y,Y\rangle>m$。最后给出与主定理分数相连的账本不等式。
-- **验收**　正例中核误差和受控误差都非零，误差界由模块定理推出。另用等能量异起点的例子验证去掉方向条件不能得到保证。
+第一轮取有限非空的实例集 $W$ 和有限非空的公共动作集 $A$。实例 $w$ 含隐藏状态、合法动作、转移规则、目标和非负成本。合法动作随实例变化，非法动作一律记为失败。给定行动预算 $B$，令
 
-## E　解析输出归属到固定目标
+$$
+S_B(w)=\{a\in A:\ a\text{ 在 }w\text{ 合法，且能以不超过 }B\text{ 的成本达到目标}\}.
+$$
 
-- **缺口**　正的三线性和、某个细胞成功或重分带账本有余量，均未指定命中的那一对来自当前 $N,P$。`Four` 中的比较条件仍需外部证明。
-- **中间定理**　先从一条通道开始。对给定数据证明其输出不超过 $sM_N(P)$，其中 $s$ 在检查是否命中前即可确定。若使用四通道总纲，必须覆盖其所有可能输出。跨目标平均还需排除例外集合包含指定目标的情形。
-- **验收**　提供从输入系数到比较界的完整推导，并在 $M_N(P)=0$ 的封闭集合上验证每个受控输出都不为正。不能用读出 $M_N(P)$ 后再选择的放大倍数声称算法提速。
+第一版只要求选定起点后存在路线。若后续步骤仍看不到状态，须另定义依赖观测历史的策略并证明其可执行性。若环境可以对抗性选边，须另写全称量词。
 
-## F　从赋值动力传递到反射轨道
+事先固定允许的读数 $O_i$、查询位置列表 $D$、参考向量 $y$ 及容差 $t$。按位置计差异数 $d_D$，定义
 
-- **缺口**　整除上升、移位下降与 $p\mapsto q\mid N-p$ 有不同的转移关系。十卡总汇中并列成立的命题没有自动产生这个映射。
-- **中间定理**　指定由当前顶点或其补数算出的赋值统计量。证明沿默认段不增，并能从指定落点找到严格下降的一条边或直接命中。允许将等高的默认周期压缩为一个状态，再接 `ranked_switching`。
-- **验收**　对 $94$ 证明两次切换足够，且在 $6142$ 原封闭集合上明确指出严格下降假设在哪里失效。全局严格下降与已有反例冲突。
+$$
+F_t(y)=\{w\in W:d_D(O(w),y)\le t\}.
+$$
 
-## G　跨领域模型的适用条件
+| 任务 | 要证明的式子 | 选择时掌握的信息 |
+|---|---|---|
+| 逐实例存在 | $\forall w\in F_t(y),\ \exists a\in S_B(w)$ | 可依赖真实实例 |
+| 固定读数下的统一选择 | $\exists a\in A,\ \forall w\in F_t(y),\ a\in S_B(w)$ | 只能依赖 $y$ 和公开参数 |
+| 可执行选择规则 | 给出算法 $g$，对每个可实现的 $y$，有 $g(y)\in\bigcap_{w\in F_t(y)}S_B(w)$ | 还须满足查询和计算预算 |
 
-- **缺口**　函数域判别式、微分次数、Pell 轨道、埃及分数、量子干涉和 Beatty 密铺的对象不同。仅凭相似的恒等式无法传回整数素性。
-- **中间项目**　分三条独立路线验收。函数域和 Pell 路线要建立保留非零性及整除关系的专门化。埃及分数和 Beatty 路线要证明覆盖的是当前允许起点，并界定遗漏量。量子干涉路线要把有符号观测写成同一有限指标集上的整数加权和，给出误差预算。
-- **验收**　每条路线至少证明一个可代入 A、C 或 D 的具体不等式，或给出保持原观测却改变目标的反例。做不到时保留为独立专题。
+分别记录空纤维、无合法动作和合法动作全部失败。应用时必须给出兼容实例，不能用空纤维宣布成功。固定参考值、任意位置读数出错以及自适应查询是三种不同设定。查询预算与行动预算分开记。
 
-## 逐文件核对
+## 3　七个项目的交付要求
 
-本次联编共 66 个 Lean 文件。`check_unified.py` 从声明的类型和证明体递归追踪本地常量。主定理引用 14 个模块，含自身。实例再引用 3 个，共 17 个。余下 49 个按首要缺口分组。表中每个文件出现一次。若总纲在本文件内重证了其他卡的思想，独立卡文件仍列在待连接组。
+### A　观测纤维与可辨识性
+
+- **待证。** 给出允许的观测族。证明增添准确读数如何细分纤维，以及固定容差下扩充同一参考向量如何缩小兼容集。刻画目标标签在每个非空纤维上恒定与标签可由读数决定的等价性。另给独立的分离条件或不可区分见证。
+- **验收。** 复现 `CyclicFactorTest.blind` 与 `Example6142.sharp`。再做一个至少有三个可能原值的投影和一个非算术例。明确恢复整个状态、判定标签、选择共同动作各需哪些信息。不得把成功标签本身列入可查询坐标。
+- **交给 C。** 提供兼容关系、可查询坐标及成本，保留至少一对同观测异结果的输入。
+
+### B　封闭集合与可达性对偶
+
+- **待证。** 对一般有向转移系统，证明从允许起点集能到达目标，当且仅当每个包含起点且对全部出边封闭的集合都与目标相交。带预算时在“状态、剩余预算”上建图，只允许可支付的边。
+- **验收。** 用可达闭包或全部失败点证明两向，分别测试空起点、零成本环、存在出口的默认周期和真正封闭的失败集合。将 `closure_duality` 的图论部分作为推论。反射结式和三分之一阈值留在算术层。
+- **交给 F。** 说明何种局部证书足以排除封闭障碍，另列计算完整闭包的代价。不能把普通可达性直接当作预算内可达性。
+
+### C　部分信息下的统一选择
+
+- **待证。** 令冲突族 $U\subseteq W$ 满足 $\bigcap_{w\in U}S_B(w)=\varnothing$。证明统一选择失败当且仅当当前纤维包含一个冲突族，并给出小见证和独立的查询下界。允许不同实例有多个成功动作。
+- **首轮纸笔基线，待 Lean 形式化。** 若 $|A|=m$，统一选择失败时，对每个动作选一个使其失败的兼容实例，去重后至多留下 $m$ 个实例。取 $W=A$，令所有实例的读数相同、$S_B(i)=A\setminus\{i\}$，即可达到该上界。取 $m=3$ 时每两组都有公共动作，三组却没有，故只检查成对碰撞不够。
+- **独立增量。** 对无噪声、预先固定查询的有限模型，给每个按包含关系极小的冲突族 $U$ 定义 $E_U=\{i:O_i\text{ 在 }U\text{ 上不恒定}\}$。证明所有非空读数纤维均有共同动作，当且仅当所选坐标集合与每个 $E_U$ 相交。若有 $E_U=\varnothing$，即使读完也失败。再研究哪些结构能缩小见证或避免枚举全部冲突族。自适应情形需单独证明。
+- **验收。** 完成第 4 节的失败与补测两向。再做三动作紧例，区分“共同动作存在”和“低成本地找出动作”。将成功集的判定交给 B、F，不能在测算查询成本时免费读出全部 $S_B(w)$。
+
+这里有两种不同的量化任务。给定读数时只需找出一个兼容冲突族即可证伪。设计观测时要同时排除所有冲突族。先证明无噪声结论，再考虑固定查询下允许任意至多 $t$ 个位置失真的版本。后一版本要检查冲突族中所有读数的半径 $t$ 球是否有公共交点，不能只把无噪声判据中的“不同”改成“两两距离大”就宣称等价。
+
+### D　带符号能量与稳健分离
+
+- **待证。** 在共同有限指标集上，从 $Y=Z+G+L$、$\langle v,G\rangle=0$、$\|L\|^2\le E$ 和可核验的单侧余量，推出真实量 $\langle v,Z\rangle>m$。复用 `robust_dual_error_separation`，新增工作是从实际可得的数据构造 $v,E,m$ 并把结论传到 A 或 C。
+- **验收。** 同时给出非零核误差和非零受控误差的正例，以及等能量、方向相反的负例。核算严格不等号的边界。若阈值或权重由未知标签反推，标为等价改写。
+
+### E　全局统计到局部见证
+
+- **待证。** 对固定目标子集 $P$ 和总量分解 $T=T_P+T_{\mathrm{out}}$，从独立的下界 $T\ge L$ 和泄漏上界 $T_{\mathrm{out}}\le U<L$ 得到局部正量，再证明正量必对应合法见证。主要难点是独立取得两个界，且对要求的每个 $P$ 都适用。
+- **验收。** 给出总体为正但指定子集为零的反例。选一条解析通道推导具体上界，再核验其对当前实例有效。使用 `Four` 时要控制所有可能输出，倍数必须在知道是否命中之前选定。只得到“某个目标成功”时保留原量词。
+
+### F　非遍历动力与秩下降
+
+- **待证。** 对默认转移和可控干预分别计费。建立从指定状态出发，在至多 $L$ 步默认转移内命中或可用一次干预进入严格低秩状态的条件。初始自然数秩为 $h$ 时，证明至多干预 $h$ 次、总步数至多 $(h+1)L+h$。从具体结构构造秩，避免用未知最短路作为算法输入。
+- **验收。** 复用 `ranked_switching`、`cost_floor`。在 $94$ 上恢复恰需两次切换，解释 $6142$ 原封闭集合上下降条件为何失败。加入一个非算术转移系统，报告找到干预点和验证局部规则的开销。只界定切换数时不宣称计算量已下降。
+
+### G　跨系统结构迁移
+
+- **待证。** 对每对系统写出状态映射、读数映射、动作提升、目标反映和预算变化。若想把抽象选择规则送回具体系统，必须证明同一读数下可执行同一个提升，且抽象成功推出具体成功。若迁移的是不可能性，另证所需方向。
+- **验收。** 给出一次跨领域正向复用和一次映射失效反例。分别检查投影合并状态、抽象路径不能提升、代价增加和目标失真。只共享公式外形的题材留在独立专题。对返回算术模型的每个结论列出新增假设。
+
+## 4　首轮回归例与复现方法
+
+**状态为 Python 有限复核。** 以下共同选择障碍尚未作为一个完整命题在 Lean 中证明。原始路径和部分命中、封闭事实可复用 `FiniteSwitching` 与 `Reseeding`。固定 $N=6142$、根 15、同一反向路径，隐藏具体的正向路径。只有下列两个实例，读数为双负行按证书左右顺序分别模 210，容差为零。合法动作是任选该行任一端的素因子作为起点，切换预算为 1。
+
+| 实例 | 有序双负行 $(x,y)$ | 读数 | 合法起点 | 一条成功路线 |
+|---|---|---|---|---|
+| `alternate` | $(2737,3405)$ | $(7,45)$ | $3,5,7,17,23,227$ | $23\to29$，再由 $29+6113=6142$ 命中 |
+| `repaired` | $(3157,2985)$ | $(7,45)$ | $3,5,7,11,41,199$ | $11+6131=6142$ 直接命中 |
+
+公共合法起点只有 $3,5,7$。三者都在 $C=\{3,5,7,13,17,19,157,227,409,877\}$ 内。每个 $p\in C$ 的补数都是合数，且其全部素因子都在 $C$ 内，所以增加切换次数也没有共同成功起点。若允许补测 $x\bmod 8$，两行分别得到 1 和 5，可据此选 23 和 11。对这两个实例，原读数之外零次补测不够，一次足够。若事先知道路径编号或读出完整候选集，信息模型已经改变。
+
+在 GX-Math 仓库根目录用 PowerShell 运行以下命令。使用正常的 Python 解释器，勿用 `-O` 关闭断言。该命令也会复算原有路径和闭集。
+
+```powershell
+python -c "
+from runpy import run_path
+d = run_path('unified/check_parity_cycles.py')
+neg, factors = d['negatives'], d['factors']
+(x,y), = neg(d['alternate'])
+(u,v), = neg(d['repaired'])
+assert (x,y,u,v) == (2737,3405,3157,2985)
+assert (x%210,y%210) == (u%210,v%210) == (7,45)
+a, b = set(factors(x*y)), set(factors(u*v))
+assert a == {3,5,7,17,23,227} and b == {3,5,7,11,41,199}
+assert a & b == {3,5,7}
+d['check_closed'](6142, d['closed6142'], a & b)
+assert 29 in factors(6142-23) and factors(6142-29) == [6113]
+assert factors(6142-11) == [6131] and (x%8,u%8) == (1,5)
+print('6142 common-choice obstruction and one extra reading verified')
+"
+```
+
+## 5　新对话执行顺序
+
+1. **核对事实。** 运行 `git status --short --branch`、`git log -3 --oneline` 和第 4 节命令。阅读 `Problem`、`Wins`、`unified_master`、`Example6142.sharp` 的真实声明。先找已有实现，避免重写。
+2. **首轮 A → C。** 固定有限非空模型，先跑单实例、空成功集、三动作紧例和 $6142$。写出统一选择失败的小见证定理、无噪声固定查询的极小冲突族判据及两向证明。比较查询前后的最坏冲突规模或最少读数。尚未证明最优时分别报告上下界。
+3. **次轮 B → F。** 将抽象成功关系实例化为有预算的路径。明确起点、路径和策略各自允许依赖哪些信息。回到 $94,128,6142$。$128$ 的普通 Liouville 反例含非平方自由辅助行，$6142$ 使用 $H^2>N$。两者都不能否定每行平方自由、避开 2 和 3 且 $H^2<N$ 的加强版。
+4. **随后 D、E 与 G。** 在一个实例上串起独立估计、可区分性、成功动作和成本界。再用陌生问题检验迁移，不能只换参数重复同一算术实验。
+5. **回归。** 从仓库根目录运行 `python unified/check_parity_cycles.py` 和 `python unified/check_unified.py`。后者使用 Lean 4.36.0，可用环境变量 `LEAN` 指定可执行文件。对新增定理检查 `#print axioms`、无 `sorry`、无新增全局公理，区分空依赖与允许的 `propext`、`Quot.sound`、`Classical.choice`。若新增入口，另查其实际依赖。现有脚本只对两个指定入口报告引用范围。
+
+**跨题压力测试。** 依 GX-Genesis 选择 3–5 道结构迥异的陌生开放题，先核对原题、来源与当前状态。下表是选题方向，尚未完成压力测试。已有算术回归例和小型自造反例不计入陌生题数量。
+
+| 候选方向 | 首先尝试迁移 | 重点检查 |
+|---|---|---|
+| 组合覆盖与共同见证 | A、C | 冲突规模能否由结构参数而非动作总数控制 |
+| 部分观测控制 | B、C、F | 每例有路线能否提升为同一可执行策略 |
+| 低阶矩逆问题 | A、D | 允许的观测是否保留所需的符号方向 |
+| 图的局部探测 | B、E、F | 子图截断是否漏掉出口或目标外贡献 |
+| 赋值或移位动力 | D、F、G | 原系统的下降量能否沿新转移保持 |
+
+**每轮记录一行。** 原题与来源、原缺口、允许输入、拟复用的定理、断裂的具体推理、边界例、缺口类别、独立新引理、回到原题前后的数值或分支数、验证命令与提交。优先按“代数域过窄、缺少对偶配对、单向演化不对称”归类。遇到同一证明骨架要注明已有来源。
+
+**推进与停止。** 原缺口解决或门槛、查询数、开放分支数等有可复核改善才记作进展。仍卡在同一零空间时，停止追加同类例子，转查对偶障碍。达到已知硬边界时，把未证输入写成显式条件，保留从条件到结论的证明。连续两轮陌生题未暴露新缺口或与独立证明同构时，按 §6.5 复盘并结束该轮扩展。
+
+### 可直接复制到新对话
+
+> 请读取 GX-Math/unified/Bridges.zh-CN.md，以当前仓库和文内固定版本为准。先报告基线差异，复现第 4 节，然后执行第 5 节首轮 A → C。先做微型反例，再做通用 Lean 证明及算术实例。明确区分逐实例存在、同一读数下的共同动作和可执行策略。不得预设成功动作、把完整搜索藏入读数，或把待证要求当成已完成结果。
+
+## 6　旧项目和 66 个文件的去向
+
+下表保留 `06dedbb` 的历史分类，**“旧 A–G”不再是执行顺序**。箭头表示建议由哪些新项目接手。原 A 的窗口归属转入 B、E，原 C 的恢复问题拆给 A、C。新 C 的共同选择命题需要另行证明。其余算术工作继续作为应用和反例来源。
+
+基线联编共 66 个 Lean 文件。`check_unified.py` 从声明的类型和证明体递归追踪本地常量。主定理引用 14 个模块，含自身。实例再引用 3 个，共 17 个。余下 49 个按旧版首要缺口分组。每个文件在下表出现一次，文件引用数不衡量普适性。
 
 | 归属 | 作用与文件数 | 文件 |
 |---|---|---|
 | 主定理 | 声明与证明传递引用（14） | [CycleReflection](fusion/CycleReflection.lean)、[FiniteSwitching](fusion/FiniteSwitching.lean)、[NonErgodicParityDynamics](NonErgodicParityDynamics.lean)、[ReflectionDescentDynamics](ReflectionDescentDynamics.lean)、[MultiOrbitSiphonDynamics](MultiOrbitSiphonDynamics.lean)、[IrreversibleCollapseCore](IrreversibleCollapseCore.lean)、[TinyBandLinearFluxDetector](TinyBandLinearFluxDetector.lean)、[GlobalValuationTowerObstruction](GlobalValuationTowerObstruction.lean)、[ArithmeticFiberEnergyTheorem](ArithmeticFiberEnergyTheorem.lean)、[RobustObservability](RobustObservability.lean)、[NonErgodicCoveringGrandMaster](NonErgodicCoveringGrandMaster.lean)、[HorizonAndPrecipitationGrandMaster](HorizonAndPrecipitationGrandMaster.lean)、[UnifiedObservabilityDynamics](UnifiedObservabilityDynamics.lean)、[Unified](fusion/Unified.lean) |
 | 实例新增 | 实际路径和重构证明（3） | [ParityCycles](ParityCycles.lean)、[Reseeding](fusion/Reseeding.lean)、[ParityHorizonObstructionMaster](ParityHorizonObstructionMaster.lean) |
-| A | 保留可达性的窗口（7） | [AsymmetricNonErgodicWindow](AsymmetricNonErgodicWindow.lean)、[BandPolynomialAndParityBarrier](BandPolynomialAndParityBarrier.lean)、[ChebyshevLogMassAndSmoothLeakage](ChebyshevLogMassAndSmoothLeakage.lean)、[RoughBandSeparation](RoughBandSeparation.lean)、[ShortProductTruncatedWindow](ShortProductTruncatedWindow.lean)、[PureSemiprimeUniverseObstruction](PureSemiprimeUniverseObstruction.lean)、[SubBandParityTaxLedger](SubBandParityTaxLedger.lean) |
-| B | 闭集合内的因子图（13） | [BipartiteIncidenceAndModDParity](BipartiteIncidenceAndModDParity.lean)、[ChiralPolarizationC4Amplification](ChiralPolarizationC4Amplification.lean)、[ChiralSiphonProjection](ChiralSiphonProjection.lean)、[CoprimeSiphonDiophantineRigidity](CoprimeSiphonDiophantineRigidity.lean)、[CoreColliderRigidity](CoreColliderRigidity.lean)、[EulerBettiCavityAndMooreLattice](EulerBettiCavityAndMooreLattice.lean)、[LargePrimeFluxConservation](LargePrimeFluxConservation.lean)、[LegendreIsotopeTomography](LegendreIsotopeTomography.lean)、[MultiRegimeCoveringMaster](MultiRegimeCoveringMaster.lean)、[MultiplicativeEnergyC4Obstruction](MultiplicativeEnergyC4Obstruction.lean)、[PercolationTwoCoreAndMolloyReed](PercolationTwoCoreAndMolloyReed.lean)、[SiphonConfinementAndFreeQuarks](SiphonConfinementAndFreeQuarks.lean)、[SpectralGapAndKnockoutCollapse](SpectralGapAndKnockoutCollapse.lean) |
-| C | 原值恢复和观测分离（6） | [CyclicFactorTest](CyclicFactorTest.lean)、[DelsarteBinaryCollapseEscape](DelsarteBinaryCollapseEscape.lean)、[NonErgodicMasterClosure](NonErgodicMasterClosure.lean)、[ParityBarrierSpiral](ParityBarrierSpiral.lean)、[RamanujanLorentzEscape](RamanujanLorentzEscape.lean)、[QuantumCSSSyndromeHyperplane](QuantumCSSSyndromeHyperplane.lean) |
-| D | 能量到带符号误差界（7） | [ConvolutionAutocorrelation](ConvolutionAutocorrelation.lean)、[RamanujanAdditiveEnergy](RamanujanAdditiveEnergy.lean)、[RamanujanTensorFactorization](RamanujanTensorFactorization.lean)、[RamanujanTreeCRT](RamanujanTreeCRT.lean)、[ReflectedEnergyDecomposition](ReflectedEnergyDecomposition.lean)、[ReflectedRamanujanEnergy](ReflectedRamanujanEnergy.lean)、[SidonAntipodalEnergyObstruction](SidonAntipodalEnergyObstruction.lean) |
-| E | 解析量到同一目标的质量（7） | [VaughanBilinearDecomposition](VaughanBilinearDecomposition.lean)、[CharacterSumDispersionAndSqrtCancellation](CharacterSumDispersionAndSqrtCancellation.lean)、[BurgessL4AmplificationAndWeylDiff](BurgessL4AmplificationAndWeylDiff.lean)、[TrilinearL3CircleMinorArcs](TrilinearL3CircleMinorArcs.lean)、[RouteBTrilinearBilinearMaster](RouteBTrilinearBilinearMaster.lean)、[ParallelCellOsmosisExceptionalSet](ParallelCellOsmosisExceptionalSet.lean)、[QuantumChaosRepulsionBathCompression](QuantumChaosRepulsionBathCompression.lean) |
-| F | 赋值与轨道的兼容性（3） | [DualValuationDynamics](DualValuationDynamics.lean)、[DyadicOrderReduction](DyadicOrderReduction.lean)、[GrandUnificationMaster](GrandUnificationMaster.lean) |
-| G | 跨领域模型的适用条件（6） | [DifferentialRamificationABC](DifferentialRamificationABC.lean)、[EgyptianFractionCoveringObstruction](EgyptianFractionCoveringObstruction.lean)、[FunctionFieldStickelbergerParity](FunctionFieldStickelbergerParity.lean)、[PellChebyshevPowerfulABC](PellChebyshevPowerfulABC.lean)、[QuantumInterferenceTraceAndBell](QuantumInterferenceTraceAndBell.lean)、[QuasicrystalSturmianAndBeattyTiling](QuasicrystalSturmianAndBeattyTiling.lean) |
+| 旧 A → B、E | 保留可达性的窗口（7） | [AsymmetricNonErgodicWindow](AsymmetricNonErgodicWindow.lean)、[BandPolynomialAndParityBarrier](BandPolynomialAndParityBarrier.lean)、[ChebyshevLogMassAndSmoothLeakage](ChebyshevLogMassAndSmoothLeakage.lean)、[RoughBandSeparation](RoughBandSeparation.lean)、[ShortProductTruncatedWindow](ShortProductTruncatedWindow.lean)、[PureSemiprimeUniverseObstruction](PureSemiprimeUniverseObstruction.lean)、[SubBandParityTaxLedger](SubBandParityTaxLedger.lean) |
+| 旧 B → B、F | 闭集合内的因子图（13） | [BipartiteIncidenceAndModDParity](BipartiteIncidenceAndModDParity.lean)、[ChiralPolarizationC4Amplification](ChiralPolarizationC4Amplification.lean)、[ChiralSiphonProjection](ChiralSiphonProjection.lean)、[CoprimeSiphonDiophantineRigidity](CoprimeSiphonDiophantineRigidity.lean)、[CoreColliderRigidity](CoreColliderRigidity.lean)、[EulerBettiCavityAndMooreLattice](EulerBettiCavityAndMooreLattice.lean)、[LargePrimeFluxConservation](LargePrimeFluxConservation.lean)、[LegendreIsotopeTomography](LegendreIsotopeTomography.lean)、[MultiRegimeCoveringMaster](MultiRegimeCoveringMaster.lean)、[MultiplicativeEnergyC4Obstruction](MultiplicativeEnergyC4Obstruction.lean)、[PercolationTwoCoreAndMolloyReed](PercolationTwoCoreAndMolloyReed.lean)、[SiphonConfinementAndFreeQuarks](SiphonConfinementAndFreeQuarks.lean)、[SpectralGapAndKnockoutCollapse](SpectralGapAndKnockoutCollapse.lean) |
+| 旧 C → A、C | 原值恢复和观测分离（6） | [CyclicFactorTest](CyclicFactorTest.lean)、[DelsarteBinaryCollapseEscape](DelsarteBinaryCollapseEscape.lean)、[NonErgodicMasterClosure](NonErgodicMasterClosure.lean)、[ParityBarrierSpiral](ParityBarrierSpiral.lean)、[RamanujanLorentzEscape](RamanujanLorentzEscape.lean)、[QuantumCSSSyndromeHyperplane](QuantumCSSSyndromeHyperplane.lean) |
+| 旧 D → D | 能量到带符号误差界（7） | [ConvolutionAutocorrelation](ConvolutionAutocorrelation.lean)、[RamanujanAdditiveEnergy](RamanujanAdditiveEnergy.lean)、[RamanujanTensorFactorization](RamanujanTensorFactorization.lean)、[RamanujanTreeCRT](RamanujanTreeCRT.lean)、[ReflectedEnergyDecomposition](ReflectedEnergyDecomposition.lean)、[ReflectedRamanujanEnergy](ReflectedRamanujanEnergy.lean)、[SidonAntipodalEnergyObstruction](SidonAntipodalEnergyObstruction.lean) |
+| 旧 E → D、E | 解析量到同一目标的质量（7） | [VaughanBilinearDecomposition](VaughanBilinearDecomposition.lean)、[CharacterSumDispersionAndSqrtCancellation](CharacterSumDispersionAndSqrtCancellation.lean)、[BurgessL4AmplificationAndWeylDiff](BurgessL4AmplificationAndWeylDiff.lean)、[TrilinearL3CircleMinorArcs](TrilinearL3CircleMinorArcs.lean)、[RouteBTrilinearBilinearMaster](RouteBTrilinearBilinearMaster.lean)、[ParallelCellOsmosisExceptionalSet](ParallelCellOsmosisExceptionalSet.lean)、[QuantumChaosRepulsionBathCompression](QuantumChaosRepulsionBathCompression.lean) |
+| 旧 F → F、G | 赋值与轨道的兼容性（3） | [DualValuationDynamics](DualValuationDynamics.lean)、[DyadicOrderReduction](DyadicOrderReduction.lean)、[GrandUnificationMaster](GrandUnificationMaster.lean) |
+| 旧 G → G | 跨领域模型的适用条件（6） | [DifferentialRamificationABC](DifferentialRamificationABC.lean)、[EgyptianFractionCoveringObstruction](EgyptianFractionCoveringObstruction.lean)、[FunctionFieldStickelbergerParity](FunctionFieldStickelbergerParity.lean)、[PellChebyshevPowerfulABC](PellChebyshevPowerfulABC.lean)、[QuantumInterferenceTraceAndBell](QuantumInterferenceTraceAndBell.lean)、[QuasicrystalSturmianAndBeattyTiling](QuasicrystalSturmianAndBeattyTiling.lean) |
