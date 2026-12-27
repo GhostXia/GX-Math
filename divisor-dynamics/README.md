@@ -6,11 +6,11 @@ This is an independent research note. The [literature comparison](LITERATURE.md)
 
 ## Which starting values reach a given endpoint?
 
-Let $D$ map positive integers to positive integers and put $G(n)=\operatorname{lcm}(n,D(n))$. Suppose every prime power $p^e\mid D(m)$, $e\ge1$, has a witness $r\mid m$ with $2r\le p^e$ such that $p^e\mid D(x)$ for all multiples $x$ of $r$.
+Let $D$ map positive integers to positive integers and put $G(n)=\mathrm{lcm}(n,D(n))$. Suppose every prime power $p^e\mid D(m)$, $e\ge1$, has a witness $r\mid m$ with $2r\le p^e$ such that $p^e\mid D(x)$ for all multiples $x$ of $r$.
 
 For any fixed point $M$, the orbit of $n$ reaches $M$ exactly when
 $$
-\operatorname{lcm}(n,D(M))=M.
+\mathrm{lcm}(n,D(M))=M.
 $$
 Indeed, if $M$ divides this lcm, all divisors of $M$ strictly below $2^{t+1}$ divide $G^t(n)$ by induction on $t$. Conversely, every input on a path to $M$ divides $M$, and the witness condition implies monotonicity for divisibility. When $D$ is squarefree-valued, each strict step from time $t$ introduces a prime at least $2^{t+1}$. Consequently $k$ strict steps give $G^k(n)\ge n2^{k(k+1)/2}$.
 
@@ -40,7 +40,7 @@ With all bases, the rule is the odd part of the denominator of $B_{2n}$ by [von 
 
 ## Exact denominators and a two-input obstruction
 
-Write $U_n=\operatorname{den}(B_{2n})$. The gcd of all $F_n(a)$ is $U_n$: the common primes satisfy $p-1\mid2n$, and $F_n(p)$ has valuation one. For any finite set of indices two bases suffice simultaneously. Take the first to be the product of all primes up to twice the largest index plus one. Choose the second primitive modulo all primes dividing any first value. This retains all required primes exactly once.
+Write $U_n=\mathrm{den}(B_{2n})$. The gcd of all $F_n(a)$ is $U_n$: the common primes satisfy $p-1\mid2n$, and $F_n(p)$ has valuation one. For any finite set of indices two bases suffice simultaneously. Take the first to be the product of all primes up to twice the largest index plus one. Choose the second primitive modulo all primes dividing any first value. This retains all required primes exactly once.
 
 With the first base $a$ prescribed, a second base exists iff **no** odd prime $p$ and indices $i,j$ in the set satisfy
 $$
@@ -48,7 +48,7 @@ p\mid F_i(a),\quad p\nmid U_i,\qquad p(p-1)\mid 2j,\quad p^2\mid F_j(a).
 $$
 An extra prime at $i$ forces the second base to be a unit modulo $p$, so Euler's theorem forces a repeated prime at $j$. Conversely, at primes with no extra occurrences choose the second base congruent to $p\bmod p^2$. At other primes choose a primitive root modulo $p^2$ and combine by CRT. The displayed condition is precisely the obstruction to keeping the required multiplicity one.
 
-For $a=2$ the first collision occurs at $p=17$, $i=4$, $j=136$. Smaller odd primes have $\operatorname{ord}_p(4)=(p-1)/2$. Hence the minimum total number of inputs including 2 on $1\le n\le N$ is 1 through 2, 2 from 3 through 135, and 3 thereafter.
+For $a=2$ the first collision occurs at $p=17$, $i=4$, $j=136$. Smaller odd primes have $\mathrm{ord}_p(4)=(p-1)/2$. Hence the minimum total number of inputs including 2 on $1\le n\le N$ is 1 through 2, 2 from 3 through 135, and 3 thereafter.
 
 No fixed finite set works globally. Pick a prime $p\equiv1\bmod 8\prod_{a\in A}a$, for example by Zsigmondy's theorem. Quadratic reciprocity makes every base a square modulo $p$. At every odd multiple of $(p-1)/4$, the gcd contains $p$ and $U_n$ does not.
 

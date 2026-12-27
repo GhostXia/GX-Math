@@ -443,6 +443,39 @@ def check_seven_moment_alias() -> None:
     print("  N=8156260: baseline and M1 through M7 agree, targets 1 and 0, M8 gap 40320.")
 
 
+def check_binary_windows() -> None:
+    """Compare actual sets on every nonzero divisibility row and on raw tau moments."""
+    for n, k, bs, signs in (
+        (55_340, 1, [89, 113, 169, 187], [1, -1, -1, 1]),
+        (6_561_100, 2, [323], [1, -1, -1, 0, 1, 1, -1]),
+    ):
+        pos = {3 ** (i + 1) for i, s in enumerate(signs) if s == 1}
+        neg = {3 ** (i + 1) for i, s in enumerate(signs) if s == -1}
+        g = neg | {b * x for b in bs for x in pos}
+        alternatives = [(g - neg - {b * x for x in pos}) | pos | {b * x for x in neg} for b in bs]
+        xs = sorted(g.union(*alternatives))
+        assert len(xs) == (len(bs) + 1) * (len(pos) + len(neg))
+        assert all(is_prime(n - x) for x in xs) and not any(map(is_prime, g))
+
+        # Outside the union of these divisor sets every input gives zero.
+        divisors = {x: {a for d in range(1, math.isqrt(x) + 1) if x % d == 0
+                        for a in (d, x // d)} for x in xs}
+        tau = [len(divisors[x]) for x in xs]
+        rows = {d: build_div_row(xs, d) for d in set().union(*divisors.values())}
+        seen = set()
+        for b, f in zip(bs, alternatives):
+            assert len(f) == len(g) and sum(map(is_prime, f)) == 1
+            delta = [int(x in f) - int(x in g) for x in xs]
+            assert all(dot(delta, [t ** j for t in tau]) == 0 for j in range(k + 1))
+            assert dot(delta, [t ** (k + 1) for t in tau]) != 0
+            separating = {d for d, row in rows.items() if dot(row, delta)}
+            assert 9 * b in separating and not (separating & seen)
+            assert all(d % 9 == 0 and not is_prime(radical(d)) for d in separating)
+            seen.update(separating)
+        print(f"  N={n}: {len(g)} points per input, moments through order {k}, "
+              f"disjoint separator sets = {len(bs)}.")
+
+
 def fmt_int(v: int) -> str:
     return f"({v})" if v < 0 else str(v)
 
@@ -661,6 +694,7 @@ def main() -> int:
                         help="Test divisor-count moments on even N through 1000, without emitting Lean.")
     args = parser.parse_args()
     check_seven_moment_alias()
+    check_binary_windows()
     if args.scan_moments:
         scan_moments(10, 120)
         scan_moments(122, 1000)

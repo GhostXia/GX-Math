@@ -25,7 +25,7 @@
 20. **CEGIS 观测证书**（`tools/cegis_obs_loop.py` 与 `CegisObsChainCerts.lean`）。对 $X_N=\{N-p:p<N,\ p\text{ 为素数}\}$ 上的非负权重，目标为素数坐标的权重和。基准包括所有无平方因子模和素数平方。$N=56$ 时 $27,45$ 都能区分第一对反例，只有 $45$ 能单独恢复目标。`exact_repairs_N56` 还验证前两阶约数矩合用可恢复。`three_moment_alias_N110` 给出前三阶矩都相同、目标分别为 $1,0$ 的两组输入。数值恢复本身不保证正下界。
 21. **Maynard–Tao 矩阵商证书**（`tools/maynard_rayleigh_cert.py` 与 `MaynardRayleighCert.lean`）。Python 用有理数计算 $k=5$ 的单纯形积分。四个试函数 $1,s_1,s_1^2,s_1^3$ 的浮点迭代值 $1.965288$ 不构成全空间上界。Lean 对七个基函数对应的给定整数矩阵和向量验证分母为正、商 $270602810/135106464>2002/1000>2$。按 [Maynard 命题 4.2–4.3](https://arxiv.org/pdf/1311.4600#page=5)，无条件下可用 $M_k>4$ 保证两个素数，本例未达到该门槛。
 22. **$m$-无幂模与素幂**（`PrimePowerHierarchy.lean`）。在正整数域上，所有 $m$-无幂模均无法区分 $p^{m-1}$ 和 $p^m$，而下一层允许 $p^m$，由此得到严格递降的核链。$m=3$ 允许全部无立方因子模，严格包含无平方因子模和素数平方的并集，例如 $45=3^2\cdot5$。
-23. **相邻素幂上的跳跃**（`BilinearJumpTheorem.lean`）。约数个数满足 $\tau(p^m)-\tau(p^{m-1})=1$。混合输入的差可能抵消，例如 $N=56$ 时 $\tau(45)+\tau(3)=\tau(27)+\tau(15)=8$。平方和公式 $Q(b+e_i)-Q(b+e_j)=2(b_i-b_j)$ 则要求同一背景，且只有 $b_i\ne b_j$ 才能分离。
+23. **从相邻素幂到二元权重**（`BilinearJumpTheorem.lean`）。相邻素幂满足 $\tau(p^m)-\tau(p^{m-1})=1$。混合输入可以抵消。`divCount_prime_pow_mul` 证明 $p\nmid b$ 时 $\tau(p^e b)=(e+1)\tau(b)$。按二进制数位和的奇偶给两列 $p^e,bp^e$ 配相反符号，得到对所有无平方因子模、所有纯素幂模及前 $K$ 阶约数矩都不可见的差，其素数目标为 1。`paired_alias_survives` 证明给定 $r$ 个两两互素、均与 $p$ 互素且大于一的因子时，少于 $r$ 个额外整除行无法消掉所有这些差。素数补数窗口的存在性使用 [Lê–Wolf 定理 4](https://arxiv.org/pdf/1210.4659#page=2)，密度和自适应查询的推论见 GX-Genesis §6.1。这些外部步骤未计入 Lean 核验范围。
 
 ## 目录结构
 
@@ -35,7 +35,7 @@
 | [ObservabilityKernel.lean](ObservabilityKernel.lean) | 算术可观测性别名核、任意解码器不可恢复主定理、消融必要性、筛权 $2k$-阶矩/分段例外集界与矩降核演示 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [RadicalObservability.lean](RadicalObservability.lean) | 根式等价定理（$\mathbb{N}_{>0}/\mathrm{rad}$）、素幂盲区定理、严格降核与对称双线性破别名充要恒等式 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [PrimePowerHierarchy.lean](PrimePowerHierarchy.lean) | 通用 $m$-无幂素幂盲区定理、严格无限降核阶梯 $\ker \mathcal{O}_{m\text{-free}} \supsetneq \ker \mathcal{O}_{(m+1)\text{-free}}$ 与 $m$-截断赋值商定理 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
-| [BilinearJumpTheorem.lean](BilinearJumpTheorem.lean) | 相邻素幂的约数个数差与非对称背景的二次矩增量 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
+| [BilinearJumpTheorem.lean](BilinearJumpTheorem.lean) | 约数个数公式、二次矩增量、二元权重的有限差分构造与额外整除行的数量下界 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [ObservabilityCerts.lean](ObservabilityCerts.lean) | 由 `obs_ablation_finder.py` 在 $N=60$ 自动发现并导出的零公理不可恢复 + 二次矩降核证书 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [CegisObsChainCerts.lean](CegisObsChainCerts.lean) | $N=56,110$ 混合输入反例与 $N=56,60$ 恢复等式，七项核验均不依赖公理 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
 | [VaughanHeathBrown.lean](VaughanHeathBrown.lean) | 抽象交换环 4 项 Vaughan 恒等式（零公理）、任意阶 $k$-重 Heath-Brown 恒等式与反证法共谋删点下界 | 纯 Lean 4.36.0（零外部依赖、零 `sorry`） |
@@ -63,7 +63,7 @@
 | [tools/tensor_to_lean.py](tools/tensor_to_lean.py) | 打通 725 `research/front2/tensor_sandbox.py`（张量刚性沙盒）与 Lean 4.36.0 内核的墓碑证书脚本 | 本地可复现 Python |
 | [tools/audit_725_compliance.py](tools/audit_725_compliance.py) | 调用 725 官方 `check_lean_kit.py` + `lean.exe` 对全套模块执行公理与合规联合审计。每个文件须有全限定名的 `#print axioms`，报告缺失或不匹配即失败 | 本地可复现 Python |
 | [tools/obs_ablation_finder.py](tools/obs_ablation_finder.py) | 精确有理数 RREF 别名核自动发现、最小破别名除数消融与零公理 Lean 4 证书编译器 | 本地可复现 Python |
-| [tools/cegis_obs_loop.py](tools/cegis_obs_loop.py) | 优先检验单行恢复，生成 Lean 证书。`--scan-moments` 统计 $10\le N\le1000$ 的 496 个偶数窗口，并独立核验 $N=8\,156\,260$ 的七阶矩反例，不写入文件 | 本地可复现 Python |
+| [tools/cegis_obs_loop.py](tools/cegis_obs_loop.py) | 优先检验单行恢复，生成 Lean 证书。`--scan-moments` 统计 $10\le N\le1000$ 的 496 个偶数窗口，并核验 $N=55\,340$ 和 $6\,561\,100$ 的二元输入、$N=8\,156\,260$ 的七阶矩反例，不写入文件 | 本地可复现 Python |
 | [tools/maynard_rayleigh_cert.py](tools/maynard_rayleigh_cert.py) | GX-Genesis 闭环 B 精确单纯形积分 Maynard–Tao 广义特征值优化与零公理 Lean 4 编译器 | 本地可复现 Python |
 | [tools/parity_four_control_probe.py](tools/parity_four_control_probe.py) | 四组对照的数值实验 | 探索脚本 |
 | [tools/parity_round2_probe.py](tools/parity_round2_probe.py) | 第二轮奇偶性数值实验 | 探索脚本 |

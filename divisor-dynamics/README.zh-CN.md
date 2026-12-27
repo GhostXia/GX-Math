@@ -8,7 +8,7 @@
 
 ## 一、从终点读出所有起点
 
-取正整数值函数 $D$。记 $x_0=n$，$x_{t+1}=\operatorname{lcm}(x_t,D(x_t))$。假设对每个素数幂 $p^e\mid D(m)$（$e\ge1$），存在 $r\mid m$，满足
+取正整数值函数 $D$。记 $x_0=n$，$x_{t+1}=\mathrm{lcm}(x_t,D(x_t))$。假设对每个素数幂 $p^e\mid D(m)$（$e\ge1$），存在 $r\mid m$，满足
 $$
 2r\le p^e,\qquad r\mid x\ \Longrightarrow\ p^e\mid D(x).
 $$
@@ -16,13 +16,13 @@ $$
 
 **终点判据。** 若 $D(M)\mid M$，则
 $$
-\exists t,\ x_t=M\quad\Longleftrightarrow\quad \operatorname{lcm}(n,D(M))=M.
+\exists t,\ x_t=M\quad\Longleftrightarrow\quad \mathrm{lcm}(n,D(M))=M.
 $$
 因此只须把 $M$ 中满足 $v_p(D(M))<v_p(M)$ 的那些完整素数幂相乘得到 $c$。全部起点恰好是 $c\mid n\mid M$，总数为 $\tau(M/c)$。这里 $\tau$ 计正约数。
 
-**证明。** 若 $M\mid\operatorname{lcm}(n,D(M))$，则每个 $d\mid M$ 且 $d<2^{t+1}$ 都整除 $x_t$。对 $t$ 归纳。第零轮只有 1。对第 $t+1$ 轮，逐个考虑 $p^e\mid d$。不在起点中的素数幂必整除 $D(M)$，其充分条件 $r\mid M$ 满足 $r<2^{t+1}$，故在上一轮已经满足。若最小公倍数等于 $M$ 且 $M$ 固定，单调性还保证 $x_t\mid M$。取 $2^t\ge M$ 即得相等。反向利用沿途 $x_i\mid M$ 和 $D(x_i)\mid D(M)$ 即可。
+**证明。** 若 $M\mid\mathrm{lcm}(n,D(M))$，则每个 $d\mid M$ 且 $d<2^{t+1}$ 都整除 $x_t$。对 $t$ 归纳。第零轮只有 1。对第 $t+1$ 轮，逐个考虑 $p^e\mid d$。不在起点中的素数幂必整除 $D(M)$，其充分条件 $r\mid M$ 满足 $r<2^{t+1}$，故在上一轮已经满足。若最小公倍数等于 $M$ 且 $M$ 固定，单调性还保证 $x_t\mid M$。取 $2^t\ge M$ 即得相等。反向利用沿途 $x_i\mid M$ 和 $D(x_i)\mid D(M)$ 即可。
 
-**增长下界。** 将传播结论用于 $M=x_{t+1}$，此时 $M\mid\operatorname{lcm}(n,D(M))$。若 $x_{t+1}\ne x_t$，则有一个整除 $D(x_t)$ 而不整除 $x_t$ 的素数幂 $p^e$，且必有 $p^e\ge2^{t+1}$。若 $D$ 的输出均无平方因子，则可取 $e=1$，每轮至少乘上一个新素数。连续增长 $k$ 轮得到
+**增长下界。** 将传播结论用于 $M=x_{t+1}$，此时 $M\mid\mathrm{lcm}(n,D(M))$。若 $x_{t+1}\ne x_t$，则有一个整除 $D(x_t)$ 而不整除 $x_t$ 的素数幂 $p^e$，且必有 $p^e\ge2^{t+1}$。若 $D$ 的输出均无平方因子，则可取 $e=1$，每轮至少乘上一个新素数。连续增长 $k$ 轮得到
 $$
 x_k\ge n\,2^{k(k+1)/2}.
 $$
@@ -55,9 +55,9 @@ $$
 $$
 D_A(n)=\prod_{\substack{p\text{ 为奇素数}\\p\mid F_n(a)\ \forall a\in A}}p .
 $$
-记 $D_*$ 为取全部底数的情形。对每个奇素数 $p$，忽略 $p\mid a$ 的底数，取其余 $\operatorname{ord}_p(a^2)$ 的最小公倍数 $r$（空集取 1）。这些阶均整除 $(p-1)/2$，故即使 $A$ 无限也有 $r\le(p-1)/2$。且 $p\mid D_A(n)$ 等价于 $r\mid n$。因而第一节适用。
+记 $D_*$ 为取全部底数的情形。对每个奇素数 $p$，忽略 $p\mid a$ 的底数，取其余 $\mathrm{ord}_p(a^2)$ 的最小公倍数 $r$（空集取 1）。这些阶均整除 $(p-1)/2$，故即使 $A$ 无限也有 $r\le(p-1)/2$。且 $p\mid D_A(n)$ 等价于 $r\mid n$。因而第一节适用。
 
-**单个偶底数的增长。** 固定偶数 $a\ge2$，每个正整数 $d$ 都有一个素数 $q_d$ 使 $\operatorname{ord}_{q_d}(a^2)=d$。当 $d=1$ 时取 $a^2-1$ 的素因子。当 $d>1$ 时应用 [Zsigmondy 定理](https://mathworld.wolfram.com/ZsigmondyTheorem.html) 于 $(a^2,1,d)$。$a^2\ne2$，且 $a^2+1$ 是大于 1 的奇数，所以两个例外均不出现。不同的 $d\mid n$ 给出不同的奇素因子。因此以 $\omega$ 表示不同素因子数，
+**单个偶底数的增长。** 固定偶数 $a\ge2$，每个正整数 $d$ 都有一个素数 $q_d$ 使 $\mathrm{ord}_{q_d}(a^2)=d$。当 $d=1$ 时取 $a^2-1$ 的素因子。当 $d>1$ 时应用 [Zsigmondy 定理](https://mathworld.wolfram.com/ZsigmondyTheorem.html) 于 $(a^2,1,d)$。$a^2\ne2$，且 $a^2+1$ 是大于 1 的奇数，所以两个例外均不出现。不同的 $d\mid n$ 给出不同的奇素因子。因此以 $\omega$ 表示不同素因子数，
 $$
 \omega(x_{t+1})\ge\tau(x_t)\ge 2^{\omega(x_t)} .
 $$
@@ -66,13 +66,13 @@ $$
 **共同要求的终止。** 模 $p$ 的非零剩余类构成循环群，由 [von Staudt–Clausen 定理](https://encyclopediaofmath.org/wiki/Von_Staudt-Clausen_theorem)，
 $$
 D_*(n)=\prod_{\substack{p>2\text{ 素}\\ p-1\mid2n}}p
-=\operatorname{den}(B_{2n})/2 .
+=\mathrm{den}(B_{2n})/2 .
 $$
 $D_*$ 与 $D_{\{2,22\}}$ 从 1 都得到 $1\to3\to21\to903\to903$。两者的 903 都是从全部八个正约数、且只从这些约数可达的固定点。它们在输入 7 的输出分别为 3 与 129，因此相同终点并不意味着沿途完全一致。数值 1806 已出现在 [Kellner 的分母等式研究](https://www.bernoulli.org/~bk/denombneqn.pdf) 中，本例不把该数值视为新发现。
 
 ## 三、固定除数的同时检验
 
-目标 $U_n=\operatorname{den}(B_{2n})$ 是 $F_n$ 在所有整数取值的正最大公因数。素数 $p$ 整除所有值当且仅当 $p-1\mid 2n$，且 $F_n(p)$ 恰被 $p$ 整除一次。对有限非空指标集 $I$，要求同一组底数在每个 $n\in I$ 上分别恢复 $U_n$。本节保留 2 和全部重数，区别于上一节的奇素因子集合。
+目标 $U_n=\mathrm{den}(B_{2n})$ 是 $F_n$ 在所有整数取值的正最大公因数。素数 $p$ 整除所有值当且仅当 $p-1\mid 2n$，且 $F_n(p)$ 恰被 $p$ 整除一次。对有限非空指标集 $I$，要求同一组底数在每个 $n\in I$ 上分别恢复 $U_n$。本节保留 2 和全部重数，区别于上一节的奇素因子集合。
 
 ### 三个精确结论
 

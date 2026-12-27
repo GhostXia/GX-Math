@@ -24,13 +24,13 @@ Since $A^2\equiv 1\pmod D$, the factor $A^{k-1}$ is invertible modulo $D$. This 
 
 ## Application to powerful numbers
 
-Write $\operatorname{rad}(r)$ for the product of the distinct prime divisors of $r$. A positive integer is powerful if the square of every prime dividing it also divides it. For two such integers $m,n$, write
+Write $\mathrm{rad}(r)$ for the product of the distinct prime divisors of $r$. A positive integer is powerful if the square of every prime dividing it also divides it. For two such integers $m,n$, write
 
 $$
-m=\operatorname{rad}(m)^2 a,\qquad n=\operatorname{rad}(n)^2 b.
+m=\mathrm{rad}(m)^2 a,\qquad n=\mathrm{rad}(n)^2 b.
 $$
 
-Take $D=ab>1$ and a fundamental solution as above. If nonnegative integers $X,t$ satisfy $X^2=mnt^2+1$, then $x=X$ and $y=\operatorname{rad}(m)\operatorname{rad}(n)t$ give a Pell solution.
+Take $D=ab>1$ and a fundamental solution as above. If nonnegative integers $X,t$ satisfy $X^2=mnt^2+1$, then $x=X$ and $y=\mathrm{rad}(m)\,\mathrm{rad}(n)t$ give a Pell solution.
 
 Every prime $p$ dividing $ab$ divides $m$ or $n$, hence also $y$. The theorem gives $p\mid kB$. Thus `pairIndex` shows that **every prime dividing $ab$ but not $B$ must divide the index $k$**.
 

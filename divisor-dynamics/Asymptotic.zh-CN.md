@@ -2,7 +2,7 @@
 
 [模型与有限规划](Growth.zh-CN.md) · [预算与时刻](Asymptotic.lean) · [联合计价与下界](JointTime.lean) · [专题首页](README.zh-CN.md)
 
-固定实数 $C>1$ 和正整数 $R,B$。从 $x_0=1$ 出发，令 $x_t=\operatorname{lcm}(x_{t-1},D(x_{t-1}))$。如果 $p^e\mid D(m)$，$e\ge1$，要求存在 $d\mid m$ 使 $Cd\le p^e$，且每个正倍数 $y$ 都满足 $p^e\mid D(y)$。在每轮至少有 $B$ 个**不同**素数增加指数、终值各素因子重数至多 $R$ 的约束下，记第 $k$ 轮最小终值为 $M_k(C,R,B)$。各轮数的极小化可使用不同规则。记
+固定实数 $C>1$ 和正整数 $R,B$。从 $x_0=1$ 出发，令 $x_t=\mathrm{lcm}(x_{t-1},D(x_{t-1}))$。如果 $p^e\mid D(m)$，$e\ge1$，要求存在 $d\mid m$ 使 $Cd\le p^e$，且每个正倍数 $y$ 都满足 $p^e\mid D(y)$。在每轮至少有 $B$ 个**不同**素数增加指数、终值各素因子重数至多 $R$ 的约束下，记第 $k$ 轮最小终值为 $M_k(C,R,B)$。各轮数的极小化可使用不同规则。记
 
 $$
 A_k(C)=\frac{\log_C M_k(C,R,B)}{k^2}.

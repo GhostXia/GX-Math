@@ -4,7 +4,7 @@
 
 ## 1. 先区分两种分支计数
 
-令 $x_0=n>0$，$x_t=\operatorname{lcm}(x_{t-1},D(x_{t-1}))$，其中 $D$ 取正整数值。固定 $C>1$。每次 $p^e\mid D(m)$，$p$ 为素数、$e\ge1$，都要求存在 $d\mid m$ 满足
+令 $x_0=n>0$，$x_t=\mathrm{lcm}(x_{t-1},D(x_{t-1}))$，其中 $D$ 取正整数值。固定 $C>1$。每次 $p^e\mid D(m)$，$p$ 为素数、$e\ge1$，都要求存在 $d\mid m$ 满足
 
 $$
 Cd\le p^e,\qquad d\mid y\Longrightarrow p^e\mid D(y).

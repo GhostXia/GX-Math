@@ -55,7 +55,7 @@ $$
 **双重必要条件。** 若 $J$ 有限，取 $P_1,P_2$ 分别为 $J,J+2$ 的最大素因子。它们互异，且每个 $Q_{P_i}$ 都强幂而非平方。因此各存在一个奇数重数至少为 3 的素因子 $q_i$，满足
 $$
  q_i^3\mid Q_{P_i},\qquad
- \operatorname{ord}_{q_i}(a^2)=P_i,\qquad
+ \mathrm{ord}_{q_i}(a^2)=P_i,\qquad
  a^{q_i-1}\equiv1\pmod{q_i^3}
  \quad\text{在 }\mathbb Z[\sqrt2]\text{ 中}.
 $$
@@ -65,7 +65,7 @@ $$
 
 ## 3. 从筛法反向检验逃逸所需的覆盖量
 
-设 $D$ 为所有奇数阶 $r_q=\operatorname{ord}_q(a^2)>1$ 中满足 $q\parallel Q_{r_q}$ 的阶的集合，同阶只计一次。若 $h$ 无界，则
+设 $D$ 为所有奇数阶 $r_q=\mathrm{ord}_q(a^2)>1$ 中满足 $q\parallel Q_{r_q}$ 的阶的集合，同阶只计一次。若 $h$ 无界，则
 $$
  \sum_{d\in D}1/d=\infty.
 $$

@@ -4,14 +4,14 @@
 
 ## 定理
 
-令 $L_B=\operatorname{lcm}(1,\ldots,B)$，$B\ge2$。称奇指标通过第 $B$ 层，如果对每个奇素数 $p\le B$，两项均无赋值恰为一的情形。
+令 $L_B=\mathrm{lcm}(1,\ldots,B)$，$B\ge2$。称奇指标通过第 $B$ 层，如果对每个奇素数 $p\le B$，两项均无赋值恰为一的情形。
 
 通过与否只依赖于 $j\bmod L_B$。**每个通过的剩余类，在任意更高的有限层都有通过的子类。** 更精确地，进入新素数 $p$ 这一层时，每个通过类恰有 $1$ 或 $p$ 个通过子类。进入合数层时所有子类都通过。
 
 ## 证明
 
 在 $\mathbb F_p[t]/(t^2-2)$ 中写 $a=1+t$，共轭为 $-a^{-1}$。对奇数 $n$，
-$$2Q_n=a^n-a^{-n},\qquad p\mid Q_n\iff r_p\mid n,\quad r_p=\operatorname{ord}(a^2).$$
+$$2Q_n=a^n-a^{-n},\qquad p\mid Q_n\iff r_p\mid n,\quad r_p=\mathrm{ord}(a^2).$$
 若 $2$ 是模 $p$ 平方，则 $a^{p-1}=1$。否则 $a^p=1-t$，故 $a^{p+1}=-1$。于是 $r_p$ 偶时没有命中，奇时 $1<r_p\le(p+1)/2<p$，其中 $r_p=1$ 被 $Q_1=1$ 排除。
 
 对奇数 $r=r_p$ 及奇倍数 $n=ru$，二项式展开给出
