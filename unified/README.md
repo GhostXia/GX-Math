@@ -155,7 +155,7 @@ Distilled directly from Mode-E1 Round 5 collisions against the Parity Barrier:
 
 ## Cards 12–54
 
-The directory has 61 standalone Lean modules, including the three synthesis modules below, and one [cross-module proof](fusion/CycleReflection.lean). The earlier V4 bundle covers the first ten cards.
+The directory has 61 standalone Lean modules, including the three synthesis modules below, and two cross-module proofs on [reflection](fusion/CycleReflection.lean) and [finite switching](fusion/FiniteSwitching.lean). The earlier V4 bundle covers the first ten cards.
 
 | Card | Module | Scope |
 |---|---|---|
@@ -240,9 +240,15 @@ The directory has 61 standalone Lean modules, including the three synthesis modu
 
 For even $N$ and roughness $z\ge2$, `two_step_iff` gives an exact test on these orbits. At a current point $p$, the complement $N-p$ is prime exactly when $3\max(p,\Psi_N(p))>N$. The second certificate at $65536$ hits at step 8, one step before flux drops below three. At $47156$ all three orbits enter an eight-cycle without a hit. Choosing the factor 7 instead of 29 from $47156-263$ gives $7+47149$. General certificate construction and the choice of branches remain open.
 
+## Finite switching and local branch selection
+
+[FiniteSwitching.lean](fusion/FiniteSwitching.lean) charges one switch for choosing a prime factor other than the greatest. `select_exit` strips factors of a specified set by repeated gcd and extracts an outside factor when one exists. For a reachable goal, `finite_switching` bounds the minimum cost by the number of odd primes $q\ne p_0$ with $(q+1)^2+2\le N$. The rank in `ranked_switching` need only decrease between designated starting points of orbit segments.
+
+The three sources at $47156$ each need exactly one switch. Starting from 3 at $94$ requires two. At $6142$ the first certificate forces sources in a set closed under every prime-factor edge. No switching strategy can reach a pair from them. Changing the forward path permits a fresh start at 23 and a switch to 29. Section 10 of the [research note](ParityCycles.zh-CN.md) gives the hypotheses and witnesses.
+
 ## Research notes
 
-[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese). [ParityCycles.lean](ParityCycles.lean) proves that opposite paths with freely assigned cofactor signs force a negative pair whose larger summand is composite. Run `python unified/check_parity_cycles.py` to verify all three certificates, their orbits and the rational slopes used in the first construction.
+[Sign implications at a fixed even target](ParityCycles.zh-CN.md) (Chinese). [ParityCycles.lean](ParityCycles.lean) proves that opposite paths with freely assigned cofactor signs force a negative pair whose larger summand is composite. Run `python unified/check_parity_cycles.py` to verify six certificates, the branch choices, closed sets and the rational slopes used in the first construction.
 
 Two further arguments are on paper. Yu's valuation bound rules out polynomial path length in $m$ at $N=16^m$ for a fixed set of coefficient primes. Green–Tao progressions yield infinitely many other targets with two shortest three-step paths and coefficients of order $\sqrt N$. Neither result gives prime pairs.
 

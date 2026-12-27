@@ -131,13 +131,13 @@ private theorem minDivAux_isPrime_aux : ∀ fuel n d, 2 ≤ d → d ≤ n → n 
         · subst hkeq; exact hnd
         · exact hno k hk2 (by omega)
 
-private theorem spf_isPrime {n : Nat} (hn : 2 ≤ n) : IsPrime (spf n) := by
+theorem spf_isPrime {n : Nat} (hn : 2 ≤ n) : IsPrime (spf n) := by
   unfold spf
   have hnot : ¬(n ≤ 1) := by omega
   simp only [hnot, ↓reduceIte]
   exact minDivAux_isPrime_aux n n 2 (Nat.le_refl 2) hn (by omega) (fun _ hk2 hklt => by omega)
 
-private theorem spf_dvd {n : Nat} (hn : 2 ≤ n) : spf n ∣ n := by
+theorem spf_dvd {n : Nat} (hn : 2 ≤ n) : spf n ∣ n := by
   unfold spf
   have hnot : ¬(n ≤ 1) := by omega
   simp only [hnot, ↓reduceIte]

@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 61 个独立模块和 1 个跨模块证明，使用 Lean 4.36.0，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 61 个独立模块和两个跨模块证明，使用 Lean 4.36.0，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -120,7 +120,9 @@ flowchart TD
 
 ## 五、跨模块证明与核验清单
 
-[CycleReflection.lean](fusion/CycleReflection.lean) 导入 `ParityCycles` 和卡 12、17、21、28、48。符号路径强制出的合数提供反射轨道的起点，通量充分条件与相邻两步充要条件作用于同一组轨道。在仓库根目录运行 `python unified/check_unified.py` 即可联编全部 62 个模块并审查传递公理依赖。
+[CycleReflection.lean](fusion/CycleReflection.lean) 导入 `ParityCycles` 和卡 12、17、21、28、48。符号路径强制出的合数提供反射轨道的起点，通量充分条件与相邻两步充要条件作用于同一组轨道。
+
+[FiniteSwitching.lean](fusion/FiniteSwitching.lean) 在该证明上接入卡 1 的素数整除引理与卡 20 的全部素因子边，证明可达时的切换次数上界，并核验任意分支均无法逃离的封闭集合。在仓库根目录运行 `python unified/check_unified.py` 即可联编全部 63 个模块并审查传递公理依赖。
 
 下列 61 个独立模块也可逐个运行 `lean unified/<File>.lean` 核验。
 
