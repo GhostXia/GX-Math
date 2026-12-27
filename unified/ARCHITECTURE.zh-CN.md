@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 61 个独立模块和三个跨模块证明，使用 Lean 4.36.0，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 61 个独立模块和五个跨模块文件，使用 Lean 4.36.0，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；
@@ -119,6 +119,8 @@ flowchart TD
 ---
 
 ## 五、跨模块证明与核验清单
+
+[Unified.lean](fusion/Unified.lean) 将有界切换可达性、容纳起点的全部封闭集合上的反射结式、超过 $N/3$ 的入边和观测误差界接入同一判据。见[定理说明](Unified.zh-CN.md)和[中间项目清单](Bridges.zh-CN.md)。[CyclicFactorTest.lean](CyclicFactorTest.lean) 独立测试了实例所用的双层纤维恒等式。
 
 [CycleReflection.lean](fusion/CycleReflection.lean) 导入 `ParityCycles` 和卡 12、17、21、28、48。符号路径强制出的合数提供反射轨道的起点，通量充分条件与相邻两步充要条件作用于同一组轨道。
 

@@ -1,13 +1,20 @@
-"""Compile unified's standalone files, then its import-based proofs and axiom audit."""
+"""Build local imports in dependency order and audit axioms and proof coverage."""
 from concurrent.futures import ThreadPoolExecutor
+from graphlib import TopologicalSorter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import os
 import subprocess
 
 root = Path(__file__).resolve().parent
-base = sorted(root.glob("*.lean"), key=lambda p: -p.stat().st_size)
-fusion = sorted((root / "fusion").glob("*.lean"))
+sources = {p.relative_to(root).with_suffix("").as_posix().replace("/", "."): p
+           for p in [*root.glob("*.lean"), *(root / "fusion").glob("*.lean")]}
+order = TopologicalSorter()
+for name, path in sources.items():
+    imports = (line.split()[1] for line in path.read_text(encoding="utf-8-sig").splitlines()
+               if line.startswith("import "))
+    order.add(name, *(dep for dep in imports if dep in sources))
+order.prepare()
 lean = [os.environ.get("LEAN", "lean"), "-j2", "-R", str(root)]
 
 with TemporaryDirectory(dir=root) as directory:
@@ -21,12 +28,14 @@ with TemporaryDirectory(dir=root) as directory:
             print(result.stdout.decode("utf-8"))
         result.check_returncode()
 
+    modules = []
     with ThreadPoolExecutor(max_workers=4) as pool:
-        list(pool.map(build, base))
-    for path in fusion:
-        build(path)
+        while order.is_active():
+            batch = sorted(order.get_ready(), key=lambda m: -sources[m].stat().st_size)
+            list(pool.map(build, (sources[m] for m in batch)))
+            modules.extend(batch)
+            order.done(*batch)
 
-    modules = [".".join(p.relative_to(root).with_suffix("").parts) for p in base + fusion]
     audit = Path(directory, "Audit.lean")
     audit.write_text("import Lean\n" + "".join(f"import {m}\n" for m in modules)
                      + "private def modules : Array Lean.Name := #["
@@ -55,5 +64,23 @@ run_cmd do
         throwError "unexpected dependency {name} {a}"
   unless seen.size == modules.size do throwError "missing modules {seen.size}"
   logInfo m!"modules {seen.size}, constants {n}, theorem entries {ts}, without axioms {axiomFree}, axioms {used}"
+  -- Only count local constants actually referenced by a statement or proof.
+  for root in [`Unified.unified_master, `Unified.Example6142.sharp] do
+    let mut todo := [root]
+    let mut visited : NameSet := {}
+    let mut deps : NameSet := {}
+    while !todo.isEmpty do
+      let name := todo.head!
+      todo := todo.tail!
+      if visited.contains name then continue
+      visited := visited.insert name
+      let some idx := env.getModuleIdxFor? name | continue
+      let m := env.header.moduleNames[idx.toNat]!
+      unless modules.contains m do continue
+      deps := deps.insert m
+      let some info := env.find? name | continue
+      todo := info.getUsedConstantsAsSet.toList ++ todo
+    if deps.isEmpty then throwError "missing theorem {root}"
+    logInfo m!"{root} references {deps.toList.length} local modules {deps.toList}"
 """, encoding="utf-8")
     subprocess.run([lean[0], audit], env=env, check=True)

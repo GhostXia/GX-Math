@@ -2,7 +2,11 @@
 
 English · [简体中文](README.zh-CN.md) · [Architecture Monograph](ARCHITECTURE.md) · **[True Master Theorem (Form I+II)](ArithmeticFiberEnergyTheorem.lean)** · [Suite Bundle V4](GrandUnificationMaster.lean) · [Card 1](UnifiedObservabilityDynamics.lean) · [Cards 2+3](RobustObservability.lean) · [Card 4](RamanujanAdditiveEnergy.lean) · [Card 5A](RamanujanTreeCRT.lean) · [Card 5B](RamanujanTensorFactorization.lean) · [Card 6](ConvolutionAutocorrelation.lean) · [Card 7](DualValuationDynamics.lean) · [Card 8](ParityBarrierSpiral.lean) · [Card 9](RoughBandSeparation.lean) · [Card 10A](ReflectedRamanujanEnergy.lean) · [Card 10B](ReflectedEnergyDecomposition.lean) · **[Card 11 (Round 5 Poly Collapse & Barrier)](BandPolynomialAndParityBarrier.lean)** · [Dyadic-Order Reduction](DyadicOrderReduction.lean) · [Cards 12–54](#cards-1254)
 
-This top-level directory fuses all three independent research lines of `GX-Math` into a single zero-dependency pure Lean 4.36.0 theory:
+**[Unified theorem](fusion/Unified.lean)** · [Mathematical statement in Chinese](Unified.zh-CN.md) · [Open projects and module map in Chinese](Bridges.zh-CN.md)
+
+`Unified.unified_master` characterizes when every instance compatible with a reference observation admits a successful seed within the switching bound. For each instance and each closed set containing all its seeds, the Hamming distance plus $(t+1)$ times the sum of positive incoming excesses $(3\Psi_N(p)-N)_+$ must exceed the tolerance $t$. The theorem and the sharp example at $6142$ together reference 17 local modules. The criterion gives no uniform construction of short certificates.
+
+This directory connects three research lines of `GX-Math` in pure Lean 4.36.0 without external dependencies.
 - [`erdos-364/`](../erdos-364/README.md): powerful numbers (`IsPowerful n`: $\forall p \mid n,\; p^2 \mid n$);
 - [`divisor-dynamics/`](../divisor-dynamics/README.md): LCM divisibility orbits $x_{t+1} = \mathrm{lcm}(x_t, D(x_t))$, multiplicity caps $v_p(x_k) \le m - 1$, and distinct prime-factor count $\omega(x_k)$;
 - [`parity-tools/`](../parity-tools/README.zh-CN.md): $m$-truncated $p$-adic valuation equivalence `SameMTruncVal m`, observability aliasing kernels, and the bilinear divisor-count observable $\tau = \zeta * \zeta$.
@@ -155,7 +159,7 @@ Distilled directly from Mode-E1 Round 5 collisions against the Parity Barrier:
 
 ## Cards 12–54
 
-The directory has 61 standalone Lean modules, including the three synthesis modules below, and three cross-module proofs on [reflection](fusion/CycleReflection.lean), [finite switching](fusion/FiniteSwitching.lean) and [reseeding](fusion/Reseeding.lean). The earlier V4 bundle covers the first ten cards.
+The directory has 61 standalone Lean modules, including the three synthesis modules below, and five cross-module files on [cyclic factors](CyclicFactorTest.lean), [reflection](fusion/CycleReflection.lean), [finite switching](fusion/FiniteSwitching.lean), [reseeding](fusion/Reseeding.lean) and the [unified criterion](fusion/Unified.lean). The earlier V4 bundle covers the first ten cards.
 
 | Card | Module | Scope |
 |---|---|---|
@@ -265,5 +269,6 @@ Run from the repository root with Lean 4.36.0.
 For Card 53, the recount at $N=300000$ used prime sources $p<N$ with $N-p>1$ coprime to 6. The prime and semiprime counts were 7830 and 12054, with 6111 further entries having at least three factors counted with multiplicity. The semiprime split at least prime factor $\le82$ gives 8489 and 3565. The ledger uses only the first two classes. The multiplier 1.50 is an input to the example.
 
 ```sh
-for file in unified/*.lean; do lean "$file" || exit 1; done
+python unified/check_unified.py
+python unified/check_parity_cycles.py
 ```
