@@ -537,6 +537,217 @@ theorem fiber_involution_dual_error_master
     omega
   exact ⟨hM1, hM2, hM3, hM4⟩
 
+/-- A degree below twice the period has just two possible lifts. -/
+theorem fiberSum_two_lifts (dom : List Nat) (d : Nat → Nat) (K : Nat)
+    (bound : ∀ x ∈ dom, d x < 2 * K) (w : Nat → Int) (r : Nat) (hr : r < K) :
+    fiberSum dom (fun x => d x % K) w r =
+      fiberSum dom d w r + fiberSum dom d w (r + K) := by
+  unfold fiberSum
+  rw [← sumL_add]
+  apply sumL_congr
+  intro x hx
+  have h := bound x hx
+  by_cases low : d x < K
+  · simp [Nat.mod_eq_of_lt low, show d x ≠ r + K by omega]
+  · dsimp only
+    simp only [show d x % K = d x - K from (Nat.mod_eq_sub_mod (by omega)).trans (Nat.mod_eq_of_lt (by omega))]
+    simp [show d x ≠ r by omega, show d x - K = r ↔ d x = r + K by omega]
+
+/-- M1 with exact recovery of the discarded information. Equal residue totals
+    hide opposite discrepancies in the two lifts. Measuring either lift recovers
+    the other, independently of the involution used for the coarse energy. -/
+theorem fiber_two_lift_master (dom : List Nat) (d σ : Nat → Nat) (p M : Nat)
+    (hM : 0 < M) (hc : ∀ r, r < p*M → σ r < p*M)
+    (hi : ∀ r, r < p*M → σ (σ r) = r)
+    (bound : ∀ x ∈ dom, d x < 2 * (p*M)) (u v : Nat → Int)
+    (same : ∀ r, r < p*M → fiberSum dom (fun x => d x % (p*M)) u r =
+      fiberSum dom (fun x => d x % (p*M)) v r) :
+    let π := fun x => d x % (p*M)
+    fiberInvolutionEnergy dom π σ p M u = fiberInvolutionEnergy dom π σ p M v ∧
+    fiberDiffEnergy dom π p M u = fiberDiffEnergy dom π p M v ∧
+    ∀ r, r < p*M → fiberSum dom d u r - fiberSum dom d v r =
+      fiberSum dom d v (r + p*M) - fiberSum dom d u (r + p*M) := by
+  let π := fun x => d x % (p*M)
+  have bal : IsFiberBalanced dom π (fun x => u x - v x) (p*M) := by
+    intro r hr
+    have h : fiberSum dom π u r = fiberSum dom π v r := same r hr
+    have e : u = fun x => v x + (u x - v x) := by funext x; omega
+    calc
+      _ = fiberSum dom π (fun x => v x + (u x - v x)) r - fiberSum dom π v r := by
+        rw [fiberSum_add]; omega
+      _ = 0 := by rw [← e, h, Int.sub_self]
+  have en := (fiber_involution_dual_error_master dom π σ p M hM hc hi
+    u v (fun x => u x - v x) (fun _ => 0) (by intro x _; omega) bal).1
+  simp only [Int.add_zero] at en
+  refine ⟨en.1, en.2, ?_⟩
+  intro r hr
+  have h := same r hr
+  rw [fiberSum_two_lifts dom d _ bound u r hr, fiberSum_two_lifts dom d _ bound v r hr] at h
+  omega
+
+/-- Ordered additive fibers retain information lost under reduction modulo K.
+    A,B mark occupied offsets, F,G their defective subsets. A defective pair
+    must have another defective pair on its diagonal. The first defect d occurs
+    on both sides, and adding the first occupied positive offset s forces a
+    further defect at exactly d+s. If 2d is not defective, a second
+    defect must already occur between d (exclusive) and 3d/2 (inclusive). -/
+theorem additive_fiber_first_return (A B F G : Nat → Prop)
+    (a0 : A 0) (b0 : B 0) (fa : ∀ i, F i → A i) (gb : ∀ i, G i → B i)
+    (partner : ∀ i j, A i → B j → F i ∨ G j →
+      ∃ x y, x + y = i + j ∧ x ≠ i ∧ A x ∧ B y ∧ (F x ∨ G y))
+    (exclusive : ∀ i, 0 < i → A i → B i → F i ∨ G i)
+    (d s : Nat) (hd : 0 < d) (hs : 0 < s)
+    (first : F d ∨ G d) (early : ∀ i, F i ∨ G i → d ≤ i)
+    (start : A s ∨ B s) (gap : ∀ i, 0 < i → A i ∨ B i → s ≤ i) :
+    F d ∧ G d ∧ (F (d+s) ∨ G (d+s)) ∧
+      ((F (2*d) ∨ G (2*d)) ∨ ∃ t, d < t ∧ 2*t ≤ 3*d ∧ (F t ∨ G t)) := by
+  have both : F d ∧ G d := by
+    rcases first with f | g
+    · obtain ⟨x,y,e,ne,_,_,fx|gy⟩ := partner d 0 (fa d f) b0 (.inl f)
+      · have := early x (.inl fx); omega
+      · have := early y (.inr gy)
+        exact ⟨f, (show y = d by omega) ▸ gy⟩
+    · obtain ⟨x,y,e,ne,_,_,fx|gy⟩ := partner 0 d a0 (gb d g) (.inr g)
+      · have := early x (.inl fx)
+        exact ⟨(show x = d by omega) ▸ fx, g⟩
+      · have := early y (.inr gy); omega
+  have next : F (d+s) ∨ G (d+s) := by
+    have sd := gap d hd (.inl (fa d both.1))
+    have edge : ∃ x y, x + y = d+s ∧ A x ∧ B y ∧ (F x ∨ G y) ∧
+        ¬ (x = d ∧ y = s ∧ B s) ∧ ¬ (x = s ∧ y = d ∧ A s) := by
+      by_cases a : A s
+      · obtain ⟨x,y,e,ne,ax,by',bad⟩ := partner s d a (gb d both.2) (.inr both.2)
+        refine ⟨x,y,by omega,ax,by',bad,?_,fun h => ne h.1⟩
+        rintro ⟨rfl,_,b⟩
+        have := early s (exclusive s hs a b)
+        omega
+      · obtain ⟨x,y,e,ne,ax,by',bad⟩ := partner d s (fa d both.1) (start.resolve_left a) (.inl both.1)
+        exact ⟨x,y,e,ax,by',bad,fun h => ne h.1,fun h => a h.2.2⟩
+    obtain ⟨x,y,e,ax,by',bad,left,right⟩ := edge
+    rcases bad with f | g
+    · have := early x (.inl f)
+      by_cases z : y = 0
+      · exact .inl ((show x = d+s by omega) ▸ f)
+      have := gap y (by omega) (.inr by')
+      exact False.elim (left ⟨by omega,by omega,(show y = s by omega) ▸ by'⟩)
+    · have := early y (.inr g)
+      by_cases z : x = 0
+      · exact .inr ((show y = d+s by omega) ▸ g)
+      have := gap x (by omega) (.inl ax)
+      exact False.elim (right ⟨by omega,by omega,(show x = s by omega) ▸ ax⟩)
+  refine ⟨both.1,both.2,next,?_⟩
+  by_cases short : 2*s ≤ d
+  · exact .inr ⟨d+s,by omega,by omega,next⟩
+  obtain ⟨x,y,e,ne,ax,by',f|g⟩ :=
+    partner d d (fa d both.1) (gb d both.2) (.inl both.1)
+  · have := early x (.inl f)
+    by_cases z : y = 0
+    · exact .inl (.inl ((show x = 2*d by omega) ▸ f))
+    have := gap y (by omega) (.inr by')
+    exact .inr ⟨x,by omega,by omega,.inl f⟩
+  · have := early y (.inr g)
+    by_cases z : x = 0
+    · exact .inl (.inr ((show y = 2*d by omega) ▸ g))
+    have := gap x (by omega) (.inl ax)
+    exact .inr ⟨y,by omega,by omega,.inr g⟩
+
+
+/-- Quantitative escape from two marked entries. At scale K the two endpoint
+    budgets are a+b ≤ K and x+y ≤ K. Even charging both crossed products
+    (which may coincide), a full fiber has at least min(a,b)*K mass left. -/
+theorem fiber_cross_escape (dom : List Nat) (π : Nat → Nat) (w : Nat → Int)
+    (r : Nat) (K a b x y : Int) (ha : 0 < a) (hb : 0 < b)
+    (hx : 0 ≤ x) (hy : 0 ≤ y) (ab : a+b ≤ K) (xy : x+y ≤ K)
+    (full : K*K ≤ a*y + b*x + fiberSum dom π w r) :
+    min a b * K ≤ fiberSum dom π w r ∧ ∃ i ∈ dom, π i = r ∧ 0 < w i := by
+  have hk : 0 < K := by omega
+  have bound : min a b * K ≤ fiberSum dom π w r := by
+    have p := Int.mul_nonneg (show 0 ≤ K - min a b - a by omega) hy
+    have q := Int.mul_nonneg (show 0 ≤ K - min a b - b by omega) hx
+    have t := Int.mul_nonneg (show 0 ≤ K - min a b by omega) (show 0 ≤ K - (x+y) by omega)
+    simp only [Int.sub_mul, Int.mul_sub, Int.mul_add] at p q t
+    omega
+  refine ⟨bound,?_⟩
+  have pos : 0 < fiberSum dom π w r :=
+    Int.lt_of_lt_of_le (Int.mul_pos (by omega) hk) bound
+  obtain ⟨i,hi,h⟩ := exists_pos_of_sumL_pos dom _ pos
+  by_cases e : π i = r
+  · exact ⟨i,hi,e,by simpa [e] using h⟩
+  · simp [e] at h
+
+
+/-- Zero fiber totals can conceal discrepancies only in opposite signs.
+    This extracts a compensating index in the very same fiber of M1. -/
+theorem IsFiberBalanced.compensation {dom : List Nat} {π : Nat → Nat}
+    {g : Nat → Int} {K i : Nat} (bal : IsFiberBalanced dom π g K)
+    (hi : i ∈ dom) (hr : π i < K) (pos : 0 < g i) :
+    ∃ j ∈ dom, π j = π i ∧ g j < 0 := by
+  apply Classical.byContradiction
+  intro no
+  have nn : ∀ x ∈ dom, 0 ≤ (if π x = π i then g x else 0) := by
+    intro x hx
+    split
+    · next e => exact Int.le_of_not_gt (fun h => no ⟨x,hx,e,h⟩)
+    · exact Int.le_refl _
+  have strict (l : List Nat) (mem : i ∈ l)
+      (h : ∀ x ∈ l, 0 ≤ (if π x = π i then g x else 0)) :
+      0 < fiberSum l π g (π i) := by
+    unfold fiberSum
+    induction l with
+    | nil => simp at mem
+    | cons x xs ih =>
+      rw [sumL_cons]
+      have tail := fun y (hy : y ∈ xs) => h y (List.mem_cons_of_mem _ hy)
+      rcases List.mem_cons.mp mem with e | e
+      · subst x
+        exact Int.add_pos_of_pos_of_nonneg (by simpa using pos) (sumL_nonneg _ _ tail)
+      · exact Int.add_pos_of_nonneg_of_pos (h x (List.mem_cons_self ..)) (ih e tail)
+  have bad := strict dom hi nn
+  rw [bal _ hr] at bad
+  omega
+
+
+/-- Repeated terms in full fibers propagate equality. The shared background
+    c cancels first, then the shared positive multiplier a. This certificate
+    only uses four totals and does not assume the other weights are integral
+    multiples of the scale. -/
+theorem fiber_shared_term_saturation (K a u v w c : Int) (ha : 0 < a)
+    (h₁ : a + u = K)
+    (h₃ : c + a*u = K*K) (h₄ : c + a*v = K*K)
+    (h₅ : a*w + K*v = K*K) : w = K := by
+  have cancel (x y : Int) (h : a*x = a*y) : x = y := by
+    have le (i j : Int) (e : a*i = a*j) : i ≤ j := by
+      by_cases z : j < i
+      · have p := Int.mul_pos ha (show 0 < i-j by omega)
+        rw [Int.mul_sub] at p
+        omega
+      · omega
+    exact Int.le_antisymm (le x y h) (le y x h.symm)
+  have uv := cancel u v (by omega)
+  have h : K*K = a*K + K*v := by
+    rw [← Int.mul_comm K a, ← Int.mul_add, show a+v=K by omega]
+  exact cancel w K (by omega)
+
+
+/-- A strict cycle of two contractions cannot close. The two reference
+    fibers have unit multipliers, the competing ones have x,y below scale. -/
+theorem fiber_contraction_cycle (K a b x y r s : Int) (ha : 0 < a) (hb : 0 < b)
+    (hx : x < K) (hy : y < K) (e : a*K + r = b*x + r) (f : b*K + s = a*y + s) :
+    False := by
+  have p := Int.mul_pos ha (show 0 < K-y by omega)
+  have q := Int.mul_pos hb (show 0 < K-x by omega)
+  rw [Int.mul_sub] at p q
+  omega
+
+/-- Cancellation against a shared background leaves no room for a positive
+    residual in a third fiber. -/
+theorem fiber_no_surplus (a u v c t K : Int) (ha : 0 < a) (ht : 0 < t)
+    (e : c + a*u = c + a*v) (f : a+v = K) (g : a+u+t = K) : False := by
+  have h := Int.mul_pos ha (show 0 < v-u by omega)
+  rw [Int.mul_sub] at h
+  omega
+
+
 /-! ### 4. Form I Corollaries: Cards 4, 5A, 10A, 10B as Direct Specializations -/
 
 /-- Additive modular reflection involution `r ↦ (N - r) mod K`. -/
