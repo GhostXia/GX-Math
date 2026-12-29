@@ -1,6 +1,6 @@
 # GX-Math 普适研究交接书 · 七个中间项目
 
-> **首轮 A → C 与次轮 B → F 均已完成。** 无噪声下，预先固定的查询能在每个可实现读数下选出共同动作，当且仅当每个极小冲突族都被至少一个查询坐标区分（见[通用证明](fusion/Choice.lean)、[实例](fusion/ChoiceExamples.lean)与[首轮记录](#首轮记录)）。有向转移系统的无预算/带预算可达性对偶与非遍历秩下降步数界已全部在纯 Lean 中形式化，并完成 ProofMesh 跨题压力测试（见[通用证明](fusion/Reachability.lean)、[实例](fusion/ReachabilityExamples.lean)、[复核脚本](check_reachability.py)与[次轮记录](#次轮记录b--f)）。下一轮接 D、E，并用 G 检验迁移。
+> **前三轮 A → C、B → F、D → E 均已完成。** 无噪声下固定查询选出共同动作的极小冲突判据（[Choice.lean](fusion/Choice.lean)、[首轮记录](#首轮记录)）、无预算/带预算可达性对偶与非遍历秩下降步数界（[Reachability.lean](fusion/Reachability.lean)、[次轮记录](#次轮记录b--f)），以及带符号能量稳健分离与全局统计到局部见证提取（[SignedEnergy.lean](fusion/SignedEnergy.lean)、[实例](fusion/SignedEnergyExamples.lean)、[复核脚本](check_signed_energy.py)、[第三轮记录](#第三轮记录d--e)）均已纯 Lean 形式化并完成 ProofMesh 跨题压力测试。下一轮接 **G（跨系统结构迁移）** 完成最终验收。
 
 [现有算术定理说明](Unified.zh-CN.md) · [符号路径与重构数据](ParityCycles.zh-CN.md) · [架构总览](ARCHITECTURE.zh-CN.md)
 
@@ -73,13 +73,13 @@ $$
 
 ### D　带符号能量与稳健分离
 
-- **待证。** 在共同有限指标集上，从 $Y=Z+G+L$、$\langle v,G\rangle=0$、$\|L\|^2\le E$ 和可核验的单侧余量，推出真实量 $\langle v,Z\rangle>m$。复用 `robust_dual_error_separation`，新增工作是从实际可得的数据构造 $v,E,m$ 并把结论传到 A 或 C。
-- **验收。** 同时给出非零核误差和非零受控误差的正例，以及等能量、方向相反的负例。核算严格不等号的边界。若阈值或权重由未知标签反推，标为等价改写。
+- **Lean 已证，见 `Unified.SignedEnergy.signed_separation_from_robust`、`signed_margin_lower_bound`、`signed_upper_separation`、`signed_separation_tight_boundary`、`constant_kernel_annihilated` 和 `robust_separates_worlds`。** 在共同有限指标集上复用 `robust_dual_error_separation`，从 `Y = Z + G + L`、`⟨v, G⟩ = 0`、`‖L‖² ≤ E` 与严格单侧余量 `‖v‖² * E < (⟨v, Y⟩ - m)²` 推出 `m < ⟨v, Z⟩`；以公开零均值对比向量 `v = [1, 1, -1, -1]` 消除常数核漂移（非循环构造），并证出 Cauchy–Schwarz 等号边界 `L = -c * v` 的紧性。
+- **验收。** `pos_dual_error_example` 同时含非零核误差 `G = 100` 与非零受控误差 `L`（`‖L‖² = 2`）；`neg_equal_energy_opposite_direction` 在等能量反方向（`‖v‖² * E = 16 = (⟨v, Y⟩ - m)²`）处精确取到 `⟨v, Z⟩ = m = 1`，证明严格 `<` 不可弱化为 `≤`；`dec_chain_eliminates_conflict` 将 D 的输出直接传入 E 与 C。
 
 ### E　全局统计到局部见证
 
-- **待证。** 对固定目标子集 $P$ 和总量分解 $T=T_P+T_{\mathrm{out}}$，从独立的下界 $T\ge L$ 和泄漏上界 $T_{\mathrm{out}}\le U<L$ 得到局部正量，再证明正量必对应合法见证。主要难点是独立取得两个界，且对要求的每个 $P$ 都适用。
-- **验收。** 给出总体为正但指定子集为零的反例。选一条解析通道推导具体上界，再核验其对当前实例有效。使用 `Four` 时要控制所有可能输出，倍数必须在知道是否命中之前选定。只得到“某个目标成功”时保留原量词。
+- **Lean 已证，见 `Unified.SignedEnergy.local_pos_of_leakage_bound`、`scaled_local_pos_of_leakage_bound`、`exists_local_witness_of_sum_pos` 和端到端单链 `robust_signed_to_local_witness`。** 从 `T = T_P + T_out`、`L ≤ T`、`T_out ≤ U < L` 推出 `0 < L - U ≤ T_P` 并提取存在见证 `∃ x ∈ P, 0 < w x ∧ Witness x`（严格保留存在量词）。
+- **验收。** `global_pos_local_zero_counterexample` 给出总体 `T = 10 > 0` 但子集 `P = [0, 1]` 贡献为零的反例；`short_box_periodic_leakage_channel` 从 `RobustObservability.box_periodic_cancellation_bound`（`q = 3, B = 1, S = 0, H = 7`）独立推出泄漏上界 `T_out ≤ 1`；`four_prechosen_scale_control` 在不知哪条通道触发前固定倍数 `scale = 1` 控制 `horizon_escape_four_pathway_master` 全部三类输出；`dec_chain_eliminates_conflict` 在同一输入上串通 `D → E → C`。
 
 ### F　非遍历动力与秩下降
 
@@ -128,7 +128,7 @@ print('6142 common-choice obstruction and one extra reading verified')
 1. **核对事实。** 运行 `git status --short --branch`、`git log -3 --oneline` 和第 4 节命令。阅读 `Problem`、`Wins`、`unified_master`、`Example6142.sharp` 的真实声明。先找已有实现，避免重写。
 2. **首轮 A → C 已完成。** 固定有限非空模型，先跑单实例、空成功集、三动作紧例和 $6142$。写出统一选择失败的小见证定理、无噪声固定查询的极小冲突族判据及两向证明。比较查询前后的最坏冲突规模或最少读数。尚未证明最优时分别报告上下界。
 3. **次轮 B → F 已完成。** 将抽象成功关系实例化为有预算的路径与分离计费的 `DynRoute`。明确起点、路径和策略各自允许依赖哪些信息。回到 $94,128,6142$（$128$ 的普通 Liouville 反例含非平方自由辅助行，$6142$ 使用 $H^2>N$，两者均不否定平方自由且 $H^2<N$ 的加强版）。详情见[次轮记录](#次轮记录b--f)。
-4. **随后 D、E 与 G。** 在一个实例上串起独立估计、可区分性、成功动作和成本界。再用陌生问题检验迁移，不能只换参数重复同一算术实验。
+4. **第三轮 D → E 已完成。** 在同一输入上串起独立带符号分离、泄漏控制、局部存在见证与冲突消除，并在 ProofMesh `L-erdos-p375`、`L-erdos-p583` 上完成跨题探测。详情见[第三轮记录](#第三轮记录d--e)。随后用 **G** 检验跨系统迁移。
 5. **回归。** 从仓库根目录运行 `python unified/check_parity_cycles.py`、`python unified/check_choice.py` 和 `python unified/check_unified.py`。最后一项使用 Lean 4.36.0，可用环境变量 `LEAN` 指定可执行文件。对新增定理检查 `#print axioms`、无 `sorry`、无新增全局公理，区分空依赖与允许的 `propext`、`Quot.sound`、`Classical.choice`。若新增入口，另查其实际依赖。脚本已纳入 A → C 和两个旧回归例的引用审计。
 
 **跨题压力测试。** 依 GX-Genesis 选择 3–5 道结构迥异的陌生开放题，先核对原题、来源与当前状态。首轮三题见下方记录，下表保留后续选题方向。已有算术回归例和小型自造反例不计入陌生题数量。
@@ -200,9 +200,34 @@ print('6142 common-choice obstruction and one extra reading verified')
 
 **复核结果。** `python unified/check_choice.py`、`python unified/check_parity_cycles.py`、`python unified/check_reachability.py`（穷举核验 `2187` 组 3 状态带预算对偶实例、`(h+1)L+h` 在 `{0..4}²` 紧性、`94/128/6142` 与锁圈模型）及 `check_unified.py`（Lean 4.36.0 联编 **71** 个模块、`7500` 个常量、`5978` 个定理条目、`584` 个零公理，全库公理仍严格限定 `[propext, Quot.sound, Classical.choice]`）全部通过，零警告零 `sorry`。下一轮接 D、E，随后用 G 检验跨系统迁移。
 
+### 第三轮记录（D → E）
+
+**定理与量词。** 核心定理位于 [fusion/SignedEnergy.lean](fusion/SignedEnergy.lean)（`Unified.SignedEnergy`，仅依赖 `RobustObservability`，无素数、模数或哥德巴赫专属前提；`local_pos_of_leakage_bound` 与 `scaled_local_pos_of_leakage_bound` 仅引用 1 个本地模块，其余引用 2 个）：
+
+1. **Part D（带符号能量与稳健分离）。** `signed_separation_from_robust` 与 `signed_margin_lower_bound` 导出 `m < ⟨v, Z⟩` / `m + 1 ≤ ⟨v, Z⟩`；`signed_upper_separation` 给出对称上界；`signed_separation_tight_boundary` 证明 `L = -c * v` 精确取到 Cauchy–Schwarz 等号 `‖v‖² * ‖L‖² = ⟨v, L⟩²`；`constant_kernel_annihilated` 证明公开零均值向量 `v` 无需观测 `Z` 即可消去任意常数核漂移；`robust_separates_worlds` 将单侧稳健分离提升为两世界信号必有坐标差异。
+2. **Part E（全局统计到局部见证）。** `local_pos_of_leakage_bound` 与 `scaled_local_pos_of_leakage_bound`（无 `Classical.choice`）从总量下界与独立泄漏上界推出局部正量；`exists_local_witness_of_sum_pos` 提取存在见证 `∃ x ∈ P, 0 < w x ∧ Witness x`；`robust_signed_to_local_witness` 将 D 与 E 串成端到端单链，严格保留存在量词。
+
+**验收例与 `D → E → C` 单链（[fusion/SignedEnergyExamples.lean](fusion/SignedEnergyExamples.lean)）。**
+
+- **D 类正负边界。** `pos_dual_error_example` 在 `dom4 = [0,1,2,3]`、公开零均值 `v = [1,1,-1,-1]`（`‖v‖²=4`）、非零核漂移 `G = 100` 与非零受控误差 `L = [1,0,0,-1]`（`‖L‖²=2`）下满足 `8 < (4-1)² = 9`，证出 `1 < ⟨v, Z⟩`；`neg_equal_energy_opposite_direction` 在等能量反方向（`‖v‖²*E = 16 = (5-1)²`）处给出 `⟨v, Z⟩ = 1`，证明严格 `<` 不可放宽为 `≤`。（注：若 `v` 或 `m` 由未知标签反推，则仅属等价改写，如 `Unified.margin_iff`。）
+- **E 类反例与解析通道。** `global_pos_local_zero_counterexample` 给出 `T=10>0` 而 `P=[0,1]` 上贡献为零的反例；`short_box_periodic_leakage_channel` 直接调用 `RobustObservability.box_periodic_cancellation_bound`（`q=3, B=1, S=0, H=7`）独立推出泄漏上界 `T_out ≤ 1`，当 `T ≥ 3` 时强制提取 `P` 中见证；`four_prechosen_scale_control` 在不知哪条通道触发前固定倍数 `scale = 1` 统一控制 `horizon_escape_four_pathway_master` 全部三类输出。
+- **同一输入 `D → E → C` 端到端。** `dec_blind_conflict` 证出盲观测下 `{false, true}` 构成冲突（无共同动作）；`dec_chain_eliminates_conflict` 在同一输入上依次通过 `robust_separates_worlds`（D）分离两世界、`robust_signed_to_local_witness`（E）提取 `P = [0, 2]` 内局部见证、再以认证比特 `1 < ⟨v, Z⟩` 消除冲突使每个纤维存在共同动作（C）。
+- **非算术跨题小模型。** `p583_signed_pricing_violation`（灵感源于 `qdz583_priced_residual_cycles`）证明当总根需求严格超过非负路径邻点总价格 `∑ paid < ∑ demand` 时必存在未付清需求为正的根；`p375_local_prime_bucket_witness`（灵感源于 `p375_qdz_divisor_packing`）证明总计数 `≥ 4` 且溢出素数泄漏 `≤ 1` 时必存在非溢出局部素数见证。
+
+**成本拆分（诚实记账）。** `signed_separation_from_robust` 的在线核验仅需 $O(|D|)$ 算术运算（计算 `⟨v, Y⟩` 与 `‖v‖²`），但独立取得 `E` 与泄漏上界 `U` 属于领域假设或预处理开销；`exists_local_witness_of_sum_pos` 在给定正和后至多线性扫描 $|P|$ 项寻找见证，不提供亚线性搜索算法。
+
+**ProofMesh 跨题压力测试（已诚实领题、探测并释放，当前无悬挂租约）。**
+
+| 任务与节点 | 对应融合项目与核心发现 | 状态与记录 |
+|---|---|---|
+| `L-erdos-p375 :: p375_qdz_divisor_packing`（阶乘截断与光滑除数装填） | 对应 E（全局总数与溢出素数泄漏）。设非溢出素数 `A = {p∣M : v_p(M) ≤ log_p(k-1)}`、溢出素数 `B = M.primeFactors \ A`；每个 `p ∈ B` 必在 `V \ R` 中存在见证，朴素界 `|R| ≤ |A| + |B|` 泄漏了 `B`。计算阶乘截断上界（`k=62, n=200001 ⇒ |R| ≤ 23.30`；`k=70 ⇒ 27.84`；`k=80 ⇒ 33.81`；`k=100 ⇒ 46.58`），并在 `k < 25, B = ∅` 范围未见 `|R| > |A|` 反例。 | 研究开放；已诚实提交 `LOCAL_STUCK` 并释放（`failure_id: 8999`） |
+| `L-erdos-p583 :: qdz583_priced_residual_cycles`（带符号权定价剩余圈下降） | 对应 D（任意带符号整数权 `w : V → G.Subgraph → ℤ` 与非负价格 `b` 的线性对偶定价）。严格违背该定价不等式即可认证下降（其对偶形式已抽象为 `p583_signed_pricing_violation`），但排除通过全部带符号检验的极小分解仍开放。 | 研究开放；已诚实提交 `LOCAL_STUCK` 并释放（`failure_id: 9000`） |
+
+**复核结果。** `python unified/check_signed_energy.py`（穷举 50,625 组双误差分离试验、5,236 组严格余量、等号边界、周期泄漏、`D → E → C` 及两类非算术模型）与 `check_unified.py`（Lean 4.36.0 联编 **73** 个模块、`7571` 个常量、`6030` 个定理条目、`588` 个零公理，全库公理严格限定 `[propext, Quot.sound, Classical.choice]`）全部通过，零警告零 `sorry`。下一轮接 **G（跨系统结构迁移）**。
+
 ### 可直接复制到新对话
 
-> 请读取 GX-Math/unified/Bridges.zh-CN.md，以当前仓库和文内固定版本为准。先核对基线及 A → C、B → F 回归，再按第 5 节执行 D、E 与 G。明确区分逐实例存在、同一读数下的共同动作和可执行策略。不得预设成功动作、把完整搜索藏入读数，或把待证要求当成已完成结果。
+> 请读取 GX-Math/unified/Bridges.zh-CN.md，以当前仓库和文内固定版本为准。先核对基线及 A → C、B → F、D → E 回归，再按第 5 节执行 G（跨系统结构迁移）。明确区分逐实例存在、同一读数下的共同动作和可执行策略。不得预设成功动作、把完整搜索藏入读数，或把待证要求当成已完成结果。
 
 ## 6　旧项目和 66 个文件的去向
 

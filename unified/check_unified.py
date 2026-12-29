@@ -85,7 +85,25 @@ run_cmd do
       `Unified.Reachability.Examples.p583_ranked_bound,
       `Unified.Reachability.Examples.p583_bound_sharp,
       `Unified.Reachability.Examples.p583_budget_one_blocked,
-      `Unified.Reachability.Examples.p583_trapped_refutes_descent] do
+      `Unified.Reachability.Examples.p583_trapped_refutes_descent,
+      `Unified.SignedEnergy.signed_separation_from_robust,
+      `Unified.SignedEnergy.signed_upper_separation,
+      `Unified.SignedEnergy.signed_separation_tight_boundary,
+      `Unified.SignedEnergy.constant_kernel_annihilated,
+      `Unified.SignedEnergy.robust_separates_worlds,
+      `Unified.SignedEnergy.local_pos_of_leakage_bound,
+      `Unified.SignedEnergy.scaled_local_pos_of_leakage_bound,
+      `Unified.SignedEnergy.exists_local_witness_of_sum_pos,
+      `Unified.SignedEnergy.robust_signed_to_local_witness,
+      `Unified.SignedEnergy.Examples.pos_dual_error_example,
+      `Unified.SignedEnergy.Examples.neg_equal_energy_opposite_direction,
+      `Unified.SignedEnergy.Examples.global_pos_local_zero_counterexample,
+      `Unified.SignedEnergy.Examples.short_box_periodic_leakage_channel,
+      `Unified.SignedEnergy.Examples.four_prechosen_scale_control,
+      `Unified.SignedEnergy.Examples.dec_blind_conflict,
+      `Unified.SignedEnergy.Examples.dec_chain_eliminates_conflict,
+      `Unified.SignedEnergy.Examples.p583_signed_pricing_violation,
+      `Unified.SignedEnergy.Examples.p375_local_prime_bucket_witness] do
     let mut todo := [root]
     let mut visited : NameSet := {}
     let mut deps : NameSet := {}
