@@ -6,7 +6,7 @@ English · [简体中文](ARCHITECTURE.zh-CN.md) · [Back to `unified/` README](
 
 ## 1. Design Principles & Genesis
 
-`GX-Math/unified/` contains 62 standalone modules and 11 cross-module files (73 modules total, including Round 1 `fusion/Choice*.lean`, Round 2 `fusion/Reachability*.lean`, and Round 3 `fusion/SignedEnergy*.lean`) in Lean 4.36.0 without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
+`GX-Math/unified/` contains 62 standalone modules and 13 cross-module files (75 modules total, completing all seven bridge projects A–G: `fusion/Choice*.lean`, `fusion/Reachability*.lean`, `fusion/SignedEnergy*.lean`, and `fusion/Transfer*.lean`) in Lean 4.36.0 without Mathlib. Inspect each `#print axioms` report to distinguish an empty dependency list from use of standard axioms.
 
 It was forged via the **`GX-Genesis`** Dual-Flywheel methodology:
 1. **Cross-Pillar Fusion** (`erdos-364` × `divisor-dynamics` × `parity-tools`): prime-power valuation truncation + bilinear $\tau = \zeta * \zeta$ jump.

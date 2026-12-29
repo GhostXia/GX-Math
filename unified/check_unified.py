@@ -103,7 +103,29 @@ run_cmd do
       `Unified.SignedEnergy.Examples.dec_blind_conflict,
       `Unified.SignedEnergy.Examples.dec_chain_eliminates_conflict,
       `Unified.SignedEnergy.Examples.p583_signed_pricing_violation,
-      `Unified.SignedEnergy.Examples.p375_local_prime_bucket_witness] do
+      `Unified.SignedEnergy.Examples.p375_local_prime_bucket_witness,
+      `Unified.Transfer.lift_breach,
+      `Unified.Transfer.lift_reach,
+      `Unified.Transfer.sim_breach,
+      `Unified.Transfer.pullback_closed,
+      `Unified.Transfer.transfer_breach_impossibility,
+      `Unified.Transfer.pullback_bclosed,
+      `Unified.Transfer.transfer_dynRoute,
+      `Unified.Transfer.transfer_ranked_descent,
+      `Unified.Transfer.transfer_common_choice,
+      `Unified.Transfer.transfer_executable_policy,
+      `Unified.Transfer.transfer_choice_impossibility,
+      `Unified.Transfer.transfer_signed_local_witness,
+      `Unified.Transfer.Examples.prod_locked_descent_transfer,
+      `Unified.Transfer.Examples.tagged_cycle_lift_reuse,
+      `Unified.Transfer.Examples.tagged_port_policy_transfer,
+      `Unified.Transfer.Examples.arithmetic_6142_obstruction_via_sim,
+      `Unified.Transfer.Examples.failure_1_projection_merges_states,
+      `Unified.Transfer.Examples.failure_2_abstract_path_not_liftable,
+      `Unified.Transfer.Examples.failure_3_cost_inflation,
+      `Unified.Transfer.Examples.failure_4_goal_distortion,
+      `Unified.Transfer.Examples.p282_modular_lift_failure,
+      `Unified.Transfer.Examples.collatz_link_descent_transfer] do
     let mut todo := [root]
     let mut visited : NameSet := {}
     let mut deps : NameSet := {}

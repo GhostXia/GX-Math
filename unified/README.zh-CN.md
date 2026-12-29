@@ -6,7 +6,7 @@
 
 `Unified.unified_master` 用同一条不等式刻画观测容差内每个实例是否都有可命中的起点。`Example6142.sharp` 证明了粗能量观测失效时，补测一个或两个原值能达到的区分阈值。主定理和实例合计引用 17 个本地模块。
 
-本目录包含 62 个独立的纯 Lean 4.36.0 模块和十一个跨模块文件（合计联编 73 个模块），分别研究[循环因子测试](CyclicFactorTest.lean)、[符号路径与反射](fusion/CycleReflection.lean)、[有限次切换](fusion/FiniteSwitching.lean)、[起点重选](fusion/Reseeding.lean)、[共同选择](fusion/Choice.lean)、[选择实例](fusion/ChoiceExamples.lean)、[可达性对偶与秩下降](fusion/Reachability.lean)、[可达性实例](fusion/ReachabilityExamples.lean)、[带符号能量与局部见证](fusion/SignedEnergy.lean)、[能量实例与 D→E→C 单链](fusion/SignedEnergyExamples.lean)和[统一判据](fusion/Unified.lean)。方法卡编号 1–55，连接以下三个专题。
+本目录包含 62 个独立的纯 Lean 4.36.0 模块和十三个跨模块文件（合计联编 75 个模块），分别研究[循环因子测试](CyclicFactorTest.lean)、[符号路径与反射](fusion/CycleReflection.lean)、[有限次切换](fusion/FiniteSwitching.lean)、[起点重选](fusion/Reseeding.lean)、[共同选择](fusion/Choice.lean)、[选择实例](fusion/ChoiceExamples.lean)、[可达性对偶与秩下降](fusion/Reachability.lean)、[可达性实例](fusion/ReachabilityExamples.lean)、[带符号能量与局部见证](fusion/SignedEnergy.lean)、[能量实例与 D→E→C 单链](fusion/SignedEnergyExamples.lean)、[跨系统结构迁移](fusion/Transfer.lean)、[迁移实例与四类失效反例](fusion/TransferExamples.lean)和[统一判据](fusion/Unified.lean)。方法卡编号 1–55，七个中间项目（A–G）已全部形式化，连接以下三个专题。
 - [`erdos-364/`](../erdos-364/README.zh-CN.md)：强幂数（`IsPowerful n`：$\forall p \mid n,\; p^2 \mid n$）；
 - [`divisor-dynamics/`](../divisor-dynamics/README.zh-CN.md)：最小公倍数整除轨道 $x_{t+1} = \mathrm{lcm}(x_t, D(x_t))$、终值重数上界 $v_p(x_k) \le m - 1$ 与不同素因子个数 $\omega(x_k)$；
 - [`parity-tools/`](../parity-tools/README.zh-CN.md)：$m$-截断 $p$-adic 赋值等价 `SameMTruncVal m`、可观测性别名核与双线性约数观测量 $\tau = \zeta * \zeta$。

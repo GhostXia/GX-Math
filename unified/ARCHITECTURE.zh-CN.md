@@ -6,7 +6,7 @@
 
 ## 一、定位与设计原则
 
-`GX-Math/unified/` 含 62 个独立模块和十一个跨模块文件（联编共 73 个模块，含首轮 `fusion/Choice*.lean`、次轮 `fusion/Reachability*.lean` 与第三轮 `fusion/SignedEnergy*.lean`），使用 Lean 4.36.0，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
+`GX-Math/unified/` 含 62 个独立模块和十三个跨模块文件（联编共 75 个模块，全部七项 A–G 已收官：含 `fusion/Choice*.lean`、`fusion/Reachability*.lean`、`fusion/SignedEnergy*.lean` 与 `fusion/Transfer*.lean`），使用 Lean 4.36.0，无 Mathlib 依赖。逐条查看 `#print axioms` 可区分空依赖与仅使用标准公理的声明。
 
 全套体系通过 **`GX-Genesis`** 双飞轮演进锻造而成：
 1. **横向融合**（`erdos-364` × `divisor-dynamics` × `parity-tools`）：提炼素幂赋值截断与双线性观测量 $\tau = \zeta * \zeta$；

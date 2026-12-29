@@ -1,6 +1,12 @@
 # GX-Math 普适研究交接书 · 七个中间项目
 
-> **前三轮 A → C、B → F、D → E 均已完成。** 无噪声下固定查询选出共同动作的极小冲突判据（[Choice.lean](fusion/Choice.lean)、[首轮记录](#首轮记录)）、无预算/带预算可达性对偶与非遍历秩下降步数界（[Reachability.lean](fusion/Reachability.lean)、[次轮记录](#次轮记录b--f)），以及带符号能量稳健分离与全局统计到局部见证提取（[SignedEnergy.lean](fusion/SignedEnergy.lean)、[实例](fusion/SignedEnergyExamples.lean)、[复核脚本](check_signed_energy.py)、[第三轮记录](#第三轮记录d--e)）均已纯 Lean 形式化并完成 ProofMesh 跨题压力测试。下一轮接 **G（跨系统结构迁移）** 完成最终验收。
+> **全部七个中间项目（A–G）四轮融合均已完成！**
+> - **首轮 A → C**：观测纤维、极小冲突族判据与共同动作（[Choice.lean](fusion/Choice.lean)、[ChoiceExamples.lean](fusion/ChoiceExamples.lean)、[首轮记录](#首轮记录)）；
+> - **次轮 B → F**：无预算/带预算可达性对偶与分离计费秩下降步数界（[Reachability.lean](fusion/Reachability.lean)、[ReachabilityExamples.lean](fusion/ReachabilityExamples.lean)、[次轮记录](#次轮记录b--f)）；
+> - **第三轮 D → E**：带符号能量稳健分离、全局泄漏到局部见证与 `D → E → C` 单链（[SignedEnergy.lean](fusion/SignedEnergy.lean)、[SignedEnergyExamples.lean](fusion/SignedEnergyExamples.lean)、[第三轮记录](#第三轮记录d--e)）；
+> - **第四轮 G**：跨系统结构迁移（多数核心定理 **0 公理**）、四类映射失效反例与算术回传前提（[Transfer.lean](fusion/Transfer.lean)、[TransferExamples.lean](fusion/TransferExamples.lean)、[第四轮记录](#第四轮记录g--跨系统结构迁移与七项收官)）。
+>
+> 全库联编 **75** 个纯 Lean 4.36.0 模块（62 独立 + 13 跨模块）、`7,712` 个常量、`6,090` 个定理条目（其中 `618` 个零公理），零警告、零 `sorry`。
 
 [现有算术定理说明](Unified.zh-CN.md) · [符号路径与重构数据](ParityCycles.zh-CN.md) · [架构总览](ARCHITECTURE.zh-CN.md)
 
@@ -88,8 +94,8 @@ $$
 
 ### G　跨系统结构迁移
 
-- **待证。** 对每对系统写出状态映射、读数映射、动作提升、目标反映和预算变化。若想把抽象选择规则送回具体系统，必须证明同一读数下可执行同一个提升，且抽象成功推出具体成功。若迁移的是不可能性，另证所需方向。
-- **验收。** 给出一次跨领域正向复用和一次映射失效反例。分别检查投影合并状态、抽象路径不能提升、代价增加和目标失真。只共享公式外形的题材留在独立专题。对返回算术模型的每个结论列出新增假设。
+- **Lean 已证，见 `Unified.Transfer`（[fusion/Transfer.lean](fusion/Transfer.lean)）。** 通过 `LiftMorphism`（`lift_breach`、`lift_reach`，**0 公理**）、`SimMorphism`（`sim_breach`、`pullback_closed`、`transfer_breach_impossibility` **0 公理**，`pullback_bclosed`）、`DynLiftMorphism`（`transfer_dynRoute` **0 公理**、`transfer_ranked_descent`）、`ChoiceMorphism`（`transfer_common_choice`、`transfer_executable_policy` **0 公理**、`transfer_choice_impossibility`）与 `transfer_signed_local_witness`，严格区分正向成功提升、逆向不可能性拉回、同一读数下的可执行策略提升与预算放大。
+- **验收。** `prod_locked_descent_transfer`、`tagged_cycle_lift_reuse` 与 `tagged_port_policy_transfer` 完成跨系统正向复用；`arithmetic_6142_obstruction_via_sim` 将 `N=6142` 映射到二态陷阱并显式列出新增算术前提；四类失效反例 `failure_1_projection_merges_states`、`failure_2_abstract_path_not_liftable`、`failure_3_cost_inflation`、`failure_4_goal_distortion` 全部纯 Lean 证毕。另含 ProofMesh `L-erdos-p282` 与 `L-collatz-descent-open-v2` 的迁移/失效见证。
 
 ## 4　首轮回归例与复现方法
 
@@ -128,7 +134,7 @@ print('6142 common-choice obstruction and one extra reading verified')
 1. **核对事实。** 运行 `git status --short --branch`、`git log -3 --oneline` 和第 4 节命令。阅读 `Problem`、`Wins`、`unified_master`、`Example6142.sharp` 的真实声明。先找已有实现，避免重写。
 2. **首轮 A → C 已完成。** 固定有限非空模型，先跑单实例、空成功集、三动作紧例和 $6142$。写出统一选择失败的小见证定理、无噪声固定查询的极小冲突族判据及两向证明。比较查询前后的最坏冲突规模或最少读数。尚未证明最优时分别报告上下界。
 3. **次轮 B → F 已完成。** 将抽象成功关系实例化为有预算的路径与分离计费的 `DynRoute`。明确起点、路径和策略各自允许依赖哪些信息。回到 $94,128,6142$（$128$ 的普通 Liouville 反例含非平方自由辅助行，$6142$ 使用 $H^2>N$，两者均不否定平方自由且 $H^2<N$ 的加强版）。详情见[次轮记录](#次轮记录b--f)。
-4. **第三轮 D → E 已完成。** 在同一输入上串起独立带符号分离、泄漏控制、局部存在见证与冲突消除，并在 ProofMesh `L-erdos-p375`、`L-erdos-p583` 上完成跨题探测。详情见[第三轮记录](#第三轮记录d--e)。随后用 **G** 检验跨系统迁移。
+4. **第三轮 D → E 与第四轮 G 均已完成。** 七个中间项目（A–G）已全部形成纯 Lean 形式化、自动化 Python 复核脚本与 ProofMesh 跨题压力测试记录。详情见[第三轮记录](#第三轮记录d--e)和[第四轮记录](#第四轮记录g--跨系统结构迁移与七项收官)。
 5. **回归。** 从仓库根目录运行 `python unified/check_parity_cycles.py`、`python unified/check_choice.py` 和 `python unified/check_unified.py`。最后一项使用 Lean 4.36.0，可用环境变量 `LEAN` 指定可执行文件。对新增定理检查 `#print axioms`、无 `sorry`、无新增全局公理，区分空依赖与允许的 `propext`、`Quot.sound`、`Classical.choice`。若新增入口，另查其实际依赖。脚本已纳入 A → C 和两个旧回归例的引用审计。
 
 **跨题压力测试。** 依 GX-Genesis 选择 3–5 道结构迥异的陌生开放题，先核对原题、来源与当前状态。首轮三题见下方记录，下表保留后续选题方向。已有算术回归例和小型自造反例不计入陌生题数量。
@@ -225,9 +231,38 @@ print('6142 common-choice obstruction and one extra reading verified')
 
 **复核结果。** `python unified/check_signed_energy.py`（穷举 50,625 组双误差分离试验、5,236 组严格余量、等号边界、周期泄漏、`D → E → C` 及两类非算术模型）与 `check_unified.py`（Lean 4.36.0 联编 **73** 个模块、`7571` 个常量、`6030` 个定理条目、`588` 个零公理，全库公理严格限定 `[propext, Quot.sound, Classical.choice]`）全部通过，零警告零 `sorry`。下一轮接 **G（跨系统结构迁移）**。
 
-### 可直接复制到新对话
+### 第四轮记录（G · 跨系统结构迁移与七项收官）
 
-> 请读取 GX-Math/unified/Bridges.zh-CN.md，以当前仓库和文内固定版本为准。先核对基线及 A → C、B → F、D → E 回归，再按第 5 节执行 G（跨系统结构迁移）。明确区分逐实例存在、同一读数下的共同动作和可执行策略。不得预设成功动作、把完整搜索藏入读数，或把待证要求当成已完成结果。
+**定理与量词。** 核心定理位于 [fusion/Transfer.lean](fusion/Transfer.lean)（`Unified.Transfer`），多项直接构造性迁移定理达到 **0 公理依赖**：
+
+1. **带预算与无预算双向迁移。** `LiftMorphism`（状态映射 `φ`、成本倍数 `cScale`、目标反映与步提升）由 `lift_breach`（**0 公理**）将抽象预算 `B` 内路线提升为具体预算 `cScale * B`、同步数路线；`lift_reach`（**0 公理**）为无预算推论。反向 `SimMorphism` 由 `sim_breach`、`pullback_closed`、`transfer_breach_impossibility`（均 **0 公理**）及 `pullback_bclosed`（仅 `[propext]`）将抽象不可能性拉回具体系统。
+2. **动力秩下降迁移（对接 F）。** `DynLiftMorphism` 由 `transfer_dynRoute`（**0 公理**）与 `transfer_ranked_descent`（`[propext, Quot.sound]`）保持干预次数 `k` 与 `(rank + 1) * L + rank` 总步数界。
+3. **选择与可执行策略迁移（对接 A/C）。** `ChoiceMorphism` 由 `transfer_common_choice` 与 `transfer_executable_policy`（均 **0 公理**，后者仅引用 **1** 个本地模块）保证同一读数下提升出同一个可执行动作；`transfer_choice_impossibility` 沿逆向转移冲突与不可能性。
+4. **能量到局部见证迁移（对接 D/E）。** `transfer_signed_local_witness` 沿单调能量不等式将抽象带符号下界送入具体目标子集 `PC` 的存在见证 `∃ x ∈ PC`。
+
+**验收例与四类失效反例（[fusion/TransferExamples.lean](fusion/TransferExamples.lean)）。**
+
+- **正向跨系统复用。** `prod_locked_descent_transfer` 将 `LockedState` 秩下降规则提升到带附加标志位的乘积系统 `LockedState × Bool`（仍 `k ≤ 2, steps ≤ 8`）；`tagged_cycle_lift_reuse`（仅 `[Quot.sound]`）以 `cScale = 2` 将 `cycleExit` 提升到 2 倍成本带标签系统；`tagged_port_policy_transfer` 将 3 端口奇偶策略直接提升到 6 态 `(port, tag)` 系统且不改变读数。
+- **算术回传与显式新增前提。** `arithmetic_6142_obstruction_via_sim` 将 `N = 6142`（`crnEdge 6142`、`Reflects 6142`）通过前向模拟映射到二态陷阱并拉回 `Blocked`；显式列出两项新增算术前提：（1）`closed6142` 全部补数为合数；（2）全部补数整除 `closed6142.prod ^ 4`。
+- **四类映射失效反例。**
+  1. `failure_1_projection_merges_states`（投影合并状态）：两冲突世界被塌缩为单世界后抽象 `Choice.Common` 成立、具体失败；
+  2. `failure_2_abstract_path_not_liftable`（抽象路径不可提升）：`φ(0)=φ(1)=0, φ(2)=1`，抽象边 `0→1` 可达而具体边仅 `1→2`，`0` 完全阻塞；
+  3. `failure_3_cost_inflation`（代价增加）：同图同提升但 `costA = 1 < 2 = costC`，抽象 `B=1` 可行、具体 `B=1` 失败（`B=2` 可行）；
+  4. `failure_4_goal_distortion`（目标失真，**0 公理**）：抽象 `goalA = True`、具体 `goalC = False`。
+- **ProofMesh 跨题见证。** `p282_modular_lift_failure` 证明 `L-erdos-p282` 基三元组 `(y=7, d=2, c=1)` 在第 0 步即因 `mod 2` 同余冲突无法提升；`collatz_link_descent_transfer` 认证 `L-collatz-descent-open-v2` 中 `Link 3 1 0 5` 与 `Link 31 27 3 0` 两条精确轨道迁移。
+
+**ProofMesh 跨题压力测试（已诚实领题、探测并释放，当前无悬挂租约）。**
+
+| 任务与节点 | 对应融合项目与核心发现 | 状态与记录 |
+|---|---|---|
+| `L-erdos-p282 :: p282_small_residue_path_exclusion`（乘性模链同余提升终止） | 对应 G（模链路径提升与失效）。`E20` 检查点已将终止性归结为排除 `a_j` 的有界 `liminf` 与发散两类情形（含 `PM20.many` 互异素因子代表）；另验证 `(y=7, d=2, c=1)` 在 `N=1` 即因 `LHS=0 ≠ 1=RHS (mod 2)` 无法提升。 | 研究开放；已诚实提交 `LOCAL_STUCK` 并释放（`failure_id: 9002`） |
+| `L-collatz-descent-open-v2 :: micro_0e36c0ad053e8bef_8`（Collatz `Link` 迁移与 `Rare`/`Cycle` 排除） | 对应 G（赋值/移位动力轨道迁移）。扫描 `x ∈ [3, 31], x ≡ 3,7 (mod 12)`：`3,7,15,19` 均 `Link` 至 `y=1`，`31` 经 `(27,3,0,31,0,2)` 迁移至 `27`，而 `27` 持续 `Good` 超过 30 步（无 `≤20` 步迁移）；对全体 `R` 的排除仍开放。 | 研究开放；已诚实提交 `LOCAL_STUCK` 并释放（`failure_id: 9003`） |
+
+**全库七项收官复核。** `check_parity_cycles.py`、`check_choice.py`、`check_reachability.py`、`check_signed_energy.py`、`check_transfer.py` 五个 Python 复核脚本全部退出码 `0`；`check_unified.py`（Lean 4.36.0）联编 **75** 个模块、**7,712** 个常量、**6,090** 个定理条目（其中 **618** 个零公理），零警告、零 `sorry`，全库公理严格限定 `[propext, Quot.sound, Classical.choice]`。
+
+### 边界诚实声明（收官）
+
+全部七个中间项目（A–G）已形成域无关的纯 Lean 母定理框架、反例边界、可复核成本拆分与跨题压力测试记录；本框架**并未宣称**无条件证明哥德巴赫猜想、Erdős #583/#1055/#375/#282 或 Collatz 猜想。这些开放题的剩余硬缺口（如全局多圈切换、一致阶乘装填界、同时素性间隔覆盖、有界 `liminf`/发散与长 `Good` 轨道排除）均已作为显式前提或独立开放节点诚实保留。
 
 ## 6　旧项目和 66 个文件的去向
 
