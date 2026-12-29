@@ -1,6 +1,6 @@
 # GX-Math 普适研究交接书 · 七个中间项目
 
-> **首轮 A → C 已完成。** 无噪声下，预先固定的查询能在每个可实现读数下选出共同动作，当且仅当每个极小冲突族都被至少一个查询坐标区分。第 4 节的两行恰需一次补测。见[通用证明](fusion/Choice.lean)、[实例](fusion/ChoiceExamples.lean)和[首轮记录](#首轮记录)。下一轮接 B → F，随后做 D、E，并用 G 检验迁移。
+> **首轮 A → C 与次轮 B → F 均已完成。** 无噪声下，预先固定的查询能在每个可实现读数下选出共同动作，当且仅当每个极小冲突族都被至少一个查询坐标区分（见[通用证明](fusion/Choice.lean)、[实例](fusion/ChoiceExamples.lean)与[首轮记录](#首轮记录)）。有向转移系统的无预算/带预算可达性对偶与非遍历秩下降步数界已全部在纯 Lean 中形式化，并完成 ProofMesh 跨题压力测试（见[通用证明](fusion/Reachability.lean)、[实例](fusion/ReachabilityExamples.lean)、[复核脚本](check_reachability.py)与[次轮记录](#次轮记录b--f)）。下一轮接 D、E，并用 G 检验迁移。
 
 [现有算术定理说明](Unified.zh-CN.md) · [符号路径与重构数据](ParityCycles.zh-CN.md) · [架构总览](ARCHITECTURE.zh-CN.md)
 
@@ -58,9 +58,9 @@ $$
 
 ### B　封闭集合与可达性对偶
 
-- **待证。** 对一般有向转移系统，证明从允许起点集能到达目标，当且仅当每个包含起点且对全部出边封闭的集合都与目标相交。带预算时在“状态、剩余预算”上建图，只允许可支付的边。
-- **验收。** 用可达闭包或全部失败点证明两向，分别测试空起点、零成本环、存在出口的默认周期和真正封闭的失败集合。将 `closure_duality` 的图论部分作为推论。反射结式和三分之一阈值留在算术层。
-- **交给 F。** 说明何种局部证书足以排除封闭障碍，另列计算完整闭包的代价。不能把普通可达性直接当作预算内可达性。
+- **Lean 已证，见 `Unified.Reachability.reach_iff_closed`、`reach_iff_not_blocked`、`reach_from_iff_closed`、`breach_iff_aug_reach` 和 `breach_iff_bclosed`。** 对一般有向转移系统，证明从允许起点集能到达目标，当且仅当每个包含起点且对全部出边封闭的集合都与目标相交。带预算时在 `(状态, 剩余预算)` 上建图（`budgetStep`），只允许可支付边 `cost a b ≤ rem`，并在 `BClosed` 下给出双向对偶。
+- **验收。** 用可达闭包（`reachableClosure_closed`）与全部失败点证明两向，已通过 `empty_init_unreached`、`zero_cost_cycle_not_forced`、`default_cycle_with_exit_escapes` 与 `closed_fail_blocks` 四个边界例（同时证出带预算可达性严格强于普通可达性）。已将 `FiniteSwitching.reachable_iff` 和 `Unified.closure_duality` 的图论部分作为推论导出（`finiteSwitching_reachable_iff_corollary`、`unified_closure_duality_graph_core`）。反射结式和三分之一阈值留在算术层。
+- **交给 F。** 给出 `closed_refutes_descent`：任何对 `default` 与 `intervene` 均封闭且不含目标的集合都直接证伪所有 `(A, rank, L)` 秩下降规则；`budget_flips_common_choice` 演示预算 `B=0 → 1` 如何在观测不变时改变 `S_B` 与共同动作的存在性。计算完整闭包的代价另列于[次轮记录](#次轮记录b--f)。
 
 ### C　部分信息下的统一选择
 
@@ -83,8 +83,8 @@ $$
 
 ### F　非遍历动力与秩下降
 
-- **待证。** 对默认转移和可控干预分别计费。建立从指定状态出发，在至多 $L$ 步默认转移内命中或可用一次干预进入严格低秩状态的条件。初始自然数秩为 $h$ 时，证明至多干预 $h$ 次、总步数至多 $(h+1)L+h$。从具体结构构造秩，避免用未知最短路作为算法输入。
-- **验收。** 复用 `ranked_switching`、`cost_floor`。在 $94$ 上恢复恰需两次切换，解释 $6142$ 原封闭集合上下降条件为何失败。加入一个非算术转移系统，报告找到干预点和验证局部规则的开销。只界定切换数时不宣称计算量已下降。
+- **Lean 已证，见 `Unified.Reachability.ranked_descent_bound`、`intervention_floor`、`dynRoute_to_breach` 和 `closed_refutes_descent`。** 对默认转移 `dflt`（0 干预费、1 步）和可控干预 `intervene`（1 干预费、1 步）分别计费。建立从 `A` 中状态出发、在至多 $L$ 步默认转移内命中或可用一次干预进入严格低秩状态的规则后，对初始秩 $h$ 证明至多干预 $h$ 次、总步数至多 $(h+1)L+h$（无 `Classical.choice` 依赖）。
+- **验收。** 已将 `FiniteSwitching.cost_floor` 与带显式步数界的 `ranked_switching` 作为推论导出（`finiteSwitching_cost_floor_odd`、`finiteSwitching_ranked_switching_with_steps`）。在 $94$ 上恢复恰需两次切换与 3 步路线（`exact_two_at_94_via_reachability`），在 $6142$ 原封闭集合上形式化证伪一切秩下降规则（`descent_fails_on_6142`），并在 $128$ 上证明全部双负重构种子被阻塞（`all_rebuilds_blocked_at_128`）。新增灵感源于 ProofMesh `L-erdos-p583` 的非算术锁圈切换系统，达到精确紧界 $(2+1)\cdot 2+2=8$ 步。干预点搜索与局部规则核验开销已单独报告。
 
 ### G　跨系统结构迁移
 
@@ -127,7 +127,7 @@ print('6142 common-choice obstruction and one extra reading verified')
 
 1. **核对事实。** 运行 `git status --short --branch`、`git log -3 --oneline` 和第 4 节命令。阅读 `Problem`、`Wins`、`unified_master`、`Example6142.sharp` 的真实声明。先找已有实现，避免重写。
 2. **首轮 A → C 已完成。** 固定有限非空模型，先跑单实例、空成功集、三动作紧例和 $6142$。写出统一选择失败的小见证定理、无噪声固定查询的极小冲突族判据及两向证明。比较查询前后的最坏冲突规模或最少读数。尚未证明最优时分别报告上下界。
-3. **次轮 B → F。** 将抽象成功关系实例化为有预算的路径。明确起点、路径和策略各自允许依赖哪些信息。回到 $94,128,6142$。$128$ 的普通 Liouville 反例含非平方自由辅助行，$6142$ 使用 $H^2>N$。两者都不能否定每行平方自由、避开 2 和 3 且 $H^2<N$ 的加强版。
+3. **次轮 B → F 已完成。** 将抽象成功关系实例化为有预算的路径与分离计费的 `DynRoute`。明确起点、路径和策略各自允许依赖哪些信息。回到 $94,128,6142$（$128$ 的普通 Liouville 反例含非平方自由辅助行，$6142$ 使用 $H^2>N$，两者均不否定平方自由且 $H^2<N$ 的加强版）。详情见[次轮记录](#次轮记录b--f)。
 4. **随后 D、E 与 G。** 在一个实例上串起独立估计、可区分性、成功动作和成本界。再用陌生问题检验迁移，不能只换参数重复同一算术实验。
 5. **回归。** 从仓库根目录运行 `python unified/check_parity_cycles.py`、`python unified/check_choice.py` 和 `python unified/check_unified.py`。最后一项使用 Lean 4.36.0，可用环境变量 `LEAN` 指定可执行文件。对新增定理检查 `#print axioms`、无 `sorry`、无新增全局公理，区分空依赖与允许的 `propext`、`Quot.sound`、`Classical.choice`。若新增入口，另查其实际依赖。脚本已纳入 A → C 和两个旧回归例的引用审计。
 
@@ -175,9 +175,34 @@ print('6142 common-choice obstruction and one extra reading verified')
 
 **复核与停止。** 在[证明提交](https://github.com/GhostXia/GX-Math/commit/967e85d62aedc78c2fb48806aeafe714d1c6c7db)上运行第 5 节三条命令。`check_choice.py` 枚举 $8^3\cdot 2^3=4096$ 个三实例、三动作、单二值坐标设计，并复算噪声和三题边界。Lean 4.36.0 联编 68 个模块，5776 个定理条目中 518 个无公理依赖。全库只见三项允许公理，`failure_iff`、`hitting_iff`、`noisy_iff` 和新 `sharp` 均使用三项。前三者各仅引用一个本地模块，新 `sharp` 引用 13 个。原两个入口因共享 `distance` 分别引用 15 和 18 个。下一缺口是由实际预算转移判定 $S_B$，留给 B → F。
 
+### 次轮记录（B → F）
+
+**定理与量词。** 以下核心定理位于 [fusion/Reachability.lean](fusion/Reachability.lean)（`Unified.Reachability` 命名空间，零本地依赖，不出现素数、`gpf`、模数或 $N/3$），每条均仅引用 1 个本地模块：
+
+1. **无预算与带预算对偶（Part B）。** `reach_iff_closed`（`[propext, Classical.choice, Quot.sound]`）证明从 `init` 可达 `goal` 当且仅当每个包含 `init` 且对 `step` 封闭的集合都与 `goal` 相交；反向利用失败点集合 `fun a => ¬ ∃ n, Reach step goal a n` 构造障碍。`breach_iff_aug_reach`（无 `Classical.choice`）把带预算路径精确等价到增广状态空间 `(S × Nat, budgetStep)` 的无预算可达性，`breach_iff_bclosed` 由此导出带预算双向对偶。`breach_mono` 与 `breach_implies_reach` 给出单调性与单向蕴含。
+2. **分离计费与秩下降母定理（Part F）。** `DynRoute dflt intervene goal a k steps` 将干预次数 `k`（仅 `intervene` 计 1）与总步数 `steps`（两类转移均计 1）分开记账。`ranked_descent_bound`（仅 `[propext, Quot.sound]`）证明若 `A` 中每个状态都能在至多 $L$ 步默认转移内命中或通过一次干预进入严格低秩的 `A` 状态，则从 $s_0\in A$ 存在 `k ≤ rank s₀` 且 `steps ≤ (rank s₀ + 1) * L + rank s₀` 的路线。`intervention_floor`（仅 `[propext, Quot.sound]`）给出一般高度下界。`closed_refutes_descent`（仅 `[propext, Quot.sound]`）证明任何对 `dflt` 与 `intervene` 均封闭且不含目标的集合都直接证伪所有 `(A, rank, L)` 下降规则。`dynRoute_to_breach` 将动态路线回嵌到 Part B 的带预算图（若某 `intervene` 边恰好与 `dflt` 重合，则预算图记 0 费，满足 `k' ≤ k`）。
+
+**边界例与算术回归（[fusion/ReachabilityExamples.lean](fusion/ReachabilityExamples.lean)）。**
+
+- **算术推论。** `finiteSwitching_reachable_iff_corollary`、`unified_closure_duality_graph_core` 分别从 `reach_from_iff_closed` 与 `reach_iff_closed` 导出旧定理的图论核心（结式与 $N/3$ 留在算术层）；`finiteSwitching_cost_floor_odd` 与 `finiteSwitching_ranked_switching_with_steps` 补出显式 `InOddPrimes` 前提并加强出 `(rank p + 1) * L + rank p` 总步数界。
+- **四项 B 类边界。** `empty_init_unreached`（空起点）、`zero_cost_cycle_not_forced`（零成本环）、`default_cycle_with_exit_escapes`（默认环 `0↔1` 加 1 费出口 `1→2`：`B=0` 不可达且有 `BClosed` 证书，`B=1` 经 2 步可达，严格分离普通可达与预算可达）、`closed_fail_blocks`（真封闭失败集）。
+- **算术回归与衔接首轮 `Choice`。** `exact_two_at_94_via_reachability` 在 $N=94,p=3$ 恢复恰需 `k=2` 次切换、3 步路线（$3\to 7\to 29\to 5$）；`descent_fails_on_6142` 证明 `closed6142` 上不存在任何可逃逸的 `(A, rank, L)` 规则；`all_rebuilds_blocked_at_128` 证明 $N=128$ 全部双负行种子落入封闭障碍（仍注：`128` 辅助行非平方自由、`6142` 含 $H^2>N$，均不否定平方自由且 $H^2<N$ 的加强版）；`budget_flips_common_choice` 演示观测完全相同时，把行动预算从 `B=0` 提高到 `B=1` 即可使 `S_B` 从无共同动作翻转为有共同动作。
+- **非算术锁圈切换模型（灵感源于 ProofMesh `L-erdos-p583`）。** 10 状态 `LockedState` 中默认转移形成周期 $L=2$ 的锁圈，跨圈切换将残余秩从 `2 → 1 → 0`，末段再经 $L=2$ 步默认演化到达 `done`。`p583_ranked_bound`（`[propext, Quot.sound]`）给出 `k ≤ 2, steps ≤ 8`，`p583_bound_sharp`（仅 `[propext]`）精确达到 `k = 2, steps = (2+1)*2+2 = 8`，`p583_floor` 证明 `2 ≤ k`，`p583_budget_one_blocked` 用 `BClosed` 证明 `B=1` 阻塞而 `B=2` 可行，`p583_trapped_refutes_descent` 证明无出口锁圈 `trapped` 证伪一切下降规则。
+
+**成本拆分（按 `GX-Genesis §6.6` 诚实记账）。** 一般 `reach_iff_closed` 与 `breach_iff_bclosed` 不提供低成本闭包构造算法；在有限状态数 $|S|$ 与预算 $B$ 上枚举完整 `BClosed` 闭包的最坏代价为 $O(|S|\cdot (B+1) + |E|\cdot(B+1))$。`ranked_descent_bound` 的 `(h+1)L+h` 只界定沿给定规则的**执行步数**，不计**预处理/寻找干预点**（如在 `L-erdos-p583` 中搜索跨圈切换或整数中分解 $N-p$）与**核验局部下降规则**（需检查全部 $a \in A$）的成本。
+
+**ProofMesh 跨题压力测试（已诚实领题、探测并释放，当前无悬挂租约）。**
+
+| 任务与节点 | 对应融合项目与核心发现 | 状态与记录 |
+|---|---|---|
+| `L-erdos-p583 :: pm583DeletedEdgeEscape`（Gallai 路径分解，跨锁圈切换逃逸） | 直接对应 B（锁圈封闭障碍）+ F（跨圈路径切换）。穷举检查 `C4, C6, C3·C4, K24, C3+ears, Tri+3ears, K222, two_cut_8` 全部存在逃逸分解（`K222` 经 `card==q_escape`，其余经 `card<=q-1`）；全部被测边均不满足 `Locked`（要求每个相交路径包含圈上 2 个不同顶点及其全部圈上邻点）。 | 研究开放；已按 Notice #13 诚实提交 `LOCAL_STUCK` 并释放（`failure_id: 8996`），未做退化拆分 |
+| `L-erdos-p1055 :: p1055_orbit_product_cover`（减法 GCD 轨道 `f(x)=x-gcd(D,x)` 覆盖） | 对应 F（轨道下降终止 `f^[s] A = 0`）+ B（终端素数覆盖）。将结论否定式精确化归为：对全部 `s` 个非零轨道元素，`q_x = (Db - x)/gcd(D,x)` 必须同时为 `1` 或 `> M` 的素数（且 `b > M` 为素数、`2^s D < M`、`m ≤ 4Ks`）。与指南小例 `D=4,A=3,M=32,b=79 → 313,157,79` 完全吻合。 | 研究开放；已诚实提交 `LOCAL_STUCK` 并释放（`failure_id: 8997`），未做退化拆分 |
+
+**复核结果。** `python unified/check_choice.py`、`python unified/check_parity_cycles.py`、`python unified/check_reachability.py`（穷举核验 `2187` 组 3 状态带预算对偶实例、`(h+1)L+h` 在 `{0..4}²` 紧性、`94/128/6142` 与锁圈模型）及 `check_unified.py`（Lean 4.36.0 联编 **71** 个模块、`7500` 个常量、`5978` 个定理条目、`584` 个零公理，全库公理仍严格限定 `[propext, Quot.sound, Classical.choice]`）全部通过，零警告零 `sorry`。下一轮接 D、E，随后用 G 检验跨系统迁移。
+
 ### 可直接复制到新对话
 
-> 请读取 GX-Math/unified/Bridges.zh-CN.md，以当前仓库和文内固定版本为准。先核对基线和首轮 A → C 回归，再按第 5 节执行 B → F。明确区分逐实例存在、同一读数下的共同动作和可执行策略。不得预设成功动作、把完整搜索藏入读数，或把待证要求当成已完成结果。
+> 请读取 GX-Math/unified/Bridges.zh-CN.md，以当前仓库和文内固定版本为准。先核对基线及 A → C、B → F 回归，再按第 5 节执行 D、E 与 G。明确区分逐实例存在、同一读数下的共同动作和可执行策略。不得预设成功动作、把完整搜索藏入读数，或把待证要求当成已完成结果。
 
 ## 6　旧项目和 66 个文件的去向
 

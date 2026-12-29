@@ -69,7 +69,23 @@ run_cmd do
       `Unified.Choice.failure_iff, `Unified.Choice.hitting_iff, `Unified.Choice.noisy_iff,
       `Unified.Choice.query_bound, `Unified.Choice.Ports.bank_iff,
       `Unified.Choice.Rows6142.realized, `Unified.Choice.Rows6142.legal,
-      `Unified.Choice.Rows6142.sharp] do
+      `Unified.Choice.Rows6142.sharp,
+      `Unified.Reachability.reach_iff_closed,
+      `Unified.Reachability.breach_iff_bclosed,
+      `Unified.Reachability.ranked_descent_bound,
+      `Unified.Reachability.intervention_floor,
+      `Unified.Reachability.closed_refutes_descent,
+      `Unified.Reachability.Examples.finiteSwitching_reachable_iff_corollary,
+      `Unified.Reachability.Examples.unified_closure_duality_graph_core,
+      `Unified.Reachability.Examples.finiteSwitching_ranked_switching_with_steps,
+      `Unified.Reachability.Examples.exact_two_at_94_via_reachability,
+      `Unified.Reachability.Examples.descent_fails_on_6142,
+      `Unified.Reachability.Examples.all_rebuilds_blocked_at_128,
+      `Unified.Reachability.Examples.budget_flips_common_choice,
+      `Unified.Reachability.Examples.p583_ranked_bound,
+      `Unified.Reachability.Examples.p583_bound_sharp,
+      `Unified.Reachability.Examples.p583_budget_one_blocked,
+      `Unified.Reachability.Examples.p583_trapped_refutes_descent] do
     let mut todo := [root]
     let mut visited : NameSet := {}
     let mut deps : NameSet := {}
