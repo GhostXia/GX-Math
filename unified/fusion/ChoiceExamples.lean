@@ -89,12 +89,28 @@ def success (B : Nat) (b : Bool) (p : Nat) :=
 
 def start (b : Bool) := if b then 11 else 23
 
-theorem wins (b : Bool) : start b ∈ actions ∧ success 1 b (start b) := by
+open ReflectionDescentDynamics (iterPsi)
+
+-- The one-switch shortcut 23 → 29 is optional. The first free hit takes two edges.
+theorem first_free_hit : (∀ t < 2, ¬ Reflects 6142 (iterPsi 6142 t 23)) ∧
+    Reflects 6142 (iterPsi 6142 2 23) := by
+  constructor
+  · rintro t ht ⟨q, _, prime, eq, _⟩
+    have composite : isPrimeB (6142 - iterPsi 6142 t 23) = false := by
+      rcases (show t = 0 ∨ t = 1 by omega) with rfl | rfl <;> decide
+    rw [show 6142 - iterPsi 6142 t 23 = q by omega, isPrimeB_eq_true_iff.mpr prime] at composite
+    contradiction
+  · rw [show iterPsi 6142 2 23 = 659 by decide]
+    exact ⟨5483, isPrimeB_eq_true_iff.mp (by decide), isPrimeB_eq_true_iff.mp (by decide),
+      by decide, by decide, by decide⟩
+
+theorem wins (b : Bool) (B : Nat := 1) : start b ∈ actions ∧ success B b (start b) := by
   cases b
-  · obtain ⟨x, y, r, hx, hy, _, _, _, route⟩ := reseed_at_6142
-    obtain ⟨rfl, rfl⟩ := (paths_at_6142 true).2.2.2 x y r hx hy
-    exact ⟨by decide, (legal false 23).mp (by decide), 1, by decide, route⟩
-  · exact ⟨by decide, (legal true 11).mp (by decide), 0, by decide, .stop repair_at_6142.2.2.2.1⟩
+  · exact ⟨by decide, (legal false 23).mp (by decide), 0, Nat.zero_le _,
+      drift (N := 6142) (p := 23) (by decide)
+        ⟨isPrimeB_eq_true_iff.mp (by decide), by decide, by decide, by decide⟩
+        2 (.stop first_free_hit.2)⟩
+  · exact ⟨by decide, (legal true 11).mp (by decide), 0, Nat.zero_le _, .stop repair_at_6142.2.2.2.1⟩
 
 -- The first row alone reduces any surviving menu to at most one candidate.
 theorem only23 {B p : Nat} (h : success B false p) : p = 23 := by
@@ -126,16 +142,16 @@ theorem coarse (B : Nat) : ¬ Common actions (success B) (Fiber [left, right] ob
 
 def pick (residue : Nat) := if residue = 1 then 23 else 11
 
-theorem correct (b : Bool) : success 1 b (pick (obs b extra)) := by
+theorem correct (b : Bool) (B : Nat := 1) : success B b (pick (obs b extra)) := by
   cases b
-  · exact (wins false).2
-  · exact (wins true).2
+  · exact (wins false B).2
+  · exact (wins true B).2
 
-theorem sharp (D : List Probe) :
-    (∀ y, Common actions (success 1) (Fiber D obs 0 y)) ↔ extra ∈ D := by
+theorem sharp (D : List Probe) (B : Nat := 1) :
+    (∀ y, Common actions (success B) (Fiber D obs 0 y)) ↔ extra ∈ D := by
   constructor
   · intro ok
-    obtain ⟨i, hi, u, _, v, _, diff⟩ := (blocked 1).hit (by decide) ok
+    obtain ⟨i, hi, u, _, v, _, diff⟩ := (blocked B).hit (by decide) ok
     cases i
     · exact False.elim (diff (by cases u <;> cases v <;> rfl))
     · exact False.elim (diff (by cases u <;> cases v <;> rfl))
@@ -146,10 +162,11 @@ theorem sharp (D : List Probe) :
       split <;> decide
     · intro b hb
       rw [← exact_iff.mp hb extra hi]
-      exact correct b
+      exact correct b B
 
 #print axioms realized
 #print axioms legal
+#print axioms first_free_hit
 #print axioms wins
 #print axioms only23
 #print axioms coarse

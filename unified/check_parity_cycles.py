@@ -212,6 +212,7 @@ seed = select_exit(2737, prod(closed6142))
 assert seed == 23 and factors(2737) == [7, 17, 23]
 branch = select_exit(6142-seed, prod(closed6142))
 assert branch == 29 and factors(6142-seed) == [29, 211] and factors(6142-branch) == [6113]
+assert factors(6142-211) == [3, 3, 659] and factors(6142-659) == [5483]
 
 # Generate the replacement before testing the new seed's complement.
 pivot = select_exit(gcd(*back6142[2]), prod(closed6142))
